@@ -22,7 +22,7 @@ test('独立方向、统一下一步、保留焦点、阅读辅助与空态', as
   for (const url of ['/plan','/knowledge/REACT-02','/knowledge/materials/react-02-component-boundaries-data-flow-composition.md/react-02']) {
     await page.goto(url); await expect(panel).toContainText('补齐基础 · JS-01');
   }
-  await expect(page.getByLabel('练习合同状态')).toContainText('筛选后编辑器');
+  await expect(page.getByLabel('练习合同状态')).toContainText('已发布考核合同');
   await expect(page.locator('[data-reader-ready="true"]')).toBeVisible();
   await expect(page.getByText('同组下一篇 →',{exact:true})).toBeVisible();
   const reading = async () => (await (await page.request.get('/api/v1/knowledge/material-progress')).json()).data.find((r:{guide:string})=>r.guide==='react-02-component-boundaries-data-flow-composition.md');

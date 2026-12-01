@@ -1,0 +1,24 @@
+
+Running 19 tests using 1 worker
+
+(node:36328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:36328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop-chrome] › e2e/assessment-save.spec.ts:11:3 › 挑战答案保存失败时保留新答案和明确错误 (3.9s)
+  ✓   2 [desktop-chrome] › e2e/assessment-save.spec.ts:11:3 › 挑战评分失败时保留新答案和明确错误 (4.2s)
+  ✓   3 [desktop-chrome] › e2e/async-pilot.spec.ts:25:1 › 三篇正文的实际代码在 Chrome 中产生标注结果 (885ms)
+  ✓   4 [desktop-chrome] › e2e/async-pilot.spec.ts:48:1 › 目录查阅与手机代码交互不会把跳转记成整篇读完 (6.8s)
+  ✓   5 [desktop-chrome] › e2e/async-pilot.spec.ts:95:1 › 小节直达不记录整篇完成，正常读到末尾只完成阅读 (4.0s)
+  ✓   6 [desktop-chrome] › e2e/async-pilot.spec.ts:120:1 › 路线、详情、补基础返回与跨批次练习形成连续路径 (7.7s)
+  ✓   7 [desktop-chrome] › e2e/async-pilot.spec.ts:152:1 › 前置暂缓只解释状态，浏览资料不改变用户当前点 (2.4s)
+  ✓   8 [desktop-chrome] › e2e/b01-materials.spec.ts:8:1 › B01 正文全部示例在浏览器中的实际输出与讲义一致 (668ms)
+  ✓   9 [desktop-chrome] › e2e/b01-materials.spec.ts:28:1 › B01 小节交叉引用保留完整正文，后退恢复原来的阅读位置 (3.7s)
+  ✓  10 [desktop-chrome] › e2e/b01-materials.spec.ts:61:1 › B01 旧小节入口和刷新都保留完整讲义与准确定位 (3.3s)
+  ✓  11 [desktop-chrome] › e2e/b01-materials.spec.ts:84:1 › B01 桌面与手机阅读、目录和代码复制可用 (3.6s)
+  ✓  12 [desktop-chrome] › e2e/framework-entry.spec.ts:16:3 › REACT-01 路线到补学返回和练习，查看不改变学习状态 (8.8s)
+  ✓  13 [desktop-chrome] › e2e/framework-entry.spec.ts:55:3 › REACT-01 小节查阅、复制、滚动和阅读阈值 (6.5s)
+  ✓  14 [desktop-chrome] › e2e/framework-entry.spec.ts:16:3 › VUE-01 路线到补学返回和练习，查看不改变学习状态 (8.3s)
+  ✓  15 [desktop-chrome] › e2e/framework-entry.spec.ts:55:3 › VUE-01 小节查阅、复制、滚动和阅读阈值 (6.6s)
+  ✓  16 [desktop-chrome] › e2e/framework-entry.spec.ts:92:1 › 入口明确区分未学与已学基础，查阅后当前点保持不变 (4.1s)
+  ✓  17 [desktop-chrome] › e2e/framework-route.spec.ts:5:1 › 独立方向、统一下一步、保留焦点、阅读辅助与空态 (14.6s)

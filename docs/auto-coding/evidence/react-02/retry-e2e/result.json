@@ -1,0 +1,7 @@
+{
+  "command": "pnpm --filter @career-atlas/web test:e2e e2e/framework-route.spec.ts e2e/react02-contract.spec.ts --output=../../tmp/react02-retry/accepted-results",
+  "exitCode": 0,
+  "passed": 3,
+  "scope": "路线与合同连续运行；非全量80项重跑",
+  "sandboxAttemptExitCode": 1
+}

@@ -1,0 +1,47 @@
+
+Running 2 tests using 1 worker
+
+(node:42203) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42203) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop-chrome] › e2e/framework-route.spec.ts:80:1 › 详情暂缓前置立即同步个人推荐并可恢复 (4.5s)
+  ✘  2 [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 (30.4s)
+
+
+  1) [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ──────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('.markdown-body').getByRole('link', { name: 'REACT-01 的固定工程', exact: true })
+
+
+      45 |   for(const link of await page.locator('.markdown-body a[href^="https://"]').all()) {await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel',/noopener/);}
+      46 |   await page.goto(`${href}#${encodeURIComponent('订单筛选采用另一项业务约定')}`);await expect(page.locator('[data-reader-ready="true"]')).toBeVisible();
+    > 47 |   await page.locator('.markdown-body').getByRole('link',{name:'REACT-01 的固定工程',exact:true}).click();await expect(page).toHaveURL(/react-01-render/);
+         |                                                                                             ^
+      48 |   await page.goto('/knowledge/REACT-02');await page.getByRole('button',{name:'在系统中开始并完成 →'}).click();
+      49 |   await page.getByLabel('在系统中完成练习',{exact:true}).fill('# 固定输入\nA/B 同步订单，独立版本页面草稿。');
+      50 |   await page.getByRole('button',{name:'保存草稿',exact:true}).click();await expect(page.getByText('练习草稿、代码和执行输出已经保存。')).toBeVisible();
+        at /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/apps/web/e2e/react02-contract.spec.ts:47:93
+
+    Error Context: ../../tmp/react02-final/recovery-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../tmp/react02-final/recovery-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../tmp/react02-final/recovery-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ───────
+  1 passed (1.6m)
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in /Users/bob/Library/Application Support/
+  │ CareerPlanningAutoCoding/repository/apps/web
+

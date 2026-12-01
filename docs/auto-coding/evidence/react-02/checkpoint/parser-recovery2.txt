@@ -1,0 +1,13 @@
+$ vitest run
+
+ RUN  v2.1.9 /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/packages/content-parser
+
+ ✓ src/parser/parser.test.ts (4 tests) 11ms
+ ✓ src/parser/content.test.ts (14 tests) 1618ms
+   ✓ 知识资源审计防线 > 解析 docs/knowledge 中每一条本地 Markdown 资源与锚点 942ms
+
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  18:44:24
+   Duration  2.65s (transform 263ms, setup 45ms, collect 453ms, tests 1.63s, environment 1ms, prepare 312ms)
+

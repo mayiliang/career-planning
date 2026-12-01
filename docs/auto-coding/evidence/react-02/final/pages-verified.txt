@@ -1,0 +1,43 @@
+
+Running 1 test using 1 worker
+
+(node:49151) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:49151) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 (9.1s)
+
+
+  1) [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ──────
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 3
+
+      28 |   await expect(page.locator('[data-reader-ready="true"]')).toBeVisible();
+      29 |   await expect(page.locator('.section-visit-note')).toBeVisible();await page.waitForTimeout(750);
+    > 30 |   expect(await progress(page)).toBe(initial);
+         |                                ^
+      31 |   await page.setViewportSize({width:390,height:844});
+      32 |   await page.getByRole('button',{name:'打开本页目录'}).click();
+      33 |   const toc=page.locator('.toc-rail').getByRole('button',{name:'运行单选订单的完整工程',exact:true});
+        at /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/apps/web/e2e/react02-contract.spec.ts:30:32
+
+    Error Context: ../../tmp/react02-final/verified-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../tmp/react02-final/verified-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../tmp/react02-final/verified-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ───────
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in /Users/bob/Library/Application Support/
+  │ CareerPlanningAutoCoding/repository/apps/web
+

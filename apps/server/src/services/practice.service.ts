@@ -1,4 +1,4 @@
-import { practiceActivityId, ASSESSMENT_PENDING, assessmentContractVersion, frameworkEntry } from '@career-atlas/shared';
+import { practiceActivityId, ASSESSMENT_PENDING, practiceRecordVersion } from '@career-atlas/shared';
 import { legacyAsyncContract } from './async-pilot-contract.js';
 import { buildAsyncPilotContext } from './async-pilot-context.js';
 import { consumeSseData } from '../ai/sse.js';
@@ -188,12 +188,9 @@ function getPracticeAttempt(code: string, activityId: string) {
 }
 
 function serializeAttempt(row: PracticeAttemptRow) {
-  const version = assessmentContractVersion(row.knowledgePointCode);
-  const pilot = Boolean(version);
-  const legacy = pilot && row.activityId === 'strict-practice';
-  const contract = legacy ? legacyAsyncContract(row.knowledgePointCode) : null;
+  const contract = row.activityId === 'strict-practice' ? legacyAsyncContract(row.knowledgePointCode) : null;
   return {
-    contractVersion: ASSESSMENT_PENDING[row.knowledgePointCode] ? row.activityId === 'strict-practice' ? 'framework-foundation-legacy' : 'framework-foundation-draft' : pilot ? legacy ? frameworkEntry(row.knowledgePointCode) ? 'framework-entry-v1' : 'async-v1' : version : null,
+    contractVersion: practiceRecordVersion(row.knowledgePointCode, row.activityId),
     contractSnapshot: contract,
     readOnly: row.activityId !== practiceActivityId(row.knowledgePointCode),
     ...row,

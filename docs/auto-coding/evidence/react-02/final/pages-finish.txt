@@ -1,0 +1,45 @@
+
+Running 1 test using 1 worker
+
+(node:48845) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:48845) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 (30.4s)
+
+
+  1) [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ──────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '检查并开始这一级挑战 →' })
+
+
+      52 |   const after=await point(page);expect({state:after.learningState,focus:after.currentFocus,mastery:after.masteryLevel}).toEqual({state:before.learningState,focus:before.currentFocus,mastery:before.masteryLevel});
+      53 |   await page.request.post('/api/v1/learning/points/REACT-02/complete');await page.reload();
+    > 54 |   await page.getByRole('button',{name:'检查并开始这一级挑战 →'}).click();
+         |                                                        ^
+      55 |   await expect(page.getByRole('dialog')).toContainText('尚未配置 AI 密钥');
+      56 |   await page.screenshot({path:join(evidence,'preflight-narrow.png'),animations:'disabled'});
+      57 |   // API 创建只保存题目，不触达模型；页面预检保持原有保护。
+        at /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/apps/web/e2e/react02-contract.spec.ts:54:56
+
+    Error Context: ../../tmp/react02-final/finish-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../tmp/react02-final/finish-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../tmp/react02-final/finish-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ───────
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in /Users/bob/Library/Application Support/
+  │ CareerPlanningAutoCoding/repository/apps/web
+

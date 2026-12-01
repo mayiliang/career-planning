@@ -6,7 +6,7 @@ export const FRAMEWORK_ENTRY_NODES = [
  ] as const;
 export function frameworkEntry(code: string) { return FRAMEWORK_ENTRY_NODES.find(node => node.code === code); }
 export function assessmentContractVersion(code: string) {
-  return frameworkEntry(code) ? FRAMEWORK_ENTRY_VERSION : ['JS-04', 'JS-05'].includes(code) ? 'async-v2' : null;
+  return code === 'REACT-02' ? 'framework-foundation-v1' : frameworkEntry(code) ? FRAMEWORK_ENTRY_VERSION : ['JS-04', 'JS-05'].includes(code) ? 'async-v2' : null;
 }
 
 export const FRAMEWORK_PREREQUISITE_REASONS: Readonly<Record<string, string>> = {
@@ -15,3 +15,13 @@ export const FRAMEWORK_PREREQUISITE_REASONS: Readonly<Record<string, string>> = 
   'JS-06': '模块导入与求值：追踪入口、组件和共享模块的关系。',
   'WEB-01': 'HTML、按钮和挂载容器：读懂最终页面与用户事件。',
 };
+
+/** 曾使用结构草稿的节点是历史事实，不随发布名单变化。 */
+export const FOUNDATION_HISTORY_CODES = ['REACT-02', 'REACT-03', 'REACT-04', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05'];
+export function practiceRecordVersion(code: string, activityId: string): string | null {
+  if (activityId === 'foundation-structure-draft') return 'framework-foundation-draft';
+  if (activityId.startsWith('strict-practice@')) return activityId.slice('strict-practice@'.length);
+  if (activityId !== 'strict-practice') return null;
+  if (FOUNDATION_HISTORY_CODES.includes(code)) return 'framework-foundation-legacy';
+  return frameworkEntry(code) ? 'framework-entry-v1' : ['JS-04', 'JS-05'].includes(code) ? 'async-v1' : null;
+}

@@ -1,0 +1,81 @@
+{"version":9,"type":"context-options","origin":"library","browserName":"","playwrightVersion":"1.63.0","options":{},"platform":"darwin","wallTime":1795517632013,"monotonicTime":118690.474,"sdkLanguage":"javascript","title":"framework-entry.spec.ts:16 › VUE-01 路线到补学返回和练习，查看不改变学习状态"}
+{"type":"before","callId":"call@904","startTime":118965.289,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/learning/points/VUE-01/focus","method":"POST"},"stepId":"pw:api@30"}
+{"type":"log","callId":"call@904","time":118976.527,"message":"→ POST http://127.0.0.1:42731/api/v1/learning/points/VUE-01/focus"}
+{"type":"log","callId":"call@904","time":118976.561,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@904","time":118976.565,"message":"  accept: */*"}
+{"type":"log","callId":"call@904","time":118976.567,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@904","time":118982.405,"message":"← 200 OK"}
+{"type":"log","callId":"call@904","time":118982.424,"message":"  vary: Origin"}
+{"type":"log","callId":"call@904","time":118982.429,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@904","time":118982.434,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@904","time":118982.439,"message":"  content-length: 142"}
+{"type":"log","callId":"call@904","time":118982.444,"message":"  date: Tue, 24 Nov 2026 10:53:52 GMT"}
+{"type":"log","callId":"call@904","time":118982.449,"message":"  connection: close"}
+{"type":"after","callId":"call@904","endTime":118982.633,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/learning/points/VUE-01/focus","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"142"},{"name":"date","value":"Tue, 24 Nov 2026 10:53:52 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517632298,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":1.2269999999989523,"requestStart":1.2269999999989523,"responseStart":5.93399999999383},"responseEndTiming":6.228000000002794,"fetchUid":"457480831b3c78e3a3250587d312235e"}}}
+{"type":"before","callId":"call@906","startTime":118985.471,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/learning/points/WEB-01/defer","method":"POST","jsonData":"{\"reason\":\"入口隔离测试\"}"},"stepId":"pw:api@31"}
+{"type":"log","callId":"call@906","time":118989.959,"message":"→ POST http://127.0.0.1:42731/api/v1/learning/points/WEB-01/defer"}
+{"type":"log","callId":"call@906","time":118989.996,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@906","time":118990,"message":"  accept: */*"}
+{"type":"log","callId":"call@906","time":118990.002,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@906","time":118990.004,"message":"  content-type: application/json"}
+{"type":"log","callId":"call@906","time":118990.007,"message":"  content-length: 31"}
+{"type":"log","callId":"call@906","time":118996.281,"message":"← 200 OK"}
+{"type":"log","callId":"call@906","time":118996.3,"message":"  vary: Origin"}
+{"type":"log","callId":"call@906","time":118996.307,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@906","time":118996.314,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@906","time":118996.319,"message":"  content-length: 153"}
+{"type":"log","callId":"call@906","time":118996.324,"message":"  date: Tue, 24 Nov 2026 10:53:52 GMT"}
+{"type":"log","callId":"call@906","time":118996.33,"message":"  connection: close"}
+{"type":"after","callId":"call@906","endTime":118996.521,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/learning/points/WEB-01/defer","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"153"},{"name":"date","value":"Tue, 24 Nov 2026 10:53:52 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517632312,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":1.3230000000039581,"requestStart":1.3230000000039581,"responseStart":6.2149999999965075},"responseEndTiming":6.512000000002445,"fetchUid":"f5f4bdb374b220fab6455033bdd719ac"}}}
+{"type":"before","callId":"call@908","startTime":118998.94,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/knowledge/points/VUE-01","method":"GET"},"stepId":"pw:api@32"}
+{"type":"log","callId":"call@908","time":119000.261,"message":"→ GET http://127.0.0.1:42731/api/v1/knowledge/points/VUE-01"}
+{"type":"log","callId":"call@908","time":119000.277,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@908","time":119000.282,"message":"  accept: */*"}
+{"type":"log","callId":"call@908","time":119000.287,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@908","time":119005.417,"message":"← 200 OK"}
+{"type":"log","callId":"call@908","time":119005.431,"message":"  vary: Origin"}
+{"type":"log","callId":"call@908","time":119005.434,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@908","time":119005.437,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@908","time":119005.439,"message":"  content-length: 11262"}
+{"type":"log","callId":"call@908","time":119005.442,"message":"  date: Tue, 24 Nov 2026 10:53:52 GMT"}
+{"type":"log","callId":"call@908","time":119005.445,"message":"  connection: close"}
+{"type":"after","callId":"call@908","endTime":119005.586,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/knowledge/points/VUE-01","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"11262"},{"name":"date","value":"Tue, 24 Nov 2026 10:53:52 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517632322,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":0.9570000000094296,"requestStart":0.9570000000094296,"responseStart":5.044999999998254},"responseEndTiming":5.2850000000034925,"fetchUid":"317813124f9aacd26128edd91671ca38"}}}
+{"type":"before","callId":"call@963","startTime":126849.841,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/knowledge/points/VUE-01","method":"GET"},"stepId":"pw:api@58"}
+{"type":"log","callId":"call@963","time":126851.446,"message":"→ GET http://127.0.0.1:42731/api/v1/knowledge/points/VUE-01"}
+{"type":"log","callId":"call@963","time":126851.47,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@963","time":126851.476,"message":"  accept: */*"}
+{"type":"log","callId":"call@963","time":126851.48,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@963","time":126857.193,"message":"← 200 OK"}
+{"type":"log","callId":"call@963","time":126857.21,"message":"  vary: Origin"}
+{"type":"log","callId":"call@963","time":126857.215,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@963","time":126857.22,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@963","time":126857.224,"message":"  content-length: 11262"}
+{"type":"log","callId":"call@963","time":126857.228,"message":"  date: Tue, 24 Nov 2026 10:54:00 GMT"}
+{"type":"log","callId":"call@963","time":126857.232,"message":"  connection: close"}
+{"type":"after","callId":"call@963","endTime":126857.395,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/knowledge/points/VUE-01","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"11262"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:00 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517640173,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":1.1370000000024447,"requestStart":1.1370000000024447,"responseStart":5.600999999995111},"responseEndTiming":5.884999999994761,"fetchUid":"8cd7ea5d6cece44e4ebae8ccd11b4ee0"}}}
+{"type":"before","callId":"call@966","startTime":126861.067,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/knowledge/points/WEB-01","method":"GET"},"stepId":"pw:api@60"}
+{"type":"log","callId":"call@966","time":126862.446,"message":"→ GET http://127.0.0.1:42731/api/v1/knowledge/points/WEB-01"}
+{"type":"log","callId":"call@966","time":126862.468,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@966","time":126862.474,"message":"  accept: */*"}
+{"type":"log","callId":"call@966","time":126862.478,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@966","time":126868.67,"message":"← 200 OK"}
+{"type":"log","callId":"call@966","time":126868.689,"message":"  vary: Origin"}
+{"type":"log","callId":"call@966","time":126868.694,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@966","time":126868.7,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@966","time":126868.704,"message":"  content-length: 9897"}
+{"type":"log","callId":"call@966","time":126868.709,"message":"  date: Tue, 24 Nov 2026 10:54:00 GMT"}
+{"type":"log","callId":"call@966","time":126868.714,"message":"  connection: close"}
+{"type":"after","callId":"call@966","endTime":126868.896,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/knowledge/points/WEB-01","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"9897"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:00 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517640184,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":0.9409999999916181,"requestStart":0.9409999999916181,"responseStart":6.005999999993946},"responseEndTiming":6.319999999992433,"fetchUid":"fc25703e6290451fd7c1870e4c93df0d"}}}
+{"type":"before","callId":"call@969","startTime":126871.575,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/learning/points/WEB-01/restore","method":"POST"},"stepId":"pw:api@62"}
+{"type":"log","callId":"call@969","time":126872.957,"message":"→ POST http://127.0.0.1:42731/api/v1/learning/points/WEB-01/restore"}
+{"type":"log","callId":"call@969","time":126872.973,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@969","time":126872.978,"message":"  accept: */*"}
+{"type":"log","callId":"call@969","time":126872.982,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@969","time":126877.378,"message":"← 200 OK"}
+{"type":"log","callId":"call@969","time":126877.391,"message":"  vary: Origin"}
+{"type":"log","callId":"call@969","time":126877.396,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@969","time":126877.4,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@969","time":126877.404,"message":"  content-length: 86"}
+{"type":"log","callId":"call@969","time":126877.408,"message":"  date: Tue, 24 Nov 2026 10:54:00 GMT"}
+{"type":"log","callId":"call@969","time":126877.412,"message":"  connection: close"}
+{"type":"after","callId":"call@969","endTime":126877.559,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/learning/points/WEB-01/restore","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"86"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:00 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517640195,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":0.9100000000034925,"requestStart":0.9100000000034925,"responseStart":4.376000000003842},"responseEndTiming":4.569000000003143,"fetchUid":"4c29438b7c972005bd3cfd038746620d"}}}

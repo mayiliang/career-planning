@@ -1,0 +1,142 @@
+[
+  {
+    "command": "pnpm content:check",
+    "exitCode": 0
+  },
+  {
+    "command": "pnpm content:links",
+    "exitCode": 0
+  },
+  {
+    "command": "pnpm lint",
+    "exitCode": 0
+  },
+  {
+    "command": "pnpm test",
+    "exitCode": 0
+  },
+  {
+    "command": "pnpm build",
+    "exitCode": 1,
+    "environment": "NODE_ENV=test（错误地用于生产构建）"
+  },
+  {
+    "command": "NODE_ENV=production pnpm build",
+    "exitCode": 0,
+    "log": "build-production.txt"
+  },
+  {
+    "command": "pnpm lint",
+    "exitCode": 0,
+    "log": "lint-final.txt"
+  },
+  {
+    "command": "pnpm --filter @career-atlas/server exec vitest run src/services/react02-contract.test.ts",
+    "exitCode": 0,
+    "tests": 5,
+    "log": "server-final.txt"
+  },
+  {
+    "command": "node scripts/verify-react02-examples.mjs",
+    "exitCode": 0,
+    "log": "components-retry.txt",
+    "note": "沙箱 Chrome 启动失败后获准重试"
+  },
+  {
+    "command": "pnpm content:check",
+    "exitCode": 0,
+    "log": "content-check-final.txt"
+  },
+  {
+    "command": "pnpm content:links",
+    "exitCode": 0,
+    "log": "content-links-final.txt"
+  },
+  {
+    "command": "Playwright 六文件共 19 项",
+    "exitCode": null,
+    "passed": 17,
+    "log": "pages.txt",
+    "note": "运行中断，剩余两项单独补跑"
+  },
+  {
+    "command": "Playwright 路线暂缓与 REACT-02",
+    "exitCode": 1,
+    "passed": 1,
+    "failed": 1,
+    "log": "pages-recovery.txt",
+    "note": "新讲义相对链接未识别，已修复"
+  },
+  {
+    "command": "Playwright REACT-02",
+    "exitCode": 1,
+    "log": "pages-finish.txt",
+    "note": "测试遗漏切换挑战页签，已补齐"
+  },
+  {
+    "command": "pnpm lint",
+    "exitCode": 0,
+    "log": "lint-delivery.txt"
+  },
+  {
+    "command": "Playwright REACT-02",
+    "exitCode": 1,
+    "log": "pages-verified.txt",
+    "note": "整篇入口延迟保存与小节进度检查竞态，改为直接小节入口，保持相等断言"
+  },
+  {
+    "command": "Playwright REACT-02",
+    "exitCode": 1,
+    "log": "pages-complete.txt",
+    "note": "历史题样本 ID 非 UUID 导致前端校验拒绝；已修正样本，保留旧题及提示断言"
+  },
+  {
+    "command": "Playwright REACT-02",
+    "exitCode": 0,
+    "tests": 1,
+    "log": "pages-passed.txt",
+    "note": "完整路径通过；视觉复核发现已评分样本缺结果，补齐样本后再验"
+  },
+  {
+    "command": "Playwright REACT-02",
+    "exitCode": 1,
+    "log": "pages-delivery.txt",
+    "note": "历史样本补结果后仍缺 result_id 关联；按实际读取协议补齐，保留评分可见断言"
+  },
+  {
+    "command": "Playwright REACT-02",
+    "exitCode": 1,
+    "log": "pages-final.txt",
+    "note": "发现旧评分无逐题评审时原题答案被隐藏；新增历史只读展示，不补写评审"
+  },
+  {
+    "command": "pnpm lint",
+    "exitCode": 0,
+    "log": "lint-history.txt"
+  },
+  {
+    "command": "pnpm --filter @career-atlas/web test",
+    "exitCode": 0,
+    "tests": 51,
+    "log": "web-history.txt"
+  },
+  {
+    "command": "Playwright REACT-02",
+    "exitCode": 0,
+    "tests": 1,
+    "log": "pages-accepted.txt",
+    "note": "历史原题、答案、反馈及完整页面流程通过；截图另行复核"
+  },
+  {
+    "command": "NODE_ENV=production pnpm build",
+    "exitCode": 1,
+    "log": "build-delivery.txt",
+    "note": "历史展示新增后总 JS 超预算 56 字节；移除重复说明文字，保留原题答案与顶部依据提示，不改预算"
+  },
+  {
+    "command": "NODE_ENV=production pnpm build",
+    "exitCode": 0,
+    "log": "build-release.txt",
+    "note": "最终版本通过类型检查、前后端构建及原有体积预算"
+  }
+]

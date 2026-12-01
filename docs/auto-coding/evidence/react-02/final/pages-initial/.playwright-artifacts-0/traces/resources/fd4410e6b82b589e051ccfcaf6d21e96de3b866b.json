@@ -1,0 +1,195 @@
+{
+  "voice": {
+    "name": "Microsoft Zira Desktop",
+    "culture": "en-US",
+    "gender": "Female",
+    "rate": -1
+  },
+  "sourceGuides": [
+    "cs-01-complexity-scale-engineering-cost.md",
+    "cs-02-data-structures-algorithms-correctness.md",
+    "cs-03-large-data-workers-incremental-memory.md",
+    "js-04-async-promise-browser-event-loop.md",
+    "algorithm-input-size-and-growth.md",
+    "javascript-collections-keys-membership.md",
+    "browser-main-thread-messages-memory.md"
+  ],
+  "terms": {
+    "amortized analysis": {
+      "file": "407c95475c9078ac.wav",
+      "text": "amortized analysis"
+    },
+    "array": {
+      "file": "dbe42cc09c16704a.wav",
+      "text": "Array"
+    },
+    "backpressure": {
+      "file": "6a06ac7024efc018.wav",
+      "text": "backpressure"
+    },
+    "basic operation": {
+      "file": "696b544954c5deec.wav",
+      "text": "basic operation"
+    },
+    "benchmark": {
+      "file": "0e89820860c342f2.wav",
+      "text": "benchmark"
+    },
+    "big o notation": {
+      "file": "a47f09d9af3ed8f7.wav",
+      "text": "Big O notation"
+    },
+    "binary search": {
+      "file": "090ae27620f1472a.wav",
+      "text": "binary search"
+    },
+    "breadth-first search": {
+      "file": "2c12e4186c2ac726.wav",
+      "text": "breadth-first search"
+    },
+    "chunking": {
+      "file": "7ce2d499b7d81a8d.wav",
+      "text": "chunking"
+    },
+    "depth-first search": {
+      "file": "47b87a5f4bcb6bb2.wav",
+      "text": "depth-first search"
+    },
+    "directed acyclic graph": {
+      "file": "7a3058a309c9c14b.wav",
+      "text": "directed acyclic graph"
+    },
+    "dynamic programming": {
+      "file": "4f17182543966064.wav",
+      "text": "dynamic programming"
+    },
+    "garbage collection": {
+      "file": "4f76b35955d6c947.wav",
+      "text": "garbage collection"
+    },
+    "graph": {
+      "file": "eef93e1d14482804.wav",
+      "text": "graph"
+    },
+    "greedy algorithm": {
+      "file": "4e07308b96788139.wav",
+      "text": "greedy algorithm"
+    },
+    "heap": {
+      "file": "103a360f285151bf.wav",
+      "text": "heap"
+    },
+    "incremental computation": {
+      "file": "f8c71da64a0d8dc6.wav",
+      "text": "incremental computation"
+    },
+    "input size": {
+      "file": "7e9125b4046a0f1f.wav",
+      "text": "input size"
+    },
+    "invariant": {
+      "file": "c94ad2d92135458a.wav",
+      "text": "invariant"
+    },
+    "latency": {
+      "file": "3fdb7e873db12844.wav",
+      "text": "latency"
+    },
+    "main thread": {
+      "file": "006295de1193b4fa.wav",
+      "text": "main thread"
+    },
+    "map": {
+      "file": "60be9861750facbf.wav",
+      "text": "Map"
+    },
+    "microtask": {
+      "file": "b0ca47bba9db2987.wav",
+      "text": "microtask"
+    },
+    "object identity": {
+      "file": "51c6feaca4cd3149.wav",
+      "text": "object identity"
+    },
+    "ownership": {
+      "file": "01b8016fdce455c4.wav",
+      "text": "ownership"
+    },
+    "percentile": {
+      "file": "f31bb820c9ffe53d.wav",
+      "text": "percentile"
+    },
+    "promise": {
+      "file": "3513d9452af7c176.wav",
+      "text": "Promise"
+    },
+    "queue": {
+      "file": "00b109cf1123a591.wav",
+      "text": "queue"
+    },
+    "set": {
+      "file": "6ee0eb490ff83210.wav",
+      "text": "Set"
+    },
+    "sliding window": {
+      "file": "1ca4b2d5af520233.wav",
+      "text": "sliding window"
+    },
+    "space complexity": {
+      "file": "99120ee59893447b.wav",
+      "text": "space complexity"
+    },
+    "stack": {
+      "file": "6ee08e6eb3bc6f45.wav",
+      "text": "stack"
+    },
+    "starvation": {
+      "file": "bdcd69991500ee75.wav",
+      "text": "starvation"
+    },
+    "structured clone": {
+      "file": "bfda4ac5e6feb89d.wav",
+      "text": "structured clone"
+    },
+    "task": {
+      "file": "0ebb429fa86d481c.wav",
+      "text": "task"
+    },
+    "throughput": {
+      "file": "ad1ad4489f250ef7.wav",
+      "text": "throughput"
+    },
+    "time complexity": {
+      "file": "338d5c560cd443dd.wav",
+      "text": "time complexity"
+    },
+    "topological sort": {
+      "file": "067089555c90c149.wav",
+      "text": "topological sort"
+    },
+    "transfer": {
+      "file": "27f576cafbb263ed.wav",
+      "text": "transfer"
+    },
+    "tree": {
+      "file": "dc9c5edb8b2d479e.wav",
+      "text": "tree"
+    },
+    "two pointers": {
+      "file": "e03fa98f1a1ccaa3.wav",
+      "text": "two pointers"
+    },
+    "virtualization": {
+      "file": "0b7635b2568f0d2e.wav",
+      "text": "virtualization"
+    },
+    "web worker": {
+      "file": "3cfeaed5250f9cdb.wav",
+      "text": "Web Worker"
+    },
+    "worst case": {
+      "file": "ec54a477689abbf3.wav",
+      "text": "worst case"
+    }
+  }
+}

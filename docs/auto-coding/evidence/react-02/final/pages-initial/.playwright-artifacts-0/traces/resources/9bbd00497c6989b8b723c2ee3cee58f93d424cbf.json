@@ -1,0 +1,180 @@
+{
+  "voice": {
+    "name": "Microsoft Zira Desktop",
+    "culture": "en-US",
+    "gender": "Female",
+    "rate": -1
+  },
+  "sourceGuides": [
+    "js-01-execution-context-scope-closure.md",
+    "js-02-prototype-object-model-this.md",
+    "js-03-types-equality-copy-immutability.md",
+    "js-07-iteration-metaprogramming-resources.md",
+    "javascript-variables-and-bindings.md",
+    "javascript-functions-and-callbacks.md",
+    "javascript-objects-properties-methods.md",
+    "javascript-scheduled-callbacks.md",
+    "javascript-strict-mode.md",
+    "javascript-exceptions-and-finally.md",
+    "javascript-promises-and-cancellation.md",
+    "javascript-property-descriptors.md"
+  ],
+  "terms": {
+    "abortsignal": {
+      "file": "1f840e7d0ca40bdb.wav",
+      "text": "AbortSignal"
+    },
+    "accessor": {
+      "file": "4fc565ab79d6764d.wav",
+      "text": "accessor"
+    },
+    "async iterator": {
+      "file": "f4a7bba6bba87fc1.wav",
+      "text": "async iterator"
+    },
+    "binding": {
+      "file": "80f70afeef3caa57.wav",
+      "text": "binding"
+    },
+    "bound function": {
+      "file": "4e71e396d902b302.wav",
+      "text": "bound function"
+    },
+    "call stack": {
+      "file": "895930fc6596c35f.wav",
+      "text": "call stack"
+    },
+    "callback": {
+      "file": "f2579d976934c788.wav",
+      "text": "callback"
+    },
+    "cancellation signal": {
+      "file": "1ff9e198a9c74045.wav",
+      "text": "cancellation signal"
+    },
+    "closure": {
+      "file": "6d4cb937d6d22521.wav",
+      "text": "closure"
+    },
+    "event listener": {
+      "file": "31cdd69d54839d9b.wav",
+      "text": "event listener"
+    },
+    "exception": {
+      "file": "2104e56ef446302c.wav",
+      "text": "exception"
+    },
+    "execution context": {
+      "file": "e5d90f979d76cf4c.wav",
+      "text": "execution context"
+    },
+    "finally": {
+      "file": "205c3e16c66ff0b8.wav",
+      "text": "finally"
+    },
+    "generator": {
+      "file": "9123dcbb0b42652b.wav",
+      "text": "generator"
+    },
+    "immutable update": {
+      "file": "7648925b54cffea1.wav",
+      "text": "immutable update"
+    },
+    "invariant": {
+      "file": "c94ad2d92135458a.wav",
+      "text": "invariant"
+    },
+    "iterable protocol": {
+      "file": "38d2027e737ad817.wav",
+      "text": "iterable protocol"
+    },
+    "iterator": {
+      "file": "ef9baedff2f457dd.wav",
+      "text": "iterator"
+    },
+    "lexical scope": {
+      "file": "e636e288262d2d65.wav",
+      "text": "lexical scope"
+    },
+    "metaprogramming": {
+      "file": "22e550364a31d5a9.wav",
+      "text": "metaprogramming"
+    },
+    "method": {
+      "file": "5b7e6bf2dc4a32a6.wav",
+      "text": "method"
+    },
+    "primitive": {
+      "file": "db1946d32afb3d7b.wav",
+      "text": "primitive"
+    },
+    "promise": {
+      "file": "3513d9452af7c176.wav",
+      "text": "Promise"
+    },
+    "property descriptor": {
+      "file": "02351f2f677f8973.wav",
+      "text": "property descriptor"
+    },
+    "prototype chain": {
+      "file": "6e63496d6872b31a.wav",
+      "text": "prototype chain"
+    },
+    "proxy": {
+      "file": "1241936d4dd3aad6.wav",
+      "text": "Proxy"
+    },
+    "receiver": {
+      "file": "81bae876b70513c9.wav",
+      "text": "receiver"
+    },
+    "reflect": {
+      "file": "909ca0096d519dcf.wav",
+      "text": "Reflect"
+    },
+    "samevalue": {
+      "file": "fb352e1d6f6f1ab0.wav",
+      "text": "SameValue"
+    },
+    "samevaluezero": {
+      "file": "bc305bb7669419e4.wav",
+      "text": "SameValueZero"
+    },
+    "scope": {
+      "file": "5f161c9149882e0e.wav",
+      "text": "scope"
+    },
+    "shadowing": {
+      "file": "6dd015a84cac1a9a.wav",
+      "text": "shadowing"
+    },
+    "shallow copy": {
+      "file": "5b4b18002ca43a49.wav",
+      "text": "shallow copy"
+    },
+    "strict mode": {
+      "file": "f5cc124b70c8e577.wav",
+      "text": "strict mode"
+    },
+    "structural sharing": {
+      "file": "13bc311c8cfe934a.wav",
+      "text": "structural sharing"
+    },
+    "structured clone": {
+      "file": "bfda4ac5e6feb89d.wav",
+      "text": "structured clone"
+    },
+    "temporal dead zone": {
+      "file": "f84cc66d508c00a3.wav",
+      "text": "temporal dead zone"
+    },
+    "timer": {
+      "file": "cd94ec90364da372.wav",
+      "text": "timer"
+    },
+    "trap": {
+      "file": "11ba65852271cd24.wav",
+      "text": "trap"
+    }
+  }
+}

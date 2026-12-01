@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ASSESSMENT_PENDING, AUDITED_PREREQUISITES } from '@career-atlas/shared';
+import { ASSESSMENT_PENDING, AUDITED_PREREQUISITES, assessmentContractVersion } from '@career-atlas/shared';
 defineProps<{ code: string }>();
 </script>
 <template>
@@ -7,6 +7,11 @@ defineProps<{ code: string }>();
     <strong>练习合同待修订</strong><p>{{ ASSESSMENT_PENDING[code] }}</p>
     <p>本篇可正常阅读、自主标记学完和查看历史记录。新练习仅作结构检查并保存草稿，暂不创建新的语义挑战。</p>
     <p>本篇学习基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency" :to="{ path: `/knowledge/${dependency}`, query: { entryReturn: code } }">{{ dependency }} </RouterLink>。这与“我的下一步”分别说明本篇基础和个人推荐。</p>
+  </aside>
+  <aside v-else-if="code === 'REACT-02'" class="assessment-readiness" aria-label="练习合同状态">
+    <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
+    <p>新增可见订单、旧提交入口与双面板章节，可按目录补读；已有阅读进度和学习记录保留。合同发布不代表真实模型评分质量已验证。</p>
+    <p>本篇基础：<RouterLink to="/knowledge/REACT-01?entryReturn=REACT-02">REACT-01</RouterLink>。可自由阅读、自主标记学完；掌握挑战可选。</p>
   </aside>
 </template>
 <style scoped>

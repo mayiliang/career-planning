@@ -6,7 +6,7 @@ import type { buildAsyncPilotContext } from './async-pilot-context.js';
 
 export function legacyAsyncContract(code: string): string | null {
   if (!assessmentContractVersion(code)) return null;
-  const contracts = JSON.parse(readFileSync(resolve(projectRoot, `docs/knowledge/assessment-contracts/${frameworkEntry(code) ? 'framework-entry-v1' : 'async-v1'}.json`), 'utf8')) as Record<string, string>;
+  const contracts = JSON.parse(readFileSync(resolve(projectRoot, `docs/knowledge/assessment-contracts/${code === 'REACT-02' ? 'framework-foundation-legacy' : frameworkEntry(code) ? 'framework-entry-v1' : 'async-v1'}.json`), 'utf8')) as Record<string, string>;
   return contracts[code] ?? null;
 }
 export type AsyncContractSnapshot = {

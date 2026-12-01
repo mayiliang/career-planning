@@ -20,6 +20,10 @@ const {
 const resumedMessage = computed(() => route.query.resumed === '1'
   ? String(route.query.message || '已继续打开上次未完成的掌握挑战，原题目和答案均已保留。')
   : '');
+const historicalBasisLimited = computed(() => detail.value?.session.knowledgePointCode === 'REACT-02'
+  && !detail.value.questions.some(question => {
+    try { return Boolean(JSON.parse(question.questionContent).contractSnapshot); } catch { return false; }
+  }));
 const now = ref(Date.now());
 let timer: number | undefined;
 
@@ -145,6 +149,7 @@ onBeforeUnmount(() => {
         </div>
       </header>
 
+      <p v-if="historicalBasisLimited" class="resume-banner">历史依据限制：此挑战未保存创建时机制快照，原题、答案与评分保留；不加载新版讲义重判旧合同。</p>
       <p v-if="resumedMessage" class="resume-banner">↻ {{ resumedMessage }}</p>
       <p v-if="error" class="error-banner" role="alert">{{ error }}</p>
       <div v-if="busy && aiProgress" class="submit-progress" aria-live="polite"><span>{{ aiProgress }}<small v-if="aiReceivedChars"> · 已接收 {{ aiReceivedChars }} 字符</small></span><MarkdownRenderer v-if="gradingThinking" source="" :thinking="gradingThinking" :streaming="true" :thinking-open="false" aria-label="AI 判题思考过程" /></div>
@@ -209,6 +214,13 @@ onBeforeUnmount(() => {
               <div v-if="questionReview(question.id)?.sourceBasis?.length"><span>依据</span><b v-for="source in questionReview(question.id)?.sourceBasis" :key="source">{{ source }}</b></div>
             </section>
             <footer>{{ questionReview(question.id)?.nextAction }}</footer>
+          </article>
+        </div>
+        <div v-if="historicalBasisLimited && !parseFeedback(result.feedback)?.questionReviews?.length" class="question-review-list">
+          <h2>历史原题与答案</h2>
+          <article v-for="question in questions" :key="question.id" class="question-review-card">
+            <strong>{{ question.content.question || question.content.prompt }}</strong>
+            <section class="user-answer"><h3>我的答案</h3><p>{{ answers[question.id]?.trim() || '未作答' }}</p></section>
           </article>
         </div>
       </section>

@@ -1,4 +1,5 @@
 import { pilotNode, frameworkEntry, assessmentContractVersion } from '@career-atlas/shared';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { projectRoot } from '../config/index.js';
@@ -10,6 +11,7 @@ const mechanisms: Record<string, string[]> = {
   'JS-05': ['调用方等待的究竟是哪一件事', 'return 和 return await 的区别出现在错误边界内', 'catch 的位置决定它能处理哪些失败', '错误要保留原因也要补上当前语境', 'HTTP 失败和 Promise 拒绝需要分别判断', '两种 finally 的返回值不要混在一起', '一组工作需要先约定怎样算完成', '可取消的等待需要处理开始前和结束后的情况', '把领取取消和结果槽位放进同一个协议', '取消之后仍要判断结果是否过期', '新请求开始后旧请求的清理也可能过期', '区分取消与需要告知用户的失败', '重试前先问上一次可能已经做成了吗', '超时结束等待并不代表远端撤销'],
 };
 const frameworkMechanisms: Record<string, string[]> = {
+  "REACT-02": ["学习前先确认", "先为工作台里的数据找主人", "用完整组件追踪数据下行与意图上行", "props 表达组件需要什么而不是允许改什么", "用事件名称说明业务意图", "多个消费者共享状态时才向上提升", "children 让容器不必了解所有业务字段", "列表重排时让草稿跟着资料走", "订单筛选采用另一项业务约定", "运行单选订单的完整工程", "旧提交入口也必须经过当前状态", "固定错误版本与三项候选证伪", "双面板复测只改变打开数量", "订单合同的交付与回归清单"],
   "REACT-01": [
     "学习前先确认",
     "建立可复现的练习工程",
@@ -40,7 +42,7 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 export function buildAsyncPilotContext(code: string, studyMaterialMd: string, budget = 24_000) {
-  const node = pilotNode(code) ?? frameworkEntry(code);
+  const node = pilotNode(code) ?? frameworkEntry(code) ?? (code === 'REACT-02' ? { guide: 'react-02-component-boundaries-data-flow-composition.md', anchor: 'react-02' } : null);
   const required = mechanisms[code] ?? frameworkMechanisms[code];
   if (!node || !required) return null;
   const sections: Array<{ title: string; source: string; content: string; truncated: boolean }> = [];
@@ -67,6 +69,26 @@ export function buildAsyncPilotContext(code: string, studyMaterialMd: string, bu
     used += cost;
     sections.push({ title, source, content, truncated: false });
   }
-  return { contractVersion: assessmentContractVersion(code), budget, used, sections, omitted, complete: omitted.length === 0,
+  let fixtureManifest: { version: string; blocks: Record<string, string> } | undefined;
+  if (code === 'REACT-02') {
+    try {
+      fixtureManifest = JSON.parse(readFileSync(resolve(projectRoot, 'docs/knowledge/assessment-contracts/react02-orders-v1.json'), 'utf8'));
+      const requiredBlocks = ['react02-list-identity', 'react02-orders-single', 'react02-orders-broken',
+        'react02-orders-multi-functions', 'react02-orders-multi-selection', 'react02-orders-multi-panel'];
+      if (fixtureManifest?.version !== 'react02-orders-v1' || !fixtureManifest.blocks ||
+          requiredBlocks.some(id => !/^[a-f0-9]{64}$/.test(fixtureManifest!.blocks[id] ?? ''))) {
+        throw new Error('夹具清单版本或必需代码块不完整');
+      }
+      const body = sections.map(section => section.content).join('\n');
+      const blocks = [...body.matchAll(/```\w+ example=([^\s]+)[^\n]*\n([\s\S]*?)\n```/g)];
+      for (const [id, digest] of Object.entries(fixtureManifest!.blocks)) {
+        const matches = blocks.filter(block => block[1] === id);
+        if (matches.length !== 1 || createHash('sha256').update(matches[0]![2]!).digest('hex') !== digest) {
+          omitted.push({ title: id, reason: '已验证夹具缺失或内容摘要不匹配，需重新验证后发布' });
+        }
+      }
+    } catch { omitted.push({ title: 'react02-orders-v1', reason: '已验证夹具清单不可读取' }); }
+  }
+  return { fixtureManifest, contentDigest: createHash('sha256').update(JSON.stringify(sections)).digest('hex'), contractVersion: assessmentContractVersion(code), budget, used, sections, omitted, complete: omitted.length === 0,
     scope: '仅覆盖当前版本已审读的任务机制；外链为参考元数据，未作为已发送正文。' };
 }

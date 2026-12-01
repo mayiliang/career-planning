@@ -10,7 +10,9 @@
 
 - 直接前置：[REACT-01 渲染、组件纯度与状态快照](../chinese-guides/react-01-render-purity-state-snapshot.md#react-01)。其中的快照、更新队列与组件身份会继续用到。
 
-每段 TSX 都是独立示例，可替换已有 React + TypeScript 项目的 `App.tsx`；所需组件、数据和导入均在同一段中。实际工程可以再按名字拆文件。先读完整的数据流，再拆文件，更容易看懂边界。
+必读范围包括工作台、props 与意图回调、状态提升、children、稳定身份，以及下文订单首考与双面板复测。render prop 和异步保存是延伸阅读，不计入首考，也不要求先学 REACT-03/04 或 JS-05。新增订单章节不撤销已有阅读进度，可按目录补读。
+
+除明确标为替换补丁的代码外，每段 TSX 都是独立示例，可替换已有 React + TypeScript 项目的 `App.tsx`；所需组件、数据和导入均在同一段中。实际工程可以再按名字拆文件。先读完整的数据流，再拆文件，更容易看懂边界。
 
 ### 先为工作台里的数据找主人
 
@@ -193,6 +195,8 @@ Panel 不需要知道 completed，它只显示传入内容。状态属于 App，
 
 ### 内容需要子层数据时再用 render prop
 
+本节为延伸阅读，不计入本点考核。
+
 如果容器内部算出了阅读进度，调用者想决定显示百分比还是文字，可以让 children 成为函数：
 
 ```tsx example=react02-render-prop
@@ -262,7 +266,198 @@ export default function App() {
 
 key 只在同一组兄弟中区分身份，也不会自动作为普通 prop 交给 Row。若 Row 需要 ID，仍应显式传 lesson.id。更完整的状态保留规则参见 [REACT-01 的组件身份](../chinese-guides/react-01-render-purity-state-snapshot.md#组件身份决定草稿保留还是重置)。
 
+### 订单筛选采用另一项业务约定
+
+资料工作台适合“浏览列表和查看详情互不打断”；下面的订单任务要求“只能编辑当前可见的订单”。两者都是产品决定，React 不替你选择。不能把工作台从全集查详情的写法直接搬进订单编辑器。
+
+固定夹具版本为 `react02-orders-v1`，考核合同为 `framework-foundation-v1`。复用 [REACT-01 的固定工程](../chinese-guides/react-01-render-purity-state-snapshot.md#建立可复现的练习工程)，替换 `src/App.tsx`，运行 `npm run typecheck`、`npm run build`、`npm run dev`。无网络请求或额外依赖。
+
+| 输入或动作 | 固定合同 |
+| --- | --- |
+| 全集与初始选择 | A={id:1,title:'A 订单'}，B={id:2,title:'B 订单'}，selectedId=1 |
+| 筛选 | title.includes(query.trim())；输入 B 只显示 B |
+| 初始草稿 | drafts[1]='A 草稿'，drafts[2]='B 草稿'，按 ID 归父层保存 |
+| 筛掉 A | 关闭 A 编辑器，选择变成 null，不自动选 B |
+| 清空筛选 | 不恢复已关闭的选择；显式重选 A 才显示 A，仍保留 A 的草稿 |
+| 保存 | 同步追加 {id,title} 到 saved；不修改原订单标题或筛选依据 |
+| 无效提交 | ID 必须同时属于当前选择和当前可见集合，否则 saved 不变 |
+
+父层 App 同时拥有 query、selectedId、drafts 和 saved，因为筛选、编辑和保存需要协调同一事实。visible 不另存 state，每次计算。这里保留草稿是明确业务要求，不是 key 偶然留下的局部值。
+
+### 运行单选订单的完整工程
+
+```tsx example=react02-orders-single file=src/App.tsx
+import { useState, type ReactNode } from 'react';
+
+type Order = { id: number; title: string };
+type Payload = { id: number; title: string };
+type State = {
+  query: string;
+  selectedId: number | null;
+  drafts: Record<number, string>;
+  saved: Payload[];
+};
+const orders: Order[] = [{ id: 1, title: 'A 订单' }, { id: 2, title: 'B 订单' }];
+const initial: State = { query: '', selectedId: 1,
+  drafts: { 1: 'A 草稿', 2: 'B 草稿' }, saved: [] };
+function visibleOrders(query: string) {
+  return orders.filter(order => order.title.includes(query.trim()));
+}
+function editableOrders(state: State) {
+  return visibleOrders(state.query);
+}
+function filterOrders(previous: State, query: string): State {
+  const next = { ...previous, query };
+  return { ...next, selectedId: editableOrders(next).some(order => order.id === next.selectedId)
+    ? next.selectedId : null };
+}
+function saveOrder(previous: State, payload: Payload): State {
+  if (previous.selectedId !== payload.id ||
+      !editableOrders(previous).some(order => order.id === payload.id)) return previous;
+  return { ...previous, saved: [...previous.saved, { ...payload }] };
+}
+function Panel({ title, children }: { title: string; children: ReactNode }) {
+  return <section aria-label={title}><h2>{title}</h2>{children}</section>;
+}
+function OrderList({ items, onSelect }: { items: Order[]; onSelect: (id: number) => void }) {
+  return <ul>{items.map(order => <li key={order.id}>
+    <button onClick={() => onSelect(order.id)}>选择 {order.title}</button>
+  </li>)}</ul>;
+}
+function Editor({ order, draft, onDraft, onSave, onCapture }: {
+  order: Order; draft: string;
+  onDraft: (id: number, value: string) => void;
+  onSave: (payload: Payload) => void;
+  onCapture: (submit: () => void) => void;
+}) {
+  const submit = () => onSave({ id: order.id, title: draft });
+  return <form onSubmit={event => { event.preventDefault(); submit(); }}>
+    <label>{order.title} 草稿<input value={draft}
+      onChange={event => onDraft(order.id, event.target.value)} /></label>
+    <button type="submit">保存 {order.title}</button>
+    <button type="button" onClick={() => onCapture(submit)}>保留 {order.title} 提交入口</button>
+  </form>;
+}
+export default function App() {
+  const [state, setState] = useState<State>(initial);
+  const [held, setHeld] = useState<(() => void) | null>(null);
+  const selected = editableOrders(state).find(order => order.id === state.selectedId);
+  function select(id: number) {
+    setState(previous => visibleOrders(previous.query).some(order => order.id === id)
+      ? { ...previous, selectedId: id } : previous);
+  }
+  function changeDraft(id: number, value: string) {
+    setState(previous => ({ ...previous, drafts: { ...previous.drafts, [id]: value } }));
+  }
+  function save(payload: Payload) {
+    setState(previous => saveOrder(previous, payload));
+  }
+  return <main><h1>可见订单编辑器</h1>
+    <label>筛选订单<input value={state.query}
+      onChange={event => { const query = event.target.value;
+        setState(previous => filterOrders(previous, query)); }} /></label>
+    <OrderList items={visibleOrders(state.query)} onSelect={select} />
+    <Panel title="编辑区">{selected ? <Editor key={selected.id} order={selected}
+      draft={state.drafts[selected.id]} onDraft={changeDraft} onSave={save}
+      onCapture={submit => setHeld(() => submit)} /> : <p>未选择订单</p>}</Panel>
+    <button disabled={!held} onClick={() => held?.()}>调用保留的提交入口</button>
+    <pre aria-label="保存日志">{JSON.stringify(state.saved)}</pre>
+  </main>;
+}
+```
+
+组件树是 App → OrderList，以及 App → Panel → Editor。筛选框和日志属于 App。Panel 仅接收 title 与 children，不知道订单 ID；Editor 接收 order、draft 和三个意图回调。onDraft(id,value) 报告输入，onSave({id,title}) 请求保存，onCapture(submit) 仅供本例保留提交入口。OrderList 只接收 items 和 onSelect(id)，不能修改父层数组。
+
+从输入走一遍：输入 B → 父层的 filterOrders 用新 query 计算可见集合 → 清除失效 selectedId → 列表只含 B、编辑区为空。再显式选择 B → Editor 收到 B 及其草稿 → 输入“B 已改” → 保存载荷为 {id:2,title:'B 已改'} → 日志为 [{"id":2,"title":"B 已改"}]。Panel 的 children 只是插入已经配置的 Editor，不接管状态。
+
+Record<number,string> 表示按数字 ID 查字符串；`[id]: value` 在对象副本中替换指定键。两个展开运算分别复制父状态和草稿表，避免修改前一次输入。可选调用 `held?.()` 只在有函数时执行。这里的类型只描述形状，运行时有效性仍靠 saveOrder 检查。
+
+### 旧提交入口也必须经过当前状态
+
+初始输入“A 未保存”，点“保留 A 订单 提交入口”，再输入筛选 B。等页面显示“未选择订单”后，点“调用保留的提交入口”。预期日志仍为 []。这确实执行了筛选前创建的 submit，不是因为按钮消失而没有调用。再清空筛选，仍不恢复选择；显式选择 A 后应看到“A 未保存”。
+
+REACT-01 已说明回调保留创建时快照。这里 submit 保留旧 order、draft 和 save；如果 save 直接拿外层 state 判定，就仍可能保存 A。`setState(previous => saveOrder(previous,payload))` 把判定推迟到更新队列处理该意图时，previous 是此前更新产生的状态。过滤和保存共享一个父层状态，避免检查一份选择却写入另一份记录。
+
+saveOrder 是纯函数：只返回新状态，不发请求、不写外部日志、不修改参数。saved 只是页面中的本地数据，不能把网络保存放进更新函数；React 开发模式可能再次调用更新函数检查纯度。函数返回 previous 表示拒绝这次操作。这个示例不处理远端权限、请求竞争或持久化，不能替代服务端授权。
+
+held 是测试操作夹具：将函数存入 state 时用 `setHeld(() => submit)`，外层更新函数返回待存的函数；直接传 submit 会被当成更新函数执行。调用后不删除它，方便验证重复失效调用也不追加日志。捕获入口不计入业务组件必须提供的生产 API。
+
+### 固定错误版本与三项候选证伪
+
+错误版 `react02-orders-broken-v1` 从单选完整工程生成，只把 editableOrders 替换成下面这一个函数，其他行全部保留。这是可直接应用的唯一补丁，不要同时改 key 或移动 state。
+
+```tsx example=react02-orders-broken
+function editableOrders(_state: State) {
+  return orders;
+}
+```
+
+刷新错误版，输入“A 未保存”，保留 A 提交入口，输入 B。列表只有 B，编辑区仍是 A；调用保留入口后日志变成 [{"id":1,"title":"A 未保存"}]。故障是父层从全集计算可编辑对象，过滤、显示和保存因此都未按可见集合约束。修复只需恢复 editableOrders 的可见集合计算。
+
+| 候选 | 源码与操作证据 | 判定 |
+| --- | --- | --- |
+| selectedId 放在编辑器内部 | 唯一 selectedId 在 App 的 state；Editor 没有选择 state，输入 B 后父层仍保留 1 | 证伪；移动不存在的局部选择无法修复 |
+| 列表 key 复用 | OrderList 和 Editor 均用记录 ID；不重排，仅筛选 B 就复现错误；恢复 editableOrders 且不改 key 后通过 | 证伪；稳定 key 不能替代业务有效性检查 |
+| 父层未按可见集合约束可编辑对象 | 列表用 visibleOrders，而 editableOrders 返回全集；同一查询下二者不一致 | 指定根因；把“未向下传递筛选结果”具体化为此函数 |
+
+另做前文“列表重排时让草稿跟着资料走”：给 HTML 表单写备注，反转后仍归该 ID；仅把 key 改为索引后备注转到另一行。这是独立身份反例，不是订单失败的根因。交付报告分别记录两个实验。
+
+### 双面板复测只改变打开数量
+
+复测 `react02-orders-multi-v1` 在正确单选工程上应用以下四处替换；共享订单、过滤谓词、草稿表、子组件、保存载荷和捕获协议全部不变。不要在错误版上应用。这个补丁完整列出所有受影响代码，没有省略额外依赖。
+
+1. State 中 `selectedId: number | null;` 改为 `openIds: number[];`，initial 中 `selectedId: 1` 改为 `openIds: [1, 2]`。
+2. 完整替换 filterOrders 与 saveOrder：
+
+```tsx example=react02-orders-multi-functions
+function filterOrders(previous: State, query: string): State {
+  const next = { ...previous, query };
+  return { ...next, openIds: next.openIds.filter(id =>
+    editableOrders(next).some(order => order.id === id)) };
+}
+function saveOrder(previous: State, payload: Payload): State {
+  if (!previous.openIds.includes(payload.id) ||
+      !editableOrders(previous).some(order => order.id === payload.id)) return previous;
+  return { ...previous, saved: [...previous.saved, { ...payload }] };
+}
+```
+
+3. App 中 selected 定义及 select 函数完整替换为：
+
+```tsx example=react02-orders-multi-selection
+  const selected = editableOrders(state).filter(order => state.openIds.includes(order.id));
+  function select(id: number) {
+    setState(previous => visibleOrders(previous.query).some(order => order.id === id)
+      ? { ...previous, openIds: previous.openIds.includes(id)
+        ? previous.openIds : [...previous.openIds, id] } : previous);
+  }
+```
+
+4. 完整替换 App 中的 Panel 元素，其余 JSX 不变：
+
+```tsx example=react02-orders-multi-panel
+    <Panel title="编辑区">{selected.length ? selected.map(order => <Editor key={order.id} order={order}
+      draft={state.drafts[order.id]} onDraft={changeDraft} onSave={save}
+      onCapture={submit => setHeld(() => submit)} />) : <p>未选择订单</p>}</Panel>
+```
+
+初始同时出现 A/B，先把 B 改为“B 未保存”，保留 A 提交入口，再筛选 B。A 关闭而 B 草稿仍为“B 未保存”；调用旧 A 入口不追加日志；保存 B 得到 [{"id":2,"title":"B 未保存"}]。清空筛选后仍只打开 B，显式选择 A 才重新打开 A，两个草稿按 ID 保留。组件树只是 Panel 下由一个 Editor 变成两个，不需要新全局状态或 Effect。
+
+### 订单合同的交付与回归清单
+
+首考交付组件树、每个 props/回调的数据形状、children 组合实现和以下操作记录。记录固定输入、预期、实际、断言及截图或日志，不以关键字出现、文件数或固定 render 次数判正确。
+
+- 筛选：A 初选，输入 B 后只有 B 行且无编辑器；清空不会自动恢复 A。
+- 切换：重新开始，显式选 B，不带入 A 草稿；重选 A 保留按 ID 存储的草稿。
+- 保存：选 B、改标题、保存，日志载荷与 ID 精确相等；保存不改变筛选依据。
+- 失效提交：按上述保留协议，在筛选提交完成后调用旧 A 入口，日志不变。额外用仅隐藏编辑器却删除 saveOrder 有效性检查的错误实现对照，必须被同一日志断言拒绝。
+- 受限排错：错误版稳定复现 A 被保存；提供两个候选的证伪与单函数修复，重跑筛选、切换、保存及旧入口操作。
+- 稳定身份：备注重排的正确 key 与索引 key 对照，不与可见订单规则混为一谈。
+- 复测：仅应用双面板补丁，验证 A 关闭、B 草稿保留、B 可保存、旧 A 不可保存，给出新树和 props 流向。
+
 ### 异步回调要说明何时才算完成
+
+本节为异步延伸阅读，建议在 JS-05 后再做，不计入本点考核。订单必考只做同步的本地状态更新。
 
 子组件需要显示保存中和失败原因时，父层必须给它一个可以等待的结果。下面约定：Promise 完成代表保存成功，拒绝代表失败；失败时保留输入。示例只模拟本地保存。
 

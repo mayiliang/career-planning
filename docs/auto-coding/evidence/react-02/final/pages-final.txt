@@ -1,0 +1,50 @@
+
+Running 1 test using 1 worker
+
+(node:52820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:52820) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 (19.3s)
+
+
+  1) [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ──────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('旧订单题目原文', { exact: true })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('旧订单题目原文', { exact: true }) with timeout 5000ms
+      - waiting for getByText('旧订单题目原文', { exact: true })
+
+
+      78 |   await page.screenshot({path:join(evidence,'history-practice-narrow.png'),animations:'disabled'});
+      79 |   await page.goto('/assessment/38107d0d-8a15-4f08-95ef-19144cdd8f11');
+    > 80 |   await expect(page.getByText(/历史依据限制：此挑战/)).toBeVisible();await expect(page.getByText('旧订单题目原文',{exact:true})).toBeVisible();
+         |                                                                                                                 ^
+      81 |   await expect(page.getByText('旧评分反馈保留',{exact:true})).toBeVisible();
+      82 |   await expect(page.getByText('Result not available',{exact:true})).toHaveCount(0);
+      83 |   await page.screenshot({path:join(evidence,'history-challenge-narrow.png'),animations:'disabled'});
+        at /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/apps/web/e2e/react02-contract.spec.ts:80:113
+
+    Error Context: ../../tmp/react02-final/final-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../tmp/react02-final/final-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace ../../tmp/react02-final/final-pages/react02-contract-REACT-02-从入口承接到新增正文、独立草稿、挑战入口与历史记录-desktop-chrome/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [desktop-chrome] › e2e/react02-contract.spec.ts:9:1 › REACT-02 从入口承接到新增正文、独立草稿、挑战入口与历史记录 ───────
+Error: ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL
+
+  × "pnpm recursive exec" failed in /Users/bob/Library/Application Support/
+  │ CareerPlanningAutoCoding/repository/apps/web
+

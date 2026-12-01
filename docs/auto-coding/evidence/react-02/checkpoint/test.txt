@@ -1,0 +1,72 @@
+$ pnpm -r --workspace-concurrency=1 test
+Scope: 4 of 5 workspace projects
+$ vitest run
+
+ RUN  v2.1.9 /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/packages/content-parser
+
+ ✓ src/parser/parser.test.ts (4 tests) 22ms
+ ❯ src/parser/content.test.ts (14 tests | 2 failed) 2633ms
+   ✓ 知识库内容完整性 > 应解析 20 个领域和 223 个唯一知识点 532ms
+   × 知识资源审计防线 > 严格考核的资料定位题不得引用已移除或重复题源 91ms
+     → 资料定位题中的《资料名》必须与当前中文学习资料链接标签精确一致、完整列出，历史删除项不得残留: expected [ …(2) ] to deeply equal []
+   ✓ 知识资源审计防线 > 解析 docs/knowledge 中每一条本地 Markdown 资源与锚点 1361ms
+   × 知识资源审计防线 > 使七份批次审计报告与权威 20 域/223 点清单一一对应 71ms
+     → 批次报告必须逐项映射当前学习资料 URL；额外历史 URL 仅在同行标明“删除”时允许保留: expected [ Array(1) ] to deeply equal []
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/parser/content.test.ts > 知识资源审计防线 > 严格考核的资料定位题不得引用已移除或重复题源
+AssertionError: 资料定位题中的《资料名》必须与当前中文学习资料链接标签精确一致、完整列出，历史删除项不得残留: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "REACT-02:资料定位题未用《资料名》明确限制当前题源",
++   "REACT-02:首考题遗漏当前中文资料 中文主讲义：REACT-02 组件边界、数据流与组合",
++ ]
+
+ ❯ src/parser/content.test.ts:876:7
+    874|       failures,
+    875|       '资料定位题中的《资料名》必须与当前中文学习资料链接标签精确一致…
+    876|     ).toEqual([]);
+       |       ^
+    877|   });
+    878| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/parser/content.test.ts > 知识资源审计防线 > 使七份批次审计报告与权威 20 域/223 点清单一一对应
+AssertionError: 批次报告必须逐项映射当前学习资料 URL；额外历史 URL 仅在同行标明“删除”时允许保留: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- Array []
++ Array [
++   "01-03.md/REACT-02:当前资料外 URL 未标“删除” https://zh-hans.react.dev/learn/thinking-in-react, https://zh-hans.react.dev/learn/passing-props-to-a-component",
++ ]
+
+ ❯ src/parser/content.test.ts:1182:7
+    1180|       resourceMappingProblems,
+    1181|       '批次报告必须逐项映射当前学习资料 URL；额外历史 URL 仅在同行标明…
+    1182|     ).toEqual([]);
+       |       ^
+    1183|   });
+    1184| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 16 passed (18)
+   Start at  19:58:17
+   Duration  4.49s (transform 705ms, setup 80ms, collect 891ms, tests 2.66s, environment 8ms, prepare 658ms)
+
+[ELIFECYCLE] Test failed. See above for more details.
+Error: ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL
+
+  × "pnpm recursive run" failed in /Users/bob/Library/Application Support/
+  │ CareerPlanningAutoCoding/repository/packages/content-parser
+
+[ELIFECYCLE] Test failed. See above for more details.

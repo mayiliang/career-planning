@@ -1,0 +1,66 @@
+{"version":9,"type":"context-options","origin":"library","browserName":"","playwrightVersion":"1.63.0","options":{},"platform":"darwin","wallTime":1795517646962,"monotonicTime":133639.74,"sdkLanguage":"javascript","title":"framework-entry.spec.ts:92 › 入口明确区分未学与已学基础，查阅后当前点保持不变"}
+{"type":"before","callId":"call@1114","startTime":133900.913,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/learning/points/WEB-01/restore","method":"POST"},"stepId":"pw:api@29"}
+{"type":"log","callId":"call@1114","time":133905.982,"message":"→ POST http://127.0.0.1:42731/api/v1/learning/points/WEB-01/restore"}
+{"type":"log","callId":"call@1114","time":133906.021,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@1114","time":133906.025,"message":"  accept: */*"}
+{"type":"log","callId":"call@1114","time":133906.028,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@1114","time":133910.942,"message":"← 200 OK"}
+{"type":"log","callId":"call@1114","time":133910.96,"message":"  vary: Origin"}
+{"type":"log","callId":"call@1114","time":133910.966,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@1114","time":133910.971,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@1114","time":133910.975,"message":"  content-length: 86"}
+{"type":"log","callId":"call@1114","time":133910.979,"message":"  date: Tue, 24 Nov 2026 10:54:07 GMT"}
+{"type":"log","callId":"call@1114","time":133910.984,"message":"  connection: close"}
+{"type":"after","callId":"call@1114","endTime":133911.169,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/learning/points/WEB-01/restore","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"86"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:07 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517647227,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":1.393000000010943,"requestStart":1.393000000010943,"responseStart":5.00800000000163},"responseEndTiming":5.313000000023749,"fetchUid":"5b2c33184905f289fe0914624ca25dac"}}}
+{"type":"before","callId":"call@1120","startTime":134681.678,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/learning/points/WEB-01/complete","method":"POST"},"stepId":"pw:api@32"}
+{"type":"log","callId":"call@1120","time":134683.08,"message":"→ POST http://127.0.0.1:42731/api/v1/learning/points/WEB-01/complete"}
+{"type":"log","callId":"call@1120","time":134683.098,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@1120","time":134683.104,"message":"  accept: */*"}
+{"type":"log","callId":"call@1120","time":134683.108,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@1120","time":134687.717,"message":"← 200 OK"}
+{"type":"log","callId":"call@1120","time":134687.728,"message":"  vary: Origin"}
+{"type":"log","callId":"call@1120","time":134687.731,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@1120","time":134687.734,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@1120","time":134687.736,"message":"  content-length: 138"}
+{"type":"log","callId":"call@1120","time":134687.739,"message":"  date: Tue, 24 Nov 2026 10:54:08 GMT"}
+{"type":"log","callId":"call@1120","time":134687.741,"message":"  connection: close"}
+{"type":"after","callId":"call@1120","endTime":134687.875,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/learning/points/WEB-01/complete","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"138"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:08 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517648005,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":1.0420000000158325,"requestStart":1.0420000000158325,"responseStart":4.728000000002794},"responseEndTiming":4.918000000005122,"fetchUid":"432d9234f3efe1bc4d581ff471c882ab"}}}
+{"type":"before","callId":"call@1122","startTime":134689.563,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/learning/points/VUE-01/focus","method":"POST"},"stepId":"pw:api@33"}
+{"type":"log","callId":"call@1122","time":134690.558,"message":"→ POST http://127.0.0.1:42731/api/v1/learning/points/VUE-01/focus"}
+{"type":"log","callId":"call@1122","time":134690.568,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@1122","time":134690.571,"message":"  accept: */*"}
+{"type":"log","callId":"call@1122","time":134690.572,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@1122","time":134694.522,"message":"← 200 OK"}
+{"type":"log","callId":"call@1122","time":134694.536,"message":"  vary: Origin"}
+{"type":"log","callId":"call@1122","time":134694.541,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@1122","time":134694.546,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@1122","time":134694.551,"message":"  content-length: 142"}
+{"type":"log","callId":"call@1122","time":134694.556,"message":"  date: Tue, 24 Nov 2026 10:54:08 GMT"}
+{"type":"log","callId":"call@1122","time":134694.56,"message":"  connection: close"}
+{"type":"after","callId":"call@1122","endTime":134694.719,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/learning/points/VUE-01/focus","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"142"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:08 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517648012,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":0.7010000000009313,"requestStart":0.7010000000009313,"responseStart":3.7399999999906868},"responseEndTiming":3.959999999991851,"fetchUid":"0f33325c09c3de29ca72ee1c84608d9f"}}}
+{"type":"before","callId":"call@1132","startTime":136634.242,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/knowledge/points/VUE-01","method":"GET"},"stepId":"pw:api@38"}
+{"type":"log","callId":"call@1132","time":136636.362,"message":"→ GET http://127.0.0.1:42731/api/v1/knowledge/points/VUE-01"}
+{"type":"log","callId":"call@1132","time":136636.38,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@1132","time":136636.383,"message":"  accept: */*"}
+{"type":"log","callId":"call@1132","time":136636.384,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@1132","time":136641.222,"message":"← 200 OK"}
+{"type":"log","callId":"call@1132","time":136641.235,"message":"  vary: Origin"}
+{"type":"log","callId":"call@1132","time":136641.239,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@1132","time":136641.243,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@1132","time":136641.246,"message":"  content-length: 11262"}
+{"type":"log","callId":"call@1132","time":136641.25,"message":"  date: Tue, 24 Nov 2026 10:54:09 GMT"}
+{"type":"log","callId":"call@1132","time":136641.253,"message":"  connection: close"}
+{"type":"after","callId":"call@1132","endTime":136641.405,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/knowledge/points/VUE-01","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"11262"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:09 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517649958,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":0.8659999999799766,"requestStart":0.8659999999799766,"responseStart":4.731999999989057},"responseEndTiming":4.9769999999844,"fetchUid":"6857687ceefa340d01f127e022bc9c5c"}}}
+{"type":"before","callId":"call@1135","startTime":136644.34,"class":"APIRequestContext","method":"fetch","params":{"url":"/api/v1/knowledge/points/WEB-01","method":"GET"},"stepId":"pw:api@40"}
+{"type":"log","callId":"call@1135","time":136645.656,"message":"→ GET http://127.0.0.1:42731/api/v1/knowledge/points/WEB-01"}
+{"type":"log","callId":"call@1135","time":136645.675,"message":"  user-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.8010.12 Safari/537.36"}
+{"type":"log","callId":"call@1135","time":136645.678,"message":"  accept: */*"}
+{"type":"log","callId":"call@1135","time":136645.68,"message":"  accept-encoding: gzip,deflate,br"}
+{"type":"log","callId":"call@1135","time":136650.935,"message":"← 200 OK"}
+{"type":"log","callId":"call@1135","time":136650.949,"message":"  vary: Origin"}
+{"type":"log","callId":"call@1135","time":136650.953,"message":"  access-control-allow-credentials: true"}
+{"type":"log","callId":"call@1135","time":136650.956,"message":"  content-type: application/json; charset=utf-8"}
+{"type":"log","callId":"call@1135","time":136650.959,"message":"  content-length: 9904"}
+{"type":"log","callId":"call@1135","time":136650.962,"message":"  date: Tue, 24 Nov 2026 10:54:09 GMT"}
+{"type":"log","callId":"call@1135","time":136650.965,"message":"  connection: close"}
+{"type":"after","callId":"call@1135","endTime":136651.105,"result":{"response":{"url":"http://127.0.0.1:42731/api/v1/knowledge/points/WEB-01","status":200,"statusText":"OK","headers":[{"name":"vary","value":"Origin"},{"name":"access-control-allow-credentials","value":"true"},{"name":"content-type","value":"application/json; charset=utf-8"},{"name":"content-length","value":"9904"},{"name":"date","value":"Tue, 24 Nov 2026 10:54:09 GMT"},{"name":"connection","value":"close"}],"serverAddr":{"ipAddress":"127.0.0.1","port":42731},"timing":{"startTime":1795517649967,"domainLookupStart":-1,"domainLookupEnd":-1,"connectStart":0,"secureConnectionStart":-1,"connectEnd":0.9159999999974389,"requestStart":0.9159999999974389,"responseStart":5.239000000001397},"responseEndTiming":5.462999999988824,"fetchUid":"f7c5a1dd04c4e73fb6e505d78801d648"}}}

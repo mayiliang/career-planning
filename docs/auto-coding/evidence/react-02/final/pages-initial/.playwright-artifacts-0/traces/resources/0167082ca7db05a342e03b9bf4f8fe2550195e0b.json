@@ -1,0 +1,140 @@
+{
+  "voice": {
+    "name": "Microsoft Zira Desktop",
+    "culture": "en-US",
+    "gender": "Female",
+    "rate": -1
+  },
+  "sourceGuides": [
+    "js-05-promise-errors-async-control-flow.md",
+    "js-06-es-modules-module-boundaries.md",
+    "ts-01-type-system-structural-strict-mode.md",
+    "ts-02-unions-narrowing-never-exhaustiveness.md"
+  ],
+  "terms": {
+    "assertion function": {
+      "file": "d5ef35f8282a14f9.wav",
+      "text": "assertion function"
+    },
+    "contextual typing": {
+      "file": "a95a61d0397f776a.wav",
+      "text": "contextual typing"
+    },
+    "control flow analysis": {
+      "file": "b415ddbabdb8f687.wav",
+      "text": "control flow analysis"
+    },
+    "cooperative cancellation": {
+      "file": "a971aa6d87c2c855.wav",
+      "text": "cooperative cancellation"
+    },
+    "discriminated union": {
+      "file": "9971b58fca81d2e0.wav",
+      "text": "discriminated union"
+    },
+    "error cause": {
+      "file": "e50058528f690adb.wav",
+      "text": "Error cause"
+    },
+    "es module": {
+      "file": "0f0f27264ae6e109.wav",
+      "text": "ES Module"
+    },
+    "excess property checking": {
+      "file": "d176c05a57a956c6.wav",
+      "text": "excess property checking"
+    },
+    "exponential backoff": {
+      "file": "2710c13fbdcb6105.wav",
+      "text": "exponential backoff"
+    },
+    "floating promise": {
+      "file": "85d5822324f03149.wav",
+      "text": "floating promise"
+    },
+    "idempotency": {
+      "file": "f5d39a07e87f63da.wav",
+      "text": "idempotency"
+    },
+    "intersection type": {
+      "file": "f4b1358aad407c15.wav",
+      "text": "intersection type"
+    },
+    "jitter": {
+      "file": "16c7dc721bc2a15a.wav",
+      "text": "jitter"
+    },
+    "live binding": {
+      "file": "cba6f7db5aa738cb.wav",
+      "text": "live binding"
+    },
+    "module graph": {
+      "file": "8da23d7d57439dfd.wav",
+      "text": "module graph"
+    },
+    "module namespace object": {
+      "file": "55528ca2b01a246d.wav",
+      "text": "module namespace object"
+    },
+    "module specifier": {
+      "file": "d6578cdfb3cb3181.wav",
+      "text": "module specifier"
+    },
+    "satisfies": {
+      "file": "990f250413537091.wav",
+      "text": "satisfies"
+    },
+    "side effect": {
+      "file": "7106fc2760fbbc51.wav",
+      "text": "side effect"
+    },
+    "static type checking": {
+      "file": "dd3538efbbd4be13.wav",
+      "text": "static type checking"
+    },
+    "strict mode": {
+      "file": "f5cc124b70c8e577.wav",
+      "text": "strict mode"
+    },
+    "structural typing": {
+      "file": "abfe8756c48fab9e.wav",
+      "text": "structural typing"
+    },
+    "tree shaking": {
+      "file": "f8086995c227855c.wav",
+      "text": "Tree shaking"
+    },
+    "type assertion": {
+      "file": "7561368d6d42fd6b.wav",
+      "text": "type assertion"
+    },
+    "type erasure": {
+      "file": "18fecb90b416a72c.wav",
+      "text": "type erasure"
+    },
+    "type guard": {
+      "file": "a26c87da8732d697.wav",
+      "text": "type guard"
+    },
+    "type inference": {
+      "file": "421538364c200eb2.wav",
+      "text": "type inference"
+    },
+    "type narrowing": {
+      "file": "feb08c15973c2f06.wav",
+      "text": "type narrowing"
+    },
+    "type predicate": {
+      "file": "20737c5e17cb6615.wav",
+      "text": "type predicate"
+    },
+    "union type": {
+      "file": "e0b2de0e600e1605.wav",
+      "text": "union type"
+    },
+    "widening": {
+      "file": "e34749fcfb95c253.wav",
+      "text": "widening"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "react02-orders-v1",
+  "blocks": {
+    "react02-list-identity": "c9c3c225c8b8bf89642fadb63f00f13a562eebfbe7c543fd2b10db6c8908bc52",
+    "react02-orders-single": "dc16763c05ed6de773af1431855a5ef595f4492855028884025be7310affa78b",
+    "react02-orders-broken": "5899a4cfb29456eff1cecef7351b09cce94edb8927b3a018b8ff1682b06c2bcd",
+    "react02-orders-multi-functions": "20c9afb833031f9354642e50a89e82dbbe5a669725f75cdd9f7c5269bc0c56b4",
+    "react02-orders-multi-selection": "799bb28ec3ad03c068774b1778de9255b49daf5f8fd94603ef189ae5060eb5a7",
+    "react02-orders-multi-panel": "bc46020cf142dbf922010bfba4aea53fb140e4860c6e5855f74ab0725b984e90"
+  }
+}

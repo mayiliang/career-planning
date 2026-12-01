@@ -10,7 +10,6 @@ export const AUDITED_PREREQUISITES: Readonly<Record<string, readonly string[]>> 
   'VUE-01': ['WEB-01'], 'VUE-02': ['VUE-01'], 'VUE-03': ['VUE-02'], 'VUE-04': ['VUE-03'], 'VUE-05': ['VUE-04', 'JS-05'],
 };
 export const ASSESSMENT_PENDING: Readonly<Record<string, string>> = {
-  'REACT-02': '筛选后编辑器行为与双面板复测夹具尚未统一。',
   'REACT-03': '价格刷新、空数量与对象切换整合夹具尚未发布。',
   'REACT-04': '连接时序、八个候选与卸载提交检查尚未固定。',
   'VUE-02': '十项片段、筛选故障补丁与浅层容器复测尚未固定。',
@@ -18,7 +17,7 @@ export const ASSESSMENT_PENDING: Readonly<Record<string, string>> = {
   'VUE-04': '延迟确认、日期组件与模态焦点夹具尚未验证。',
   'VUE-05': '快慢请求、失效提交与错误恢复整合夹具尚未发布。',
 };
-export const ASSESSMENT_READY_CODES = ['REACT-01', 'VUE-01', 'JS-04', 'JS-05'];
+export const ASSESSMENT_READY_CODES = ['REACT-02', 'REACT-01', 'VUE-01', 'JS-04', 'JS-05'];
 export type RouteState = 'NOT_STARTED' | 'LEARNING' | 'LEARNED' | 'DEFERRED';
 export type RouteOutcome = 'STEP' | 'CHOOSE_FRAMEWORK' | 'PAUSED_PREREQUISITE' | 'PAUSED_POINT' | 'AUDITED_CHAIN_COMPLETE' | 'NO_RECOMMENDATION' | 'DATA_GAP';
 export interface RouteBlocker { code: string; state: string; reason: string; href: string; kind: 'POINT' | 'READING' }

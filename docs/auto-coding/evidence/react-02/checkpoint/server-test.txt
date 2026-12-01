@@ -1,0 +1,11 @@
+
+ RUN  v2.1.9 /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/apps/server
+
+ ✓ src/services/react02-contract.test.ts (4 tests) 974ms
+   ✓ REACT-02 单点发布合同 > 真实SQLite历史样本重导入不变，旧活动版本固定，新活动独立保存，写入失败回滚 453ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:24:09
+   Duration  3.86s (transform 868ms, setup 854ms, collect 1.22s, tests 974ms, environment 0ms, prepare 163ms)
+
