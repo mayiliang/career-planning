@@ -44,4 +44,29 @@ assert.match(run("quotaWaitNext({}, {checking:true})"), /正在同步/);
 assert.match(run("quotaWaitNext({}, {allowed:true,stale:false})"), /等待调度器确认/);
 assert.match(run("quotaWaitNext({}, {allowed:true,stale:true})"), /等待下次检查/);
 assert.match(run("quotaWaitNext({quota_wait_scope:'github',next_run_at:999}, {})"), /时间999/);
-console.log('quota UI behavior: passed');
+
+const roleCode = source.slice(source.indexOf('function classifyChildren('), source.indexOf('\nconst eventTitles'));
+const statusCode = source.slice(source.indexOf('function describeStatus('), source.indexOf('\nfunction renderMarkdown('));
+const nodes = new Map();
+function node(id) {
+  if (!nodes.has(id)) nodes.set(id, {textContent:'', children:[], classList:{toggle(){}}, fields:{},
+    querySelector(key){return this.fields[key] ||= {textContent:''};},
+    replaceChildren(...items){this.children = items;}, append(...items){this.children.push(...items);}});
+  return nodes.get(id);
+}
+context.$ = node;
+context.element = (tag, cls, value) => ({tag, cls, textContent:value || '', children:[], append(...items){this.children.push(...items);}});
+context.text = (id, value) => {node(id).textContent = value;};
+context.phaseName = () => '开发'; context.roleName = () => '开发者';
+vm.runInContext(roleCode + '\n' + statusCode, context);
+assert.match(run("describeStatus({runner_online:true,status:'waiting:quota_check',phase:'plan'}).title"), /正在查询额度/);
+run("renderRoles({runner_online:true,status:'running:develop',phase:'develop',team:{workers:[{role:'sol',model:'gpt-6.2-sol'},{role:'terra',model:'gpt-6.2-sol'}]},active:{children:[{id:'same',role:'sol',status:'running',task:'共同任务'},{id:'same',role:'terra',status:'running',task:'共同任务'}]}})");
+assert.equal(node('role-sol').fields['.role-task'].textContent, '');
+assert.equal(node('role-terra').fields['.role-task'].textContent, '');
+assert.equal(node('role-unassigned').children.length, 1);
+run("renderRoles({runner_online:true,status:'running:develop',phase:'develop',team:{workers:[{role:'sol',model:'gpt-6.2-sol'},{role:'terra',model:'gpt-6.2-sol'}]},active:{children:[{id:'tech',role:'sol',status:'running',task:'技术任务'},{id:'content',role:'terra',status:'completed',task:'内容任务'}]}})");
+assert.match(node('role-sol').fields['.role-task'].textContent, /技术任务/);
+assert.match(node('role-terra').fields['.role-task'].textContent, /内容任务/);
+assert.equal(node('role-unassigned').children.length, 0);
+
+console.log('quota and team UI behavior: passed');

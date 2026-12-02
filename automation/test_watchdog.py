@@ -73,7 +73,7 @@ class RunnerWatchdogTests(unittest.TestCase):
 
     def test_wall_stall_preserves_active_interrupts_and_closes_connection_with_backoff(self):
         clock,rpc=self.clocked([
-            (0,0,collab(model='gpt-6.1-sol')),
+            (0,0,collab(model='gpt-6.2-sol')),
             (0,0,event('turn/started',threadId='sol-id',turn={'id':'s-turn','status':'inProgress'})),
             (1801,1,None),
         ])
@@ -105,7 +105,7 @@ class RunnerWatchdogTests(unittest.TestCase):
         retry=event('error',threadId='root',willRetry=True,error={'message':'reconnecting'})
         _,rpc=self.clocked([
             (500,1,retry),
-            (500,1,collab(model='gpt-6.1-sol')),
+            (500,1,collab(model='gpt-6.2-sol')),
             (1000,1,event('turn/started',threadId='sol-id',turn={'id':'s-turn','status':'inProgress'})),
             (1000,1,event('item/commandExecution/outputDelta',threadId='sol-id',delta='progress')),
             (1000,1,event('turn/completed',threadId='sol-id',turn={'id':'s-turn','status':'completed'})),

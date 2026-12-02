@@ -2,10 +2,10 @@
 from __future__ import annotations
 
 TEAM = {
-    'commander': {'model': 'gpt-6-astra', 'reasoning_effort': 'medium'},
+    'commander': {'model': 'gpt-6.2-astra', 'reasoning_effort': 'medium'},
     'workers': [
-        {'role': 'sol', 'model': 'gpt-6.1-sol', 'reasoning_effort': 'medium'},
-        {'role': 'terra', 'model': 'gpt-6.1-terra', 'reasoning_effort': 'medium'},
+        {'role': 'sol', 'model': 'gpt-6.2-sol', 'reasoning_effort': 'medium'},
+        {'role': 'terra', 'model': 'gpt-6.2-sol', 'reasoning_effort': 'medium'},
     ],
     'max_workers': 2,
 }
@@ -19,7 +19,7 @@ def codex_config(runtime):
         'features.multi_agent': True,
         'agents.max_concurrent_threads_per_session': TEAM['max_workers'],
         'agents.max_depth': 1,
-        'agents.default_subagent_model': 'gpt-6.1-sol',
+        'agents.default_subagent_model': TEAM['workers'][0]['model'],
         'agents.default_subagent_reasoning_effort': 'medium',
         'web_search': 'live',
     }
@@ -68,7 +68,11 @@ def track_children(active, event, timestamp):
         if parent == active.get('thread_id'):
             child = child_for(thread.get('id'))
             if child is not None:
-                child.update(role=thread.get('agentRole') or spawn.get('agent_role'), model=thread.get('model'))
+                role = thread.get('agentRole') or spawn.get('agent_role')
+                if role in ('sol', 'terra'):
+                    child['role'] = role
+                if thread.get('model'):
+                    child['model'] = thread['model']
     item = data.get('item') or {}
     if method in ('item/started', 'item/completed') and item.get('type') == 'subAgentActivity':
         if data.get('threadId') == active.get('thread_id'):
@@ -78,6 +82,10 @@ def track_children(active, event, timestamp):
                     child['model'] = item['model']
                 if item.get('reasoningEffort'):
                     child['reasoning_effort'] = item['reasoningEffort']
+                task_name = (item.get('agentPath') or '').rsplit('/', 1)[-1]
+                role = task_name.split('_', 1)[0]
+                if not child.get('role') and role in ('sol', 'terra'):
+                    child['role'] = role
                 if not child.get('task'):
                     child['task'] = (item.get('agentPath') or '').rsplit('/', 1)[-1].replace('_', ' ')[:240]
                 kind = item.get('kind')
@@ -106,7 +114,4 @@ def track_children(active, event, timestamp):
         turn = data.get('turn') or {}
         child['turn_id'] = turn.get('id') or child.get('turn_id')
         child['status'] = 'running' if method == 'turn/started' else normalize_status(turn.get('status'))
-    for child in children:
-        if not child.get('role'):
-            child['role'] = next((x['role'] for x in TEAM['workers'] if x['model'] == child.get('model')), None)
     return changed

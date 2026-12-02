@@ -28,12 +28,13 @@ class ChildTrackingTests(unittest.TestCase):
         return team.track_children(self.active, e, 'timestamp')
 
     def test_policy_is_pinned_and_uses_separate_role_files(self):
-        self.assertEqual(team.TEAM['commander'], {'model': 'gpt-6-astra', 'reasoning_effort': 'medium'})
+        self.assertEqual(team.TEAM['commander'], {'model': 'gpt-6.2-astra', 'reasoning_effort': 'medium'})
         cfg = team.codex_config(Path('/runtime'))
+        self.assertEqual(cfg['agents.default_subagent_model'], 'gpt-6.2-sol')
         self.assertTrue(cfg['features.multi_agent'])
         self.assertEqual(cfg['agents.max_concurrent_threads_per_session'], 2)
         self.assertEqual(cfg['agents.max_depth'], 1)
-        for role, model in [('sol', 'gpt-6.1-sol'), ('terra', 'gpt-6.1-terra')]:
+        for role, model in [('sol', 'gpt-6.2-sol'), ('terra', 'gpt-6.2-sol')]:
             self.assertEqual(cfg['agents.' + role]['config_file'], '/runtime/agents/' + role + '.toml')
             text = (Path(__file__).parent / 'agents' / (role + '.toml')).read_text()
             self.assertIn('model = "' + model + '"', text)
@@ -45,7 +46,7 @@ class ChildTrackingTests(unittest.TestCase):
         self.assertEqual(self.active['children'], [])
 
     def test_spawn_started_turn_wait_close_multiple_agents(self):
-        self.track(collab(model='gpt-6.1-sol', prompt='scoped task'))
+        self.track(collab(model='gpt-6.2-sol', prompt='scoped task'))
         self.track(event('thread/started', thread={'id': 'terra-id', 'source': {'subAgent': {'thread_spawn': {'parent_thread_id': 'root', 'depth': 1, 'agent_role': 'terra'}}}}))
         self.track(event('turn/started', threadId='sol-id', turn={'id': 's-turn', 'status': 'inProgress'}))
         self.track(event('turn/started', threadId='terra-id', turn={'id': 't-turn', 'status': 'inProgress'}))
@@ -54,7 +55,7 @@ class ChildTrackingTests(unittest.TestCase):
         self.track(collab('wait', ('sol-id', 'terra-id'), {'sol-id': {'status': 'completed'}, 'terra-id': {'status': 'errored'}}))
         self.track(collab('closeAgent', states={'sol-id': {'status': 'shutdown'}}))
         self.assertEqual([c['status'] for c in self.active['children']], ['completed', 'failed'])
-        self.assertEqual([c['role'] for c in self.active['children']], ['sol', 'terra'])
+        self.assertEqual([c['role'] for c in self.active['children']], [None, 'terra'])
         self.assertEqual(self.active['children'][0]['task'], 'scoped task')
 
     def test_status_mapping(self):
@@ -65,7 +66,7 @@ class ChildTrackingTests(unittest.TestCase):
 
     def test_native_activity_sequence_preserves_models_and_child_turns(self):
         # Mirrors observed app-server items; no transcript/reasoning is retained.
-        for thread_id, path, model in [('sol-id', '/root/sol_calc', 'gpt-6.1-sol'), ('terra-id', '/root/terra_copy', 'gpt-6.1-terra')]:
+        for thread_id, path, model in [('sol-id', '/root/sol_calc', 'gpt-6.2-sol'), ('terra-id', '/root/terra_copy', 'gpt-6.2-sol')]:
             for method in ('item/started', 'item/completed'):
                 self.track(event(method, threadId='root', turnId='root-turn', item={
                     'type': 'subAgentActivity', 'id': 'spawn-' + thread_id, 'kind': 'started',
@@ -80,21 +81,21 @@ class ChildTrackingTests(unittest.TestCase):
                 self.track(event(method, threadId='root', turnId='root-turn', item={
                     'type': 'subAgentActivity', 'id': 'done-' + thread_id, 'kind': 'completed',
                     'agentThreadId': thread_id, 'agentPath': '/root/task', 'model': None, 'reasoningEffort': None}))
-        self.assertEqual([c['model'] for c in self.active['children']], ['gpt-6.1-sol', 'gpt-6.1-terra'])
+        self.assertEqual([c['model'] for c in self.active['children']], ['gpt-6.2-sol', 'gpt-6.2-sol'])
         self.assertEqual([c['role'] for c in self.active['children']], ['sol', 'terra'])
         self.assertEqual([c['status'] for c in self.active['children']], ['completed', 'completed'])
         self.assertEqual([c['turn_id'] for c in self.active['children']], ['sol-id-turn', 'terra-id-turn'])
 
     def test_native_completed_activity_does_not_erase_failed_child(self):
-        self.track(event('item/started', threadId='root', item={'type': 'subAgentActivity', 'kind': 'started', 'agentThreadId': 'sol-id', 'agentPath': '/root/sol', 'model': 'gpt-6.1-sol', 'reasoningEffort': 'medium'}))
+        self.track(event('item/started', threadId='root', item={'type': 'subAgentActivity', 'kind': 'started', 'agentThreadId': 'sol-id', 'agentPath': '/root/sol', 'model': 'gpt-6.2-sol', 'reasoningEffort': 'medium'}))
         self.track(event('turn/completed', threadId='sol-id', turn={'id': 'failed-turn', 'status': 'failed'}))
         self.track(event('item/completed', threadId='root', item={'type': 'subAgentActivity', 'kind': 'completed', 'agentThreadId': 'sol-id', 'model': None, 'reasoningEffort': None}))
         self.assertEqual(self.active['children'][0]['status'], 'failed')
-        self.assertEqual(self.active['children'][0]['model'], 'gpt-6.1-sol')
+        self.assertEqual(self.active['children'][0]['model'], 'gpt-6.2-sol')
 
     def test_native_activity_filters_other_roots_and_tracks_interrupt(self):
         def activity(kind, parent='root'):
-            return event('item/completed', threadId=parent, item={'type': 'subAgentActivity', 'kind': kind, 'agentThreadId': 'sol-id', 'agentPath': '/root/sol', 'model': 'gpt-6.1-sol', 'reasoningEffort': 'medium'})
+            return event('item/completed', threadId=parent, item={'type': 'subAgentActivity', 'kind': kind, 'agentThreadId': 'sol-id', 'agentPath': '/root/sol', 'model': 'gpt-6.2-sol', 'reasoningEffort': 'medium'})
         self.assertFalse(self.track(activity('started', 'other')))
         self.assertEqual(self.active['children'], [])
         self.track(activity('started'))
@@ -172,16 +173,16 @@ class RunnerProtocolTests(unittest.TestCase):
         self.assertEqual(self.run_rpc(rpc), {'from': 'root'})
         method, params = rpc.requests[0]
         self.assertEqual(method, 'thread/resume')
-        self.assertEqual(params['model'], 'gpt-6-astra')
+        self.assertEqual(params['model'], 'gpt-6.2-astra')
         self.assertEqual(params['config'], team.codex_config(self.runner.runtime))
         self.assertIn('CURRENT RULES', params['developerInstructions'])
         turn = rpc.requests[1][1]
-        self.assertEqual((turn['model'], turn['effort']), ('gpt-6-astra', 'medium'))
+        self.assertEqual((turn['model'], turn['effort']), ('gpt-6.2-astra', 'medium'))
         self.assertIn('latest', turn['input'][0]['text'])
         self.assertEqual(self.kept.read_text(), 'unfinished work')
 
     def test_live_child_blocks_result_and_interrupts_team(self):
-        events = [collab(model='gpt-6.1-sol'), event('turn/started', threadId='sol-id', turn={'id': 's-turn', 'status': 'inProgress'})] + self.root_completion()
+        events = [collab(model='gpt-6.2-sol'), event('turn/started', threadId='sol-id', turn={'id': 's-turn', 'status': 'inProgress'})] + self.root_completion()
         rpc = FakeRPC(events)
         with self.assertRaises(m.TurnFailure):
             self.run_rpc(rpc)
@@ -191,7 +192,7 @@ class RunnerProtocolTests(unittest.TestCase):
     def test_pause_and_quota_interrupt_known_parent_and_child_turns(self):
         for failure in (m.Paused(), m.QuotaWait(123)):
             with self.subTest(failure=type(failure).__name__):
-                rpc = FakeRPC([collab(model='gpt-6.1-sol'), event('turn/started', threadId='sol-id', turn={'id': 's-turn', 'status': 'inProgress'})])
+                rpc = FakeRPC([collab(model='gpt-6.2-sol'), event('turn/started', threadId='sol-id', turn={'id': 's-turn', 'status': 'inProgress'})])
                 rpc.failure = failure
                 with self.assertRaises(type(failure)):
                     self.run_rpc(rpc)
@@ -214,8 +215,8 @@ class RunnerProtocolTests(unittest.TestCase):
             with self.subTest(event=failed_event['method']):
                 self.runner.state['active']['children'] = []
                 rpc = FakeRPC([
-                    collab(model='gpt-6.1-sol'),
-                    collab(ids=('terra-id',), model='gpt-6.1-terra'),
+                    collab(model='gpt-6.2-sol'),
+                    collab(ids=('terra-id',), model='gpt-6.2-sol'),
                     event('turn/started', threadId='sol-id', turn={'id': 's-turn', 'status': 'inProgress'}),
                     event('turn/started', threadId='terra-id', turn={'id': 't-turn', 'status': 'inProgress'}),
                     failed_event,

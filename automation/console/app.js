@@ -22,6 +22,7 @@ function describeStatus(s) {
   if (s.paused) return {title: s.status.startsWith('running:') ? '正在暂停' : '流程已暂停', meta: '当前任务保留', tone: 'paused'};
   if (s.status === 'waiting:research' && s.blockers?.length) return {title:'存在暂缓任务', meta:'等待恢复或下次复查', tone:'warning'};
   const waiting = {
+    'waiting:quota_check': ['正在查询额度', '等待查询结果'],
     'waiting:quota': s.quota_wait_scope === 'github' ? ['等待 GitHub 限流恢复', '按计划复查'] : ['等待额度恢复', '定期同步额度'],
     'waiting:retry': ['等待重试', `第 ${s.failures || 1} 次重试`],
     'waiting:startup': ['正在恢复连接', '启动检查未完成'],
@@ -102,6 +103,7 @@ function updateCountdown() {
   let next;
   if (!s.runner_online) next = `启动调度服务后，从“${phaseName(s.phase)}”阶段继续。`;
   else if (s.paused) next = `恢复后从“${phaseName(s.phase)}”阶段继续，已有任务和工作文件会保留。`;
+  else if (s.status === 'waiting:quota_check') next = '正在查询额度，等待调度器确认结果。';
   else if (s.status === 'waiting:quota') next = quotaWaitNext(s, quotaData);
   else if (s.next_run_at) next = `${countdown(s.next_run_at)}后${s.status === 'waiting:quota' ? '复查可用额度' : '继续检查执行条件'}，计划时间 ${date(s.next_run_at)}。`;
   else if (s.status === 'waiting:research') next = s.blockers?.length ? '查看暂缓任务的恢复条件，或等待下一次复查。' : '等待下一轮定期研究。';
@@ -263,6 +265,24 @@ function refreshQuota(force=false) {
   read(force);
 }
 
+function classifyChildren(children) {
+  const grouped = new Map(), unassigned = [];
+  if (!Array.isArray(children)) return {roles:{}, unassigned};
+  for (const child of children) {
+    if (!child || typeof child !== 'object') continue;
+    if (!child.id) { if (!unassigned.some(x => !x.id)) unassigned.push({...child, model:'', task:''}); continue; }
+    const previous = grouped.get(child.id);
+    if (!previous) grouped.set(child.id, {child, roles:new Set(child.role ? [child.role] : [])});
+    else { previous.child = child; if (child.role) previous.roles.add(child.role); }
+  }
+  const roles = {};
+  for (const {child, roles:identities} of grouped.values()) {
+    const role = identities.size === 1 ? [...identities][0] : null;
+    if (role === 'sol' || role === 'terra') roles[role] = child;
+    else unassigned.push(child);
+  }
+  return {roles, unassigned};
+}
 function renderRoles(s) {
   const team = s.team || {}, active = s.active || {};
   const renderRole = (id, config, status, task) => {
@@ -279,13 +299,20 @@ function renderRoles(s) {
     : active.model ? (active.model === team.commander.model && s.status.startsWith('running:') ? '执行中' : '待命') : '尚未开始';
   renderRole('role-astra', team.commander, commanderStatus, '');
   const statuses = {running:'执行中', in_progress:'执行中', completed:'已完成', complete:'已完成', failed:'出错', error:'出错', cancelled:'已结束', pending:'正在启动', queued:'等待执行', stopping:'正在结束'};
+  const classified = classifyChildren(active.children);
   for (const role of ['sol', 'terra']) {
     const config = team.workers?.find(x => x.role === role);
     const children = active.children;
-    const child = Array.isArray(children) ? [...children].reverse().find(x => x.role === role) : null;
+    const child = classified.roles[role];
     const status = !config?.model || !Array.isArray(children) ? '等待调度器报告'
       : child ? (statuses[child.status] || '等待调度器报告') : '尚未派遣';
     renderRole(`role-${role}`, config, status, child?.task || '');
+  }
+  const unknown = $('role-unassigned'); unknown.replaceChildren();
+  for (const child of classified.unassigned) {
+    const row = element('div','role'); const content = element('div');
+    content.append(element('strong','','岗位未确认的子代理'), element('small','', [child.model || '模型未报告', child.task ? `子任务：${child.task.slice(0,120)}` : ''].filter(Boolean).join(' · ')));
+    row.append(content, element('span','role-state', statuses[child.status] || '等待调度器报告')); unknown.append(row);
   }
   text('business-stage', `业务阶段：${phaseName(s.phase)} · ${roleName(s.phase)}`);
 }

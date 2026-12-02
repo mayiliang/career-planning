@@ -42,6 +42,11 @@ class Attention(Exception):
     pass
 
 
+class QuotaCheckPending(Exception):
+    """An in-flight query needs a short recheck, not failure backoff."""
+    pass
+
+
 class QuotaWait(Exception):
     def __init__(self, until, detail='额度等待', scope='codex'):
         super().__init__(detail)
@@ -475,13 +480,33 @@ class Runner:
             self.log('quota_recovered', detail='完整查询确认 Codex 额度已恢复，沿原检查点继续。')
 
     def check_quota(self):
+        def ensure_running():
+            if STOP.is_set() or (self.runtime / 'paused').exists():
+                raise Paused()
+
+        def fresh(sample):
+            checked = sample.get('checked_at')
+            return (not sample.get('error') and valid_quota(sample.get('snapshot'))
+                    and isinstance(checked, (int, float)) and not isinstance(checked, bool)
+                    and 0 <= time.time()-checked <= 60)
+
+        ensure_running()
         cache = self.quota_cache()
         cache.refresh(max_age=60, fetch=lambda: self.server().request('account/rateLimits/read'))
+        ensure_running()
         sample = read_quota_cache(cache.path)
-        snapshot, checked = sample.get('snapshot'), sample.get('checked_at')
-        if (sample.get('error') or not valid_quota(snapshot) or not isinstance(checked, (int, float))
-                or not 0 <= time.time()-checked <= 60):
-            raise RuntimeError('额度尚未得到有效完整查询确认，请稍后重试')
+        if not fresh(sample):
+            inflight = cache.checking()
+            if not inflight:
+                # The owner may have published and unlocked after our first read.
+                sample = read_quota_cache(cache.path)
+            if not fresh(sample):
+                ensure_running()
+                if inflight or cache.checking():
+                    raise QuotaCheckPending('额度查询正在进行，稍后核验完整结果')
+                raise RuntimeError('额度尚未得到有效完整查询确认，请稍后重试')
+        ensure_running()
+        snapshot, checked = sample['snapshot'], sample['checked_at']
         self.state['quota'] = snapshot
         self.state['quota_checked_at'] = checked
         self.save()
@@ -1134,6 +1159,13 @@ class Runner:
                 self.save()
             except Paused:
                 break
+            except QuotaCheckPending as error:
+                if STOP.is_set() or (self.runtime / 'paused').exists():
+                    break
+                self.state.update(status='waiting:quota_check', next_run_at=time.time() + 5)
+                self.state.pop('last_error', None)
+                self.save()
+                self.log('quota_check_pending', until=self.state['next_run_at'], detail=str(error))
             except QuotaWait as error:
                 self.state.update(status='waiting:quota', next_run_at=error.until, last_error=str(error),
                                   quota_wait_scope=error.scope, quota_wait_since=time.time())
