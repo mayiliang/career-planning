@@ -83,6 +83,7 @@ export async function createAssessmentSession(
   
   // 校验题目合同、读取本地讲义都在事务前完成；失败不会留下可被误恢复的空会话。
   const questions = buildAssessmentQuestions(session.id, request, knowledgePoint, now);
+  session.challengeProfile = JSON.parse(questions[0]!.questionContent).profile;
   return rawDb.transaction(() => {
     // 取得写锁后重新确认，避免同时创建两个未完成的挑战。
     const activeSession = findActiveSession(request.knowledgePointCode);

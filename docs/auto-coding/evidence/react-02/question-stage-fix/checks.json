@@ -1,0 +1,46 @@
+[
+  {
+    "command": "pnpm --filter @career-atlas/server exec vitest run",
+    "result": "270 项通过；最终评分依据收敛前运行",
+    "exitCode": 0,
+    "log": "server-all.txt"
+  },
+  {
+    "command": "pnpm --filter @career-atlas/server exec vitest run src/services/react02-contract.test.ts src/services/assessment.service.test.ts src/services/framework-entry.test.ts src/services/async-pilot.test.ts",
+    "result": "最终源码 31 项通过",
+    "exitCode": 0,
+    "log": "final-unit.txt"
+  },
+  {
+    "command": "pnpm --filter @career-atlas/server build",
+    "exitCode": 0,
+    "log": "final-build.txt"
+  },
+  {
+    "command": "pnpm lint",
+    "exitCode": 0,
+    "log": "lint.txt"
+  },
+  {
+    "command": "pnpm --filter @career-atlas/server lint",
+    "exitCode": 0,
+    "log": "final-lint.txt"
+  },
+  {
+    "command": "pnpm content:check",
+    "exitCode": 0,
+    "log": "content.txt"
+  },
+  {
+    "command": "node scripts/verify-react02-examples.mjs",
+    "exitCode": 0,
+    "result": "类型检查、构建及六个浏览器变式通过；沙箱启动失败后获准重试",
+    "log": "components-retry.txt"
+  },
+  {
+    "command": "pnpm --filter @career-atlas/web exec playwright test e2e/react02-contract.spec.ts e2e/assessment-save.spec.ts --output=../../tmp/react02-review-pages-final",
+    "exitCode": 0,
+    "result": "3 项通过，隔离数据库，真实 Chrome",
+    "log": "pages-final.txt"
+  }
+]

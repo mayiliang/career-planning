@@ -11,6 +11,7 @@ export function legacyAsyncContract(code: string): string | null {
 }
 export type AsyncContractSnapshot = {
   assessmentSpecMd: string; passCriteriaMd: string; studyMaterialMd: string;
+  gradingSpecMd?: string; gradingPassCriteriaMd?: string;
   materialContext: NonNullable<ReturnType<typeof buildAsyncPilotContext>>;
 };
 /** 旧挑战只看旧题源；不拿新合同、当前讲义补写历史证据。 */
@@ -20,7 +21,7 @@ export function asyncGradingSources(code: string, questions: Array<{ questionCon
   const snapshot = parsed.find(q => q.contractSnapshot)?.contractSnapshot;
   if (snapshot) {
     if (!snapshot.materialContext.complete) throw new Error('挑战保存的机制依据不足，不能进行语义评分。');
-    return { rubric: snapshot.assessmentSpecMd, passCriteria: snapshot.passCriteriaMd,
+    return { rubric: snapshot.gradingSpecMd ?? snapshot.assessmentSpecMd, passCriteria: snapshot.gradingPassCriteriaMd ?? snapshot.passCriteriaMd,
       studyMaterial: `${snapshot.studyMaterialMd}\n\n创建挑战时保存的完整机制段落：\n${snapshot.materialContext.sections.map(s => `【${s.source}】\n${s.content}`).join('\n\n')}` };
   }
   if (parsed.some(q => q.contractVersion === assessmentContractVersion(code))) throw new Error('新版挑战缺少创建时的合同快照，不能用当前内容替代。');

@@ -1,0 +1,68 @@
+{
+  "time": "2026-12-01T23:56:08.765Z",
+  "node": "v22.14.0",
+  "browser": "158.0.8127.38",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "url": "http://127.0.0.1:42744",
+  "versions": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "typescript": "5.7.3",
+    "vite": "6.4.4"
+  },
+  "checks": [
+    {
+      "command": "typecheck",
+      "status": 0,
+      "output": "\n> typecheck\n> tsc --noEmit\n\nnpm notice\nnpm notice New minor version of npm available! 11.17.0 -> 11.21.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3\nnpm notice To update run: npm install -g npm@11.21.3\nnpm notice\n"
+    },
+    {
+      "command": "build",
+      "status": 0,
+      "output": "\n> build\n> vite build\n\nvite v6.4.4 building for production...\ntransforming...\n✓ 28 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                  0.22 kB │ gzip:   0.21 kB\ndist/assets/index-CKYfrk5n.js  397.54 kB │ gzip: 118.19 kB\n✓ built in 3.13s\n"
+    },
+    {
+      "variant": "single",
+      "assertions": [
+        "筛掉A关闭且不选B",
+        "旧入口不保存",
+        "清空不恢复选择",
+        "草稿按ID保留",
+        "切换B初值正确",
+        "B同步保存精确载荷"
+      ]
+    },
+    {
+      "variant": "broken",
+      "rejectedBy": "旧入口调用后日志应为[]",
+      "actual": "[{\"id\":1,\"title\":\"A 未保存\"}]"
+    },
+    {
+      "variant": "unchecked",
+      "rejectedBy": "旧入口调用后日志应为[]",
+      "actual": "[{\"id\":1,\"title\":\"A 未保存\"}]"
+    },
+    {
+      "variant": "multi",
+      "assertions": [
+        "A关闭",
+        "B草稿保留",
+        "旧A拒绝",
+        "B载荷准确",
+        "清空不恢复A",
+        "重开A草稿正确"
+      ]
+    },
+    {
+      "variant": "identity",
+      "draftOwner": "form"
+    },
+    {
+      "variant": "indexed",
+      "draftOwner": "snapshot"
+    }
+  ]
+}

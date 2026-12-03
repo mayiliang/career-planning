@@ -1,0 +1,10 @@
+{
+  "startedAt": "2026-12-02T10:04:22.388Z",
+  "endedAt": "2026-12-02T10:04:52.157Z",
+  "dataDir": "/Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/tmp/e2e/career-atlas-e2e-mfTMOX",
+  "backendPort": 42730,
+  "frontendPort": 42731,
+  "nodeEnv": "test",
+  "autoBackup": false,
+  "realConfigLoaded": false
+}

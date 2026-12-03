@@ -54,3 +54,25 @@
 实际执行 `pnpm --filter @career-atlas/web test:e2e e2e/framework-route.spec.ts e2e/react02-contract.spec.ts --output=../../tmp/react02-retry/accepted-results`，同一隔离数据库连续运行 3 项全部通过，退出 0，含构建共 1.5 分钟。首次沙箱运行因 Chrome 启动权限失败，未进入页面断言；授权重跑后成功。测试关闭真实配置与自动备份，未调用真实模型。已查看本次历史练习窄屏截图，两个版本的只读标签和原答卷正常显示。
 
 日志、退出状态、服务隔离信息与页面截图显式归档在 [retry-e2e](evidence/react-02/retry-e2e/result.json)。原调度器失败日志及沙箱失败日志一并保留。这是针对跨用例冲突的连续回归，不宣称修复后重跑了全部 80 项；全量复验由调度器执行。`git diff --check` 通过。
+
+## 2026-12-02：题目生成链路返工
+
+基线 d50bff76acdf04e3ceac9b2a710cc5e3d70148e7，保留此前已接受实现。本轮修复首考/复测混入、M4 未定义故障及显式类型被关键词覆盖三个问题。修改及规则见[合同补充](react-02-assessment-contract.md#2026-12-02阶段题源修正)。新证据单独归档于 [question-stage-fix](evidence/react-02/question-stage-fix/checks.json)，不覆盖旧 final 证据。
+
+实际验证：
+
+- 服务端全量 270 项通过（server-all.txt）；随后收敛 M4 的 sourceBasis 和阶段通过标准，最终源码再跑合同、考核、框架入口及异步四文件，共 31 项通过，退出 0（final-unit.txt）。包含实际正文的四种分隔写法、M1–M3 三字段隔离、AUTO 创建的实际类型、Provider 输入、历史 v1 字段缺省回退及其余六点保护。
+- 服务端最终 TypeScript 构建、全库 lint、最终服务端 lint、content:check 均通过。命令和退出码见 checks.json。完整仓库 test/build、content:links 和全量 E2E 本轮未重跑，按最新返工反馈交由调度器执行；不沿用上一交付通过记录冒充本轮结果。
+- 从未改动的实际正文提取六个组件变式，类型检查、构建及 Chrome 交互通过（components/results.json）。其中 multi 验证 A 关闭、B 草稿保留、旧 A 入口拒绝、B 精确载荷及清空/重开；broken 与 unchecked 仍由“日志应为空”的断言拒绝。已查看 multi 截图，保存日志只有 B，重开后 A 草稿仍在。
+- 最终页面批次为 react02-contract 与 assessment-save 两文件，共 3 项通过，退出 0（pages-final.txt）。Chrome 158.0.8127.38，桌面 1440×1000、窄屏 390×844，测试地址 http://127.0.0.1:42731；实际路径、进度与状态比较见 pages/pages.json。已查看桌面合同正文及窄屏新挑战截图。目录焦点、复制与代码横滚、阅读进度不增加、草稿保存、无配置预检及历史展示均由原断言保留验证；新增 API 断言逐题检查 question/givenInput/referenceDirection 不含复测、openIds 或双面板，并确认 DESIGN_CASE。
+- 页面服务使用工作副本新建隔离 DATA_DIR、NODE_ENV=test、AUTO_BACKUP=false、空配置文件与空模型密钥；服务记录见 services/services.json。未读取用户主目录数据库。
+- 首考和复测创建请求、实际题目及机制快照、练习请求、评分/重评 Provider 边界输入重新捕获于 server/。首考 rubric 与通过标准不含复测交付；完整机制材料保留已教章节。所有请求不包含认证头，Provider 为模拟。旧 v1 快照没有阶段字段时仍读取保存的完整原合同，绝不从当前正文追补。隔离 SQLite 重导入与回滚回归再次通过，比较结果见 server/compatibility.json；原前后 SQLite 证据继续保留在 final/server，本轮未重复归档二进制样本。
+
+失败和中断如实保留：首次新增断言发现练习请求未显式包含类型，已在请求加入 challengeProfile 后通过；日志 unit.txt 保留。组件与页面首次 Chrome 沙箱启动失败，获准在相同隔离范围重试后通过，失败日志为 components.txt、pages.txt。连接中断时的最后测试和页面重试未产出完成状态，恢复后先检查进程已退出，再重跑最终批次；不将未结束日志计为通过。
+
+本轮只调整本站合同及解析，无新增外部技术结论，未重新核验官方网页；来源沿用合同文档已注明日期的记录。未调用真实模型，未验证语义评分质量或学习效果。未部署、提交或推送，提交和最终独立验收由调度器负责。
+## 2026-12-03 讲义目录定位回归
+
+第 4 次交付检查中，从 JS-03 讲义后退到 JS-01，再点击目录，标题实际停在距视口顶端 93.44 像素处，原用例要求 96 像素。路由切换时，讲义容器会向上移动 5 像素，浏览器在位移结束前计算了锚点位置。本次调整保留讲义的淡入效果，并使标题在入场期间保持原位。
+
+在隔离的 Chrome 中使用原有桌面用例连续验证 5 次，全部通过。命令为 `playwright test e2e/b01-materials.spec.ts:28 --project=desktop-chrome --workers=1 --repeat-each=5`。原来的位置断言和等待条件均保留。

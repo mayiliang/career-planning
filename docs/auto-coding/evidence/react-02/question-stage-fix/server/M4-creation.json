@@ -1,0 +1,30 @@
+{
+  "request": {
+    "knowledgePointCode": "REACT-02",
+    "type": "RETEST",
+    "durationMinutes": 30,
+    "masteryStage": 4,
+    "challengeMode": "PRACTICE",
+    "challengeProfile": "AUTO"
+  },
+  "session": {
+    "id": "126a97c2-0a1b-4924-b8b5-9bf7328c5a87",
+    "knowledgePointCode": "REACT-02",
+    "assessmentType": "RETEST",
+    "status": "DRAFT",
+    "durationMinutes": 30,
+    "masteryStage": 4,
+    "challengeMode": "PRACTICE",
+    "challengeProfile": "DESIGN_CASE",
+    "assistanceLevel": 0,
+    "startedAt": null,
+    "submittedAt": null,
+    "gradedAt": null,
+    "resultId": null,
+    "provider": "deepseek",
+    "model": "deepseek-v4-pro",
+    "promptVersion": "2.0-point-contract",
+    "createdAt": "2026-12-02T10:03:07.709Z",
+    "updatedAt": "2026-12-02T10:03:07.709Z"
+  }
+}

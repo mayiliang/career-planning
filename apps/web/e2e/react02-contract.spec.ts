@@ -59,6 +59,15 @@ test('REACT-02 从入口承接到新增正文、独立草稿、挑战入口与�
   const creation=await page.request.post('/api/v1/assessments',{data:{knowledgePointCode:'REACT-02',type:'FIRST',durationMinutes:30,masteryStage:1,challengeMode:'PRACTICE',challengeProfile:'AUTO'}});
   expect(creation.ok()).toBe(true);const id=(await creation.json()).data.id;
   await page.goto(`/assessment/${id}`);await expect(page.getByRole('heading',{name:'REACT-02 掌握挑战',exact:true})).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('本次 M4 变式合同');
+  const challenge = (await (await page.request.get(`/api/v1/assessments/${id}`)).json()).data;
+  expect(challenge.session.challengeProfile).toBe('DESIGN_CASE');
+  for (const q of challenge.questions) {
+    const content = JSON.parse(q.questionContent);
+    expect(content.profile).toBe('DESIGN_CASE');
+    for (const field of ['question', 'givenInput', 'referenceDirection']) expect(content[field]).not.toMatch(/复测|openIds|双面板/);
+  }
+  await writeFile(join(evidence,'new-challenge.json'), JSON.stringify(challenge,null,2));
   await page.screenshot({path:join(evidence,'new-challenge-narrow.png'),animations:'disabled'});
   const require=createRequire(new URL('../../server/package.json',import.meta.url));const Database=require('better-sqlite3');
   const db=new Database(join(process.env.CAREER_ATLAS_E2E_DATA_DIR!,'career-atlas.db'));

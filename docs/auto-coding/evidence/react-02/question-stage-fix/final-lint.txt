@@ -1,0 +1,2 @@
+$ eslint src --ext .ts
+EXIT_CODE=0

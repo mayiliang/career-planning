@@ -1,0 +1,38 @@
+[
+  {
+    "code": "REACT-03",
+    "activityId": "foundation-structure-draft",
+    "contractVersion": "framework-foundation-draft",
+    "semanticCreationRejected": true
+  },
+  {
+    "code": "REACT-04",
+    "activityId": "foundation-structure-draft",
+    "contractVersion": "framework-foundation-draft",
+    "semanticCreationRejected": true
+  },
+  {
+    "code": "VUE-02",
+    "activityId": "foundation-structure-draft",
+    "contractVersion": "framework-foundation-draft",
+    "semanticCreationRejected": true
+  },
+  {
+    "code": "VUE-03",
+    "activityId": "foundation-structure-draft",
+    "contractVersion": "framework-foundation-draft",
+    "semanticCreationRejected": true
+  },
+  {
+    "code": "VUE-04",
+    "activityId": "foundation-structure-draft",
+    "contractVersion": "framework-foundation-draft",
+    "semanticCreationRejected": true
+  },
+  {
+    "code": "VUE-05",
+    "activityId": "foundation-structure-draft",
+    "contractVersion": "framework-foundation-draft",
+    "semanticCreationRejected": true
+  }
+]

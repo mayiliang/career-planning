@@ -9,6 +9,7 @@ import { executeImport } from './import.service.js';
 import { getKnowledgePointByCode } from './knowledge.service.js';
 import { buildAsyncPilotContext } from './async-pilot-context.js';
 import * as contextModule from './async-pilot-context.js';
+import { buildAssessmentQuestions, extractFirstAssessmentQuestions } from './assessment/questions.js';
 import { asyncGradingSources } from './async-pilot-contract.js';
 import { createAssessmentSession, getAssessmentSession } from './assessment.service.js';
 import { savePracticeAttempt, listPracticeAttempts, validatePracticeAttempt } from './practice.service.js';
@@ -39,6 +40,23 @@ describe('REACT-02 单点发布合同', () => {
     for (const section of context.sections) { expect(guide).toContain(section.content); expect(section.truncated).toBe(false); expect((section.content.match(/^```/gm) ?? []).length % 2).toBe(0); }
     expect(context.sections.some(s => s.title.includes('异步回调') || s.title.includes('render prop'))).toBe(false);
     capture('context.json', context);
+  });
+  it('实际正文首考在合法分隔处结束，M1–M3 不携带双面板交付', async () => {
+    const point = (await getKnowledgePointByCode(code))!;
+    for (const separator of ['。', '；', ';', '\n']) {
+      const spec = point.assessmentSpecMd.replace('。复测变式：', separator + '复测变式：');
+      expect(extractFirstAssessmentQuestions(spec)[4]!.body).not.toMatch(/复测|openIds|双面板/);
+    }
+    for (const stage of [1, 2, 3] as const) {
+      const questions = buildAssessmentQuestions('stage-test', {...request, masteryStage: stage}, point, 'test');
+      for (const question of questions) {
+        const content = JSON.parse(question.questionContent);
+        for (const field of ['question', 'givenInput', 'referenceDirection']) {
+          expect(content[field]).not.toMatch(/本次 M4|复测|openIds|双面板|B 未保存/);
+        }
+        expect(content.profile).toBe('DESIGN_CASE');
+      }
+    }
   });
   it('实际缺小节、缺夹具、代码损坏和预算不足均禁止Provider并拒绝新挑战', async () => {
     const point = (await getKnowledgePointByCode(code))!;
@@ -103,6 +121,7 @@ describe('REACT-02 单点发布合同', () => {
       expect(mock).toHaveBeenCalledOnce();
       const body = JSON.parse(String(mock.mock.calls[0]![1]?.body));
       const payload = JSON.parse(body.messages[1].content);
+      expect(JSON.stringify(payload)).toContain('DESIGN_CASE');
       expect(payload.materialContext).toEqual(coverage.sections); expect(payload.contextCoverage.complete).toBe(true);
       capture('practice-request.json', { mode:'模拟Provider；只保存请求正文，无请求头', body });
     } finally { mock.mockRestore(); config.DEEPSEEK_API_KEY=key; }
@@ -110,19 +129,49 @@ describe('REACT-02 单点发布合同', () => {
       rawDb.prepare("UPDATE assessment_sessions SET status='CANCELLED' WHERE knowledge_point_code=?").run(code);
       rawDb.prepare("UPDATE knowledge_points SET mastery_level=3, mastered_at='2026-01-01' WHERE code=?").run(code);
       const created = await createAssessmentSession({...request,masteryStage:stage,type:stage===4?'RETEST':'FIRST'});
+      expect(created.session.challengeProfile).toBe('DESIGN_CASE');
+      capture(`M${stage}-creation.json`, {request: {...request, masteryStage:stage,type:stage===4?'RETEST':'FIRST'}, session:created.session});
       const detail = await getAssessmentSession(created.session.id);
       const parsed = detail.questions.map(q => JSON.parse(q.questionContent));
       expect(parsed).toHaveLength(5); expect(parsed.filter(q => q.contractSnapshot)).toHaveLength(1);
       expect(parsed.every(q => q.contractVersion==='framework-foundation-v1')).toBe(true);
       expect(parsed[0].contractSnapshot.materialContext).toEqual(coverage);
-      if (stage===4) expect(parsed[2].retestVariant).toContain('openIds=[1,2]');
+      // 修复前 v1 已保存完整原合同但没有阶段评分字段；读取时不得追补或改写。
+      const historical = structuredClone(parsed[0]);
+      delete historical.contractSnapshot.gradingSpecMd;
+      delete historical.contractSnapshot.gradingPassCriteriaMd;
+      const historicalJson = JSON.stringify(historical);
+      const historicalQuestions = [{questionContent: historicalJson}];
+      expect(asyncGradingSources(code, historicalQuestions)!.rubric).toBe(point.assessmentSpecMd);
+      expect(asyncGradingSources(code, historicalQuestions)!.passCriteria).toBe(point.passCriteriaMd);
+      expect(historicalQuestions[0]!.questionContent).toBe(historicalJson);
+      expect(parsed.every(q => q.profile === 'DESIGN_CASE')).toBe(true);
+      expect(parsed[2].artifactType).toBe('design-case');
+      expect(detail.questions[2]!.questionType).toBe('ESSAY');
+      if (stage===4) {
+        expect(parsed[2].retestVariant).toContain('openIds=[1,2]');
+        expect(parsed[3].failureFixture).toContain('无新增故障夹具');
+        expect(parsed[3].givenInput).toContain('B 未保存');
+        expect(JSON.stringify(parsed.map(({contractSnapshot: _snapshot, ...q}) => q))).not.toMatch(/故意遗漏|故意移除|不得改用首考故障|没有异常复现/);
+      }
       capture(`M${stage}-questions.json`, parsed);
       const sources = asyncGradingSources(code,detail.questions)!;
       // 修改当前数据库题源，评分仍只能读取创建时的快照。
       rawDb.prepare("UPDATE knowledge_points SET assessment_spec_md='不得进入历史评分',pass_criteria_md='不得进入历史评分',study_material_md='不得进入历史评分' WHERE code=?").run(code);
       rawDb.prepare("UPDATE assessment_sessions SET status='SUBMITTED' WHERE id=?").run(created.session.id);
       const grader = vi.spyOn(FakeProvider.prototype,'grade').mockImplementation(async input => {
-        expect(input.studyMaterial).toBe(sources.studyMaterial); expect(input.rubric).toBe(point.assessmentSpecMd);
+        expect(input.studyMaterial).toBe(sources.studyMaterial); expect(input.rubric).toBe(sources.rubric);
+        for (const question of input.questions) {
+          const content = JSON.parse(question.content);
+          expect(content.profile).toBe('DESIGN_CASE');
+          if (stage === 1) for (const field of ['question', 'givenInput', 'referenceDirection']) {
+            expect(content[field]).not.toMatch(/本次 M4|复测|openIds|双面板|B 未保存/);
+          }
+        }
+        if (stage === 1) {
+          expect(input.rubric).not.toMatch(/复测|openIds|双面板/);
+          expect(input.passCriteria).not.toContain('复测');
+        }
         expect(JSON.stringify(input)).not.toContain('不得进入历史评分');
         capture(`M${stage}-grading-request.json`,{mode:'实际评分请求在Provider边界截获，无真实模型',input,system:SYSTEM_PROMPT_TEMPLATE,user:buildGradingUserMessage(input)});
         throw new Error('捕获结束');

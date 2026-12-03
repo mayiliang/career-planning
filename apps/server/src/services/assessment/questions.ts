@@ -74,7 +74,13 @@ export function buildAssessmentQuestions(
 
   const context = `${knowledgePoint.code} ${knowledgePoint.title}`;
   const studySource = compactMarkdown(knowledgePoint.studyMaterialMd, 1600);
-  const passCriteria = compactMarkdown(knowledgePoint.passCriteriaMd, 1200);
+  const firstStage = request.masteryStage < 4;
+  const stagePassCriteria = knowledgePoint.code === 'REACT-02'
+    ? firstStage
+      ? knowledgePoint.passCriteriaMd.replace(/；复测[^。]*。/, '。')
+      : '组件树与 props 流向明确；A 关闭、B 草稿保留、旧 A 入口拒绝、B 载荷准确、清空不重开 A、显式重开保留草稿均有实际证据；第 4 题只诊断已教回归并反证两个判断，不要求制造新故障。'
+    : knowledgePoint.passCriteriaMd;
+  const passCriteria = compactMarkdown(stagePassCriteria, 1200);
   const knowledgeTags = extractKnowledgeTags(knowledgePoint.title);
   const materialReferences = extractLearningMaterialReferences(knowledgePoint.studyMaterialMd, knowledgePoint.title);
   const pilotContext = buildAsyncPilotContext(knowledgePoint.code, knowledgePoint.studyMaterialMd);
@@ -82,7 +88,7 @@ export function buildAssessmentQuestions(
   const localMaterialContext = (pilotContext?.sections ?? extractLocalMaterialContext(knowledgePoint.studyMaterialMd))
     .map((item) => `【${item.title}｜${item.source}】\n${item.content}`);
   const directGuide = buildDerivationGuide(knowledgePoint.title, materialReferences, false);
-  const profile = resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body);
+  const profile = resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body, knowledgePoint.assessmentSpecMd);
   const stageContract = buildStageContract(request.masteryStage, retestVariant);
   return firstQuestions.map((source, index) => {
     const sourceQuestion = `首考题 ${source.number}（${source.label}）`;
@@ -90,10 +96,10 @@ export function buildAssessmentQuestions(
     const artifact = artifactForQuestion(source.number, profile);
     const coding = isPractice && artifact === 'code';
     const contract = buildQuestionContract({
-      source, context, stageContract, retestVariant, materialReferences, passCriteria, coding,
+      source, context, stageContract, materialReferences, passCriteria, coding,
     });
     const effectiveContract = request.masteryStage === 4
-      ? buildM4VariantContract(source, retestVariant!, contract)
+      ? buildM4VariantContract(source, retestVariant!, contract, knowledgePoint.code)
       : contract;
     return {
       id: randomUUID(),
@@ -104,7 +110,14 @@ export function buildAssessmentQuestions(
       createdAt: now,
       questionContent: JSON.stringify({
         contractSnapshot: pilotContext && index === 0 ? { assessmentSpecMd: knowledgePoint.assessmentSpecMd,
-          passCriteriaMd: knowledgePoint.passCriteriaMd, studyMaterialMd: knowledgePoint.studyMaterialMd, materialContext: pilotContext } : undefined,
+          passCriteriaMd: knowledgePoint.passCriteriaMd,
+          gradingSpecMd: knowledgePoint.code === 'REACT-02'
+            ? firstStage
+              ? firstQuestions.map(q => `首考题 ${q.number}（${q.label}）：${q.body}`).join('\n')
+              : `M4 仅按保存的五题交付要求评分。复测变式：${retestVariant}`
+            : undefined,
+          gradingPassCriteriaMd: knowledgePoint.code === 'REACT-02' ? stagePassCriteria : undefined,
+          studyMaterialMd: knowledgePoint.studyMaterialMd, materialContext: pilotContext } : undefined,
         contractVersion: pilotContext?.contractVersion,
         contextCoverage: pilotContext ? { ...pilotContext, sections: undefined } : undefined,
         level: source.label,
@@ -129,7 +142,7 @@ export function buildAssessmentQuestions(
         materialReferences,
         derivationGuide: source.number === 1 || request.masteryStage <= 2 ? directGuide : buildDerivationGuide(knowledgePoint.title, materialReferences, true),
         sourceHint: effectiveContract.sourceHint,
-        sourceBasis: [source.body, passCriteria, studySource, ...(pilotContext ? [] : localMaterialContext)],
+        sourceBasis: [knowledgePoint.code === 'REACT-02' && !firstStage ? effectiveContract.question : source.body, passCriteria, studySource, ...(pilotContext ? [] : localMaterialContext)],
         referenceAnswer: effectiveContract.referenceDirection,
         referenceDirection: effectiveContract.referenceDirection,
         verificationEvidence: effectiveContract.verificationChecklist,
@@ -162,7 +175,7 @@ export function extractFirstAssessmentQuestions(spec: string): FirstAssessmentQu
       number: number as FirstAssessmentQuestion['number'],
       label: match[2]?.trim() || ['资料定位', '机制解释', '最小产出', '受限排错', '学习复述'][number - 1]!,
       body: segment.slice(match[0].length)
-        .replace(/；\s*复测变式\s*[:：][\s\S]*$/, '')
+        .replace(/[；;。\n]?\s*(?:复测变式|M4\s*变式)\s*[:：][\s\S]*$/, '')
         .replace(/。?\s*命题边界\s*[:：][\s\S]*$/, '')
         .trim(),
     });
@@ -182,7 +195,10 @@ function buildStageContract(stage: number, variant?: string): string {
   return `M4 稳定掌握：独立完成该点已配置的延迟复测变式，不提供题目帮助。变式：${variant}`;
 }
 
-function resolveChallengeProfile(profile: CreateAssessmentRequest['challengeProfile'], mode: CreateAssessmentRequest['challengeMode'], practice: string) {
+function resolveChallengeProfile(profile: CreateAssessmentRequest['challengeProfile'], mode: CreateAssessmentRequest['challengeMode'], practice: string, spec: string) {
+  // 显式发布的合同优先于用户偏好和“日志”等正文关键词。
+  const declared = spec.match(/挑战类型\s*[:：]\s*(THEORY_ONLY|EXAMPLE_DRIVEN|CODING|DEBUGGING|TOOL_OPERATION|DESIGN_CASE)\b/)?.[1];
+  if (declared) return declared;
   if (profile !== 'AUTO' && profile !== 'CODING') return profile;
   if (profile === 'CODING' && isCodingContract(practice)) return 'CODING';
   if (/调试|排错|故障|异常|根因/.test(practice)) return 'DEBUGGING';
@@ -214,10 +230,10 @@ function questionTypeForContract(artifact: NonNullable<QuestionContent['artifact
 
 function buildQuestionContract(input: {
   source: FirstAssessmentQuestion; context: string;
-  stageContract: string; retestVariant?: string; materialReferences: LearningMaterialReference[]; passCriteria: string;
+  stageContract: string; materialReferences: LearningMaterialReference[]; passCriteria: string;
   coding: boolean;
 }) {
-  const { source, context, materialReferences, stageContract, retestVariant, coding, passCriteria } = input;
+  const { source, context, materialReferences, stageContract, coding, passCriteria } = input;
   const materialText = materialReferences.map((item) => `《${item.title}》`).join('、') || '本知识点列出的学习资料';
   const failureFixture = source.number === 4
     ? `仅使用首考题 3 的产出；异常必须来自题干指定或该产出的一个可复现失败条件：${source.body}`
@@ -238,9 +254,8 @@ function buildQuestionContract(input: {
     { id: 'contract-normal', input: `首考题 3 的固定场景：${source.body}`, expectedOutput: '[ASSERT PASS] contract-normal', isHidden: false },
     { id: 'contract-boundary', input: `首考题 3 或通过标准的边界场景：${passCriteria}`, expectedOutput: '[ASSERT PASS] contract-boundary', isHidden: false },
   ] : [];
-  const retestPrefix = retestVariant ? `\n\n本次 M4 变式合同：${retestVariant}` : '';
   return {
-    question: `${source.body}\n\n【本次挑战合同】知识点：${context}。${stageContract}${retestPrefix}\n只能使用：${materialText}。请保留给定输入、必须输出、资料定位、验证证据和边界说明；不得以泛化题替代本题。`,
+    question: `${source.body}\n\n【本次挑战合同】知识点：${context}。${stageContract}\n只能使用：${materialText}。请保留给定输入、必须输出、资料定位、验证证据和边界说明；不得以泛化题替代本题。`,
     givenInput: `原题给定条件：${source.body}\n可用资料：${materialText}。`,
     expectedOutput: `完成原始${source.number}号首考题规定的交付物；同时提交可复核验证证据。`,
     answerRequirements: ['逐项完成原始首考题题干', '保留题干给定输入与限制', '提交题干要求的产出或结论', '给出资料名称与具体定位', '提交验证证据及边界说明'],
@@ -263,6 +278,7 @@ function buildM4VariantContract(
   source: FirstAssessmentQuestion,
   variant: string,
   base: ReturnType<typeof buildQuestionContract>,
+  code: string,
 ) {
   type VariantRole = { task: string; input: string; output: string; format: string; boundary?: string; failure?: string };
   const trace = `原题能力追溯：首考题 ${source.number}（${source.label}），仅用于追溯，不得重做原题。`;
@@ -301,6 +317,18 @@ function buildM4VariantContract(
       format: '## 变式摘要\n## 可迁移 / 不可迁移\n## 验证信号\n## 反向检查',
     },
   ];
+  // 本点只改变打开数量，诊断只使用已教的双面板回归，不要求制造新故障。
+  const regression = '先将 B 改为“B 未保存”，保留 A 提交入口，筛选 B；确认 A 关闭、B 草稿保留；调用旧 A 入口日志仍为 []；保存 B 得到 [{id:2,title:"B 未保存"}]；清空筛选不重开 A，显式选择 A 后保留按 ID 草稿。';
+  if (code === 'REACT-02') {
+    roles[2]!.boundary = regression;
+    roles[3] = {
+      task: `对已教双面板回归作诊断说明，不注入新故障。逐项记录预期与实际，并解释 openIds、可见集合与按 ID 草稿各自保证哪条结果。用源码证据排除“关闭 A 必须清空 B 草稿”和“隐藏按钮即可拒绝旧入口”两个判断。${shared} ${trace}`,
+      input: `${shared}\n固定回归操作：${regression}`,
+      output: '逐步操作、预期与实际结果、两个判断的反证及对应源码位置；不要求自行制造失败。',
+      format: '## 固定回归\n## 预期与实际\n## 判断与反证\n## 机制定位',
+      failure: `无新增故障夹具；使用 react02-orders-multi-v1 正确补丁诊断回归：${regression}`,
+    };
+  }
   const role = roles[source.number - 1]!;
   const testCases = source.number === 3
     ? base.testCases.map((test, index) => ({
@@ -316,10 +344,15 @@ function buildM4VariantContract(
     answerRequirements: ['只完成本题的变式动作，不复写首考作答', '保留变式给定输入与限制', '提交可复核的实际产出或结论', '给出资料定位与验证证据', '说明变式的适用边界'],
     answerFormat: role.format,
     sourceHint: `${shared}；本题仅验证变式动作，不提供首考题答案。`,
-    referenceDirection: `评分以本题 M4 变式交付为准。${trace}\n${shared}`,
+    referenceDirection: `评分以本题 M4 变式交付为准。${trace}\n${shared}\n本题必须输出：${role.output}`,
     failureFixture: role.failure ?? base.failureFixture,
+    vetoItems: code === 'REACT-02' && source.number === 4
+      ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : base.vetoItems,
     verificationChecklist: [
-      ...base.verificationChecklist,
+      ...(code === 'REACT-02' && source.number === 4
+        ? ['逐步记录固定回归的预期与实际', '两个判断均有源码与操作反证']
+        : base.verificationChecklist),
       '实际输出必须针对本题变式，且能与首考题干区分',
     ],
     testCases,

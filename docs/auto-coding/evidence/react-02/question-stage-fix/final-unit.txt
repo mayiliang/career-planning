@@ -1,0 +1,19 @@
+
+ RUN  v2.1.9 /Users/bob/Library/Application Support/CareerPlanningAutoCoding/repository/apps/server
+
+ ✓ src/services/async-pilot.test.ts (10 tests) 1258ms
+   ✓ 异步试点的合同与兼容 > 重导入保留身份、笔记、完成、暂缓、阅读、打卡与旧练习，新版另存 338ms
+ ✓ src/services/react02-contract.test.ts (6 tests) 2055ms
+   ✓ REACT-02 单点发布合同 > 真实SQLite历史样本重导入不变，旧活动版本固定，新活动独立保存，写入失败回滚 953ms
+ ✓ src/services/framework-entry.test.ts (5 tests) 2316ms
+   ✓ 框架入口合同 > REACT-01 重复导入保留旧草稿、完成挑战和个人记录 564ms
+   ✓ 框架入口合同 > VUE-01 重复导入保留旧草稿、完成挑战和个人记录 785ms
+ ✓ src/services/assessment.service.test.ts (10 tests) 4036ms
+   ✓ 逐点首考合同掌握挑战 > 223 个知识点生成后均与自己的首考题 1–5 闭环，而非复用跨点题干 3041ms
+
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  18:03:03
+   Duration  7.56s (transform 1.96s, setup 5.39s, collect 5.52s, tests 9.67s, environment 2ms, prepare 1.12s)
+
+EXIT_CODE=0
