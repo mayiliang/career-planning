@@ -1,3 +1,4 @@
+import { firstAssessmentPassCriteria } from '../async-pilot-contract.js';
 import { buildAsyncPilotContext } from '../async-pilot-context.js';
 /** 按知识点合同构建题目；读取本地资料上下文，不写入数据库。 */
 import { randomUUID } from 'node:crypto';
@@ -77,7 +78,7 @@ export function buildAssessmentQuestions(
   const firstStage = request.masteryStage < 4;
   const stagePassCriteria = knowledgePoint.code === 'REACT-02'
     ? firstStage
-      ? knowledgePoint.passCriteriaMd.replace(/；复测[^。]*。/, '。')
+      ? firstAssessmentPassCriteria(knowledgePoint.code, knowledgePoint.passCriteriaMd)
       : '组件树与 props 流向明确；A 关闭、B 草稿保留、旧 A 入口拒绝、B 载荷准确、清空不重开 A、显式重开保留草稿均有实际证据；第 4 题只诊断已教回归并反证两个判断，不要求制造新故障。'
     : knowledgePoint.passCriteriaMd;
   const passCriteria = compactMarkdown(stagePassCriteria, 1200);
@@ -88,7 +89,7 @@ export function buildAssessmentQuestions(
   const localMaterialContext = (pilotContext?.sections ?? extractLocalMaterialContext(knowledgePoint.studyMaterialMd))
     .map((item) => `【${item.title}｜${item.source}】\n${item.content}`);
   const directGuide = buildDerivationGuide(knowledgePoint.title, materialReferences, false);
-  const profile = resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body, knowledgePoint.assessmentSpecMd);
+  const profile = resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body, knowledgePoint);
   const stageContract = buildStageContract(request.masteryStage, retestVariant);
   return firstQuestions.map((source, index) => {
     const sourceQuestion = `首考题 ${source.number}（${source.label}）`;
@@ -195,10 +196,10 @@ function buildStageContract(stage: number, variant?: string): string {
   return `M4 稳定掌握：独立完成该点已配置的延迟复测变式，不提供题目帮助。变式：${variant}`;
 }
 
-function resolveChallengeProfile(profile: CreateAssessmentRequest['challengeProfile'], mode: CreateAssessmentRequest['challengeMode'], practice: string, spec: string) {
-  // 显式发布的合同优先于用户偏好和“日志”等正文关键词。
-  const declared = spec.match(/挑战类型\s*[:：]\s*(THEORY_ONLY|EXAMPLE_DRIVEN|CODING|DEBUGGING|TOOL_OPERATION|DESIGN_CASE)\b/)?.[1];
-  if (declared) return declared;
+function resolveChallengeProfile(profile: CreateAssessmentRequest['challengeProfile'], mode: CreateAssessmentRequest['challengeMode'], practice: string, point: Pick<KnowledgePointRecord, 'code' | 'assessmentSpecMd'>) {
+  if (profile === 'AUTO' && point.code === 'REACT-02' && /挑战类型\s*[:：]\s*DESIGN_CASE\b/.test(point.assessmentSpecMd)) {
+    return 'DESIGN_CASE';
+  }
   if (profile !== 'AUTO' && profile !== 'CODING') return profile;
   if (profile === 'CODING' && isCodingContract(practice)) return 'CODING';
   if (/调试|排错|故障|异常|根因/.test(practice)) return 'DEBUGGING';

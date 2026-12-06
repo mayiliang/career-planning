@@ -1,0 +1,28 @@
+{
+  "request": {
+    "knowledgePointCode": "REACT-01",
+    "type": "FIRST",
+    "durationMinutes": 30,
+    "masteryStage": 1,
+    "challengeProfile": "THEORY_ONLY",
+    "challengeMode": "THEORY"
+  },
+  "postStatus": 200,
+  "getStatus": 200,
+  "cancelStatus": 200,
+  "response": {
+    "sessionProfile": "THEORY_ONLY",
+    "questionProfile": "THEORY_ONLY",
+    "questionType": "ESSAY",
+    "artifactType": "example",
+    "question": "使用中文讲义“建立可复现的练习工程”和“用手动释放回调固定观察顺序”的完整源码，初始 count=0，每组刷新。运行表格五组操作并编写组件测试，逐步交付输入、入队过程、output 和 callback snapshot；预期值式单次=1、函数单次=3、三次独立点击=1/2/3、预约后先加三再释放的值式=3/1/1、函数式=3/4/5；保存分阶段日志，不按固定 render 次数判断；运行纯度反例并验证输入是否被污染；\n\n【本次挑战合同】知识点：REACT-01 渲染、组件纯度与 state snapshot。M1 理解：按首考合同完成；最多可请求“提纲”级帮助（等级 4），认证上限为 M1。\n只能使用：《中文主讲义：REACT-01 渲染纯度、状态快照与提交》、《Render and Commit》、《State as a Snapshot》、《Keeping Components Pure》。请保留给定输入、必须输出、资料定位、验证证据和边界说明；不得以泛化题替代本题。"
+  },
+  "persisted": {
+    "session": {
+      "profile": "THEORY_ONLY",
+      "mode": "THEORY"
+    },
+    "questionType": "ESSAY",
+    "sameQuestionContent": true
+  }
+}

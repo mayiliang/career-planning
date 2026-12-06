@@ -57,3 +57,9 @@
 M4 第 4 题限定为正确双面板补丁的回归诊断：记录 A 关闭、B 草稿保留、旧 A 提交拒绝、B 保存载荷及清空/重开结果，反证“关闭 A 必须清空 B 草稿”和“隐藏按钮即可拒绝旧入口”。不要求制造未定义故障。首考第 4 题的固定错误、三个候选及独立 key 对照全部保留。对应行为证据为本轮 components/results.json 的 multi、broken、unchecked 三项；题目、failureFixture、评分方向和否决项同步收敛。知识库复测正文已明确此边界，主讲义与夹具未改动。
 
 新证据位于 [question-stage-fix](evidence/react-02/question-stage-fix/)。旧 final 目录保留原状，作为修复前证据，不能再用于证明新题目阶段隔离。本轮没有引入新 React 技术主张或依赖升级，沿用上文已核验来源与现有正文。
+
+## 2026-12-04 单选练习评分与题型选择
+
+REACT-02 的 AUTO 挑战采用本点正文声明的 DESIGN_CASE。首考与复测的第 3 题都交付设计案例，题型为 ESSAY。显式请求沿用既有的题型选择规则。REACT-01 的真实第 3 题提供两个对照：THEORY_ONLY/THEORY 生成解释示例（ESSAY），AUTO/PRACTICE 生成操作证据（OUTPUT）。
+
+单选练习验证首考第 3、4 题，评分请求的 passCriteria 与 M1–M3 共用首考规则，保留独立 key 反例、完整否决项及同步订单的评估边界。B 面板在 A 关闭时保留草稿与保存能力属于 M4 的交付要求。历史会话继续使用创建时的快照。

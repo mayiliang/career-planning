@@ -1,0 +1,28 @@
+{
+  "request": {
+    "knowledgePointCode": "REACT-02",
+    "type": "FIRST",
+    "durationMinutes": 30,
+    "masteryStage": 1,
+    "challengeProfile": "AUTO",
+    "challengeMode": "PRACTICE"
+  },
+  "postStatus": 200,
+  "getStatus": 200,
+  "cancelStatus": 200,
+  "response": {
+    "sessionProfile": "DESIGN_CASE",
+    "questionProfile": "DESIGN_CASE",
+    "questionType": "ESSAY",
+    "artifactType": "design-case",
+    "question": "运行主讲义 react02-orders-v1 完整工程，固定 A{id:1,title:'A 订单'}、B{id:2,title:'B 订单'}、selectedId=1、drafts={1:'A 草稿',2:'B 草稿'}、saved=[]，谓词 title.includes(query.trim())；输入 B 后关闭 A 且不自动选 B，清空筛选不恢复选择但保留按 ID 草稿；显式选 B、改为“B 已改”、同步保存得到 [{id:2,title:'B 已改'}]；筛选前保留 A 提交入口，筛选提交完成后调用，日志不得保存 A。交付组件树、各组件 props/意图回调、children 实现与筛选/切换/保存/失效提交断言；\n\n【本次挑战合同】知识点：REACT-02 组件边界、数据流与组合。M1 理解：按首考合同完成；最多可请求“提纲”级帮助（等级 4），认证上限为 M1。\n只能使用：《中文主讲义：REACT-02 组件边界、数据流与组合》。请保留给定输入、必须输出、资料定位、验证证据和边界说明；不得以泛化题替代本题。"
+  },
+  "persisted": {
+    "session": {
+      "profile": "DESIGN_CASE",
+      "mode": "PRACTICE"
+    },
+    "questionType": "ESSAY",
+    "sameQuestionContent": true
+  }
+}

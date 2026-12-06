@@ -76,3 +76,11 @@
 第 4 次交付检查中，从 JS-03 讲义后退到 JS-01，再点击目录，标题实际停在距视口顶端 93.44 像素处，原用例要求 96 像素。路由切换时，讲义容器会向上移动 5 像素，浏览器在位移结束前计算了锚点位置。本次调整保留讲义的淡入效果，并使标题在入场期间保持原位。
 
 在隔离的 Chrome 中使用原有桌面用例连续验证 5 次，全部通过。命令为 `playwright test e2e/b01-materials.spec.ts:28 --project=desktop-chrome --workers=1 --repeat-each=5`。原来的位置断言和等待条件均保留。
+
+## 2026-12-04 题型与练习评分边界复验
+
+在基线 409e50a 上先加入回归断言，四项失败分别复现了 REACT-01 两种请求的题型变化、REACT-02 显式理论请求被覆盖，以及单选练习评分标准夹带复测条件。修复后，以相同正文运行 REACT-02、框架入口、挑战及异步合同四个测试文件，35 项全部通过。[修复前记录](evidence/react-02/profile-scope/baseline.txt) · [定向测试](evidence/react-02/profile-scope/targeted.txt)
+
+模拟 Provider 收到的练习请求中，passCriteria 与 M1 评分快照全文相同，包含筛选关闭 A、旧 A 拒绝、独立 key 对照、全部否决项与评估边界。M4 的实际评分输入单独要求 B 草稿保留、B 载荷准确。两次挑战均使用 AUTO 创建，保存的会话及五题均为 DESIGN_CASE。测试还验证评分与重评读取创建时的快照、旧记录重导入和写入失败回滚。此处验证的是请求与数据兼容性，未调用真实模型。[完整练习请求](evidence/react-02/profile-scope/practice-request.json) · [首考与复测评分字段](evidence/react-02/profile-scope/grading-comparison.json)
+
+独立 HTTP 复核在隔离 SQLite 上执行。REACT-01 的理论请求保存为 THEORY_ONLY，第 3 题为 ESSAY。自动实践请求的会话保留 AUTO，第 3 题按 TOOL_OPERATION 生成 OUTPUT。REACT-02 的自动请求保存为 DESIGN_CASE。三组创建、查询和取消均返回 HTTP 200，查询的题目与数据库记录一致。[REACT-01 理论](evidence/react-02/profile-scope/REACT-01-THEORY_ONLY.json) · [REACT-01 自动实践](evidence/react-02/profile-scope/REACT-01-AUTO.json) · [REACT-02 自动实践](evidence/react-02/profile-scope/REACT-02-AUTO.json)

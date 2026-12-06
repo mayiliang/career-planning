@@ -13,6 +13,32 @@ test('REACT-02 从入口承接到新增正文、独立草稿、挑战入口与�
   await page.request.put('/api/v1/learning/preferences',{data:{frameworkChoice:'REACT',expectedRevision:pref.revision}});
   for(const code of ['JS-01','JS-03','WEB-01','REACT-01']) await page.request.post(`/api/v1/learning/points/${code}/complete`);
   await page.setViewportSize({width:1440,height:1000});
+  const legacyProfiles = [];
+  for (const [challengeMode, challengeProfile, profile, questionType, artifactType] of [
+    ['THEORY', 'THEORY_ONLY', 'THEORY_ONLY', 'ESSAY', 'example'],
+    ['PRACTICE', 'AUTO', 'TOOL_OPERATION', 'OUTPUT', 'tool-evidence'],
+  ] as const) {
+    const request = { knowledgePointCode: 'REACT-01', type: 'FIRST', durationMinutes: 30, masteryStage: 1, challengeMode, challengeProfile };
+    const creation = await page.request.post('/api/v1/assessments', { data: request });
+    expect(creation.ok()).toBe(true);
+    const { id } = (await creation.json()).data;
+    try {
+      const response = await page.request.get(`/api/v1/assessments/${id}`);
+      expect(response.ok()).toBe(true);
+      const { session, questions } = (await response.json()).data;
+      const question = questions.find((entry: { orderIndex: number }) => entry.orderIndex === 2);
+      const content = JSON.parse(question.questionContent);
+      expect(session.challengeProfile).toBe(challengeProfile);
+      expect(question.questionType).toBe(questionType);
+      expect(content).toMatchObject({ profile, artifactType });
+      expect(content.question).toContain('手动释放回调');
+      legacyProfiles.push({ request, sessionProfile: session.challengeProfile, questionProfile: content.profile, questionType: question.questionType, artifactType: content.artifactType });
+    } finally {
+      const cancellation = await page.request.post(`/api/v1/assessments/${id}/cancel`);
+      expect(cancellation.ok()).toBe(true);
+    }
+  }
+  await writeFile(join(evidence, 'legacy-react01-profiles.json'), JSON.stringify(legacyProfiles, null, 2));
   await page.goto('/knowledge/REACT-01');
   await page.getByRole('region',{name:'我的下一步',exact:true}).getByRole('link',{name:/REACT-02/}).click();
   await expect(page.locator('.point-hero h1 code')).toHaveText('REACT-02');

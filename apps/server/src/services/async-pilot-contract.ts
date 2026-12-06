@@ -4,6 +4,11 @@ import { resolve } from 'node:path';
 import { projectRoot } from '../config/index.js';
 import type { buildAsyncPilotContext } from './async-pilot-context.js';
 
+/** 首考练习与 M1–M3 共用本点标准，保留复测句之后的否决项和评估边界。 */
+export function firstAssessmentPassCriteria(code: string, passCriteria: string): string {
+  return code === 'REACT-02' ? passCriteria.replace(/；复测[^。]*。/, '。') : passCriteria;
+}
+
 export function legacyAsyncContract(code: string): string | null {
   if (!assessmentContractVersion(code)) return null;
   const contracts = JSON.parse(readFileSync(resolve(projectRoot, `docs/knowledge/assessment-contracts/${code === 'REACT-02' ? 'framework-foundation-legacy' : frameworkEntry(code) ? 'framework-entry-v1' : 'async-v1'}.json`), 'utf8')) as Record<string, string>;

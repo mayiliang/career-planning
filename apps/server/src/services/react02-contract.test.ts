@@ -58,6 +58,21 @@ describe('REACT-02 单点发布合同', () => {
       }
     }
   });
+  it.each([
+    ['REACT-01', 'THEORY_ONLY', 'THEORY', 'THEORY_ONLY', 'example', 'ESSAY'],
+    ['REACT-01', 'AUTO', 'PRACTICE', 'TOOL_OPERATION', 'tool-evidence', 'OUTPUT'],
+    ['REACT-02', 'THEORY_ONLY', 'THEORY', 'THEORY_ONLY', 'example', 'ESSAY'],
+    ['REACT-02', 'DESIGN_CASE', 'PRACTICE', 'DESIGN_CASE', 'design-case', 'ESSAY'],
+  ] as const)('%s 实际第 3 题保留 %s/%s 请求的产物与题型', async (
+    knowledgePointCode, challengeProfile, challengeMode, profile, artifactType, questionType,
+  ) => {
+    const point = (await getKnowledgePointByCode(knowledgePointCode))!;
+    const questions = buildAssessmentQuestions('profile-test', {
+      ...request, knowledgePointCode, challengeProfile, challengeMode,
+    }, point, 'test');
+    expect(questions[2]!.questionType).toBe(questionType);
+    expect(JSON.parse(questions[2]!.questionContent)).toMatchObject({ profile, artifactType });
+  });
   it('实际缺小节、缺夹具、代码损坏和预算不足均禁止Provider并拒绝新挑战', async () => {
     const point = (await getKnowledgePointByCode(code))!;
     const original = fs.readFileSync;
@@ -121,7 +136,12 @@ describe('REACT-02 单点发布合同', () => {
       expect(mock).toHaveBeenCalledOnce();
       const body = JSON.parse(String(mock.mock.calls[0]![1]?.body));
       const payload = JSON.parse(body.messages[1].content);
-      expect(JSON.stringify(payload)).toContain('DESIGN_CASE');
+      expect(payload.challengeProfile).toBe('DESIGN_CASE');
+      const [firstAssessment, commonRules] = point.passCriteriaMd.split('；复测');
+      const vetoAndScope = commonRules!.slice(commonRules!.indexOf('否决项：'));
+      expect(vetoAndScope).toContain('评估边界：');
+      expect(payload.passCriteria).toBe(firstAssessment + '。' + vetoAndScope);
+      expect(payload.passCriteria).not.toMatch(/复测|双面板|openIds/);
       expect(payload.materialContext).toEqual(coverage.sections); expect(payload.contextCoverage.complete).toBe(true);
       capture('practice-request.json', { mode:'模拟Provider；只保存请求正文，无请求头', body });
     } finally { mock.mockRestore(); config.DEEPSEEK_API_KEY=key; }

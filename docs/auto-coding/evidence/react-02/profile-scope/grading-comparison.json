@@ -1,0 +1,44 @@
+{
+  "M1": {
+    "sessionId": "1a050414-3658-411c-bba8-bf27c45734d8",
+    "request": {
+      "knowledgePointCode": "REACT-02",
+      "type": "FIRST",
+      "durationMinutes": 30,
+      "masteryStage": 1,
+      "challengeMode": "PRACTICE",
+      "challengeProfile": "AUTO"
+    },
+    "sessionProfile": "DESIGN_CASE",
+    "questionProfiles": [
+      "DESIGN_CASE",
+      "DESIGN_CASE",
+      "DESIGN_CASE",
+      "DESIGN_CASE",
+      "DESIGN_CASE"
+    ],
+    "thirdArtifactType": "design-case",
+    "gradingPassCriteria": "组件树、所有权、props/意图回调、children 实现与固定输入/预期/实际证据齐全；筛选关闭 A、不自动选 B、清空不恢复选择、草稿按 ID 保留、B 保存及旧 A 拒绝均有行为断言；排错含两个证伪与独立 key 反例。否决项：按视觉块机械拆分、以全局状态掩盖边界、props 泄漏页面私有细节、无证伪记录、只隐藏按钮而允许无效提交、在更新函数里执行外部保存。评估边界：仅评估固定同步订单合同，不以阅读完成或结构检查替代语义正确性。"
+  },
+  "M4": {
+    "sessionId": "3fb0d133-864a-49c0-8f1a-1eac9be1ac53",
+    "request": {
+      "knowledgePointCode": "REACT-02",
+      "type": "RETEST",
+      "durationMinutes": 30,
+      "masteryStage": 4,
+      "challengeMode": "PRACTICE",
+      "challengeProfile": "AUTO"
+    },
+    "sessionProfile": "DESIGN_CASE",
+    "questionProfiles": [
+      "DESIGN_CASE",
+      "DESIGN_CASE",
+      "DESIGN_CASE",
+      "DESIGN_CASE",
+      "DESIGN_CASE"
+    ],
+    "thirdArtifactType": "design-case",
+    "gradingPassCriteria": "组件树与 props 流向明确；A 关闭、B 草稿保留、旧 A 入口拒绝、B 载荷准确、清空不重开 A、显式重开保留草稿均有实际证据；第 4 题只诊断已教回归并反证两个判断，不要求制造新故障。"
+  }
+}
