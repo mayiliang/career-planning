@@ -249,6 +249,41 @@ class ReviewRecoveryTests(unittest.TestCase):
         self.assertNotIn('correction', active)
         self.assertFalse((old_dir / 'result.json').exists())
 
+    def start_development(self):
+        self.runner.state['phase'] = self.runner.state['active']['phase'] = 'develop'
+        self.runner.state['task'] = {'issue_number': 14, 'base_sha': 'delivered-head', 'attempt': 0}
+        (self.runner.runtime / 'roles/developer.md').write_text('Developer policy')
+        self.runner.fingerprint = Mock(return_value=[('draft.ts', 'original-digest')])
+        self.runner.step = lambda: self.runner._agent('develop', self.payload)
+
+    def test_development_handoff_preserves_partial_files_and_current_task(self):
+        self.start_development()
+        original_task = self.runner.state['task'].copy()
+        self.stall()
+        self.pass_backoff()
+        self.stall()
+        self.runner.state = m.read_json(self.runner.state_path)
+        self.assertEqual(self.runner.state['active']['idle_worktree'], [['draft.ts', 'original-digest']])
+        self.pass_backoff()
+        rpc = self.attempt([(0, 0, e) for e in self.root_completion()])
+        self.assertEqual(rpc.requests[0][0], 'thread/start')
+        self.assertIn('Developer policy', rpc.requests[0][1]['developerInstructions'])
+        self.assertIn('未跟踪文件', rpc.requests[1][1]['input'][0]['text'])
+        self.assertEqual(self.runner.state['active']['replaces_run_id'], 'existing')
+        self.assertEqual(self.runner.state['task'], original_task)
+
+    def test_development_keeps_session_if_checkout_changed_during_backoff(self):
+        self.start_development()
+        self.stall()
+        self.pass_backoff()
+        self.stall()
+        self.runner.fingerprint.return_value = [('draft.ts', 'new-digest')]
+        self.pass_backoff()
+        rpc = self.stall()
+        self.assertEqual(rpc.requests[0][0], 'thread/resume')
+        self.assertEqual(self.runner.state['active']['run_id'], 'existing')
+        self.assertEqual(self.runner.state['active']['develop_idle_streak'], 1)
+
     def test_unconfirmed_child_breaks_streak_and_blocks_replacement(self):
         self.stall()
         self.pass_backoff()
