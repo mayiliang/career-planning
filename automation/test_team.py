@@ -119,6 +119,8 @@ class FakeRPC:
             return {'ordinaryUsageAllowed': False, 'accountId': 'do-not-persist', 'rateLimits': {'primary': {'usedPercent': 100, 'resetsAt': 9999999999}}}
         if method == 'thread/read':
             return {'thread': {'turns': getattr(self, 'read_turns', [])}}
+        if method == 'thread/turns/list':
+            return {'data': getattr(self, 'listed_turns', [])}
         if method in ('thread/start', 'thread/resume'):
             return {'thread': {'id': 'root', 'turns': self.resumed_turns}}
         if method == 'turn/start':
@@ -175,11 +177,79 @@ class RunnerProtocolTests(unittest.TestCase):
         self.assertEqual(method, 'thread/resume')
         self.assertEqual(params['model'], 'gpt-6.2-astra')
         self.assertEqual(params['config'], team.codex_config(self.runner.runtime))
+        self.assertIs(params['excludeTurns'], False)
         self.assertIn('CURRENT RULES', params['developerInstructions'])
         turn = rpc.requests[1][1]
         self.assertEqual((turn['model'], turn['effort']), ('gpt-6.2-astra', 'medium'))
         self.assertIn('latest', turn['input'][0]['text'])
         self.assertEqual(self.kept.read_text(), 'unfinished work')
+
+    def test_old_checkpoint_with_history_only_sends_changed_context(self):
+        original = {'issue': {'body': '原材料' * 20000, 'comments': []}, 'latest': False}
+        self.save_initial_prompt(original)
+        current = {'issue': {'body': original['issue']['body'], 'comments': ['new comment']},
+                   'latest': True}
+        rpc = FakeRPC(self.root_completion(), resumed_turns=[{'id': 'previous', 'status': 'interrupted'}])
+        self.runner.server = lambda: rpc
+
+        self.assertEqual(self.runner._agent('plan', current), {'from': 'root'})
+
+        prompt = rpc.requests[-1][1]['input'][0]['text']
+        self.assertNotIn('原材料', prompt)
+        self.assertNotIn('ORIGINAL INTRO', prompt)
+        self.assertIn('new comment', prompt)
+        self.assertIn('latest', prompt)
+        saved = m.read_json(self.runner.runtime / 'runs/existing/submitted-context.json')
+        self.assertEqual(saved, {'turn_id': 'root-turn', 'payload': current})
+
+    def test_prompt_keeps_original_when_resume_has_no_turns(self):
+        self.save_initial_prompt({'issue': 'immutable original', 'latest': False})
+        rpc = FakeRPC(self.root_completion())
+
+        self.runner.server = lambda: rpc
+        self.runner._agent('plan', {'issue': 'immutable original', 'latest': True})
+
+        prompt = rpc.requests[-1][1]['input'][0]['text']
+        self.assertIn('ORIGINAL INTRO', prompt)
+        self.assertIn('immutable original', prompt)
+        self.assertIn('latest', prompt)
+
+    def test_empty_resume_with_prior_submission_confirms_history_before_replaying(self):
+        payload = {'body': 'large immutable input'}
+        self.save_initial_prompt(payload)
+        m.atomic_json(self.runner.runtime / 'runs/existing/submitted-context.json',
+                      {'turn_id': 'previous', 'payload': payload})
+        rpc = FakeRPC(self.root_completion())
+        rpc.listed_turns = [{'id': 'previous', 'status': 'interrupted'}]
+        self.runner.server = lambda: rpc
+
+        self.runner._agent('plan', payload)
+
+        self.assertEqual([method for method, _ in rpc.requests],
+                         ['thread/resume', 'thread/turns/list', 'turn/start'])
+        self.assertNotIn(payload['body'], rpc.requests[-1][1]['input'][0]['text'])
+
+    def test_resumed_context_uses_last_submitted_turn_as_baseline(self):
+        initial = {'body': 'initial immutable material', 'feedback': 'first'}
+        self.save_initial_prompt(initial)
+        current = {**initial, 'feedback': 'already sent feedback', 'removed': 'field'}
+        m.atomic_json(self.runner.runtime / 'runs/existing/submitted-context.json',
+                      {'turn_id': 'previous', 'payload': current})
+        rpc = FakeRPC(self.root_completion(), resumed_turns=[{'id': 'previous', 'status': 'interrupted'}])
+        self.runner.server = lambda: rpc
+
+        self.runner._agent('plan', {key: value for key, value in current.items() if key != 'removed'})
+
+        prompt = rpc.requests[-1][1]['input'][0]['text']
+        self.assertNotIn('initial immutable material', prompt)
+        self.assertNotIn('already sent feedback', prompt)
+        self.assertIn('removed', prompt)
+        self.assertIn('"remove": true', prompt)
+
+    def save_initial_prompt(self, payload):
+        m.atomic_json(self.runner.runtime / 'runs/existing/input.json',
+                      {'prompt': 'ORIGINAL INTRO' + m.CONTEXT_HEADER + json.dumps(payload),
+                       'instructions': 'OLD RULES'})
 
     def test_live_child_blocks_result_and_interrupts_team(self):
         events = [collab(model='gpt-6.2-sol'), event('turn/started', threadId='sol-id', turn={'id': 's-turn', 'status': 'inProgress'})] + self.root_completion()

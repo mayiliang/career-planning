@@ -172,4 +172,126 @@ class RunnerWatchdogTests(unittest.TestCase):
         self.assertTrue(rpc.sent)
 
 
+class ReviewRecoveryTests(unittest.TestCase):
+    root_completion = fixtures.RunnerProtocolTests.root_completion
+
+    def setUp(self):
+        fixtures.RunnerProtocolTests.setUp(self)
+        self.role = self.runner.runtime / 'roles/acceptance.md'
+        self.role.write_text('Read-only acceptance policy')
+        self.runner.git = Mock(return_value='delivered-head')
+        self.runner.state_path = self.runner.runtime / 'state.json'
+        self.runner.save = lambda: m.Runner.save(self.runner)
+        self.runner.state['active'].update(phase='review', base_sha='delivered-head')
+        self.runner.state['task'] = {'issue_number': 23, 'delivery_sha': 'delivered-head',
+                                     'validation': {'passed': True}}
+        self.payload = {'issue': {'number': 23, 'body': 'review evidence' * 5000},
+                        'delivery_sha': 'delivered-head', 'validation': {'passed': True}}
+        fixtures.RunnerProtocolTests.save_initial_prompt(self, self.payload)
+        self.clock = Clock()
+        for func, attr in [('time', 'wall'), ('monotonic', 'mono')]:
+            clock_patch = patch.object(m.time, func, side_effect=lambda attr=attr: getattr(self.clock, attr))
+            clock_patch.start()
+            self.addCleanup(clock_patch.stop)
+        self.runner.state.update(phase='review', cycle=3)
+        self.runner.github = Mock()
+        self.runner.step = lambda: self.runner._agent('review', self.payload)
+
+    def attempt(self, script):
+        rpc = ScriptRPC(self.clock, script)
+        rpc.resumed_turns = [{'id': 'root-turn', 'status': 'interrupted'}]
+        self.runner.rpc = rpc
+        self.runner.server = lambda: rpc
+        self.runner.run(once=True)
+        return rpc
+
+    def pass_backoff(self):
+        self.clock.advance(self.runner.state['next_run_at'] - self.clock.wall + 1)
+
+    def stall(self, *events):
+        return self.attempt([(0, 0, e) for e in events] + [(1801, 1, None)])
+
+    def test_two_proven_timeouts_archive_then_open_fresh_review_after_backoff(self):
+        old_dir = self.runner.runtime / 'runs/existing'
+        original = (old_dir / 'input.json').read_bytes()
+        first = self.stall()
+        self.assertEqual(first.requests[0][0], 'thread/resume')
+        self.assertEqual(self.runner.state['active']['review_idle_streak'], 1)
+        self.assertEqual(self.runner.state['next_run_at'] - self.clock.wall, 60)
+        before_backoff = self.attempt([])
+        self.assertEqual(before_backoff.requests, [])
+        self.pass_backoff()
+        self.runner.state = m.read_json(self.runner.state_path)  # restart after first timeout
+        second = self.stall()
+        self.assertEqual(second.requests[0][0], 'thread/resume')
+        self.assertEqual(self.runner.state['active']['review_idle_streak'], 2)
+        self.assertEqual(self.runner.state['next_run_at'] - self.clock.wall, 120)
+        self.assertFalse((old_dir / 'result.json').exists())
+        self.assertFalse((old_dir / 'idle-recovery.json').exists())
+        self.pass_backoff()
+        self.payload['issue']['comments'] = ['latest reviewer comment']
+        fresh = self.attempt([(0, 0, e) for e in self.root_completion()])
+        self.assertEqual(fresh.requests[0][0], 'thread/start')
+        self.assertIn('Read-only acceptance policy', fresh.requests[0][1]['developerInstructions'])
+        self.assertEqual(fresh.requests[1][1]['outputSchema'], m.SCHEMAS['review'])
+        prompt = fresh.requests[1][1]['input'][0]['text']
+        self.assertEqual(prompt.count(self.payload['issue']['body']), 1)
+        self.assertIn('latest reviewer comment', prompt)
+        active = self.runner.state['active']
+        self.assertEqual(active['replaces_run_id'], 'existing')
+        self.assertNotEqual(active['run_id'], 'existing')
+        self.assertEqual(m.read_json(old_dir / 'idle-recovery.json')['review_idle_streak'], 2)
+        self.assertEqual((old_dir / 'input.json').read_bytes(), original)
+        self.assertTrue((old_dir / 'events.jsonl').exists())
+        self.assertEqual(self.runner.state['task'],
+                         {'issue_number': 23, 'delivery_sha': 'delivered-head', 'validation': {'passed': True}})
+        self.assertEqual(self.runner.state['cycle'], 3)
+        self.assertNotIn('correction', active)
+        self.assertFalse((old_dir / 'result.json').exists())
+
+    def test_unconfirmed_child_breaks_streak_and_blocks_replacement(self):
+        self.stall()
+        self.pass_backoff()
+        rpc = self.stall(collab(model='gpt-6.2-sol'), event('turn/started', threadId='sol-id',
+                         turn={'id': 'child-turn', 'status': 'inProgress'}))
+        self.assertIn('sol-id', {item['params']['threadId'] for item in rpc.sent})
+        self.assertNotIn('review_idle_streak', self.runner.state['active'])
+        self.pass_backoff()
+        self.runner.state['active'].update(review_idle_streak=2,
+                                           children=[{'id': 'sol-id', 'status': 'stopping'}])
+        retry = self.stall()
+        self.assertEqual(retry.requests[0][0], 'thread/resume')
+        self.assertEqual(self.runner.state['active']['run_id'], 'existing')
+        self.assertNotIn('review_idle_streak', self.runner.state['active'])
+
+    def test_other_protocol_failure_breaks_timeout_streak(self):
+        self.stall()
+        self.pass_backoff()
+        self.attempt([(1, 1, event('error', threadId='root', willRetry=False,
+                                   error={'message': 'fatal non-quota transport error'}))])
+        self.assertNotIn('review_idle_streak', self.runner.state['active'])
+        self.pass_backoff()
+        again = self.stall()
+        self.assertEqual(again.requests[0][0], 'thread/resume')
+        self.assertEqual(self.runner.state['active']['review_idle_streak'], 1)
+
+    def test_quota_preflight_does_not_replace_or_consume_streak(self):
+        self.runner.state['active']['review_idle_streak'] = 2
+        self.runner.check_quota.side_effect = m.QuotaWait(self.clock.wall + 1800)
+        rpc = self.attempt([])
+        self.assertEqual(rpc.requests, [])
+        self.assertEqual(self.runner.state['status'], 'waiting:quota')
+        self.assertEqual(self.runner.state['active']['run_id'], 'existing')
+        self.assertEqual(self.runner.state['active']['review_idle_streak'], 2)
+
+    def test_paused_runner_does_not_replace_or_consume_streak(self):
+        self.runner.state['active']['review_idle_streak'] = 2
+        (self.runner.runtime / 'paused').touch()
+        rpc = self.attempt([])
+        self.assertEqual(rpc.requests, [])
+        self.assertEqual(self.runner.state['status'], 'paused')
+        self.assertEqual(self.runner.state['active']['run_id'], 'existing')
+        self.assertEqual(self.runner.state['active']['review_idle_streak'], 2)
+
+
 if __name__=='__main__':unittest.main()
