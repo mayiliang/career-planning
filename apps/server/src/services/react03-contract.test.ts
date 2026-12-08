@@ -1,0 +1,433 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import Database from 'better-sqlite3';
+import { ASSESSMENT_PENDING, ASSESSMENT_READY_CODES, AUDITED_PREREQUISITES, practiceActivityId, practiceRecordVersion } from '@career-atlas/shared';
+import { closeDatabase, rawDb } from '../db/index.js';
+import { config, projectRoot } from '../config/index.js';
+import { executeImport } from './import.service.js';
+import { getKnowledgePointByCode } from './knowledge.service.js';
+import { buildAsyncPilotContext } from './async-pilot-context.js';
+import { asyncGradingSources, legacyAsyncContract } from './async-pilot-contract.js';
+import { buildAssessmentQuestions, extractFirstAssessmentQuestions } from './assessment/questions.js';
+import {
+  createAssessmentSession, getAssessmentSession, saveAnswer, startAssessmentSession, submitAssessmentSession,
+} from './assessment.service.js';
+import { gradeAssessment, regradeAssessment } from './grading.service.js';
+import { savePracticeAttempt, listPracticeAttempts, validatePracticeAttempt } from './practice.service.js';
+import { PRACTICE_SECTION_HEADINGS } from './learning-content.service.js';
+import { savePointNote, saveCheckin } from './learning.service.js';
+import { updateMaterialReadingProgress } from './knowledge-material-progress.service.js';
+
+vi.mock('../config/index.js', async importOriginal => {
+  const original = await importOriginal<typeof import('../config/index.js')>();
+  const { mkdtempSync } = await import('node:fs');
+  const { resolve } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const dataDir = mkdtempSync(resolve(tmpdir(), 'career-react03-contract-'));
+  return {
+    ...original,
+    config: { ...original.config, DATA_DIR: dataDir, DEEPSEEK_API_KEY: 'test-key', DEEPSEEK_BASE_URL: 'http://react03-test.invalid' },
+    getConfig: () => ({ ...original.getConfig(), dataDir }),
+  };
+});
+vi.mock('node:fs', async importOriginal => {
+  const original = await importOriginal<typeof import('node:fs')>();
+  return { ...original, readFileSync: vi.fn(original.readFileSync) };
+});
+
+const code = 'REACT-03';
+const version = 'react03-form-v1';
+const guide = 'react-03-state-model-derived-controlled.md';
+const guidePath = resolve(projectRoot, 'docs/knowledge/chinese-guides', guide);
+const evidenceDir = process.env.REACT03_EVIDENCE_DIR;
+const createRequest = { knowledgePointCode: code, type: 'FIRST', durationMinutes: 30, masteryStage: 1, challengeMode: 'MIXED', challengeProfile: 'AUTO' } as const;
+const practiceSubmission = {
+  submissionMd: PRACTICE_SECTION_HEADINGS.CODING.map(heading => `# ${heading}\n模拟提交：实际核对请求边界，源码和操作证据由单独的浏览器验证交付。`).join('\n'),
+  code: 'export function Editor() { /* 模拟答卷，仅用于验证请求边界 */ }',
+};
+function capture(name: string, value: unknown) {
+  if (!evidenceDir) return;
+  mkdirSync(evidenceDir, { recursive: true });
+  writeFileSync(resolve(evidenceDir, name), JSON.stringify(value, null, 2) + '\n');
+}
+function completion(value: unknown) {
+  return new Response('data: ' + JSON.stringify({ choices: [{ delta: { content: JSON.stringify(value) }, finish_reason: 'stop' }] }) + '\n\ndata: [DONE]\n\n');
+}
+
+describe('REACT-03 发布合同', () => {
+  beforeAll(async () => {
+    vi.stubEnv('DEEPSEEK_API_KEY', 'test-key');
+    vi.stubEnv('DEEPSEEK_BASE_URL', 'http://react03-test.invalid');
+    await executeImport();
+    rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(code);
+  });
+  afterAll(() => {
+    vi.unstubAllEnvs();
+    closeDatabase();
+    rmSync(config.DATA_DIR, { recursive: true, force: true });
+  });
+
+  it('单点就绪，完整选节和三个校验过的夹具在 24000 字符内', async () => {
+    expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-04', 'JS-05', 'REACT-01', 'REACT-02', code, 'VUE-01']);
+    expect(AUDITED_PREREQUISITES[code]).toEqual(['REACT-02']);
+    expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['REACT-04', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05']);
+    const point = (await getKnowledgePointByCode(code))!;
+    expect(point.challengeProfile).toBe('CODING');
+    const context = buildAsyncPilotContext(code, point.studyMaterialMd)!;
+    expect(context).toMatchObject({ complete: true, contractVersion: version, budget: 24_000 });
+    expect(context.used).toBeLessThanOrEqual(context.budget);
+    expect(Object.keys(context.fixtureManifest!.blocks)).toEqual([version, 'react03-form-broken-v1', 'react03-form-empty-v1']);
+    const source = readFileSync(guidePath, 'utf8');
+    for (const section of context.sections) {
+      expect(source).toContain(section.content);
+      expect(section.truncated).toBe(false);
+      expect((section.content.match(/^```/gm) ?? []).length % 2).toBe(0);
+    }
+    capture('complete-context.json', context);
+  });
+
+  it('缺必读小节、错误摘要、真正超预算均只保存结构草稿，挑战不入库且模型零调用', async () => {
+    const original = readFileSync(guidePath, 'utf8');
+    const variants = [
+      { name: '缺节', body: original.replace('### 同步价格与数量表单', '### 已移除'), reason: '必需机制小节缺失' },
+      { name: '夹具摘要不匹配', body: original.replace('<Editor key={selected.id}', '<Editor key="altered"'), reason: '摘要不匹配' },
+      { name: '24000 字符超预算', body: original.replace('### 同步价格与数量表单', '### 同步价格与数量表单\n' + '超'.repeat(24_000)), reason: '超过剩余预算' },
+    ];
+    const reports = [];
+    const fetch = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('禁止联网'));
+    try {
+      for (const variant of variants) {
+        vi.mocked(readFileSync).mockImplementation(((path, ...args) =>
+          path === guidePath ? variant.body : originalRead(path, ...args)) as typeof readFileSync);
+        try {
+          const point = (await getKnowledgePointByCode(code))!;
+          const coverage = buildAsyncPilotContext(code, point.studyMaterialMd)!;
+          expect(coverage.complete, variant.name).toBe(false);
+          expect(coverage.budget).toBe(24_000);
+          expect(coverage.omitted.some(item => item.reason.includes(variant.reason))).toBe(true);
+          const result = await validatePracticeAttempt(code, practiceActivityId(code), practiceSubmission);
+          expect(result).toMatchObject({ status: 'DRAFT', validation: { validationLevel: 'STRUCTURE_ONLY' } });
+          expect(result.validation.checks.every((item: { passed: boolean }) => item.passed)).toBe(true);
+          await expect(createAssessmentSession(createRequest)).rejects.toThrow('正文不足');
+          reports.push({ name: variant.name, omitted: coverage.omitted, status: result.status, validation: result.validation });
+        } finally { vi.mocked(readFileSync).mockImplementation(originalRead); }
+      }
+      expect(fetch).not.toHaveBeenCalled();
+      expect(rawDb.prepare('SELECT id FROM assessment_sessions WHERE knowledge_point_code=?').all(code)).toEqual([]);
+      capture('context-guards.json', { reports, providerCalls: 0, sessionCount: 0 });
+    } finally { fetch.mockRestore(); }
+  });
+
+  it('其余五点仍受保护，REACT-02、框架入口与异步节点保留不同选择及阶段', async () => {
+    const guarded = [];
+    for (const pending of Object.keys(ASSESSMENT_PENDING)) {
+      rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(pending);
+      await expect(createAssessmentSession({ ...createRequest, knowledgePointCode: pending })).rejects.toThrow('练习合同待修订');
+      expect(practiceActivityId(pending)).toBe('foundation-structure-draft');
+      const saved = savePracticeAttempt(pending, practiceActivityId(pending), { submissionMd: '隔离结构草稿' });
+      expect(saved).toMatchObject({ contractVersion: 'framework-foundation-draft', status: 'DRAFT' });
+      guarded.push({ code: pending, activity: saved.activityId, semanticCreationRejected: true });
+    }
+    const comparisons = [];
+    for (const [pointCode, inputProfile, expectedProfile, type] of [
+      ['REACT-02', 'AUTO', 'DESIGN_CASE', 'ESSAY'], ['REACT-02', 'DESIGN_CASE', 'DESIGN_CASE', 'ESSAY'],
+      ['REACT-02', 'THEORY_ONLY', 'THEORY_ONLY', 'ESSAY'], ['REACT-01', 'AUTO', 'TOOL_OPERATION', 'OUTPUT'],
+      ['VUE-01', 'THEORY_ONLY', 'THEORY_ONLY', 'ESSAY'], ['JS-04', 'EXAMPLE_DRIVEN', 'EXAMPLE_DRIVEN', 'ESSAY'],
+      ['JS-05', 'DEBUGGING', 'DEBUGGING', 'ESSAY'],
+    ] as const) {
+      const point = (await getKnowledgePointByCode(pointCode))!;
+      for (const stage of [1, 4]) {
+        const questions = buildAssessmentQuestions('isolated', { ...createRequest, challengeProfile: inputProfile, masteryStage: stage }, point, 'test');
+        expect(questions[2]!.questionType).toBe(type);
+        const content = JSON.parse(questions[2]!.questionContent);
+        expect(content.profile).toBe(expectedProfile);
+        expect(content.contractSource).toBe(stage === 1 ? 'FIRST_ASSESSMENT' : 'RETEST_VARIANT');
+        comparisons.push({ code: pointCode, stage, inputProfile, profile: content.profile, type });
+      }
+    }
+    await expect(createAssessmentSession({ ...createRequest, challengeProfile: 'DESIGN_CASE' })).rejects.toThrow('仅发布 CODING');
+    await expect(createAssessmentSession({ ...createRequest, type: 'RETEST' })).rejects.toThrow('M1–M3');
+    const retestRequest = { ...createRequest, masteryStage: 4, type: 'RETEST' } as const;
+    await expect(createAssessmentSession(retestRequest)).rejects.toThrow('先独立通过 M3');
+    rawDb.prepare("UPDATE knowledge_points SET mastery_level=3, mastered_at=? WHERE code=?").run(new Date().toISOString(), code);
+    await expect(createAssessmentSession(retestRequest)).rejects.toThrow('至少 7 天');
+    capture('other-node-guards.json', { guarded, comparisons, retestRequiresM3AndSevenDays: true });
+  });
+
+  it('真实练习和 M1–M4 评分与重评请求使用正确阶段及创建时快照', async () => {
+    const point = (await getKnowledgePointByCode(code))!;
+    const source = readFileSync(resolve(projectRoot, 'docs/knowledge/knowledge-base/03-react.md'), 'utf8')
+      .split(/^## REACT-03 /m)[1]!.split(/^## REACT-04 /m)[0]!;
+    const authoredSpec = source.match(/^- 严格考核：(.*)$/m)![1]!;
+    const retest = authoredSpec.split('复测变式：')[1]!.split('。命题边界：')[0]!;
+    expect(point.assessmentSpecMd).toBe(authoredSpec);
+    const firstQuestions = extractFirstAssessmentQuestions(authoredSpec);
+    const retestHeading = '空数量复测';
+    const debugHeading = '独立排错与空数量复测';
+    const reading = point.learningActivities.find(item => item.id === 'reading')!;
+    expect(reading.materialReferences.map(ref => ref.title)).toEqual(expect.arrayContaining([debugHeading, retestHeading]));
+    const firstContext = buildAsyncPilotContext(code, point.studyMaterialMd, undefined, 'FIRST')!;
+    const activity = point.learningActivities.find(item => item.id === practiceActivityId(code))!;
+    const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => completion({
+      passed: false, summary: '模拟练习评分，核对请求边界', checks: [], nextAction: '实际组件证据另附',
+    }));
+    try {
+      await validatePracticeAttempt(code, activity.id, practiceSubmission);
+      expect(fetch).toHaveBeenCalledOnce();
+      const body = JSON.parse(String(fetch.mock.calls[0]![1]?.body));
+      const payload = JSON.parse(body.messages[1].content);
+      expect(payload).toMatchObject({ challengeProfile: 'CODING', task: expect.stringContaining(firstQuestions[2]!.body.replace(/；$/, '')),
+        materialContext: firstContext.sections, contextCoverage: { complete: true, contractVersion: version } });
+      expect(payload.input).toContain(firstQuestions[3]!.body.replace(/；$/, ''));
+      expect(payload.input).toContain(`《${debugHeading}》`);
+      expect(payload.input).not.toContain(`《${retestHeading}》`);
+      expect(payload.materialReferences).toEqual(activity.materialReferences);
+      expect(activity.materialReferences.map(ref => ref.title)).not.toContain(retestHeading);
+      expect(payload.outputRequirements).toEqual([
+        '状态图与可运行的 React 表单源码', '按操作顺序记录三组 DOM 与提交载荷断言及更新记录', '题 4 的两项独立失败、三个候选的证伪和最小修复回归',
+      ]);
+      expect(Object.keys(payload.contextCoverage.fixtureManifest.blocks)).toEqual([version, 'react03-form-broken-v1']);
+      expect(payload.executionEnvironment).toContain('实际 DOM');
+      expect(payload).not.toHaveProperty('executionStatus');
+      expect(payload.passCriteria).toContain('首考否决项');
+      expect(payload.passCriteria).not.toMatch(/两次提交|复测否决项/);
+      expect(payload.materialContext.some((section: { title: string }) => section.title === '空数量复测')).toBe(false);
+      capture('practice-request.json', body);
+    } finally { fetch.mockRestore(); }
+
+    for (const stage of [1, 2, 3, 4] as const) {
+      const type = stage === 4 ? 'RETEST' : 'FIRST';
+      rawDb.prepare("UPDATE knowledge_points SET mastery_level=3, mastered_at='2026-01-01' WHERE code=?").run(code);
+      const request = { ...createRequest, type, masteryStage: stage, challengeProfile: stage === 1 ? 'AUTO' : 'CODING' } as const;
+      const created = await createAssessmentSession(request);
+      expect(created.session).toMatchObject({ masteryStage: stage, assessmentType: type, challengeProfile: 'CODING' });
+      const detail = await getAssessmentSession(created.session.id);
+      expect(detail.questions.map(q => q.questionType)).toEqual(['ESSAY', 'ESSAY', 'CODE_WRITE', 'ESSAY', 'ESSAY']);
+      const parsed = detail.questions.map(q => JSON.parse(q.questionContent));
+      expect(parsed.filter(q => q.contractSnapshot)).toHaveLength(1);
+      expect(parsed.every(q => q.contractVersion === version && q.profile === 'CODING')).toBe(true);
+      expect(parsed.map(q => q.artifactType)).toEqual(['explanation', 'explanation', 'code', 'debug-report', 'explanation']);
+      expect(parsed[2]!.selfCheckEvidenceRequired).toBe(false);
+      const sources = asyncGradingSources(code, detail.questions)!;
+      expect(parsed[0]!.contractSnapshot.materialContext).toEqual(buildAsyncPilotContext(code, point.studyMaterialMd, undefined, type));
+      const [allowedHeading, excludedHeading] = stage === 4 ? [retestHeading, debugHeading] : [debugHeading, retestHeading];
+      for (const question of parsed) {
+        expect(question.materialReferences.map((item: { title: string }) => item.title)).toContain(allowedHeading);
+        expect(question.materialReferences.map((item: { title: string }) => item.title)).not.toContain(excludedHeading);
+      }
+      expect(Object.keys(parsed[0]!.contextCoverage.fixtureManifest.blocks)).toEqual([
+        version, stage === 4 ? 'react03-form-empty-v1' : 'react03-form-broken-v1',
+      ]);
+      if (stage === 4) {
+        expect(parsed.every(q => q.question.includes(retest) && q.retestVariant === retest)).toBe(true);
+        expect(parsed.every(q => q.contractSource === 'RETEST_VARIANT')).toBe(true);
+        expect(parsed[2]!.givenInput).toContain('再次实际提交');
+        expect(parsed[3]!.failureFixture).toContain('react03-form-empty-v1');
+        expect(sources.passCriteria).toContain('复测否决项');
+        expect(sources.passCriteria).not.toMatch(/首考状态图|首考否决项/);
+        expect(sources.studyMaterial).toContain('diff example=react03-form-empty-v1');
+        expect(sources.studyMaterial).not.toContain('diff example=react03-form-broken-v1');
+        expect(sources.rubric).not.toMatch(/首考题 3（最小产出）|react03-form-broken-v1/);
+      } else {
+        expect(parsed.every(q => q.contractSource === 'FIRST_ASSESSMENT')).toBe(true);
+        for (const [index, content] of parsed.entries()) expect(content.question).toContain(firstQuestions[index]!.body);
+        expect(sources.passCriteria).not.toMatch(/复测否决项|实际触发两次/);
+        expect(sources.rubric).not.toMatch(/react03-form-empty-v1|日志仍为 `\[\]`/);
+        expect(sources.studyMaterial).not.toContain('diff example=react03-form-empty-v1');
+      }
+
+      await startAssessmentSession(created.session.id);
+      for (const question of detail.questions) {
+        await saveAnswer(created.session.id, question.id, `隔离模拟第 ${question.orderIndex + 1} 题作答，验证持久化与请求边界。`);
+      }
+      await submitAssessmentSession(created.session.id);
+      rawDb.prepare("UPDATE knowledge_points SET assessment_spec_md='不得进入快照',pass_criteria_md='不得进入快照',study_material_md='不得进入快照' WHERE code=?").run(code);
+      vi.mocked(readFileSync).mockImplementation(((path, ...args) =>
+        path === guidePath ? '# 不得进入快照' : originalRead(path, ...args)) as typeof readFileSync);
+      const network = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => completion({
+        schemaVersion: '1.0', knowledgePointId: code, assessmentType: type,
+        dimensionScores: { principlesAndBoundaries: 0, practice: 0, troubleshootingAndDesign: 0, projectCommunication: 0 },
+        findings: [], criticalFailures: [], weaknesses: [],
+        feedback: { summary: '模拟评分输出', whatWasStrong: [], whatMustImprove: [], suggestedRetestFocus: [], questionReviews: [] },
+        recommendedVerdict: 'FAIL', confidence: 0.99,
+      }));
+      try {
+        await gradeAssessment({ sessionId: detail.session.id, provider: 'deepseek' });
+        await regradeAssessment(detail.session.id);
+        expect(network).toHaveBeenCalledTimes(2);
+        const [grading, regrading] = network.mock.calls.map(call => JSON.parse(String(call[1]?.body)));
+        expect(regrading).toEqual(grading);
+        const message = grading.messages[1].content;
+        expect(message).toContain(`考核类型：${type}`);
+        expect(message).toContain(sources.rubric);
+        expect(message).toContain(sources.passCriteria);
+        expect(message).toContain(sources.studyMaterial);
+        expect(message).toContain(`《${allowedHeading}》`);
+        expect(message).not.toContain(`《${excludedHeading}》`);
+        if (stage === 4) expect(message).toContain(retest);
+        else for (const question of firstQuestions) expect(message).toContain(question.body);
+        expect(message).toContain('隔离模拟第 3 题作答');
+        expect(message).not.toContain('不得进入快照');
+        expect(message).not.toContain('"contractSnapshot"');
+        const savedResults = rawDb.prepare('SELECT id, verdict FROM assessment_results WHERE session_id=?').all(detail.session.id);
+        expect(savedResults).toHaveLength(1);
+        expect(savedResults[0]).toMatchObject({ verdict: 'FAIL' });
+        capture(`M${stage}-assessments.json`, { request, session: created.session, questions: parsed,
+          assessmentRequest: grading, regradingMatchesCapturedRequest: true, simulatedModel: true });
+      } finally {
+        network.mockRestore();
+        vi.mocked(readFileSync).mockImplementation(originalRead);
+        rawDb.prepare('UPDATE knowledge_points SET assessment_spec_md=?,pass_criteria_md=?,study_material_md=? WHERE code=?')
+          .run(point.assessmentSpecMd, point.passCriteriaMd, point.studyMaterialMd, code);
+      }
+    }
+    expect(() => asyncGradingSources(code, [{ questionContent: JSON.stringify({ contractVersion: version }) }])).toThrow('快照');
+  });
+
+  it('旧题、原进度和两类历史练习在重复导入后保持原样，验证导入及题目写入回滚', async () => {
+    const currentPoint = (await getKnowledgePointByCode(code))!;
+    const legacy = legacyAsyncContract(code)!;
+    const field = (name: string) => legacy.split(`- ${name}：`)[1]!.split('\n')[0]!;
+    expect(legacy).toContain('给定失败现象“价格刷新为 12，界面总额仍为 20，切换记录带出旧草稿”');
+    rawDb.prepare('DELETE FROM learning_practice_attempts WHERE knowledge_point_code=?').run(code);
+    rawDb.prepare('UPDATE knowledge_points SET assessment_spec_md=?,pass_criteria_md=?,study_material_md=?,source_hash=? WHERE code=?')
+      .run(field('严格考核'), field('通过标准'), field('学习资料'), 'pre-release', code);
+    for (const activity of ['strict-practice', 'foundation-structure-draft']) {
+      rawDb.prepare(`INSERT INTO learning_practice_attempts
+        (id,knowledge_point_code,activity_id,submission_md,code,execution_output,validation_json,status,created_at,updated_at)
+        VALUES (?, ?, ?, '历史答卷','原代码','原输出','{"passed":true,"summary":"历史评分"}','DRAFT','old','old')`)
+        .run('old-' + activity, code, activity);
+    }
+    savePointNote(code, '发布前笔记');
+    savePointNote(code, '发布前笔记第二版');
+    saveCheckin({ date: '2026-11-02', pointCodes: [code], summaryMd: '发布前打卡' });
+    updateMaterialReadingProgress(guide, 'react-03', 42);
+    rawDb.exec("UPDATE knowledge_points SET current_focus=0; UPDATE learning_preferences SET framework_choice='REACT',revision=7");
+    rawDb.prepare("UPDATE knowledge_points SET current_focus=1,learning_state='LEARNED',mastery_level=3 WHERE code=?").run(code);
+    rawDb.prepare("UPDATE knowledge_points SET learning_state='DEFERRED',defer_reason='发布前暂缓' WHERE code='REACT-04'").run();
+    rawDb.prepare(`INSERT INTO assessment_sessions (id,knowledge_point_code,assessment_type,status,duration_minutes,created_at,updated_at)
+      VALUES ('old-react03',?,'FIRST','GRADED',30,'old','old')`).run(code);
+    rawDb.prepare(`INSERT INTO assessment_questions (id,session_id,question_type,dimension,question_content,max_score,order_index,created_at)
+      VALUES ('old-react03-q','old-react03','ESSAY','practice',?,35,0,'old')`)
+      .run(JSON.stringify({ question: extractFirstAssessmentQuestions(field('严格考核'))[2]!.body, sourceBasis: [field('通过标准')] }));
+    rawDb.exec(`
+      INSERT INTO assessment_answers (id,session_id,question_id,answer_content,answered_at,created_at,updated_at)
+      VALUES ('old-react03-a','old-react03','old-react03-q','旧答案','old','old','old');
+      INSERT INTO assessment_results (id,session_id,verdict,confidence,feedback,created_at)
+      VALUES ('old-react03-r','old-react03','PASS','0.9','旧反馈','old');
+      UPDATE assessment_sessions SET result_id='old-react03-r' WHERE id='old-react03';
+      INSERT INTO mastery_events (id,knowledge_point_code,action,from_status,to_status,assessment_session_id,evidence_summary,created_at)
+      VALUES ('old-react03-m','REACT-03','firstPass','SELF_MASTERED','FIRST_PASS_PENDING_RETEST','old-react03','旧掌握证据','old');
+    `);
+    const historyTables = ['knowledge_notes', 'knowledge_note_versions', 'material_reading_progress', 'learning_practice_attempts',
+      'learning_route_choices', 'learning_checkins', 'learning_checkin_points', 'assessment_sessions', 'assessment_questions',
+      'assessment_answers', 'assessment_results', 'assessment_hint_events', 'mastery_events', 'checkins', 'learning_preferences'];
+    const history = (database: Database.Database) => Object.fromEntries(historyTables.map(table =>
+      [table, database.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()]));
+    const states = (database: Database.Database) => database.prepare(`SELECT id,code,secondary_topic,topic_order,source_path,status,learning_state,current_focus,mastery_level,learned_at,mastered_at,deferred_at,defer_reason
+      FROM knowledge_points ORDER BY code`).all();
+    const backupDir = mkdtempSync(resolve(tmpdir(), 'career-react03-backup-'));
+    try {
+      const beforeFile = resolve(backupDir, 'before.sqlite');
+      const afterFile = resolve(backupDir, 'after.sqlite');
+      await rawDb.backup(beforeFile);
+      // REACT-02 在 REACT-03 前被扫描，故障发生时导入已执行另一条知识点写入。
+      const previousHash = rawDb.prepare("SELECT source_hash FROM knowledge_points WHERE code='REACT-02'").pluck().get();
+      rawDb.exec("UPDATE knowledge_points SET source_hash='rollback-probe' WHERE code='REACT-02'");
+      rawDb.exec(`
+        CREATE TEMP TRIGGER observe_react02_import AFTER UPDATE ON knowledge_points WHEN OLD.code='REACT-02'
+        BEGIN SELECT track_react02_import(); END;
+        CREATE TEMP TRIGGER reject_react03_import AFTER UPDATE ON knowledge_points WHEN OLD.code='REACT-03'
+        BEGIN SELECT RAISE(ABORT,'注入导入失败'); END;
+      `);
+      let updatedBeforeFailure = false;
+      rawDb.function('track_react02_import', () => { updatedBeforeFailure = true; });
+      try {
+        const tablesBefore = rawDb.prepare('SELECT * FROM knowledge_points ORDER BY code').all();
+        await expect(executeImport()).rejects.toThrow('注入导入失败');
+        expect(updatedBeforeFailure).toBe(true);
+        expect(rawDb.prepare('SELECT * FROM knowledge_points ORDER BY code').all()).toEqual(tablesBefore);
+        expect((await getKnowledgePointByCode(code))!.assessmentSpecMd).toBe(field('严格考核'));
+      } finally {
+        rawDb.exec('DROP TRIGGER reject_react03_import; DROP TRIGGER observe_react02_import');
+        rawDb.prepare("UPDATE knowledge_points SET source_hash=? WHERE code='REACT-02'").run(previousHash);
+      }
+      const firstImport = await executeImport();
+      const repeatedImport = await executeImport();
+      await rawDb.backup(afterFile);
+      const beforeDb = new Database(beforeFile, { readonly: true });
+      const afterDb = new Database(afterFile, { readonly: true });
+      try {
+        const before = history(beforeDb);
+        expect(history(afterDb)).toEqual(before);
+        expect(states(afterDb)).toEqual(states(beforeDb));
+        expect(before.learning_preferences).toEqual(expect.arrayContaining([expect.objectContaining({ framework_choice: 'REACT', revision: 7 })]));
+        expect(before.material_reading_progress).toEqual([expect.objectContaining({
+          guide, anchor: 'react-03', progress_percent: 42, completed: 0,
+        })]);
+        expect(beforeDb.pragma('quick_check', { simple: true })).toBe('ok');
+        expect(afterDb.pragma('quick_check', { simple: true })).toBe('ok');
+        const pointState = states(afterDb).filter(row => ['REACT-03', 'REACT-04'].includes((row as { code: string }).code));
+        const preservedRows = Object.fromEntries(Object.entries(before).map(([table, rows]) => [table, rows.length]));
+        capture('compatibility.json', { firstImport, repeatedImport, preservedRows,
+          pointsCompared: states(afterDb).length, pointState, readingProgress: before.material_reading_progress,
+          preference: before.learning_preferences, quickCheck: 'ok', importFailureRolledBack: true, updatedBeforeFailure });
+      } finally { beforeDb.close(); afterDb.close(); }
+    } finally { rmSync(backupDir, { recursive: true, force: true }); }
+
+    const records = listPracticeAttempts(code);
+    expect(records.find(r => r.activityId === 'strict-practice')).toMatchObject({
+      contractVersion: 'framework-foundation-legacy', readOnly: true, contractSnapshot: legacy, submissionMd: '历史答卷',
+    });
+    expect(records.find(r => r.activityId === 'foundation-structure-draft')).toMatchObject({ contractVersion: 'framework-foundation-draft', readOnly: true });
+    expect(practiceRecordVersion(code, 'strict-practice@retired-version')).toBe('retired-version');
+    for (const id of ['strict-practice', 'foundation-structure-draft']) {
+      expect(() => savePracticeAttempt(code, id, practiceSubmission)).toThrow('历史合同');
+    }
+    const old = await getAssessmentSession('old-react03');
+    expect(old.answers[0]!.answerContent).toBe('旧答案');
+    const sources = asyncGradingSources(code, old.questions)!;
+    expect(sources.rubric).toBe(field('严格考核'));
+    expect(sources.studyMaterial).toContain('历史合同');
+    expect(sources.studyMaterial).not.toContain(version);
+    const controller = new AbortController();
+    const network = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      controller.abort();
+      throw new Error('模拟历史重评失败');
+    });
+    try {
+      const cached = await gradeAssessment({ sessionId: old.session.id, provider: 'deepseek' });
+      expect(network).not.toHaveBeenCalled();
+      expect(cached.result).toMatchObject({ id: 'old-react03-r', feedback: '旧反馈' });
+      await expect(regradeAssessment(old.session.id, () => {}, controller.signal)).rejects.toThrow('模拟历史重评失败');
+      expect(network).toHaveBeenCalledOnce();
+      const request = JSON.parse(String(network.mock.calls[0]![1]?.body));
+      expect(request.messages[1].content).toContain(sources.rubric);
+      expect(request.messages[1].content).toContain('历史合同');
+      expect(request.messages[1].content).not.toContain(version);
+      expect((await getAssessmentSession(old.session.id)).session).toMatchObject({ resultId: 'old-react03-r', status: 'GRADED' });
+      capture('legacy-regrade-request.json', { request, simulatedFailure: true, originalResultPreserved: true });
+    } finally { network.mockRestore(); }
+    expect(savePracticeAttempt(code, practiceActivityId(code), practiceSubmission)).toMatchObject({
+      activityId: `strict-practice@${version}`, contractVersion: version, status: 'DRAFT',
+    });
+    const savedRows = history(rawDb);
+    rawDb.exec("CREATE TEMP TRIGGER reject_react03_practice BEFORE UPDATE ON learning_practice_attempts BEGIN SELECT RAISE(ABORT,'注入练习保存失败'); END;");
+    try {
+      expect(() => savePracticeAttempt(code, practiceActivityId(code), { submissionMd: '不得改写' })).toThrow('注入练习保存失败');
+      expect(history(rawDb)).toEqual(savedRows);
+    } finally { rawDb.exec('DROP TRIGGER reject_react03_practice'); }
+    rawDb.exec("CREATE TEMP TRIGGER reject_react03_question BEFORE INSERT ON assessment_questions WHEN NEW.order_index=2 BEGIN SELECT RAISE(ABORT,'注入题目失败'); END;");
+    try {
+      await expect(createAssessmentSession(createRequest)).rejects.toThrow('注入题目失败');
+      expect(history(rawDb)).toEqual(savedRows);
+    } finally { rawDb.exec('DROP TRIGGER reject_react03_question'); }
+    expect((await getKnowledgePointByCode(code))!.assessmentSpecMd).toBe(currentPoint.assessmentSpecMd);
+    capture('legacy-and-rollbacks.json', { records, legacyChallenge: old, legacySources: sources,
+      draftSaveFailurePreservedHistory: true, thirdQuestionFailurePreservedSessionsAndQuestions: true });
+  });
+});
+
+const originalRead = vi.mocked(readFileSync).getMockImplementation()!;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { apiClient, type LearningActivity, type PracticeAttempt } from '@/api/client';
 import { runBrowserCode, type BrowserExecutionStatus } from '@/utils/browser-code-runner';
@@ -12,6 +13,8 @@ const code = ref('');
 const executionOutput = ref('');
 const executionStatus = ref<'NOT_RUN' | BrowserExecutionStatus>('NOT_RUN');
 const attempt = ref<PracticeAttempt | null>(null);
+const usesReactBrowserEvidence = computed(() => props.pointCode === 'REACT-03'
+  && props.activity.id === `strict-practice@${REACT03_ASSESSMENT_VERSION}`);
 const history = ref<PracticeAttempt[]>([]);
 const loading = ref(true);
 const running = ref(false);
@@ -190,9 +193,10 @@ onBeforeUnmount(() => validationController?.abort());
       </details>
 
       <section v-if="activity.workspaceMode === 'CODE'" class="code-lab">
-        <header><div><span>隔离脚本运行区</span><small>{{ activity.language }} · 无 DOM · 3 秒超时</small></div><button type="button" :disabled="running" @click="runCode">{{ running ? '正在执行…' : '▶ 执行并捕获输出' }}</button></header>
+        <header v-if="usesReactBrowserEvidence"><div><span>表单源码</span><small>在 React 工程运行表单，再把操作结果和提交日志填入下方验证记录。</small></div></header>
+        <header v-else><div><span>隔离脚本运行区</span><small>{{ activity.language }} · 无 DOM · 3 秒超时</small></div><button type="button" :disabled="running" @click="runCode">{{ running ? '正在执行…' : '▶ 执行并捕获输出' }}</button></header>
         <textarea v-model="code" spellcheck="false" aria-label="练习代码" />
-        <div class="execution-output" :data-status="executionStatus"><span>执行结果 · {{ executionStatus }}</span><pre>{{ executionOutput || '尚未执行。请让脚本打印固定输入、预期输出和实际输出。' }}</pre></div>
+        <div v-if="!usesReactBrowserEvidence" class="execution-output" :data-status="executionStatus"><span>执行结果 · {{ executionStatus }}</span><pre>{{ executionOutput || '尚未执行。请让脚本打印固定输入、预期输出和实际输出。' }}</pre></div>
       </section>
 
       <label class="submission-editor">

@@ -28,8 +28,8 @@ const submission = { submissionMd: PRACTICE_SECTION_HEADINGS.DESIGN_CASE.map(h =
 const capture = (name: string, value: unknown) => writeFileSync(resolve(evidence, name), JSON.stringify(value, null, 2));
 describe('REACT-02 单点发布合同', () => {
   beforeAll(async () => { await executeImport(); mkdirSync(evidence, { recursive: true }); rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(code); });
-  it('只发布REACT-02并以完整小节和已验证夹具组成预算内题源', async () => {
-    expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['REACT-03','REACT-04','VUE-02','VUE-03','VUE-04','VUE-05']);
+  it('REACT-02 保留完整小节及预算内已验证夹具', async () => {
+    expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['REACT-04','VUE-02','VUE-03','VUE-04','VUE-05']);
     expect(ASSESSMENT_READY_CODES).toContain(code);
     const point = (await getKnowledgePointByCode(code))!;
     const context = buildAsyncPilotContext(code, point.studyMaterialMd)!;
@@ -113,7 +113,7 @@ describe('REACT-02 单点发布合同', () => {
       capture('guards.json', reports.map(r => ({ used:r.used, budget:r.budget, omitted:r.omitted })));
     } finally { network.mockRestore(); config.DEEPSEEK_API_KEY = key; }
   });
-  it('其余六点仍拒绝语义挑战并允许保存结构草稿', async () => {
+  it('待修订点仍拒绝语义挑战并允许保存结构草稿', async () => {
     const results = [];
     for (const pendingCode of Object.keys(ASSESSMENT_PENDING)) {
       rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(pendingCode);
@@ -124,7 +124,7 @@ describe('REACT-02 单点发布合同', () => {
       expect(saved).toMatchObject({ contractVersion: 'framework-foundation-draft', readOnly: false });
       results.push({ code: pendingCode, activityId, contractVersion: saved.contractVersion, semanticCreationRejected: true });
     }
-    capture('pending-six.json', results);
+    capture('pending-guarded.json', results);
   });
   it('捕获练习请求、首考及复测创建快照与评分重评输入；当前正文不补写历史', async () => {
     const point = (await getKnowledgePointByCode(code))!;

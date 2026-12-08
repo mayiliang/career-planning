@@ -1,12 +1,15 @@
-const readyEvent = 'career-atlas:material-reader-ready';
+const readyEvent = 'career-atlas:learning-content-ready';
 
-export function announceMaterialReady(path: string) {
+export function announceLearningContentReady(path: string) {
   window.dispatchEvent(new CustomEvent(readyEvent, { detail: path }));
 }
 
 /** 等正文布局完成后再定位，避免后退时滚动到尚未装载的空页面。 */
-export function waitForMaterialReady(path: string): Promise<void> {
-  if (document.querySelector('[data-reader-ready]')?.getAttribute('data-material-path') === path) return Promise.resolve();
+export function waitForLearningContentReady(path: string): Promise<void> {
+  const readyElements = document.querySelectorAll('[data-reader-ready], [data-detail-ready]');
+  if (Array.from(readyElements).some(element =>
+    (element.getAttribute('data-material-path') ?? element.getAttribute('data-detail-ready')) === path,
+  )) return Promise.resolve();
   return new Promise((resolve) => {
     const finish = () => {
       clearTimeout(timer);

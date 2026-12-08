@@ -256,7 +256,7 @@
       "id": "REACT-03",
       "title": "React 状态建模",
       "question": "哪些信息真的需要记住，哪些可以从现有事实算出？",
-      "summary": "用计划输入、请求状态、草稿版本和撤销历史厘清状态含义。",
+      "summary": "用同步订单表单区分记录事实、编辑草稿和可计算总额，练习刷新、切换身份与验证提交。",
       "outcomes": [
         "删去冗余派生状态并避免互斥状态冲突",
         "区分受控输入、编辑草稿与已保存数据",
@@ -317,6 +317,18 @@
         {
           "id": "state-reset-policy",
           "heading": "重置应跟随身份或明确动作"
+        },
+        {
+          "id": "react-order-form",
+          "heading": "同步价格与数量表单"
+        },
+        {
+          "id": "react-order-form-diagnosis",
+          "heading": "独立排错与空数量复测"
+        },
+        {
+          "id": "react-order-form-empty-quantity",
+          "heading": "空数量复测"
         },
         {
           "id": "state-normalization",

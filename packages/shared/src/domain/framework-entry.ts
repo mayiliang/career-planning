@@ -5,7 +5,9 @@ export const FRAMEWORK_ENTRY_NODES = [
   { code: 'VUE-01', guide: 'vue-01-vite-sfc-project-structure.md', anchor: 'vue-01', prerequisites: ["WEB-01"] },
  ] as const;
 export function frameworkEntry(code: string) { return FRAMEWORK_ENTRY_NODES.find(node => node.code === code); }
+export const REACT03_ASSESSMENT_VERSION = 'react03-form-v1';
 export function assessmentContractVersion(code: string) {
+  if (code === 'REACT-03') return REACT03_ASSESSMENT_VERSION;
   return code === 'REACT-02' ? 'framework-foundation-v1' : frameworkEntry(code) ? FRAMEWORK_ENTRY_VERSION : ['JS-04', 'JS-05'].includes(code) ? 'async-v2' : null;
 }
 

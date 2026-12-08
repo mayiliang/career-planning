@@ -260,6 +260,202 @@ CSS 隐藏通常保留组件状态，条件卸载通常结束实例。路由切�
 
 更多身份机制可回看 [REACT-01](../chinese-guides/react-01-render-purity-state-snapshot.md#组件身份决定草稿保留还是重置)，这里新增的是状态生命周期的产品含义。
 
+### 同步价格与数量表单
+
+沿用分钟示例的“编辑时保存字符串、提交时验证数量”，再把前一节的草稿身份规则放进同一张表单。状态图可从这个结构开始画，标出价格刷新、输入、切换和提交四个事件写入哪里。
+
+| 所有者 | 保存或计算的值 |
+| --- | --- |
+| `App` | 维护 A/B 记录（ID、价格、编辑初值）、当前单选 ID 与提交日志。用 ID 从当前记录集中找到所选记录。 |
+| `Editor` | 拥有数量原文 `quantityText`、草稿 `draft` 与最近一次非法提交的反馈。两个输入用 `value` 与 `onChange` 绑定本地状态。 |
+| `Editor` 的 render | 用当前数量文本解析有效数量；从当前价格 prop 和有效数量计算 `total`。无有效数量时显示占位符 `—`。 |
+
+
+```mermaid
+flowchart TD
+  Refresh["刷新 A 价格"] --> Records["App：当前记录"]
+  Select["选择 A 或 B"] --> Selected["App：当前选择 ID"]
+  Records --> Editor["Editor：按选择 ID 确定身份"]
+  Selected --> Editor
+  Input["输入数量与草稿"] --> Editor
+  Editor --> Total["render：当前价格 × 有效数量"]
+  Editor --> Submit["提交时校验并构造载荷"]
+  Total --> Submit
+  Submit --> Log["App：追加提交日志"]
+```
+
+`useState(record.draft)` 用当前记录初始化新实例。刷新 A 仍把最新记录传入同一个 `Editor`，保留正在输入的两份文字。切换 B 时 `key={selected.id}` 放在拥有这两份状态的 `Editor` 上，B 用自己的初值初始化。切回 A 会按 A 的初值重新打开，同时拿到刷新后的价格。示例的提交日志只追加载荷，不改记录初值，也不会自动恢复切换前未保存的输入。
+
+复用 [REACT-01 的固定示例工程配置](react-01-render-purity-state-snapshot.md#建立可复现的练习工程)，将下面整个代码块保存为 `src/App.tsx`，执行 `npm install`、`npm run typecheck`、`npm run build`，然后用 `npm run dev` 打开页面。价格刷新由按钮同步模拟，全部记录存在内存。数字键盘只是输入提示，提交处理函数仍验证数量。载荷固定为 `{id, price, quantity, draft, total}`，其中 `quantity` 为 1 到 999 的整数。
+
+```tsx example=react03-form-v1
+import { useState, type FormEvent } from 'react';
+
+type RecordData = {
+  id: 1 | 2;
+  label: 'A' | 'B';
+  price: number;
+  quantityText: string;
+  draft: string;
+};
+type Payload = {
+  id: RecordData['id'];
+  price: number;
+  quantity: number;
+  draft: string;
+  total: number;
+};
+
+const initialRecords: RecordData[] = [
+  { id: 1, label: 'A', price: 10, quantityText: '2', draft: 'x' },
+  { id: 2, label: 'B', price: 7, quantityText: '3', draft: 'y' },
+];
+
+function parseQuantity(text: string): number | null {
+  const trimmed = text.trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const quantity = Number(trimmed);
+  return Number.isSafeInteger(quantity) && quantity >= 1 && quantity <= 999
+    ? quantity
+    : null;
+}
+
+function Editor({ record, onSubmit }: { record: RecordData; onSubmit: (value: Payload) => void }) {
+  const [quantityText, setQuantityText] = useState(record.quantityText);
+  const [draft, setDraft] = useState(record.draft);
+  const [rejected, setRejected] = useState(false);
+  const quantity = parseQuantity(quantityText);
+  const total = quantity === null ? null : record.price * quantity;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (quantity === null || total === null) {
+      setRejected(true);
+      return;
+    }
+    onSubmit({ id: record.id, price: record.price, quantity, draft, total });
+  }
+
+  return (
+    <form onSubmit={submit}>
+      <h2>编辑 {record.label}</h2>
+      <p>当前价格 <output aria-label="当前价格">{record.price}</output></p>
+      <label>数量<input inputMode="numeric" value={quantityText} onChange={event => {
+        setQuantityText(event.target.value);
+        setRejected(false);
+      }} /></label>
+      <label>草稿<input value={draft} onChange={event => setDraft(event.target.value)} /></label>
+      <p>总额 <output aria-label="总额">{total ?? '—'}</output></p>
+      {rejected && <p role="alert">数量须为 1 到 999 的整数，未提交。</p>}
+      <button type="submit">提交</button>
+    </form>
+  );
+}
+
+export default function App() {
+  const [records, setRecords] = useState(initialRecords);
+  const [selectedId, setSelectedId] = useState<RecordData['id']>(1);
+  const [submissions, setSubmissions] = useState<Payload[]>([]);
+  const selected = records.find(record => record.id === selectedId)!;
+
+  function refreshA() {
+    setRecords(previous => previous.map(record =>
+      record.id === 1 ? { ...record, price: 12 } : record,
+    ));
+  }
+
+  return (
+    <main>
+      <h1>同步价格与数量表单</h1>
+      <button type="button" onClick={() => setSelectedId(1)}>选择 A</button>
+      <button type="button" onClick={() => setSelectedId(2)}>选择 B</button>
+      <button type="button" onClick={refreshA}>刷新 A 价格</button>
+      <Editor key={selected.id} record={selected}
+        onSubmit={value => setSubmissions(previous => [...previous, value])} />
+      <h2>提交日志</h2>
+      <pre aria-label="提交日志">{JSON.stringify(submissions, null, 2)}</pre>
+    </main>
+  );
+}
+```
+
+每次重新加载页面后按表中顺序操作。前两次提交检查同一身份的刷新，第三次检查另一身份的初值。日志初始为 `[]`，每次有效提交追加且只追加一项。
+
+| 操作 | 记录与价格 | 数量、草稿、总额 | 此次点击提交追加的载荷 |
+| --- | --- | --- | --- |
+| 打开 A 后提交 | A，10 | `2`、`x`、20 | `{id:1,price:10,quantity:2,draft:'x',total:20}` |
+| 改 A 草稿为 `x 已改` | A，10 | `2`、`x 已改`、20 | 此步只编辑，日志长度仍为 1 |
+| 点击“刷新 A 价格”后提交 | A，12 | `2`、`x 已改`、24 | `{id:1,price:12,quantity:2,draft:'x 已改',total:24}` |
+| 点击“选择 B”后提交 | B，7 | `3`、`y`、21 | `{id:2,price:7,quantity:3,draft:'y',total:21}` |
+
+首考最小产物包括状态图、完整表单源码、三组断言和更新记录。三组断言分别覆盖同 ID 刷新（含编辑痕迹）、换 ID 重置、提交日志；更新记录逐步写下事件、变化的状态或 prop、预期和实际的 DOM 与日志。两组故障的复现与修复进入排错题，首考保持 A 的初始数量为 `2`。
+
+官方资料分工见 [选择 State 结构](https://zh-hans.react.dev/learn/choosing-the-state-structure)、[在组件间共享状态](https://zh-hans.react.dev/learn/sharing-state-between-components)、[对 state 进行保留和重置](https://zh-hans.react.dev/learn/preserving-and-resetting-state)与 [受控输入](https://zh-hans.react.dev/reference/react-dom/components/input)。本站负责记录初值、占位和提交载荷约定。
+
+### 独立排错与空数量复测
+
+首考排错从同一份正确源码开始。下面是两个独立改动，每次只应用一个差异块，重新加载页面，重复原操作并记录可见结果与提交日志。完成该轮后撤去对应差异，再从初始页面重复操作验证修复。也可同时应用两个差异并撤去一个，观察另一症状仍可出现。
+
+```diff example=react03-form-broken-v1
+--- src/App.tsx
++++ src/App.tsx
+@@ -34,7 +34,7 @@
+   const [draft, setDraft] = useState(record.draft);
+   const [rejected, setRejected] = useState(false);
+   const quantity = parseQuantity(quantityText);
+-  const total = quantity === null ? null : record.price * quantity;
++  const [total] = useState(() => quantity === null ? null : record.price * quantity);
+-
++
+   function submit(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault();
+@@ -79,7 +79,7 @@
+       <button type="button" onClick={() => setSelectedId(1)}>选择 A</button>
+       <button type="button" onClick={() => setSelectedId(2)}>选择 B</button>
+       <button type="button" onClick={refreshA}>刷新 A 价格</button>
+-      <Editor key={selected.id} record={selected}
++      <Editor key="editor" record={selected}
+         onSubmit={value => setSubmissions(previous => [...previous, value])} />
+       <h2>提交日志</h2>
+       <pre aria-label="提交日志">{JSON.stringify(submissions, null, 2)}</pre>
+```
+
+| 本轮只应用的改变 | A 刷新后提交 | 切换 B 后提交 | 最小修复 |
+| --- | --- | --- | --- |
+| 用 state 保存第一次计算的总额 | 仍显示 20，价格 12、数量 2、草稿 `x 已改`；载荷 total 为 20 | B 获得自己的初值 `3`、`y`，价格 7、总额 21，提交 B 的正确载荷 | 恢复 render 中的总额表达式。 |
+| 固定 `Editor` 的 key | 正常显示和提交 24，保留当前 A 草稿 | B 的价格切为 7，输入沿用 `2`、`x 已改`，总额按这些当前输入算出 14；载荷为 `{id:2,price:7,quantity:2,draft:'x 已改',total:14}` | 将 `Editor` 的 key 恢复为记录 ID。 |
+
+三项候选是“total 被缓存为 state”“Effect 同步 total”“输入所有权/key 未改变”。指出每个候选能解释哪些观察，用源码和单项修复后的结果说明哪些现象仍在。缓存总额的差异没有 Effect；固定身份的差异保留当前总额计算，重用的是输入状态。若同时应用两个差异，只修复总额时 B 仍串草稿；只修复 key 时 A 刷新仍显示旧总额。保留两轮各自修复的刷新、切换与日志回归。
+
+如果用 Effect 根据价格和数量回写 total，计算结果多了一份 state，必须维护初始化和依赖；React 会先用当前 state 计算并提交画面，Effect 再安排一轮更新。当前输入和价格已经足够在 render 中直接计算。草稿是否要持久化取决于产品是否承诺离开、切换或重载后还能恢复，可按记录 ID 将草稿交给能跨越相应生命周期的所有者。此处的同步日志无需扩大成存储功能。[你可能不需要 Effect](https://zh-hans.react.dev/learn/you-might-not-need-an-effect)
+
+### 空数量复测
+
+应用正确代码后，只替换 A 的数量初值。空串是有效的编辑状态，解析器要求至少一位数字，因此得不到有效的提交数量。提交按钮仍可操作，表单处理函数主动拒绝，显示提示且日志不新增。
+
+```diff example=react03-form-empty-v1
+--- src/App.tsx
++++ src/App.tsx
+@@ -16,7 +16,7 @@
+ };
+-
++
+ const initialRecords: RecordData[] = [
+-  { id: 1, label: 'A', price: 10, quantityText: '2', draft: 'x' },
++  { id: 1, label: 'A', price: 10, quantityText: '', draft: 'x' },
+   { id: 2, label: 'B', price: 7, quantityText: '3', draft: 'y' },
+ ];
+```
+
+| 操作 | 数量、草稿、总额 | 此次提交及日志 |
+| --- | --- | --- |
+| 打开 A 后实际点击提交 | 空串、`x`、`—`，价格 10 | 显示“数量须为 1 到 999 的整数，未提交。”，日志仍为 `[]` |
+| 改 A 草稿为 `x 已改`，刷新 A 到 12 后再次点击提交 | 空串、`x 已改`、`—` | 仍拒绝，日志仍为 `[]` |
+| 将 A 数量输入恢复为 `2` 后提交 | `2`、`x 已改`、24，错误提示清除 | 追加 `{id:1,price:12,quantity:2,draft:'x 已改',total:24}` |
+| 选择 B 并提交 | `3`、`y`、21，价格 7 | 再追加 `{id:2,price:7,quantity:3,draft:'y',total:21}` |
+
+复测随补丁交付新的 DOM 与载荷断言及更新记录。只看空输入框、只看按钮样式，无法证明表单实际拒绝过提交。记录两次触发、原样保留的日志及恢复后的两条载荷。
+
 ### 集合里保存 ID 可以少一份陈旧对象
 
 选择关系通常只需 selectedId，再从当前集合查找对象。集合刷新时自然读到新版本，删除后派生为 null。若 state 同时保存整条 selectedItem，集合变了以后还要同步这一份副本。

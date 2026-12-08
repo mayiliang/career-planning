@@ -12,7 +12,7 @@ import { extractMarkdownHeadings } from '@/utils/markdown';
 import { chapterConnections, chapterHref, findLearningBatch, findLearningChapter, learningMaterialCatalogs } from '@/content/learning-material-catalog';
 import { scopedMainGuides, pronunciationBatchByGuide, atomicPrerequisiteGuides } from '@/content/material-metadata';
 import { createLatestRequest } from '@/utils/latest-request';
-import { announceMaterialReady } from '@/utils/material-navigation';
+import { announceLearningContentReady } from '@/utils/material-navigation';
 
 const route = useRoute();
 const router = useRouter();
@@ -129,7 +129,7 @@ async function load() {
     if (request.isCurrent()) loading.value = false;
     if (request.isCurrent() && error.value) {
       await nextTick();
-      if (request.isCurrent()) announceMaterialReady(materialPath);
+      if (request.isCurrent()) announceLearningContentReady(materialPath);
     }
   }
 }
@@ -381,7 +381,7 @@ function handleRendered() {
     }
     if (!disposed && route.path === materialPath && readerRoot.value && material.value?.guide === guide) {
       readerRoot.value.dataset.readerReady = 'true';
-      announceMaterialReady(materialPath);
+      announceLearningContentReady(materialPath);
     }
   });
 }

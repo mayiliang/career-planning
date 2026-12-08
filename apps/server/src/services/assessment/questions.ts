@@ -1,5 +1,5 @@
-import { firstAssessmentPassCriteria } from '../async-pilot-contract.js';
-import { buildAsyncPilotContext } from '../async-pilot-context.js';
+import { firstAssessmentPassCriteria, react03RetestPassCriteria } from '../async-pilot-contract.js';
+import { buildAsyncPilotContext, excludedReact03StageHeading } from '../async-pilot-context.js';
 /** 按知识点合同构建题目；读取本地资料上下文，不写入数据库。 */
 import { randomUUID } from 'node:crypto';
 import type { CreateAssessmentRequest } from '@career-atlas/shared';
@@ -74,34 +74,50 @@ export function buildAssessmentQuestions(
   }
 
   const context = `${knowledgePoint.code} ${knowledgePoint.title}`;
-  const studySource = compactMarkdown(knowledgePoint.studyMaterialMd, 1600);
   const firstStage = request.masteryStage < 4;
-  const stagePassCriteria = knowledgePoint.code === 'REACT-02'
-    ? firstStage
-      ? firstAssessmentPassCriteria(knowledgePoint.code, knowledgePoint.passCriteriaMd)
-      : '组件树与 props 流向明确；A 关闭、B 草稿保留、旧 A 入口拒绝、B 载荷准确、清空不重开 A、显式重开保留草稿均有实际证据；第 4 题只诊断已教回归并反证两个判断，不要求制造新故障。'
-    : knowledgePoint.passCriteriaMd;
+  const isReact03 = knowledgePoint.code === 'REACT-03';
+  const hasStageRubric = knowledgePoint.code === 'REACT-02' || isReact03;
+  let stagePassCriteria = knowledgePoint.passCriteriaMd;
+  if (firstStage) {
+    stagePassCriteria = firstAssessmentPassCriteria(knowledgePoint.code, stagePassCriteria);
+  } else if (isReact03) {
+    stagePassCriteria = react03RetestPassCriteria(stagePassCriteria);
+  } else if (knowledgePoint.code === 'REACT-02') {
+    stagePassCriteria = '组件树与 props 流向明确；A 关闭、B 草稿保留、旧 A 入口拒绝、B 载荷准确、清空不重开 A、显式重开保留草稿均有实际证据；第 4 题只诊断已教回归并反证两个判断，不要求制造新故障。';
+  }
   const passCriteria = compactMarkdown(stagePassCriteria, 1200);
   const knowledgeTags = extractKnowledgeTags(knowledgePoint.title);
-  const materialReferences = extractLearningMaterialReferences(knowledgePoint.studyMaterialMd, knowledgePoint.title);
-  const pilotContext = buildAsyncPilotContext(knowledgePoint.code, knowledgePoint.studyMaterialMd);
+  const stage = firstStage ? 'FIRST' : 'RETEST';
+  const excludedHeading = isReact03 ? excludedReact03StageHeading(stage) : undefined;
+  const materialReferences = extractLearningMaterialReferences(knowledgePoint.studyMaterialMd, knowledgePoint.title)
+    .filter(item => item.title !== excludedHeading);
+  const studySource = isReact03
+    ? materialReferences.map(item => `《${item.title}》 ${item.locator}`).join('；')
+    : compactMarkdown(knowledgePoint.studyMaterialMd, 1600);
+  const pilotContext = buildAsyncPilotContext(knowledgePoint.code, knowledgePoint.studyMaterialMd, undefined, stage);
   if (pilotContext && !pilotContext.complete) throw new Error('当前合同必需机制正文不足，暂不能创建语义挑战；可继续阅读或保存练习草稿。');
   const localMaterialContext = (pilotContext?.sections ?? extractLocalMaterialContext(knowledgePoint.studyMaterialMd))
     .map((item) => `【${item.title}｜${item.source}】\n${item.content}`);
   const directGuide = buildDerivationGuide(knowledgePoint.title, materialReferences, false);
-  const profile = resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body, knowledgePoint);
+  if (isReact03 && !/挑战类型\s*[:：]\s*CODING\b/.test(knowledgePoint.assessmentSpecMd)) {
+    throw new Error('REACT-03 的发布合同缺少 CODING 类型。');
+  }
+  const profile = isReact03 ? 'CODING' : resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body, knowledgePoint);
   const stageContract = buildStageContract(request.masteryStage, retestVariant);
   return firstQuestions.map((source, index) => {
     const sourceQuestion = `首考题 ${source.number}（${source.label}）`;
     const isPractice = source.number === 3;
     const artifact = artifactForQuestion(source.number, profile);
     const coding = isPractice && artifact === 'code';
+    const browserWorker = coding && !isReact03;
     const contract = buildQuestionContract({
-      source, context, stageContract, materialReferences, passCriteria, coding,
+      source, context, stageContract, materialReferences, passCriteria, coding: browserWorker,
     });
     const effectiveContract = request.masteryStage === 4
       ? buildM4VariantContract(source, retestVariant!, contract, knowledgePoint.code)
-      : contract;
+      : isReact03 && isPractice
+        ? { ...contract, verificationChecklist: [...contract.verificationChecklist, '提交三组浏览器 DOM 与提交载荷断言及逐步更新记录'] }
+        : contract;
     return {
       id: randomUUID(),
       sessionId,
@@ -112,13 +128,14 @@ export function buildAssessmentQuestions(
       questionContent: JSON.stringify({
         contractSnapshot: pilotContext && index === 0 ? { assessmentSpecMd: knowledgePoint.assessmentSpecMd,
           passCriteriaMd: knowledgePoint.passCriteriaMd,
-          gradingSpecMd: knowledgePoint.code === 'REACT-02'
+          gradingSpecMd: hasStageRubric
             ? firstStage
               ? firstQuestions.map(q => `首考题 ${q.number}（${q.label}）：${q.body}`).join('\n')
+                + (isReact03 ? `\n${knowledgePoint.assessmentSpecMd.match(/命题边界[：:].*$/m)?.[0] ?? ''}` : '')
               : `M4 仅按保存的五题交付要求评分。复测变式：${retestVariant}`
             : undefined,
-          gradingPassCriteriaMd: knowledgePoint.code === 'REACT-02' ? stagePassCriteria : undefined,
-          studyMaterialMd: knowledgePoint.studyMaterialMd, materialContext: pilotContext } : undefined,
+          gradingPassCriteriaMd: hasStageRubric ? stagePassCriteria : undefined,
+          studyMaterialMd: knowledgePoint.studyMaterialMd, gradingStudyMaterialMd: isReact03 ? studySource : undefined, materialContext: pilotContext } : undefined,
         contractVersion: pilotContext?.contractVersion,
         contextCoverage: pilotContext ? { ...pilotContext, sections: undefined } : undefined,
         level: source.label,
@@ -143,18 +160,20 @@ export function buildAssessmentQuestions(
         materialReferences,
         derivationGuide: source.number === 1 || request.masteryStage <= 2 ? directGuide : buildDerivationGuide(knowledgePoint.title, materialReferences, true),
         sourceHint: effectiveContract.sourceHint,
-        sourceBasis: [knowledgePoint.code === 'REACT-02' && !firstStage ? effectiveContract.question : source.body, passCriteria, studySource, ...(pilotContext ? [] : localMaterialContext)],
+        sourceBasis: [hasStageRubric && !firstStage ? effectiveContract.question : source.body, passCriteria, studySource, ...(pilotContext ? [] : localMaterialContext)],
         referenceAnswer: effectiveContract.referenceDirection,
         referenceDirection: effectiveContract.referenceDirection,
         verificationEvidence: effectiveContract.verificationChecklist,
         deductionRules: effectiveContract.deductionRules,
         vetoRules: effectiveContract.vetoItems,
-        deterministicRequired: coding,
-        selfCheckEvidenceRequired: coding,
-        executionEvidenceKind: coding ? 'BROWSER_SELF_CHECK' : undefined,
+        deterministicRequired: browserWorker,
+        selfCheckEvidenceRequired: browserWorker,
+        executionEvidenceKind: browserWorker ? 'BROWSER_SELF_CHECK' : undefined,
         language: coding ? 'typescript' : undefined,
-        starterCode: coding ? buildBrowserAssertionStarter(effectiveContract.testCases) : undefined,
-        testCases: coding ? effectiveContract.testCases : undefined,
+        starterCode: browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : isReact03 && coding
+          ? '// 在实际 React 工程运行 TSX，提交组件源码，并在注释中附上题目要求的 DOM 和提交日志断言。'
+          : undefined,
+        testCases: browserWorker ? effectiveContract.testCases : undefined,
         wordLimit: source.number === 5 ? 520 : undefined,
       }),
     };
@@ -330,6 +349,39 @@ function buildM4VariantContract(
       failure: `无新增故障夹具；使用 react02-orders-multi-v1 正确补丁诊断回归：${regression}`,
     };
   }
+  if (code === 'REACT-03') {
+    roles[0] = {
+      task: `定位主讲义和 React 正文中支持空输入保留、单独校验提交的相关机制。${shared} ${trace}`,
+      input: `${shared}；定位受控输入与派生值各一处，说明它们如何协作。`,
+      output: '两条具体资料定位及其各自支撑的断言。',
+      format: '## 资料定位 1\n## 资料定位 2\n## 对应断言',
+    };
+    roles[1] = {
+      task: `沿输入文本、解析结果、渲染占位和提交 guard 说明因果，解释价格刷新和换 ID 时的不变量。${shared} ${trace}`,
+      input: shared,
+      output: '说明空文本是合法编辑状态、何时产生可提交的有效数量，以及刷新和换 ID 分别改变什么。',
+      format: '## 输入与解析\n## 展示与提交\n## 刷新与身份',
+    };
+    roles[2] = {
+      task: `只将 A 初始数量文本改为空串，按给定顺序实际提交表单并记录结果。${shared} ${trace}`,
+      input: shared,
+      output: '实际 React 工程的源码、DOM 断言、拒绝提交前后日志对照、恢复后的 A/B 提交载荷及更新记录。',
+      format: '## 组件源码\n## DOM 断言\n## 拒绝与恢复提交日志\n## 更新记录',
+    };
+    roles[3] = {
+      task: `使用已教空数量变式的同一提交操作，解释按钮或表单状态与实际提交 guard 的关系，并用日志对照反证“空白应该当 0”和“只改占位即可阻止提交”。${shared} ${trace}`,
+      input: shared,
+      output: '空值和恢复后的实际日志、两个判断的反证、对应源码位置。',
+      format: '## 提交操作与记录\n## 候选判断及证据\n## 源码位置',
+      failure: '使用 react03-form-empty-v1 的既定边界，不增加额外故障。',
+    };
+    roles[4] = {
+      task: `向维护者说明空数量、价格刷新、恢复数字及换 ID 的可观察结果，说明这些结果如何防止输入丢失或错误提交。${shared} ${trace}`,
+      input: shared,
+      output: '简短交接说明，区分编辑中的文本、可计算总额与有效提交，并给出一项日志回归检查。',
+      format: '## 交接说明\n## 日志回归检查',
+    };
+  }
   const role = roles[source.number - 1]!;
   const testCases = source.number === 3
     ? base.testCases.map((test, index) => ({
@@ -349,11 +401,13 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
-      : base.vetoItems,
+      : code === 'REACT-03'
+        ? ['仅按复测指定的空数量操作评分；缺失本题指定产出或把空串静默当 0 时不得通过。']
+        : base.vetoItems,
     verificationChecklist: [
       ...(code === 'REACT-02' && source.number === 4
         ? ['逐步记录固定回归的预期与实际', '两个判断均有源码与操作反证']
-        : base.verificationChecklist),
+        : code === 'REACT-03' ? [role.output] : base.verificationChecklist),
       '实际输出必须针对本题变式，且能与首考题干区分',
     ],
     testCases,

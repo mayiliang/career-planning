@@ -1,0 +1,203 @@
+{
+  "reports": [
+    {
+      "name": "缺节",
+      "omitted": [
+        {
+          "title": "同步价格与数量表单",
+          "reason": "必需机制小节缺失"
+        },
+        {
+          "title": "react03-form-v1",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "status": "DRAFT",
+      "validation": {
+        "passed": true,
+        "summary": "必需机制正文缺失或超出预算，已降级为结构核验；未进行语义评分。",
+        "checks": [
+          {
+            "label": "首考题 3 原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "首考题 4 受限排错原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 3：实现说明",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：固定输入",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：预期输出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：实际输出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 4：异常、根因与修复",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：资料机制映射",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：验证证据",
+            "passed": true
+          },
+          {
+            "label": "固定输入、预期、实际和验证证据均已保留",
+            "passed": true
+          },
+          {
+            "label": "已提交组件源码，实际 DOM 与提交载荷证据由语义核对确认",
+            "passed": true
+          }
+        ],
+        "nextAction": "可保留为结构完整的练习证据；需要语义正确性判断时，请在可用 AI 下再次验证或参加严格考核。",
+        "mode": "RULE",
+        "validationLevel": "STRUCTURE_ONLY"
+      }
+    },
+    {
+      "name": "夹具摘要不匹配",
+      "omitted": [
+        {
+          "title": "react03-form-v1",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "status": "DRAFT",
+      "validation": {
+        "passed": true,
+        "summary": "必需机制正文缺失或超出预算，已降级为结构核验；未进行语义评分。",
+        "checks": [
+          {
+            "label": "首考题 3 原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "首考题 4 受限排错原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 3：实现说明",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：固定输入",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：预期输出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：实际输出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 4：异常、根因与修复",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：资料机制映射",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：验证证据",
+            "passed": true
+          },
+          {
+            "label": "固定输入、预期、实际和验证证据均已保留",
+            "passed": true
+          },
+          {
+            "label": "已提交组件源码，实际 DOM 与提交载荷证据由语义核对确认",
+            "passed": true
+          }
+        ],
+        "nextAction": "可保留为结构完整的练习证据；需要语义正确性判断时，请在可用 AI 下再次验证或参加严格考核。",
+        "mode": "RULE",
+        "validationLevel": "STRUCTURE_ONLY"
+      }
+    },
+    {
+      "name": "24000 字符超预算",
+      "omitted": [
+        {
+          "title": "同步价格与数量表单",
+          "reason": "完整小节超过剩余预算，未发送片段"
+        },
+        {
+          "title": "react03-form-v1",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "status": "DRAFT",
+      "validation": {
+        "passed": true,
+        "summary": "必需机制正文缺失或超出预算，已降级为结构核验；未进行语义评分。",
+        "checks": [
+          {
+            "label": "首考题 3 原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "首考题 4 受限排错原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 3：实现说明",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：固定输入",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：预期输出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：实际输出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 4：异常、根因与修复",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：资料机制映射",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：验证证据",
+            "passed": true
+          },
+          {
+            "label": "固定输入、预期、实际和验证证据均已保留",
+            "passed": true
+          },
+          {
+            "label": "已提交组件源码，实际 DOM 与提交载荷证据由语义核对确认",
+            "passed": true
+          }
+        ],
+        "nextAction": "可保留为结构完整的练习证据；需要语义正确性判断时，请在可用 AI 下再次验证或参加严格考核。",
+        "mode": "RULE",
+        "validationLevel": "STRUCTURE_ONLY"
+      }
+    }
+  ],
+  "providerCalls": 0,
+  "sessionCount": 0
+}

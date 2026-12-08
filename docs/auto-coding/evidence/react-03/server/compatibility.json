@@ -1,0 +1,95 @@
+{
+  "firstImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 1,
+    "skippedPoints": 222,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "repeatedImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 0,
+    "skippedPoints": 223,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "preservedRows": {
+    "knowledge_notes": 1,
+    "knowledge_note_versions": 2,
+    "material_reading_progress": 1,
+    "learning_practice_attempts": 7,
+    "learning_route_choices": 0,
+    "learning_checkins": 1,
+    "learning_checkin_points": 1,
+    "assessment_sessions": 5,
+    "assessment_questions": 21,
+    "assessment_answers": 21,
+    "assessment_results": 5,
+    "assessment_hint_events": 0,
+    "mastery_events": 9,
+    "checkins": 0,
+    "learning_preferences": 1
+  },
+  "pointsCompared": 223,
+  "pointState": [
+    {
+      "id": "561dfbcd-0693-4ae5-84d9-a7e73ee95c2e",
+      "code": "REACT-03",
+      "secondary_topic": "状态、副作用与逻辑复用",
+      "topic_order": 1,
+      "source_path": "docs/knowledge/knowledge-base/03-react.md",
+      "status": "NOT_STARTED",
+      "learning_state": "LEARNED",
+      "current_focus": 1,
+      "mastery_level": 3,
+      "learned_at": null,
+      "mastered_at": "2026-01-01",
+      "deferred_at": null,
+      "defer_reason": null
+    },
+    {
+      "id": "b0346da5-f270-4e29-9b94-86bd3ef71b54",
+      "code": "REACT-04",
+      "secondary_topic": "状态、副作用与逻辑复用",
+      "topic_order": 1,
+      "source_path": "docs/knowledge/knowledge-base/03-react.md",
+      "status": "NOT_STARTED",
+      "learning_state": "DEFERRED",
+      "current_focus": 0,
+      "mastery_level": 0,
+      "learned_at": null,
+      "mastered_at": null,
+      "deferred_at": null,
+      "defer_reason": "发布前暂缓"
+    }
+  ],
+  "readingProgress": [
+    {
+      "id": "5d96f49c-239c-43bd-918d-74316a7cdd9f",
+      "guide": "react-03-state-model-derived-controlled.md",
+      "anchor": "react-03",
+      "progress_percent": 42,
+      "completed": 0,
+      "completed_at": null,
+      "created_at": "2026-12-08T04:07:31.416Z",
+      "updated_at": "2026-12-08T04:07:31.416Z"
+    }
+  ],
+  "preference": [
+    {
+      "id": "local",
+      "framework_choice": "REACT",
+      "revision": 7,
+      "updated_at": "2026-12-08T04:07:31.151Z"
+    }
+  ],
+  "quickCheck": "ok",
+  "importFailureRolledBack": true,
+  "updatedBeforeFailure": true
+}

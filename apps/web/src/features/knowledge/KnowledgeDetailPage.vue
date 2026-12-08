@@ -11,11 +11,13 @@ import BaseDialog from '@/components/BaseDialog.vue';
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue';
 import PracticeWorkspace from '@/components/PracticeWorkspace.vue';
 import { createLatestRequest } from '@/utils/latest-request';
+import { announceLearningContentReady } from '@/utils/material-navigation';
 import { scopedMainKnowledgePointCodes } from '@/content/material-metadata';
 import { usePointNoteEditor } from './usePointNoteEditor';
 
 const route = useRoute();
 const router = useRouter();
+const detailPath = route.path;
 const latestLoad = createLatestRequest();
 let pageGeneration = 0;
 let disposed = false;
@@ -105,7 +107,11 @@ async function load() {
     point.value = null;
     error.value = reason instanceof Error ? reason.message : '知识点加载失败';
   } finally {
-    if (request.isCurrent()) loading.value = false;
+    if (request.isCurrent()) {
+      loading.value = false;
+      await nextTick();
+      if (request.isCurrent()) announceLearningContentReady(detailPath);
+    }
   }
 }
 
@@ -113,6 +119,16 @@ async function load() {
 function captureNotePage(targetCode = loadedCode.value) {
   const generation = pageGeneration;
   return () => !disposed && generation === pageGeneration && loadedCode.value === targetCode && code.value === targetCode;
+}
+
+function openMaterialLink(event: MouseEvent) {
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a') : null;
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey
+    || event.shiftKey || event.altKey || link.target === '_blank' || link.hasAttribute('download')) return;
+  const href = link.getAttribute('href');
+  if (!href?.startsWith('/knowledge/materials/')) return;
+  event.preventDefault();
+  void router.push(href);
 }
 
 function decorateMaterialReadingStatuses() {
@@ -245,7 +261,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="knowledge-detail">
+  <div class="knowledge-detail" :data-detail-ready="loading ? undefined : detailPath">
     <div v-if="loading" class="state-card">正在打开学习内容…</div>
     <div v-else-if="error && !point" class="state-card error">{{ error }}<button @click="load">重试</button></div>
     <template v-else-if="point">
@@ -304,7 +320,7 @@ onBeforeUnmount(() => {
       </nav>
 
       <main v-if="activeTab === 'materials'" ref="materialsRoot" class="materials-layout">
-        <MarkdownRenderer class="content-card material-reader markdown-content" :source="point.studyMaterialMd" aria-label="学习资料" @rendered="decorateMaterialReadingStatuses" />
+        <MarkdownRenderer class="content-card material-reader markdown-content" :source="point.studyMaterialMd" aria-label="学习资料" @click="openMaterialLink" @rendered="decorateMaterialReadingStatuses" />
         <aside class="content-card activity-panel" :class="{ expanded: activePracticeId }">
           <header><small>LEARNING ACTIVITIES</small><h2>学完资料后，可以这样练</h2><p>每一项都给出实际任务，不再用没有入口的“项目时间”占位。</p></header>
           <article v-for="(activity, index) in point.learningActivities" :key="activity.id" :class="{ required: !activity.optional, active: activePracticeId === activity.id }">

@@ -93,12 +93,12 @@ export async function validatePracticeAttempt(
   if (!point) throw new Error(`知识点不存在：${code}`);
   const activity = point.learningActivities.find((item) => item.id === activityId && item.deliveryMode === 'WORKSPACE');
   if (!activity) throw new Error('练习任务不存在或不需要提交');
-  const coverage = buildAsyncPilotContext(code, point.studyMaterialMd);
+  const coverage = buildAsyncPilotContext(code, point.studyMaterialMd, undefined, 'FIRST');
   const saved = savePracticeAttempt(code, activityId, input);
-  const localChecks = buildLocalContractChecks(activity, input, point.challengeProfile as PracticeProfile);
+  const localChecks = buildLocalContractChecks(activity, input, point.challengeProfile as PracticeProfile, code === 'REACT-03');
   const locallyReady = localChecks.every((item) => item.passed);
   onProgress(ASSESSMENT_PENDING[code] ? '练习合同待修订，仅进行结构检查与草稿保存' : locallyReady ? '本地必备项已通过，正在依据学习资料进行 AI 核对' : '本地必备项尚未齐全，正在生成明确的补充要求');
-  let review: PracticeReview | null = locallyReady && !ASSESSMENT_PENDING[code] ? await requestAiPracticeReview(point, activity, input, onProgress, signal) : null;
+  let review: PracticeReview | null = locallyReady && !ASSESSMENT_PENDING[code] ? await requestAiPracticeReview(point, activity, input, coverage, onProgress, signal) : null;
   if (!review) {
     review = {
       passed: locallyReady,
@@ -119,8 +119,9 @@ export async function validatePracticeAttempt(
     validationLevel: review.mode === 'AI' ? 'SEMANTIC' as const : 'STRUCTURE_ONLY' as const,
   };
   const now = new Date().toISOString();
+  const completed = merged.passed && !ASSESSMENT_PENDING[code] && (code !== 'REACT-03' || coverage?.complete);
   rawDb.prepare(`UPDATE learning_practice_attempts SET validation_json = ?, status = ?, updated_at = ? WHERE id = ?`)
-    .run(JSON.stringify(merged), merged.passed && !ASSESSMENT_PENDING[code] ? 'COMPLETED' : 'DRAFT', now, saved.id);
+    .run(JSON.stringify(merged), completed ? 'COMPLETED' : 'DRAFT', now, saved.id);
   onProgress('验证结论已完成并保存');
   return getPracticeAttempt(code, activityId);
 }
@@ -133,7 +134,7 @@ function assertStrictPracticeId(code: string, activityId: string) {
 
 type WorkspaceActivity = NonNullable<NonNullable<Awaited<ReturnType<typeof getKnowledgePointByCode>>>['learningActivities'][number]>;
 
-function buildLocalContractChecks(activity: WorkspaceActivity, input: PracticeAttemptInput, profile: PracticeProfile) {
+function buildLocalContractChecks(activity: WorkspaceActivity, input: PracticeAttemptInput, profile: PracticeProfile, runsReactForm: boolean) {
   const headings = PRACTICE_SECTION_HEADINGS[profile];
   const markdown = input.submissionMd.replace(/\r\n/g, '\n');
   const checks = [
@@ -148,7 +149,10 @@ function buildLocalContractChecks(activity: WorkspaceActivity, input: PracticeAt
       && /# (?:实际(?:结论|结果|输出|现象)|预期与实际结果)/.test(markdown)
       && /# (?:验证证据|回归验证证据)/.test(markdown) },
   ];
-  if (activity.workspaceMode === 'CODE') {
+  if (runsReactForm) {
+    const source = (input.code ?? '').replace(/^(?:\s*\/\/.*|\s*)$/gm, '').trim();
+    checks.push({ label: '已提交组件源码，实际 DOM 与提交载荷证据由语义核对确认', passed: source.length > 0 });
+  } else if (activity.workspaceMode === 'CODE') {
     const source = input.code ?? '';
     checks.push(
       { label: '代码保留 fixedInput、expected 与 actual', passed: /\bfixedInput\b/.test(source) && /\bexpected\b/.test(source) && /\bactual\b/.test(source) },
@@ -202,10 +206,10 @@ async function requestAiPracticeReview(
   point: NonNullable<Awaited<ReturnType<typeof getKnowledgePointByCode>>>,
   activity: NonNullable<NonNullable<Awaited<ReturnType<typeof getKnowledgePointByCode>>>['learningActivities'][number]>,
   input: PracticeAttemptInput,
+  context: ReturnType<typeof buildAsyncPilotContext>,
   onProgress: (message: string, receivedChars?: number, thinkingDelta?: string) => void,
   signal?: AbortSignal,
 ): Promise<PracticeReview | null> {
-  const context = buildAsyncPilotContext(point.code, point.studyMaterialMd);
   if (context && !context.complete) { onProgress('必需机制正文不足，降级为结构检查，不进行语义评分'); return null; }
   if (!config.DEEPSEEK_API_KEY) return null;
   const controller = new AbortController();
@@ -236,8 +240,9 @@ async function requestAiPracticeReview(
             passCriteria: firstAssessmentPassCriteria(point.code, point.passCriteriaMd),
             submissionMd: input.submissionMd,
             code: input.code ?? '',
-            executionOutput: input.executionOutput ?? '',
-            executionStatus: input.executionStatus ?? 'NOT_RUN',
+            ...(point.code === 'REACT-03'
+              ? { executionEnvironment: '在 React 工程运行组件，按提交说明核对实际 DOM、表单提交和载荷；站内脚本执行状态不参与该表单的验证。' }
+              : { executionOutput: input.executionOutput ?? '', executionStatus: input.executionStatus ?? 'NOT_RUN' }),
           }) },
         ],
       }),

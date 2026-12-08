@@ -25,7 +25,7 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
       for (const row of rows) {
         while (!(row[0] as string).startsWith(prefix)) prefix = prefix.slice(0, -1);
       }
-      return [prefix, rows.map(([id, heading]) => [(id as string).slice(prefix.length), heading])];
+      return [prefix, rows.flatMap(([id, heading]) => [(id as string).slice(prefix.length), heading])];
     }
     return childLevel === undefined ? value[key]
       : (value[key] as Record<string, unknown>[]).map(child => pack(child, childLevel));
@@ -35,9 +35,14 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
 export const catalogDecoderSource = `
 const fields = ${JSON.stringify(fields)};
 const children = ${JSON.stringify(children)};
+function unpackConcepts([prefix, pairs]) {
+  const concepts = [];
+  for (let i = 0; i < pairs.length; i += 2) concepts.push({ id: prefix + pairs[i], heading: pairs[i + 1] });
+  return concepts;
+}
 export function unpack(row, level = 0) {
   return Object.fromEntries(fields[level].map((key, index) => [key,
-    key === 'concepts' ? row[index][1].map(([id, heading]) => ({ id: row[index][0] + id, heading }))
+    key === 'concepts' ? unpackConcepts(row[index])
       : children[key] === undefined ? row[index] : row[index].map(child => unpack(child, children[key]))
   ]));
 }`;

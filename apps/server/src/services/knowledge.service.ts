@@ -1,3 +1,4 @@
+import { excludedReact03StageHeading } from './async-pilot-context.js';
 import { getLearningRoute } from './learning/routes.js';
 import { practiceActivityId, ROUTE_OUTCOME_TEXT, type LearningRoute } from '@career-atlas/shared';
 /**
@@ -363,6 +364,11 @@ function buildLearningActivities(
     failureFixture: null, verificationChecklist: [], vetoItems: [],
   }];
   const isCode = profile === 'CODING';
+  const runsReactForm = point.code === 'REACT-03';
+  const practiceReferences = runsReactForm
+    ? references.filter(item => item.title !== excludedReact03StageHeading('FIRST'))
+    : references;
+  const practiceSourceNames = practiceReferences.map(item => `《${item.title}》`).join('、');
   const label = ({
     THEORY_ONLY: '站内案例辨析', EXAMPLE_DRIVEN: '站内最小示例', CODING: '站内编码验证',
     DEBUGGING: '站内故障诊断', TOOL_OPERATION: '站内工具操作', DESIGN_CASE: '站内方案取舍',
@@ -379,19 +385,26 @@ function buildLearningActivities(
     '首考题 3 和首考题 4 原文均已绑定到本练习',
     '提交模板的每个固定栏目都已填写',
     '固定输入、预期、实际和验证证据均可定位',
-    ...practiceEvidenceRequirements(practiceProfile),
-    ...(isCode ? ['代码包含固定输入、expected、actual 与 console.assert，并已成功执行'] : []),
+    ...(runsReactForm
+      ? ['在 React 工程实际运行组件，提交状态图、源码、逐步更新记录及三组 DOM/提交载荷断言',
+        '题 4 的两项独立故障均有复现、三项候选的源代码证据、最小修复及回归']
+      : practiceEvidenceRequirements(practiceProfile)),
+    ...(isCode && !runsReactForm ? ['代码包含固定输入、expected、actual 与 console.assert，并已成功执行'] : []),
   ];
   activities.push({
     id: practiceActivityId(point.code), type: profile === 'THEORY_ONLY' ? 'CASE_STUDY' : 'GUIDED_PRACTICE', label,
     minutes: point.practiceMinutes + (profile === 'THEORY_ONLY' ? 0 : point.projectMinutes), optional: true,
     task: strictTasks.minimumOutput,
-    input: `首考题 3（最小产出）原文：${strictTasks.minimumOutput}\n\n首考题 4（受限排错）原文：${strictTasks.constrainedDebugging}\n\n仅可依据 ${sourceNames} 和本点通过标准完成；不得用通用 PASS/CONTROLLED 模板替换题目给定的输入、预期或异常。`,
-    outputRequirements: outputByProfile[practiceProfile],
+    input: `首考题 3（最小产出）原文：${strictTasks.minimumOutput}\n\n首考题 4（受限排错）原文：${strictTasks.constrainedDebugging}\n\n仅可依据 ${practiceSourceNames} 和本点通过标准完成；不得用通用 PASS/CONTROLLED 模板替换题目给定的输入、预期或异常。`,
+    outputRequirements: runsReactForm
+      ? ['状态图与可运行的 React 表单源码', '按操作顺序记录三组 DOM 与提交载荷断言及更新记录', '题 4 的两项独立失败、三个候选的证伪和最小修复回归']
+      : outputByProfile[practiceProfile],
     completionCriteria: verificationChecklist,
-    deliveryMode: 'WORKSPACE', workspaceMode: isCode ? 'CODE' : 'TEXT', language: isCode ? (point.code.startsWith('TS-') ? 'typescript' : 'javascript') : null,
-    starterCode: isCode ? strictPracticeStarterCode(point, strictTasks.minimumOutput, strictTasks.constrainedDebugging) : null,
-    submissionTemplate: practiceSubmissionTemplate(practiceProfile), materialReferences: references,
+    deliveryMode: 'WORKSPACE', workspaceMode: isCode ? 'CODE' : 'TEXT', language: isCode ? (runsReactForm || point.code.startsWith('TS-') ? 'typescript' : 'javascript') : null,
+    starterCode: runsReactForm
+      ? '// 在真实 React 工程运行 TSX；在这里粘贴组件源码，并在练习说明中记录题 3 的 DOM、载荷断言和题 4 的独立故障证据。'
+      : isCode ? strictPracticeStarterCode(point, strictTasks.minimumOutput, strictTasks.constrainedDebugging) : null,
+    submissionTemplate: practiceSubmissionTemplate(practiceProfile), materialReferences: practiceReferences,
     failureFixture: strictTasks.constrainedDebugging,
     verificationChecklist,
     vetoItems: ['未保留首考题 3 的具体产出或首考题 4 的受限排错证据', '以资料外经验、空泛描述或预设 PASS/CONTROLLED 状态替代题目要求'],

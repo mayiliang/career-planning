@@ -12,7 +12,7 @@
  * - 岗位详情路由
  */
 import { createRouter, createWebHistory } from 'vue-router';
-import { waitForMaterialReady } from '@/utils/material-navigation';
+import { waitForLearningContentReady } from '@/utils/material-navigation';
 
 // 路由表定义
 const routes = [
@@ -102,7 +102,7 @@ const router = createRouter({
   routes,
   async scrollBehavior(to, from, savedPosition) {
     if (to.name === 'KnowledgeMaterial') {
-      await waitForMaterialReady(to.path);
+      await waitForLearningContentReady(to.path);
       if (savedPosition) return savedPosition;
       if (to.hash) {
         let id: string;
@@ -116,7 +116,10 @@ const router = createRouter({
       }
       return { left: 0, top: 0 };
     }
-    if (savedPosition) return savedPosition;
+    if (savedPosition) {
+      if (to.name === 'KnowledgeDetail' && from.name === 'KnowledgeMaterial') await waitForLearningContentReady(to.path);
+      return savedPosition;
+    }
     if (to.hash) return { el: to.hash, behavior: 'smooth' };
     if (to.path === from.path) return false;
     return { left: 0, top: 0 };

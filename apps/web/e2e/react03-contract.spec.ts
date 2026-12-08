@@ -1,0 +1,296 @@
+import { expect, test, type Page } from '@playwright/test';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+
+const guide = 'react-03-state-model-derived-controlled.md';
+const materialPath = `/knowledge/materials/${guide}/react-03`;
+const detailPath = '/knowledge/REACT-03';
+const formSection = '同步价格与数量表单';
+const diagnosisSection = '独立排错与空数量复测';
+const practiceId = 'strict-practice@react03-form-v1';
+const historicalSession = '38107d0d-8a15-4f08-95ef-19a44cdd8f13';
+const historicalQuestion = '94d48728-2190-430c-8588-20afacdf913c';
+const historicalAnswer = '6431792c-2574-4e21-8cf7-24f943c9d513';
+const historicalResult = 'c5cc1f75-3242-414a-b0fb-d98982b65e13';
+const require = createRequire(new URL('../../server/package.json', import.meta.url));
+const Database = require('better-sqlite3');
+
+test.use({ actionTimeout: 8_000 });
+
+function openTestDatabase() {
+  const directory = process.env.CAREER_ATLAS_E2E_DATA_DIR;
+  if (!directory) throw new Error('REACT-03 测试需要 globalSetup 的隔离数据库');
+  return new Database(join(directory, 'career-atlas.db'));
+}
+
+function seedLegacyEvidence() {
+  const db = openTestDatabase();
+  try {
+    db.transaction(() => {
+      const savePractice = db.prepare(
+        `INSERT OR REPLACE INTO learning_practice_attempts
+        (id,knowledge_point_code,activity_id,submission_md,code,execution_output,status,created_at,updated_at)
+        VALUES (?,'REACT-03',?,?,?,'旧输出','DRAFT','2026-10-02','2026-10-02')`,
+      );
+      savePractice.run('react03-legacy', 'strict-practice', '早期练习原答卷', '旧源码');
+      savePractice.run('react03-structure', 'foundation-structure-draft', '待修订期结构草稿原文', '结构草稿源码');
+      db.prepare(
+        `INSERT OR IGNORE INTO assessment_sessions
+        (id,knowledge_point_code,assessment_type,status,duration_minutes,created_at,updated_at)
+        VALUES (?,'REACT-03','FIRST','GRADED',30,'2026-10-02','2026-10-02')`,
+      ).run(historicalSession);
+      db.prepare(
+        `INSERT OR IGNORE INTO assessment_questions
+        (id,session_id,question_type,dimension,question_content,max_score,order_index,created_at)
+        VALUES (?,?,'ESSAY','practice',?,20,0,'2026-10-02')`,
+      ).run(historicalQuestion, historicalSession, JSON.stringify({ question: '旧状态表单挑战原题' }));
+      db.prepare(
+        `INSERT OR IGNORE INTO assessment_answers
+        (id,session_id,question_id,answer_content,answered_at,created_at,updated_at)
+        VALUES (?,?,?,'旧挑战答案保留','2026-10-02','2026-10-02','2026-10-02')`,
+      ).run(historicalAnswer, historicalSession, historicalQuestion);
+      db.prepare(
+        `INSERT OR IGNORE INTO assessment_results
+        (id,session_id,verdict,confidence,feedback,created_at)
+        VALUES (?,?,'PASS','0.9','旧挑战评分反馈保留','2026-10-02')`,
+      ).run(historicalResult, historicalSession);
+      db.prepare('UPDATE assessment_sessions SET result_id=? WHERE id=?').run(historicalResult, historicalSession);
+    })();
+  } finally {
+    db.close();
+  }
+}
+
+async function pointState(page: Page) {
+  const response = await page.request.get('/api/v1/knowledge/points/REACT-03');
+  expect(response.ok()).toBe(true);
+  const point = (await response.json()).data;
+  return { code: point.code, id: point.id, profile: point.challengeProfile, state: point.learningState, focus: point.currentFocus, mastery: point.masteryLevel };
+}
+
+async function readingState(page: Page) {
+  const response = await page.request.get('/api/v1/knowledge/material-progress');
+  expect(response.ok()).toBe(true);
+  return (await response.json()).data.find((record: { guide: string; anchor: string }) => record.guide === guide && record.anchor === 'react-03');
+}
+
+for (const [size, viewport] of [
+  ['desktop', { width: 1440, height: 1000 }],
+  ['narrow', { width: 390, height: 844 }],
+] as const) {
+  test(`REACT-03 在 ${size} 承接 REACT-02，按小节阅读并查看练习、挑战与历史`, async ({ page, browser }, testInfo) => {
+    test.setTimeout(75_000);
+    await page.setViewportSize(viewport);
+    const evidence = testInfo.outputPath('evidence');
+    await mkdir(evidence, { recursive: true });
+    const pages: Record<string, string> = {};
+    async function capture(name: string) {
+      pages[name] = page.url();
+      await page.screenshot({ path: join(evidence, `${name}.png`), animations: 'disabled' });
+    }
+
+    expect((await page.request.post('/api/v1/import/reset-learning-progress', { data: {} })).ok()).toBe(true);
+    const pref = (await (await page.request.get('/api/v1/learning/preferences')).json()).data;
+    expect((await page.request.put('/api/v1/learning/preferences', {
+      data: { frameworkChoice: 'REACT', expectedRevision: pref.revision },
+    })).ok()).toBe(true);
+    for (const code of ['JS-01', 'JS-03', 'WEB-01', 'REACT-01', 'REACT-02']) {
+      expect((await page.request.post(`/api/v1/learning/points/${code}/complete`)).ok()).toBe(true);
+    }
+    expect((await page.request.patch(`/api/v1${materialPath}/progress`, { data: { progressPercent: 31 } })).ok()).toBe(true);
+    seedLegacyEvidence();
+    const initial = await pointState(page);
+    expect(initial).toMatchObject({ code: 'REACT-03', profile: 'CODING', mastery: 0 });
+    const readingBefore = await readingState(page);
+    expect(readingBefore).toMatchObject({ progressPercent: 31, completed: false });
+
+    await page.goto('/knowledge/REACT-02');
+    const next = page.getByRole('region', { name: '我的下一步', exact: true }).getByRole('link', { name: /REACT-03/ });
+    await expect(next).toBeVisible();
+    await capture('react02-next');
+    await next.click();
+    await expect(page.locator('.point-hero h1 code')).toHaveText('REACT-03');
+    const readiness = page.getByLabel('练习合同状态');
+    await expect(readiness).toContainText('已发布考核合同 · react03-form-v1');
+    await expect(readiness.getByRole('link', { name: 'REACT-02', exact: true })).toHaveAttribute('href', '/knowledge/REACT-02');
+    await capture('react03-detail');
+
+    const formLink = page.getByLabel('学习资料', { exact: true }).getByRole('link', { name: new RegExp(`^${formSection}`) });
+    await formLink.click();
+    await expect.poll(() => decodeURI(page.url())).toContain(`${materialPath}#${formSection}`);
+    await expect(page.locator('[data-reader-ready="true"]')).toBeVisible();
+    const article = page.locator('.reader-content');
+    const formHeading = article.getByRole('heading', { name: formSection, exact: true });
+    await expect(formHeading).toBeFocused();
+    await expect(article.getByRole('heading', { name: '先列事实再决定哪些需要 state', exact: true })).toBeAttached();
+    await capture('material-form-section');
+    const stateDiagram = article.locator('.mermaid-diagram[data-mermaid-state="ready"] svg');
+    await expect(stateDiagram).toBeVisible();
+    await stateDiagram.scrollIntoViewIfNeeded();
+    await capture('material-state-diagram');
+    const tsx = article.locator('.code-block[data-language="tsx"]').filter({ hasText: 'function Editor({ record, onSubmit }' });
+    await expect(tsx).toBeAttached();
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    const copy = tsx.getByRole('button', { name: '复制代码' });
+    await copy.focus();
+    await page.keyboard.press('Enter');
+    await expect(tsx.getByRole('button', { name: '已复制' })).toBeVisible();
+    const pre = tsx.locator('pre');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await pre.textContent());
+    const blockOverflow = await pre.evaluate((el) => {
+      const overflow = el.scrollWidth - el.clientWidth;
+      el.scrollLeft = el.scrollWidth;
+      const scrolled = el.scrollLeft;
+      el.scrollLeft = 0;
+      return { overflow, scrolled };
+    });
+    if (size === 'narrow') {
+      expect(blockOverflow.overflow).toBeGreaterThan(0);
+      expect(blockOverflow.scrolled).toBeGreaterThan(0);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    await capture('material-code');
+
+    if (size === 'narrow') await page.getByRole('button', { name: '打开本页目录' }).click();
+    const toc = page.getByLabel('本页目录');
+    await expect(toc.getByText('正在查阅相关小节')).toBeVisible();
+    const diagnosisEntry = toc.getByRole('button', { name: diagnosisSection, exact: true });
+    await diagnosisEntry.focus();
+    await page.keyboard.press('Enter');
+    await expect(article.getByRole('heading', { name: diagnosisSection, exact: true })).toBeFocused();
+    expect(decodeURI(page.url())).toContain(`${materialPath}#${diagnosisSection}`);
+    await capture('material-diagnosis-section');
+    // 官方参考链接沿用阅读器对外部链接的安全属性。
+    const reference = article.locator('a[href="https://zh-hans.react.dev/learn/preserving-and-resetting-state"]');
+    await expect(reference.first()).toHaveAttribute('target', '_blank');
+    await expect(reference.first()).toHaveAttribute('rel', /noopener/);
+    await expect(page.getByText('本次查阅小节，不改变整篇阅读进度')).toBeAttached();
+    await page.getByRole('button', { name: '返回上一页 →', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
+    await expect(formLink).toBeInViewport();
+    expect(await readingState(page)).toEqual(readingBefore);
+    expect(await pointState(page)).toEqual(initial);
+
+    await page.getByRole('button', { name: '在系统中开始并完成 →' }).click();
+    const workspace = page.locator('.practice-workspace');
+    await expect(workspace.getByLabel('具体任务题干')).toContainText('表单');
+    await expect(workspace.getByText('表单源码', { exact: true })).toBeVisible();
+    await expect(workspace.getByRole('button', { name: /执行并捕获输出/ })).toHaveCount(0);
+    const practiceSource = workspace.getByRole('link', { name: new RegExp(`^${formSection}`) });
+    const [practiceReader] = await Promise.all([page.waitForEvent('popup'), practiceSource.click()]);
+    const openedHeading = practiceReader.locator('.reader-content').getByRole('heading', { name: formSection, exact: true });
+    await expect(openedHeading).toBeFocused();
+    await expect.poll(() => decodeURI(practiceReader.url())).toContain(`${materialPath}#${formSection}`);
+    await practiceReader.close();
+    const draft = `# 浏览器运行记录\n${size}：A 价格刷新为 12 后总额为 24；切换 B。\n\n提交日志将随实际实现补充。`;
+    await workspace.getByLabel('练习代码', { exact: true }).fill('// 待补完整 React 表单源码');
+    await workspace.getByLabel('实现说明与验证记录', { exact: true }).fill(draft);
+    await workspace.getByRole('button', { name: '保存草稿', exact: true }).click();
+    await expect(workspace.getByText('练习草稿、代码和执行输出已经保存。')).toBeVisible();
+    await capture('practice');
+    for (const [version, content] of [
+      ['framework-foundation-legacy', '早期练习原答卷'],
+      ['framework-foundation-draft', '待修订期结构草稿原文'],
+    ] as const) {
+      await workspace.getByText(`历史练习 · ${version} · 只读证据`, { exact: true }).click();
+      await expect(workspace.getByText(content, { exact: true })).toBeVisible();
+    }
+    await workspace.getByText('早期练习原答卷', { exact: true }).scrollIntoViewIfNeeded();
+    await capture('practice-history');
+    const stateAfterPractice = await pointState(page);
+    expect(stateAfterPractice).toEqual(initial);
+    const db = openTestDatabase();
+    try {
+      expect(db.prepare('SELECT submission_md FROM learning_practice_attempts WHERE activity_id=?').get(practiceId))
+        .toEqual({ submission_md: draft });
+    } finally {
+      db.close();
+    }
+
+    await page.getByRole('button', { name: '我的笔记', exact: true }).click();
+    await page.getByLabel('Markdown 原始笔记', { exact: true }).fill('价格来自记录；总额从当前值计算，编辑器按记录身份重建。');
+    await page.getByRole('button', { name: '我已阅读资料并完成笔记', exact: true }).click();
+    await expect(page.getByText('已学完 ✓', { exact: true })).toBeVisible();
+    expect(await pointState(page)).toMatchObject({ state: 'LEARNED', mastery: 0 });
+    await page.getByRole('button', { name: '掌握挑战 可选', exact: true }).click();
+    const launch = page.getByRole('button', { name: '检查并开始这一级挑战 →' });
+    await launch.click();
+    await expect(page.getByRole('dialog')).toContainText('尚未配置 AI 密钥');
+    await capture('challenge-preflight');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    // 仅替换浏览器的连通性预检，真服务仍负责创建、开始和保存。这里不触发评分。
+    await page.route('**/api/v1/system/ai/status', route => route.fulfill({
+      json: {
+        data: { configured: true, provider: 'deepseek', model: 'e2e-preflight-only', connectionOk: true },
+        meta: { requestId: 'react03-e2e-preflight' },
+      },
+    }));
+    const creationResponse = page.waitForResponse(response =>
+      new URL(response.url()).pathname === '/api/v1/assessments' && response.request().method() === 'POST',
+    );
+    await launch.click();
+    const creation = await creationResponse;
+    expect(creation.ok()).toBe(true);
+    const challengeRequest = creation.request().postDataJSON();
+    expect(challengeRequest).toMatchObject({ knowledgePointCode: 'REACT-03', challengeProfile: 'CODING', type: 'FIRST' });
+    await page.getByRole('button', { name: '开始挑战', exact: true }).click();
+    await expect(page.locator('.question-card')).toHaveCount(5);
+    await expect(page.getByText(/历史依据限制：此挑战/)).toHaveCount(0);
+    const question = page.locator('.question-card').filter({ has: page.getByLabel(/^代码答案：第/) }).first();
+    await expect(question.getByText('表单源码与浏览器证据')).toBeVisible();
+    await expect(question.getByRole('button', { name: /运行本地自检/ })).toHaveCount(0);
+    const answer = question.getByLabel(/^代码答案：第/);
+    await answer.fill('暂存的 React 表单源码与浏览器日志。');
+    await answer.blur();
+    await expect(question.getByText('已保存到本地')).toBeVisible();
+    await capture('challenge');
+    await page.getByRole('button', { name: '取消本次挑战' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: '确认取消', exact: true }).click();
+    await expect(page.getByText(/本次掌握挑战已中止/)).toBeVisible();
+
+    if (size === 'narrow') {
+      const eligible = openTestDatabase();
+      try {
+        eligible.prepare("UPDATE knowledge_points SET mastery_level=3, mastered_at='2026-10-02' WHERE code='REACT-03'").run();
+      } finally {
+        eligible.close();
+      }
+      await page.goto(`${detailPath}?tab=mastery`);
+      await page.getByRole('button', { name: /^M4 稳定掌握/ }).click();
+      await launch.click();
+      await page.getByRole('button', { name: '开始挑战', exact: true }).click();
+      await expect(page.locator('.exam-meta')).toContainText('M4 复测变式');
+      await expect(page.locator('.question-card').filter({ hasText: '空数量' }).first()).toBeVisible();
+      await page.locator('.question-card').filter({ hasText: '空数量' }).first().scrollIntoViewIfNeeded();
+      await capture('challenge-retest');
+      await page.getByRole('button', { name: '取消本次挑战' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: '确认取消', exact: true }).click();
+      await expect(page.getByText(/本次掌握挑战已中止/)).toBeVisible();
+      const restore = openTestDatabase();
+      try {
+        restore.prepare("UPDATE knowledge_points SET mastery_level=0, mastered_at=NULL WHERE code='REACT-03'").run();
+      } finally {
+        restore.close();
+      }
+    }
+
+    await page.goto(`/assessment/${historicalSession}`);
+    await expect(page.getByText(/历史依据限制：此挑战/)).toBeVisible();
+    await expect(page.getByText('旧状态表单挑战原题', { exact: true })).toBeVisible();
+    await expect(page.getByText('旧挑战答案保留', { exact: true })).toBeVisible();
+    await expect(page.getByText('旧挑战评分反馈保留', { exact: true })).toBeVisible();
+    await page.getByText('旧状态表单挑战原题', { exact: true }).scrollIntoViewIfNeeded();
+    await capture('challenge-history');
+    await page.getByRole('button', { name: '← 返回知识点', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${detailPath}$`));
+
+    await writeFile(join(evidence, 'pages.json'), JSON.stringify({
+      time: new Date().toISOString(), browser: browser.version(), viewport, pages,
+      initial, stateAfterPractice, afterChallenge: await pointState(page),
+      readingBefore, readingAfter: await readingState(page), blockOverflow, challengeRequest,
+      preflight: '首先检查真实未配置预检，随后仅替换浏览器的连通状态响应；挑战、草稿及题目使用真实隔离工作台 API，不触发评分。',
+    }, null, 2));
+  });
+}

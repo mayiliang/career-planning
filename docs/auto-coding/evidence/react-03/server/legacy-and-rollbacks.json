@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "REACT-03",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## REACT-03 状态建模、派生状态与受控模式\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：REACT-03 状态建模、派生数据与受控边界](../chinese-guides/react-03-state-model-derived-controlled.md#react-03)、[Choosing the State Structure](https://zh-hans.react.dev/learn/choosing-the-state-structure)、[Sharing State](https://zh-hans.react.dev/learn/sharing-state-between-components)、[Preserving and Resetting State](https://zh-hans.react.dev/learn/preserving-and-resetting-state)。覆盖范围：从源事实和输入中间值出发，以刷新状态、受控与非受控输入、草稿版本冲突、归一化集合和撤销历史讲清状态建模；解释身份重置、不可变更新、URL 草稿、旧请求资格与乐观回滚边界，Actions 等版本能力留给 REACT-09。\n- 严格考核：挑战类型：CODING；首考题 1（资料定位）：只允许使用《Choosing the State Structure》《Sharing State》《Preserving and Resetting State》《中文主讲义：REACT-03 状态建模、派生数据与受控边界》，定位冗余状态、状态提升、key 重置与固定表单断言依据；首考题 2（机制解释）：以价格、数量、总额和草稿为例，按“受控输入→源状态→render 中派生 total→key 改变时状态重置”区分状态所有权与可计算派生值；首考题 3（最小产出）：固定 fixture 为价格 10、数量 2、草稿“x”，服务端随后刷新价格 12；实现受控表单，交付状态模型、`total=price*quantity` 的计算代码、以 key 切换对象的测试和更新记录，断言总额由 20 更新为 24 且新对象不带旧草稿；首考题 4（受限排错）：给定失败现象“价格刷新为 12，界面总额仍为 20，切换记录带出旧草稿”，仅排查“total 被缓存为 state”“Effect 同步 total”“输入所有权/key 未改变”三个候选；提交复现、逐项证伪、根因、最小修复和刷新价格/切换对象/提交回归；首考题 5（学习复述）：3 分钟说明为何 Effect 不应同步可计算总额，以及草稿何时才需持久化。复测变式：仅将题 3 的数量从 `2` 改为非法空字符串，保留价格刷新、草稿和 key 切换；预期显示空值且提交被阻止而非默认为 0，提交新的 DOM/提交 payload 断言。命题边界：只在「状态建模、派生状态与受控模式」资料和指定表单状态内评分；英文资料不得作为独立首考题源。\n- 通过标准：状态图、表单源码、三组断言和更新记录可复核；无重复 total，切换对象不串草稿。否决项：用 Effect 回写可计算总额、把空字符串静默当 0、未区分输入所有权或未提供候选证伪。评估边界：仅评估此 fixture 的客户端状态建模，不评估服务端缓存策略。\n- 预计耗时：资料 105 分钟；练习 165 分钟；项目 150 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "REACT-03",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "REACT-03",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定 fixture 为价格 10、数量 2、草稿“x”，服务端随后刷新价格 12；实现受控表单，交付状态模型、`total=price*quantity` 的计算代码、以 key 切换对象的测试和更新记录，断言总额由 20 更新为 24 且新对象不带旧草稿；\",\"sourceBasis\":[\"状态图、表单源码、三组断言和更新记录可复核；无重复 total，切换对象不串草稿。否决项：用 Effect 回写可计算总额、把空字符串静默当 0、未区分输入所有权或未提供候选证伪。评估边界：仅评估此 fixture 的客户端状态建模，不评估服务端缓存策略。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：CODING；首考题 1（资料定位）：只允许使用《Choosing the State Structure》《Sharing State》《Preserving and Resetting State》《中文主讲义：REACT-03 状态建模、派生数据与受控边界》，定位冗余状态、状态提升、key 重置与固定表单断言依据；首考题 2（机制解释）：以价格、数量、总额和草稿为例，按“受控输入→源状态→render 中派生 total→key 改变时状态重置”区分状态所有权与可计算派生值；首考题 3（最小产出）：固定 fixture 为价格 10、数量 2、草稿“x”，服务端随后刷新价格 12；实现受控表单，交付状态模型、`total=price*quantity` 的计算代码、以 key 切换对象的测试和更新记录，断言总额由 20 更新为 24 且新对象不带旧草稿；首考题 4（受限排错）：给定失败现象“价格刷新为 12，界面总额仍为 20，切换记录带出旧草稿”，仅排查“total 被缓存为 state”“Effect 同步 total”“输入所有权/key 未改变”三个候选；提交复现、逐项证伪、根因、最小修复和刷新价格/切换对象/提交回归；首考题 5（学习复述）：3 分钟说明为何 Effect 不应同步可计算总额，以及草稿何时才需持久化。复测变式：仅将题 3 的数量从 `2` 改为非法空字符串，保留价格刷新、草稿和 key 切换；预期显示空值且提交被阻止而非默认为 0，提交新的 DOM/提交 payload 断言。命题边界：只在「状态建模、派生状态与受控模式」资料和指定表单状态内评分；英文资料不得作为独立首考题源。",
+    "passCriteria": "状态图、表单源码、三组断言和更新记录可复核；无重复 total，切换对象不串草稿。否决项：用 Effect 回写可计算总额、把空字符串静默当 0、未区分输入所有权或未提供候选证伪。评估边界：仅评估此 fixture 的客户端状态建模，不评估服务端缓存策略。",
+    "studyMaterial": "[中文主讲义：REACT-03 状态建模、派生数据与受控边界](../chinese-guides/react-03-state-model-derived-controlled.md#react-03)、[Choosing the State Structure](https://zh-hans.react.dev/learn/choosing-the-state-structure)、[Sharing State](https://zh-hans.react.dev/learn/sharing-state-between-components)、[Preserving and Resetting State](https://zh-hans.react.dev/learn/preserving-and-resetting-state)。覆盖范围：从源事实和输入中间值出发，以刷新状态、受控与非受控输入、草稿版本冲突、归一化集合和撤销历史讲清状态建模；解释身份重置、不可变更新、URL 草稿、旧请求资格与乐观回滚边界，Actions 等版本能力留给 REACT-09。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}

@@ -13,6 +13,11 @@ defineProps<{ code: string }>();
     <p>新增可见订单、旧提交入口与双面板章节，可按目录补读；已有阅读进度和学习记录保留。合同发布不代表真实模型评分质量已验证。</p>
     <p>本篇基础：<RouterLink to="/knowledge/REACT-01?entryReturn=REACT-02">REACT-01</RouterLink>。可自由阅读、自主标记学完；掌握挑战可选。</p>
   </aside>
+  <aside v-else-if="code === 'REACT-03' && assessmentContractVersion(code)" class="assessment-readiness" aria-label="练习合同状态">
+    <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
+    <p>在同一张表单上验证同一记录刷新、切换记录与提交。掌握挑战可选。</p>
+    <p>本篇基础：<RouterLink to="/knowledge/REACT-02">REACT-02</RouterLink></p>
+  </aside>
 </template>
 <style scoped>
 .assessment-readiness{padding:18px;border:1px solid #dfcca5;border-radius:12px;background:#fff9ed;color:#634d28;line-height:1.7}.assessment-readiness p{margin:7px 0}.assessment-readiness a{margin-right:8px;text-decoration:underline;color:inherit}

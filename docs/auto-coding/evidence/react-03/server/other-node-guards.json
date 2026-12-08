@@ -1,0 +1,130 @@
+{
+  "guarded": [
+    {
+      "code": "REACT-04",
+      "activity": "foundation-structure-draft",
+      "semanticCreationRejected": true
+    },
+    {
+      "code": "VUE-02",
+      "activity": "foundation-structure-draft",
+      "semanticCreationRejected": true
+    },
+    {
+      "code": "VUE-03",
+      "activity": "foundation-structure-draft",
+      "semanticCreationRejected": true
+    },
+    {
+      "code": "VUE-04",
+      "activity": "foundation-structure-draft",
+      "semanticCreationRejected": true
+    },
+    {
+      "code": "VUE-05",
+      "activity": "foundation-structure-draft",
+      "semanticCreationRejected": true
+    }
+  ],
+  "comparisons": [
+    {
+      "code": "REACT-02",
+      "stage": 1,
+      "inputProfile": "AUTO",
+      "profile": "DESIGN_CASE",
+      "type": "ESSAY"
+    },
+    {
+      "code": "REACT-02",
+      "stage": 4,
+      "inputProfile": "AUTO",
+      "profile": "DESIGN_CASE",
+      "type": "ESSAY"
+    },
+    {
+      "code": "REACT-02",
+      "stage": 1,
+      "inputProfile": "DESIGN_CASE",
+      "profile": "DESIGN_CASE",
+      "type": "ESSAY"
+    },
+    {
+      "code": "REACT-02",
+      "stage": 4,
+      "inputProfile": "DESIGN_CASE",
+      "profile": "DESIGN_CASE",
+      "type": "ESSAY"
+    },
+    {
+      "code": "REACT-02",
+      "stage": 1,
+      "inputProfile": "THEORY_ONLY",
+      "profile": "THEORY_ONLY",
+      "type": "ESSAY"
+    },
+    {
+      "code": "REACT-02",
+      "stage": 4,
+      "inputProfile": "THEORY_ONLY",
+      "profile": "THEORY_ONLY",
+      "type": "ESSAY"
+    },
+    {
+      "code": "REACT-01",
+      "stage": 1,
+      "inputProfile": "AUTO",
+      "profile": "TOOL_OPERATION",
+      "type": "OUTPUT"
+    },
+    {
+      "code": "REACT-01",
+      "stage": 4,
+      "inputProfile": "AUTO",
+      "profile": "TOOL_OPERATION",
+      "type": "OUTPUT"
+    },
+    {
+      "code": "VUE-01",
+      "stage": 1,
+      "inputProfile": "THEORY_ONLY",
+      "profile": "THEORY_ONLY",
+      "type": "ESSAY"
+    },
+    {
+      "code": "VUE-01",
+      "stage": 4,
+      "inputProfile": "THEORY_ONLY",
+      "profile": "THEORY_ONLY",
+      "type": "ESSAY"
+    },
+    {
+      "code": "JS-04",
+      "stage": 1,
+      "inputProfile": "EXAMPLE_DRIVEN",
+      "profile": "EXAMPLE_DRIVEN",
+      "type": "ESSAY"
+    },
+    {
+      "code": "JS-04",
+      "stage": 4,
+      "inputProfile": "EXAMPLE_DRIVEN",
+      "profile": "EXAMPLE_DRIVEN",
+      "type": "ESSAY"
+    },
+    {
+      "code": "JS-05",
+      "stage": 1,
+      "inputProfile": "DEBUGGING",
+      "profile": "DEBUGGING",
+      "type": "ESSAY"
+    },
+    {
+      "code": "JS-05",
+      "stage": 4,
+      "inputProfile": "DEBUGGING",
+      "profile": "DEBUGGING",
+      "type": "ESSAY"
+    }
+  ],
+  "retestRequiresM3AndSevenDays": true
+}

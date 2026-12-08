@@ -1,0 +1,870 @@
+{
+  "capturedAt": "2026-12-08T04:07:36.811Z",
+  "url": "http://127.0.0.1:50271",
+  "browser": "Chrome 158.0.8127.108",
+  "viewport": {
+    "width": 960,
+    "height": 720
+  },
+  "node": "v22.14.0",
+  "versions": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "typescript": "5.7.3",
+    "vite": "6.4.4"
+  },
+  "typecheck": "\n> typecheck\n> tsc --noEmit\n\n",
+  "build": "\n> build\n> vite build\n\nvite v6.4.4 building for production...\ntransforming...\n✓ 49 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/base.html                              0.31 kB │ gzip:   0.26 kB\ndist/both.html                              0.31 kB │ gzip:   0.26 kB\ndist/stale.html                             0.31 kB │ gzip:   0.26 kB\ndist/empty.html                             0.31 kB │ gzip:   0.26 kB\ndist/identity.html                          0.31 kB │ gzip:   0.27 kB\ndist/repairedBoth.html                      0.32 kB │ gzip:   0.27 kB\ndist/repairedTotal.html                     0.32 kB │ gzip:   0.27 kB\ndist/repairedIdentity.html                  0.32 kB │ gzip:   0.27 kB\ndist/assets/base-A66PfljC.js                5.36 kB │ gzip:   1.24 kB\ndist/assets/empty-DeoHuRlg.js               5.38 kB │ gzip:   1.24 kB\ndist/assets/both-BGOOXZbf.js                5.39 kB │ gzip:   1.25 kB\ndist/assets/stale-CrAs2Xtt.js               5.40 kB │ gzip:   1.25 kB\ndist/assets/identity-BrNH41Qe.js            5.46 kB │ gzip:   1.24 kB\ndist/assets/repairedBoth-CnSBEwB6.js        5.54 kB │ gzip:   1.24 kB\ndist/assets/repairedTotal-Du60T5-6.js       5.57 kB │ gzip:   1.25 kB\ndist/assets/repairedIdentity-C-2Tw1Wz.js    5.65 kB │ gzip:   1.25 kB\ndist/assets/client-CmlAqlhP.js            391.52 kB │ gzip: 116.89 kB\n✓ built in 442ms\n",
+  "tests": [
+    {
+      "page": "base.html",
+      "staleTotal": false,
+      "reusedIdentity": false,
+      "steps": [
+        {
+          "action": "加载 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "提交 A 初值",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "编辑 A 草稿",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "同 ID 刷新并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "24",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "3",
+          "draft": "y",
+          "total": "21",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 3,
+              "draft": "y",
+              "total": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "stale.html",
+      "staleTotal": true,
+      "reusedIdentity": false,
+      "steps": [
+        {
+          "action": "加载 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "提交 A 初值",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "编辑 A 草稿",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "同 ID 刷新并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "3",
+          "draft": "y",
+          "total": "21",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 20
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 3,
+              "draft": "y",
+              "total": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "identity.html",
+      "staleTotal": false,
+      "reusedIdentity": true,
+      "steps": [
+        {
+          "action": "加载 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "提交 A 初值",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "编辑 A 草稿",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "同 ID 刷新并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "24",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "14",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "both.html",
+      "staleTotal": true,
+      "reusedIdentity": true,
+      "steps": [
+        {
+          "action": "加载 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "提交 A 初值",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "编辑 A 草稿",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "同 ID 刷新并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 20
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "repairedTotal.html",
+      "staleTotal": false,
+      "reusedIdentity": true,
+      "steps": [
+        {
+          "action": "加载 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "提交 A 初值",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "编辑 A 草稿",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "同 ID 刷新并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "24",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "14",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 14
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "repairedIdentity.html",
+      "staleTotal": true,
+      "reusedIdentity": false,
+      "steps": [
+        {
+          "action": "加载 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "提交 A 初值",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "编辑 A 草稿",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "同 ID 刷新并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "3",
+          "draft": "y",
+          "total": "21",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 20
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 3,
+              "draft": "y",
+              "total": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "repairedBoth.html",
+      "staleTotal": false,
+      "reusedIdentity": false,
+      "steps": [
+        {
+          "action": "加载 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "提交 A 初值",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "编辑 A 草稿",
+          "label": "A",
+          "price": "10",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "20",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            }
+          ]
+        },
+        {
+          "action": "同 ID 刷新并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "24",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "3",
+          "draft": "y",
+          "total": "21",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 10,
+              "quantity": 2,
+              "draft": "x",
+              "total": 20
+            },
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 3,
+              "draft": "y",
+              "total": 21
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": "empty.html",
+      "steps": [
+        {
+          "action": "加载空数量 A",
+          "label": "A",
+          "price": "10",
+          "quantityText": "",
+          "draft": "x",
+          "total": "—",
+          "rejection": null,
+          "submissions": []
+        },
+        {
+          "action": "实际提交被拒",
+          "label": "A",
+          "price": "10",
+          "quantityText": "",
+          "draft": "x",
+          "total": "—",
+          "rejection": "数量须为 1 到 999 的整数，未提交。",
+          "submissions": []
+        },
+        {
+          "action": "刷新后再次实际提交被拒",
+          "label": "A",
+          "price": "12",
+          "quantityText": "",
+          "draft": "x 已改",
+          "total": "—",
+          "rejection": "数量须为 1 到 999 的整数，未提交。",
+          "submissions": []
+        },
+        {
+          "action": "恢复合法数量并提交 A",
+          "label": "A",
+          "price": "12",
+          "quantityText": "2",
+          "draft": "x 已改",
+          "total": "24",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            }
+          ]
+        },
+        {
+          "action": "更换 ID 并提交 B",
+          "label": "B",
+          "price": "7",
+          "quantityText": "3",
+          "draft": "y",
+          "total": "21",
+          "rejection": null,
+          "submissions": [
+            {
+              "id": 1,
+              "price": 12,
+              "quantity": 2,
+              "draft": "x 已改",
+              "total": 24
+            },
+            {
+              "id": 2,
+              "price": 7,
+              "quantity": 3,
+              "draft": "y",
+              "total": 21
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

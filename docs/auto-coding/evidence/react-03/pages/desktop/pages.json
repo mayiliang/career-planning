@@ -1,0 +1,74 @@
+{
+  "time": "2026-12-07T18:07:19.801Z",
+  "browser": "158.0.8127.108",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "pages": {
+    "react02-next": "http://127.0.0.1:42731/knowledge/REACT-02",
+    "react03-detail": "http://127.0.0.1:42731/knowledge/REACT-03",
+    "material-form-section": "http://127.0.0.1:42731/knowledge/materials/react-03-state-model-derived-controlled.md/react-03#%E5%90%8C%E6%AD%A5%E4%BB%B7%E6%A0%BC%E4%B8%8E%E6%95%B0%E9%87%8F%E8%A1%A8%E5%8D%95",
+    "material-state-diagram": "http://127.0.0.1:42731/knowledge/materials/react-03-state-model-derived-controlled.md/react-03#%E5%90%8C%E6%AD%A5%E4%BB%B7%E6%A0%BC%E4%B8%8E%E6%95%B0%E9%87%8F%E8%A1%A8%E5%8D%95",
+    "material-code": "http://127.0.0.1:42731/knowledge/materials/react-03-state-model-derived-controlled.md/react-03#%E5%90%8C%E6%AD%A5%E4%BB%B7%E6%A0%BC%E4%B8%8E%E6%95%B0%E9%87%8F%E8%A1%A8%E5%8D%95",
+    "material-diagnosis-section": "http://127.0.0.1:42731/knowledge/materials/react-03-state-model-derived-controlled.md/react-03#%E7%8B%AC%E7%AB%8B%E6%8E%92%E9%94%99%E4%B8%8E%E7%A9%BA%E6%95%B0%E9%87%8F%E5%A4%8D%E6%B5%8B",
+    "practice": "http://127.0.0.1:42731/knowledge/REACT-03",
+    "practice-history": "http://127.0.0.1:42731/knowledge/REACT-03",
+    "challenge-preflight": "http://127.0.0.1:42731/knowledge/REACT-03",
+    "challenge": "http://127.0.0.1:42731/assessment/a6401731-fe8e-492b-9565-bb0ed43bcd90",
+    "challenge-history": "http://127.0.0.1:42731/assessment/38107d0d-8a15-4f08-95ef-19a44cdd8f13"
+  },
+  "initial": {
+    "code": "REACT-03",
+    "id": "bb4c875d-bef9-4ca3-9e4d-ab0ebac996bc",
+    "profile": "CODING",
+    "state": "NOT_STARTED",
+    "focus": false,
+    "mastery": 0
+  },
+  "stateAfterPractice": {
+    "code": "REACT-03",
+    "id": "bb4c875d-bef9-4ca3-9e4d-ab0ebac996bc",
+    "profile": "CODING",
+    "state": "NOT_STARTED",
+    "focus": false,
+    "mastery": 0
+  },
+  "afterChallenge": {
+    "code": "REACT-03",
+    "id": "bb4c875d-bef9-4ca3-9e4d-ab0ebac996bc",
+    "profile": "CODING",
+    "state": "LEARNED",
+    "focus": false,
+    "mastery": 0
+  },
+  "readingBefore": {
+    "guide": "react-03-state-model-derived-controlled.md",
+    "anchor": "react-03",
+    "progressPercent": 31,
+    "completed": false,
+    "completedAt": null,
+    "updatedAt": "2026-12-07T18:07:00.995Z"
+  },
+  "readingAfter": {
+    "guide": "react-03-state-model-derived-controlled.md",
+    "anchor": "react-03",
+    "progressPercent": 31,
+    "completed": false,
+    "completedAt": null,
+    "updatedAt": "2026-12-07T18:07:00.995Z"
+  },
+  "blockOverflow": {
+    "overflow": 69,
+    "scrolled": 69
+  },
+  "challengeRequest": {
+    "knowledgePointCode": "REACT-03",
+    "type": "FIRST",
+    "durationMinutes": 35,
+    "masteryStage": 1,
+    "challengeMode": "PRACTICE",
+    "challengeProfile": "CODING"
+  },
+  "preflight": "首先检查真实未配置预检，随后仅替换浏览器的连通状态响应；挑战、草稿及题目使用真实隔离工作台 API，不触发评分。"
+}
