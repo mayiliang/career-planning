@@ -1,6 +1,6 @@
 {
-  "capturedAt": "2026-12-08T04:07:36.811Z",
-  "url": "http://127.0.0.1:50271",
+  "capturedAt": "2026-12-08T15:45:44.370Z",
+  "url": "http://127.0.0.1:64971",
   "browser": "Chrome 158.0.8127.108",
   "viewport": {
     "width": 960,
@@ -15,8 +15,17 @@
     "typescript": "5.7.3",
     "vite": "6.4.4"
   },
+  "emptyPatch": {
+    "commands": [
+      "git apply --check",
+      "git apply",
+      "git apply --check --reverse",
+      "git apply --reverse"
+    ],
+    "restoredByteForByte": true
+  },
   "typecheck": "\n> typecheck\n> tsc --noEmit\n\n",
-  "build": "\n> build\n> vite build\n\nvite v6.4.4 building for production...\ntransforming...\n✓ 49 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/base.html                              0.31 kB │ gzip:   0.26 kB\ndist/both.html                              0.31 kB │ gzip:   0.26 kB\ndist/stale.html                             0.31 kB │ gzip:   0.26 kB\ndist/empty.html                             0.31 kB │ gzip:   0.26 kB\ndist/identity.html                          0.31 kB │ gzip:   0.27 kB\ndist/repairedBoth.html                      0.32 kB │ gzip:   0.27 kB\ndist/repairedTotal.html                     0.32 kB │ gzip:   0.27 kB\ndist/repairedIdentity.html                  0.32 kB │ gzip:   0.27 kB\ndist/assets/base-A66PfljC.js                5.36 kB │ gzip:   1.24 kB\ndist/assets/empty-DeoHuRlg.js               5.38 kB │ gzip:   1.24 kB\ndist/assets/both-BGOOXZbf.js                5.39 kB │ gzip:   1.25 kB\ndist/assets/stale-CrAs2Xtt.js               5.40 kB │ gzip:   1.25 kB\ndist/assets/identity-BrNH41Qe.js            5.46 kB │ gzip:   1.24 kB\ndist/assets/repairedBoth-CnSBEwB6.js        5.54 kB │ gzip:   1.24 kB\ndist/assets/repairedTotal-Du60T5-6.js       5.57 kB │ gzip:   1.25 kB\ndist/assets/repairedIdentity-C-2Tw1Wz.js    5.65 kB │ gzip:   1.25 kB\ndist/assets/client-CmlAqlhP.js            391.52 kB │ gzip: 116.89 kB\n✓ built in 442ms\n",
+  "build": "\n> build\n> vite build\n\nvite v6.4.4 building for production...\ntransforming...\n✓ 49 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/both.html                              0.31 kB │ gzip:   0.26 kB\ndist/base.html                              0.31 kB │ gzip:   0.26 kB\ndist/stale.html                             0.31 kB │ gzip:   0.26 kB\ndist/empty.html                             0.31 kB │ gzip:   0.26 kB\ndist/identity.html                          0.31 kB │ gzip:   0.27 kB\ndist/repairedBoth.html                      0.32 kB │ gzip:   0.27 kB\ndist/repairedTotal.html                     0.32 kB │ gzip:   0.27 kB\ndist/repairedIdentity.html                  0.32 kB │ gzip:   0.27 kB\ndist/assets/base-Cgg5XDLU.js                6.24 kB │ gzip:   1.27 kB\ndist/assets/empty-DvJt4EXW.js               6.26 kB │ gzip:   1.27 kB\ndist/assets/both-Cx0FOAKL.js                6.27 kB │ gzip:   1.27 kB\ndist/assets/stale-Dxo3Hu07.js               6.28 kB │ gzip:   1.27 kB\ndist/assets/identity-CAOrSYKV.js            6.34 kB │ gzip:   1.27 kB\ndist/assets/repairedBoth-qy_3utW_.js        6.42 kB │ gzip:   1.27 kB\ndist/assets/repairedTotal-En-qt-Kv.js       6.45 kB │ gzip:   1.27 kB\ndist/assets/repairedIdentity-BThHs9nT.js    6.53 kB │ gzip:   1.28 kB\ndist/assets/client-CmlAqlhP.js            391.52 kB │ gzip: 116.89 kB\n✓ built in 2.76s\n",
   "tests": [
     {
       "page": "base.html",

@@ -1,0 +1,87 @@
+{
+  "base": "87a5220",
+  "firstImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 1,
+    "skippedPoints": 222,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "repeatedImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 0,
+    "skippedPoints": 223,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "before": [
+    {
+      "id": "c0d2bc79-1d77-4892-bcbf-b69beac91cfa",
+      "questions": 5,
+      "sha256": "7c434892a25c7a5a1e34a186d24ee00986a47b768edb525c5b3ad1eaaf204edf",
+      "gradingSourcesSha256": "427b4decb0facdf1be28f99ea727fbfb8a68cc20ea6816fdb4aff7fe7856e47e",
+      "locators": [
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落"
+      ],
+      "blocks": {
+        "react03-form-v1": "4fa29995c387934f8acae61182349c310aed0cd8224f523912eb40746683c5e8",
+        "react03-form-broken-v1": "eb6a6f6f6b5a32573ef91f3a097c4082e5b5eec703f8433c01ec301f6eb0a053"
+      }
+    },
+    {
+      "id": "f497c493-d489-455b-b52f-4071b1f84604",
+      "questions": 5,
+      "sha256": "602a56253a50332dd938fd69959318150176c9eb4e2a31eb7f1e81e9f37d7c7a",
+      "gradingSourcesSha256": "9053f29b94487f5671169b1a30afb6f528febe0a0876d35fb124015baeeb02e6",
+      "locators": [
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落"
+      ],
+      "blocks": {
+        "react03-form-v1": "4fa29995c387934f8acae61182349c310aed0cd8224f523912eb40746683c5e8",
+        "react03-form-empty-v1": "f634b3632f4c6f47e71f16c693ea2801b349ec6f834f0b0a11b5cb3c551bc466"
+      }
+    }
+  ],
+  "after": [
+    {
+      "id": "c0d2bc79-1d77-4892-bcbf-b69beac91cfa",
+      "questions": 5,
+      "sha256": "7c434892a25c7a5a1e34a186d24ee00986a47b768edb525c5b3ad1eaaf204edf",
+      "gradingSourcesSha256": "427b4decb0facdf1be28f99ea727fbfb8a68cc20ea6816fdb4aff7fe7856e47e",
+      "locators": [
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落"
+      ],
+      "blocks": {
+        "react03-form-v1": "4fa29995c387934f8acae61182349c310aed0cd8224f523912eb40746683c5e8",
+        "react03-form-broken-v1": "eb6a6f6f6b5a32573ef91f3a097c4082e5b5eec703f8433c01ec301f6eb0a053"
+      }
+    },
+    {
+      "id": "f497c493-d489-455b-b52f-4071b1f84604",
+      "questions": 5,
+      "sha256": "602a56253a50332dd938fd69959318150176c9eb4e2a31eb7f1e81e9f37d7c7a",
+      "gradingSourcesSha256": "9053f29b94487f5671169b1a30afb6f528febe0a0876d35fb124015baeeb02e6",
+      "locators": [
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落",
+        "打开后使用页面查找定位“状态建模”相关段落"
+      ],
+      "blocks": {
+        "react03-form-v1": "4fa29995c387934f8acae61182349c310aed0cd8224f523912eb40746683c5e8",
+        "react03-form-empty-v1": "f634b3632f4c6f47e71f16c693ea2801b349ec6f834f0b0a11b5cb3c551bc466"
+      }
+    }
+  ]
+}

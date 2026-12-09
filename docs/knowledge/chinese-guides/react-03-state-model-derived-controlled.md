@@ -434,17 +434,13 @@ export default function App() {
 应用正确代码后，只替换 A 的数量初值。空串是有效的编辑状态，解析器要求至少一位数字，因此得不到有效的提交数量。提交按钮仍可操作，表单处理函数主动拒绝，显示提示且日志不新增。
 
 ```diff example=react03-form-empty-v1
---- src/App.tsx
-+++ src/App.tsx
-@@ -16,7 +16,7 @@
- };
--
-+
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -18,3 +18,3 @@
  const initialRecords: RecordData[] = [
 -  { id: 1, label: 'A', price: 10, quantityText: '2', draft: 'x' },
 +  { id: 1, label: 'A', price: 10, quantityText: '', draft: 'x' },
    { id: 2, label: 'B', price: 7, quantityText: '3', draft: 'y' },
- ];
 ```
 
 | 操作 | 数量、草稿、总额 | 此次提交及日志 |

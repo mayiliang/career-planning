@@ -32,11 +32,11 @@ M4 五题分别交付两条具体资料定位及其支撑的断言、输入解�
 
 ## 官方资料与示例版本
 
-2026-12-06（Asia/Shanghai）打开并核对下列 React 官方中文页。各页显示 v19.2。A/B 初值、范围 1 至 999、占位符、价格刷新按钮和日志协议为本站的练习约定。
+2026-12-06（Asia/Shanghai）打开并核对下列 React 官方中文页。2026-12-08 再次核对首考第 1 题引用的三处小节。各页显示 v19.2。A/B 初值、范围 1 至 999、占位符、价格刷新按钮和日志协议为本站的练习约定。
 
-- 渲染期间可以计算的数据不必保存为状态。[选择 State 结构](https://zh-hans.react.dev/learn/choosing-the-state-structure)
-- 协调多个子组件的值可由共同父层持有和传递。[在组件间共享状态](https://zh-hans.react.dev/learn/sharing-state-between-components)
-- React 以渲染树中的组件身份保留 state，改变局部编辑器的 key 会重置其表单状态。[对 state 进行保留和重置](https://zh-hans.react.dev/learn/preserving-and-resetting-state)
+- 渲染期间可以计算的数据不必保存为状态。[选择 State 结构 · 避免冗余的 state](https://zh-hans.react.dev/learn/choosing-the-state-structure#avoid-redundant-state)
+- 协调多个子组件的值可由共同父层持有和传递。[在组件间共享状态 · 举例说明一下状态提升](https://zh-hans.react.dev/learn/sharing-state-between-components#lifting-state-up-by-example)
+- React 以渲染树中的组件身份保留 state，改变局部编辑器的 key 会重置其表单状态。[对 state 进行保留和重置 · 使用 key 重置表单](https://zh-hans.react.dev/learn/preserving-and-resetting-state#resetting-a-form-with-a-key)
 - 受控输入通过字符串 `value` 和对应的 `onChange` 保存输入过程。[受控输入参考](https://zh-hans.react.dev/reference/react-dom/components/input)
 - 用 Effect 更新派生 state 会在初次提交后安排另一次渲染，直接派生可以省去这项同步。[你可能不需要 Effect](https://zh-hans.react.dev/learn/you-might-not-need-an-effect)
 

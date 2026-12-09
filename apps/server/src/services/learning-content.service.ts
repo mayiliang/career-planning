@@ -68,18 +68,22 @@ export function extractLearningMaterialReferences(markdown: string, pointTitle: 
   const tags = extractKnowledgeTags(pointTitle);
   const fallbackFocus = tags[0] ?? pointTitle;
   const references: LearningMaterialReference[] = [];
-  for (const match of markdown.matchAll(/\[([^\]]+)]\(([^)]+)\)/g)) {
+  // 资料行可在链接后标注面向读者的小节名和核对重点。
+  for (const match of markdown.matchAll(/\[([^\]]+)]\(([^)]+)\)(?:（小节：([^；\n]+)；重点：([^）\n]+)）)?/g)) {
     const title = match[1]?.replace(/^中文[｜|]\s*/, '').trim();
     const rawUrl = match[2]?.trim();
     if (!title || !rawUrl) continue;
     const hash = rawUrl.includes('#') ? decodeURIComponent(rawUrl.split('#').pop() ?? '') : '';
+    const [, , , heading, focus] = match;
     references.push({
       title,
       url: learningMaterialUrl(rawUrl),
-      locator: hash
-        ? `打开后定位到“${hash.replace(/[-_]/g, ' ')}”章节`
-        : `打开后使用页面查找定位“${fallbackFocus}”相关段落`,
-      focus: tags.slice(0, 3).join('、') || pointTitle,
+      locator: heading
+        ? `打开后定位到“${heading}”小节`
+        : hash
+          ? `打开后定位到“${hash.replace(/[-_]/g, ' ')}”章节`
+          : `打开后使用页面查找定位“${fallbackFocus}”相关段落`,
+      focus: focus ?? (tags.slice(0, 3).join('、') || pointTitle),
     });
   }
   // 练习与考核合同必须列出本点的全部当前资料；静默截断会让后续“仅可依据”

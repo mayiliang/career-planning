@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
@@ -13,6 +13,26 @@ const historicalSession = '38107d0d-8a15-4f08-95ef-19a44cdd8f13';
 const historicalQuestion = '94d48728-2190-430c-8588-20afacdf913c';
 const historicalAnswer = '6431792c-2574-4e21-8cf7-24f943c9d513';
 const historicalResult = 'c5cc1f75-3242-414a-b0fb-d98982b65e13';
+const officialSources = [
+  {
+    title: '选择 State 结构',
+    path: 'choosing-the-state-structure#avoid-redundant-state',
+    heading: '避免冗余的 state',
+    focus: '用当前价格和有效数量在渲染时计算 total',
+  },
+  {
+    title: '在组件间共享状态',
+    path: 'sharing-state-between-components#lifting-state-up-by-example',
+    heading: '举例说明一下状态提升',
+    focus: '区分 App 负责的记录和当前选择与 Editor 自己的数量文本和草稿',
+  },
+  {
+    title: '对 state 进行保留和重置',
+    path: 'preserving-and-resetting-state#resetting-a-form-with-a-key',
+    heading: '使用 key 重置表单',
+    focus: '同一记录刷新保留输入，切换记录身份重置输入',
+  },
+] as const;
 const require = createRequire(new URL('../../server/package.json', import.meta.url));
 const Database = require('better-sqlite3');
 
@@ -73,6 +93,23 @@ async function readingState(page: Page) {
   const response = await page.request.get('/api/v1/knowledge/material-progress');
   expect(response.ok()).toBe(true);
   return (await response.json()).data.find((record: { guide: string; anchor: string }) => record.guide === guide && record.anchor === 'react-03');
+}
+
+async function verifyOfficialSources(panel: Locator) {
+  await expect(panel.locator('a[href^="https://zh-hans.react.dev/learn/"]')).toHaveCount(3);
+  const verified = [];
+  for (const { title, path, heading, focus } of officialSources) {
+    const url = `https://zh-hans.react.dev/learn/${path}`;
+    const source = panel.locator('div').filter({ has: panel.page().locator(`a[href="${url}"]`) });
+    const link = source.getByRole('link', { name: `${title} ↗`, exact: true });
+    const locator = `打开后定位到“${heading}”小节`;
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(source).toContainText(locator);
+    await expect(source).toContainText(focus);
+    verified.push({ title, href: await link.getAttribute('href'), locator, focus });
+  }
+  return verified;
 }
 
 for (const [size, viewport] of [
@@ -177,6 +214,9 @@ for (const [size, viewport] of [
     await expect(workspace.getByLabel('具体任务题干')).toContainText('表单');
     await expect(workspace.getByText('表单源码', { exact: true })).toBeVisible();
     await expect(workspace.getByRole('button', { name: /执行并捕获输出/ })).toHaveCount(0);
+    const practiceSources = workspace.locator('.source-contract');
+    const practiceOfficialSources = await verifyOfficialSources(practiceSources);
+    await practiceSources.screenshot({ path: join(evidence, 'practice-official-sources.png'), animations: 'disabled' });
     const practiceSource = workspace.getByRole('link', { name: new RegExp(`^${formSection}`) });
     const [practiceReader] = await Promise.all([page.waitForEvent('popup'), practiceSource.click()]);
     const openedHeading = practiceReader.locator('.reader-content').getByRole('heading', { name: formSection, exact: true });
@@ -238,6 +278,14 @@ for (const [size, viewport] of [
     await page.getByRole('button', { name: '开始挑战', exact: true }).click();
     await expect(page.locator('.question-card')).toHaveCount(5);
     await expect(page.getByText(/历史依据限制：此挑战/)).toHaveCount(0);
+    const firstQuestion = page.locator('.question-card').first();
+    await expect(firstQuestion).toContainText('原题任务 · 首考题 1（资料定位）');
+    await expect(firstQuestion.getByRole('heading', { level: 2 })).toContainText('逐项写出资料名、小节名及用途');
+    const questionSources = firstQuestion.locator('.question-materials');
+    await questionSources.locator('summary').click();
+    const firstQuestionOfficialSources = await verifyOfficialSources(questionSources);
+    expect(firstQuestionOfficialSources).toEqual(practiceOfficialSources);
+    await questionSources.screenshot({ path: join(evidence, 'challenge-question-1-official-sources.png'), animations: 'disabled' });
     const question = page.locator('.question-card').filter({ has: page.getByLabel(/^代码答案：第/) }).first();
     await expect(question.getByText('表单源码与浏览器证据')).toBeVisible();
     await expect(question.getByRole('button', { name: /运行本地自检/ })).toHaveCount(0);
@@ -290,6 +338,7 @@ for (const [size, viewport] of [
       time: new Date().toISOString(), browser: browser.version(), viewport, pages,
       initial, stateAfterPractice, afterChallenge: await pointState(page),
       readingBefore, readingAfter: await readingState(page), blockOverflow, challengeRequest,
+      officialSources: { practice: practiceOfficialSources, firstQuestion: firstQuestionOfficialSources },
       preflight: '首先检查真实未配置预检，随后仅替换浏览器的连通状态响应；挑战、草稿及题目使用真实隔离工作台 API，不触发评分。',
     }, null, 2));
   });

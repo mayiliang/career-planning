@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-08T15:45:09.643586+00:00",
+  "method": "HTTP GET, matching heading element id and text",
+  "sources": [
+    {
+      "url": "https://zh-hans.react.dev/learn/choosing-the-state-structure#avoid-redundant-state",
+      "status": 200,
+      "id": "avoid-redundant-state",
+      "heading": "避免冗余的 state"
+    },
+    {
+      "url": "https://zh-hans.react.dev/learn/sharing-state-between-components#lifting-state-up-by-example",
+      "status": 200,
+      "id": "lifting-state-up-by-example",
+      "heading": "举例说明一下状态提升"
+    },
+    {
+      "url": "https://zh-hans.react.dev/learn/preserving-and-resetting-state#resetting-a-form-with-a-key",
+      "status": 200,
+      "id": "resetting-a-form-with-a-key",
+      "heading": "使用 key 重置表单"
+    }
+  ]
+}

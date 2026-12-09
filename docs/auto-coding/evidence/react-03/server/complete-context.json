@@ -4,13 +4,13 @@
     "blocks": {
       "react03-form-v1": "4fa29995c387934f8acae61182349c310aed0cd8224f523912eb40746683c5e8",
       "react03-form-broken-v1": "eb6a6f6f6b5a32573ef91f3a097c4082e5b5eec703f8433c01ec301f6eb0a053",
-      "react03-form-empty-v1": "f634b3632f4c6f47e71f16c693ea2801b349ec6f834f0b0a11b5cb3c551bc466"
+      "react03-form-empty-v1": "5f98081d389d526890bd431dac3109e8834670086837bbdd250703937362d278"
     }
   },
-  "contentDigest": "abe9e1e7e0e51d1f34ee5acc05ca73a2a3181eff41e9cbbd017b5cda54258b73",
+  "contentDigest": "e566f4080dae4dc5030d2d89d9a49098c6716c1dc34f2085371d9213aa534d32",
   "contractVersion": "react03-form-v1",
   "budget": 24000,
-  "used": 14443,
+  "used": 14435,
   "sections": [
     {
       "title": "学习前先确认",
@@ -69,7 +69,7 @@
     {
       "title": "空数量复测",
       "source": "react-03-state-model-derived-controlled.md#空数量复测",
-      "content": "### 空数量复测\n\n应用正确代码后，只替换 A 的数量初值。空串是有效的编辑状态，解析器要求至少一位数字，因此得不到有效的提交数量。提交按钮仍可操作，表单处理函数主动拒绝，显示提示且日志不新增。\n\n```diff example=react03-form-empty-v1\n--- src/App.tsx\n+++ src/App.tsx\n@@ -16,7 +16,7 @@\n };\n-\n+\n const initialRecords: RecordData[] = [\n-  { id: 1, label: 'A', price: 10, quantityText: '2', draft: 'x' },\n+  { id: 1, label: 'A', price: 10, quantityText: '', draft: 'x' },\n   { id: 2, label: 'B', price: 7, quantityText: '3', draft: 'y' },\n ];\n```\n\n| 操作 | 数量、草稿、总额 | 此次提交及日志 |\n| --- | --- | --- |\n| 打开 A 后实际点击提交 | 空串、`x`、`—`，价格 10 | 显示“数量须为 1 到 999 的整数，未提交。”，日志仍为 `[]` |\n| 改 A 草稿为 `x 已改`，刷新 A 到 12 后再次点击提交 | 空串、`x 已改`、`—` | 仍拒绝，日志仍为 `[]` |\n| 将 A 数量输入恢复为 `2` 后提交 | `2`、`x 已改`、24，错误提示清除 | 追加 `{id:1,price:12,quantity:2,draft:'x 已改',total:24}` |\n| 选择 B 并提交 | `3`、`y`、21，价格 7 | 再追加 `{id:2,price:7,quantity:3,draft:'y',total:21}` |\n\n复测随补丁交付新的 DOM 与载荷断言及更新记录。只看空输入框、只看按钮样式，无法证明表单实际拒绝过提交。记录两次触发、原样保留的日志及恢复后的两条载荷。",
+      "content": "### 空数量复测\n\n应用正确代码后，只替换 A 的数量初值。空串是有效的编辑状态，解析器要求至少一位数字，因此得不到有效的提交数量。提交按钮仍可操作，表单处理函数主动拒绝，显示提示且日志不新增。\n\n```diff example=react03-form-empty-v1\n--- a/src/App.tsx\n+++ b/src/App.tsx\n@@ -18,3 +18,3 @@\n const initialRecords: RecordData[] = [\n-  { id: 1, label: 'A', price: 10, quantityText: '2', draft: 'x' },\n+  { id: 1, label: 'A', price: 10, quantityText: '', draft: 'x' },\n   { id: 2, label: 'B', price: 7, quantityText: '3', draft: 'y' },\n```\n\n| 操作 | 数量、草稿、总额 | 此次提交及日志 |\n| --- | --- | --- |\n| 打开 A 后实际点击提交 | 空串、`x`、`—`，价格 10 | 显示“数量须为 1 到 999 的整数，未提交。”，日志仍为 `[]` |\n| 改 A 草稿为 `x 已改`，刷新 A 到 12 后再次点击提交 | 空串、`x 已改`、`—` | 仍拒绝，日志仍为 `[]` |\n| 将 A 数量输入恢复为 `2` 后提交 | `2`、`x 已改`、24，错误提示清除 | 追加 `{id:1,price:12,quantity:2,draft:'x 已改',total:24}` |\n| 选择 B 并提交 | `3`、`y`、21，价格 7 | 再追加 `{id:2,price:7,quantity:3,draft:'y',total:21}` |\n\n复测随补丁交付新的 DOM 与载荷断言及更新记录。只看空输入框、只看按钮样式，无法证明表单实际拒绝过提交。记录两次触发、原样保留的日志及恢复后的两条载荷。",
       "truncated": false
     }
   ],

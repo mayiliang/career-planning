@@ -38,3 +38,15 @@
 第一次调度器交付检查通过了包构建、内容与链接检查、lint、全仓单测和生产构建。82 条浏览器用例中 81 条通过，打卡对话框的一次点击超过时限。该记录保留在第 1 次交付的工作台日志。两种视口下的专题验证与本次正式复验分别记录。[专题验证用例](../../apps/web/e2e/react03-contract.spec.ts)
 
 第 1 次完整检查的打卡用例停顿期间，Mac 的电源记录显示系统休眠了 1038 秒，浏览器跟踪中同一步骤停顿 1036.6 秒。用原断言、原 30 秒超时在真实 Chrome 中连续复跑三次，分别在 1.2、1.3、1.3 秒通过。[独立复跑日志](evidence/react-03/checkin-repeat.txt)
+
+## 验收返工复验（基线 `87a5220`）
+
+从 Markdown 原样提取正确组件和空数量补丁。在工程根目录运行 `git apply --numstat -` 得到 `1 1 src/App.tsx`。`git apply --check` 通过，应用结果逐字节等于仅把 A 的数量文本由 `'2'` 改为 `''` 的目标源码。反向检查与应用通过，恢复结果逐字节等于原组件。M4 新快照中的空数量夹具摘要为 `5f98081d389d526890bd431dac3109e8834670086837bbdd250703937362d278`。[组件结果](evidence/react-03/components/results.json) · [M4 题目与评分请求](evidence/react-03/server/M4-assessments.json)
+
+2026-12-08 核对了三篇官方中文正文中的小节标题和用途。真实题源重新导入后，练习的模型请求、M1–M4 的新建题目和模拟评分请求均含对应定位，每次重评与该挑战的首次评分请求相同。[官方小节对照](react-03-assessment-contract.md#官方资料与示例版本) · [练习请求](evidence/react-03/server/practice-request.json) · [首考题目与评分请求](evidence/react-03/server/M1-assessments.json)
+
+在修订前的工作副本中用服务入口创建首考、复测各一份。将新题源导入同一隔离库，第一次更新 REACT-03 一点，第二次跳过全部 223 点。对照两个会话的十道持久化题目和评分依据，前后 SHA-256 全部相同；历史题仍带创建时的查找词及夹具摘要。[导入统计、会话 ID 与前后摘要](evidence/react-03/server/rework-history.json)
+
+在 Chrome 的桌面（1440 × 1000）和窄屏（390 × 844）各走了一次练习和首考。两个入口的三条链接、中文章节名和阅读重点逐项一致。小节访问前后的整篇进度均为 31%。[桌面练习资料](evidence/react-03/pages/rework-2/desktop-practice-official-sources.png) · [窄屏首考第 1 题](evidence/react-03/pages/rework-2/narrow-challenge-question-1-official-sources.png) · [桌面页面记录](evidence/react-03/pages/rework-2/desktop-pages.json) · [窄屏页面记录](evidence/react-03/pages/rework-2/narrow-pages.json)
+
+另外在两种视口用讲义的“复制代码”按钮取得基线组件和空数量补丁，将剪贴板文本直接传给临时工程中的 Git。正向检查、应用、反向检查和撤销均通过，最终源码与复制的原文逐字节一致。三个外部锚点的目标标题与对应关系见[官方正文核对记录](evidence/react-03/pages/rework-2/official-sections.json)。

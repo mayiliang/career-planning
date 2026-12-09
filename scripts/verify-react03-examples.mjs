@@ -14,7 +14,8 @@ const entry = readFileSync(guides + 'react-01-render-purity-state-snapshot.md', 
 const evidence = resolve(process.argv[2] ?? 'tmp/react03-evidence/components');
 const existingDependencies = process.argv[3] && resolve(process.argv[3]);
 const work = mkdtempSync(join(tmpdir(), 'career-react03-'));
-const env = { ...process.env, NODE_ENV: 'test' };
+// 临时工程也可以放在工作副本内，避免 git apply 使用外层仓库的相对路径。
+const env = { ...process.env, NODE_ENV: 'test', GIT_CEILING_DIRECTORIES: tmpdir() };
 for (const key of Object.keys(env)) if (key.startsWith('VITE_')) delete env[key];
 
 function example(markdown, id) {
@@ -59,7 +60,26 @@ try {
   assert.equal(repairedBoth, base);
   assert.equal(apply(stale, stalePatch, true), base);
   assert.equal(apply(identity, identityPatch, true), base);
-  const empty = apply(base, example(guide, 'react03-form-empty-v1'));
+  const emptyPatch = example(guide, 'react03-form-empty-v1');
+  mkdirSync(join(work, 'src'));
+  const emptyTarget = join(work, 'src', 'App.tsx');
+  writeFileSync(emptyTarget, base);
+  const emptyPatchChecks = [];
+  function applyEmptyPatch(...args) {
+    run('git', ['apply', ...args], emptyPatch);
+    emptyPatchChecks.push(['git', 'apply', ...args].join(' '));
+  }
+  applyEmptyPatch('--check');
+  applyEmptyPatch();
+  const empty = readFileSync(emptyTarget, 'utf8');
+  assert.equal(empty, base.replace(
+    "{ id: 1, label: 'A', price: 10, quantityText: '2', draft: 'x' }",
+    "{ id: 1, label: 'A', price: 10, quantityText: '', draft: 'x' }",
+  ));
+  applyEmptyPatch('--check', '--reverse');
+  applyEmptyPatch('--reverse');
+  assert.deepEqual(readFileSync(emptyTarget), Buffer.from(base));
+  rmSync(emptyTarget);
   const variants = { base, stale, identity, both, repairedTotal, repairedIdentity, repairedBoth, empty };
   for (const file of ['package', 'tsconfig']) {
     writeFileSync(join(work, file + '.json'), example(entry, 'react01-' + file));
@@ -196,7 +216,8 @@ try {
   assert.deepEqual(pageErrors, []);
   const results = {
     capturedAt: new Date().toISOString(), url, browser: 'Chrome ' + browser.version(),
-    viewport: page.viewportSize(), node: process.version, versions, typecheck, build, tests,
+    viewport: page.viewportSize(), node: process.version, versions,
+    emptyPatch: { commands: emptyPatchChecks, restoredByteForByte: true }, typecheck, build, tests,
   };
   writeFileSync(join(evidence, 'results.json'), JSON.stringify(results, null, 2) + '\n');
   console.log('REACT-03 类型检查、构建及 Chrome 八个变式通过', evidence);

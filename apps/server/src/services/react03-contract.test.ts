@@ -41,6 +41,18 @@ const code = 'REACT-03';
 const version = 'react03-form-v1';
 const guide = 'react-03-state-model-derived-controlled.md';
 const guidePath = resolve(projectRoot, 'docs/knowledge/chinese-guides', guide);
+const officialSections = [
+  ['选择 State 结构', '避免冗余的 state'],
+  ['在组件间共享状态', '举例说明一下状态提升'],
+  ['对 state 进行保留和重置', '使用 key 重置表单'],
+] as const;
+
+function expectOfficialLocators(references: Array<{ title: string; locator: string }>) {
+  for (const [title, heading] of officialSections) {
+    expect(references.find(ref => ref.title === title)?.locator).toContain(heading);
+  }
+}
+
 const evidenceDir = process.env.REACT03_EVIDENCE_DIR;
 const createRequest = { knowledgePointCode: code, type: 'FIRST', durationMinutes: 30, masteryStage: 1, challengeMode: 'MIXED', challengeProfile: 'AUTO' } as const;
 const practiceSubmission = {
@@ -184,6 +196,7 @@ describe('REACT-03 发布合同', () => {
       expect(payload.input).toContain(`《${debugHeading}》`);
       expect(payload.input).not.toContain(`《${retestHeading}》`);
       expect(payload.materialReferences).toEqual(activity.materialReferences);
+      expectOfficialLocators(payload.materialReferences);
       expect(activity.materialReferences.map(ref => ref.title)).not.toContain(retestHeading);
       expect(payload.outputRequirements).toEqual([
         '状态图与可运行的 React 表单源码', '按操作顺序记录三组 DOM 与提交载荷断言及更新记录', '题 4 的两项独立失败、三个候选的证伪和最小修复回归',
@@ -206,6 +219,7 @@ describe('REACT-03 发布合同', () => {
       const detail = await getAssessmentSession(created.session.id);
       expect(detail.questions.map(q => q.questionType)).toEqual(['ESSAY', 'ESSAY', 'CODE_WRITE', 'ESSAY', 'ESSAY']);
       const parsed = detail.questions.map(q => JSON.parse(q.questionContent));
+      expectOfficialLocators(parsed[0]!.materialReferences);
       expect(parsed.filter(q => q.contractSnapshot)).toHaveLength(1);
       expect(parsed.every(q => q.contractVersion === version && q.profile === 'CODING')).toBe(true);
       expect(parsed.map(q => q.artifactType)).toEqual(['explanation', 'explanation', 'code', 'debug-report', 'explanation']);
@@ -262,6 +276,7 @@ describe('REACT-03 发布合同', () => {
         const message = grading.messages[1].content;
         expect(message).toContain(`考核类型：${type}`);
         expect(message).toContain(sources.rubric);
+        for (const [, heading] of officialSections) expect(message).toContain(heading);
         expect(message).toContain(sources.passCriteria);
         expect(message).toContain(sources.studyMaterial);
         expect(message).toContain(`《${allowedHeading}》`);
