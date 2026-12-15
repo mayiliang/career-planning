@@ -17,7 +17,7 @@
   </header>
   <div class="operator-bar" role="region" aria-label="运行状态与操作"><div><span class="operator-label">当前运行</span><strong id="bar-status">正在读取状态</strong></div><div class="operator-actions"><button id="primary-action" class="button primary" disabled>正在连接</button><button id="retry-action" class="button secondary hidden">立即重试</button></div><div id="control-feedback" class="control-feedback hidden" role="status" aria-live="polite"></div></div>
   <div class="page">
-    <div class="page-heading"><div><h1>自动迭代工作台</h1><p>跟进产品与开发，掌握每一次推进。</p></div><div class="heading-tools"><time id="clock"></time><button class="button quiet" id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.5-1L20 9M4 15l2.4 3A7 7 0 0 0 18 17"/></svg>刷新状态</button></div></div>
+    <div class="page-heading"><h1>自动迭代工作台</h1><div class="heading-tools"><time id="clock"></time><button class="button quiet" id="refresh" aria-label="刷新状态"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M6.1 7a7 7 0 0 1 11.5-1L20 9M4 15l2.4 3A7 7 0 0 0 18 17"/></svg>刷新状态</button></div></div>
     <nav class="tabs" aria-label="控制台页面"><button class="tab active" data-view="overview" aria-current="page">运行概览</button><button class="tab" data-view="queue">任务队列</button><button class="tab" data-view="history">任务历史 <span id="history-count">0</span></button><button class="tab" data-view="logs">运行日志</button><button class="tab" data-view="connection">连接诊断</button><span class="branch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="5" r="2"/><circle cx="17" cy="6" r="2"/><circle cx="7" cy="19" r="2"/><path d="M7 7v10M17 8c0 6-10 2-10 7"/></svg>auto_coding</span></nav>
     <div class="disconnect hidden" id="disconnect" role="alert">暂时无法连接控制台，正在自动重连。下方显示上一次读取的状态。</div>
     <main id="main" tabindex="-1">
@@ -28,8 +28,13 @@
             <section id="research-section" class="research-section hidden" aria-labelledby="research-heading"><h2 id="research-heading">最近研究决策</h2><h3 id="research-title"></h3><p id="research-summary"></p><p id="research-meta" class="research-meta"></p><details id="research-details"><summary>查看决策详情</summary><article id="research-body" class="prose"></article></details></section>
             <section class="work-sheet">
               <div class="status-strip" id="status-strip"><span class="state-dot"></span><strong id="status-title">正在读取状态</strong><span id="status-meta">连接本机调度器</span></div>
-              <div class="task-content"><div class="section-kicker"><span>当前任务</span><a id="issue-link" class="issue-link hidden" target="_blank" rel="noopener noreferrer"></a><span id="priority" class="priority hidden"></span></div><h2 id="task-title">正在读取当前任务…</h2><div class="task-description"><p id="task-description"></p><details id="decision-details" class="decision-details hidden"><summary>展开完整决策背景</summary><p id="decision-full"></p></details></div>
+              <div class="task-content"><div class="section-kicker"><span>当前任务</span><a id="issue-link" class="issue-link hidden" target="_blank" rel="noopener noreferrer"></a><span id="priority" class="priority hidden"></span></div><h2 id="task-title">正在读取当前任务…</h2><div class="task-description"><details id="decision-details" class="decision-details hidden"><summary>产品决策与背景</summary><p id="decision-full"></p></details></div>
                 <ol id="pipeline" class="pipeline" aria-label="任务执行阶段"></ol>
+                <div class="run-facts hidden" id="run-facts">
+                  <div><span>最近有效进展</span><strong id="last-progress"></strong></div>
+                  <div><span>检查点时间</span><strong id="checkpoint-time"></strong></div>
+                  <div><span>工作区改动</span><button class="text-button" id="show-files" aria-haspopup="dialog">查看文件</button></div>
+                </div>
                 <div class="next-step"><span class="next-label">接下来</span><p id="next-step"></p></div>
                 <div id="error-box" class="error-box hidden"><div class="error-heading"><span aria-hidden="true">!</span><strong>本轮遇到的问题</strong></div><p id="error-summary"></p><p id="error-suggestion"></p><button class="text-button diagnostic-link" data-view="connection">查看连接诊断</button><details><summary>查看错误详情</summary><pre id="error-detail"></pre></details></div>
                 <details class="task-details" id="task-details"><summary>任务范围与验收要求 <span aria-hidden="true">＋</span></summary><article id="task-body" class="prose"></article></details>
@@ -39,9 +44,15 @@
             <section class="activity-section"><div class="section-title"><div><h2>最近动态</h2><p id="progress-summary" class="progress-summary">等待调度器报告进展</p><p id="progress-warning" class="progress-warning hidden" role="status"></p></div><button class="text-button" data-view="logs">查看完整日志 <span aria-hidden="true">↗</span></button></div><div id="activity" class="activity-list"></div></section>
           </div>
           <aside class="sidebar" aria-label="运行控制与用量">
-            <section class="side-block control-block"><div class="section-title"><h2>运行说明</h2><span class="local-label">本机</span></div><p id="control-description">正在确认调度服务状态。</p><p class="control-hint" id="control-hint">操作会保留当前任务和已有进度。</p></section>
-            <section class="side-block"><div class="section-title"><h2>Codex 用量</h2><button class="button quiet quota-sync" id="quota-sync">同步额度</button></div><div id="quota"></div><p class="subtle" id="quota-time" role="status" aria-live="polite">等待读取额度快照。</p></section>
+            <section class="side-block week-block hidden" id="week-block" aria-labelledby="week-heading">
+              <div class="section-title"><h2 id="week-heading">近 7 天重试</h2><button class="text-button" id="week-all" aria-pressed="true">全部日期</button></div>
+              <div class="week-summary"><strong id="week-count"></strong><span id="week-caption"></span></div>
+              <div id="week-chart" role="group" aria-label="按北京时间选择日期，查看重试原因"></div>
+              <div id="week-breakdown" aria-live="polite"></div><p id="week-note" class="subtle hidden">日志过长，仅统计最近可读的部分。</p>
+            </section>
+            <section class="side-block"><div class="section-title"><h2>Codex 用量</h2><button class="button quiet quota-sync" id="quota-sync">同步额度</button></div><div id="quota"></div><p class="subtle" id="quota-time" role="status" aria-live="polite">等待读取额度快照。</p><details class="decision-details hidden" id="quota-details"><summary>查看同步错误</summary><p id="quota-detail"></p></details></section>
             <section class="side-block role-block"><div class="section-title"><h2>代理团队</h2></div><div class="role" id="role-astra"><span class="role-avatar pm">A</span><div><strong>Astra 总指挥</strong><small class="role-model">等待调度器报告</small><small>统筹任务与协调子代理</small><small class="role-task"></small></div><span class="role-state">等待调度器报告</span></div><div class="role" id="role-sol"><span class="role-avatar dev">S</span><div><strong>Sol 技术子代理</strong><small class="role-model">等待调度器报告</small><small>执行总指挥分派的子任务</small><small class="role-task"></small></div><span class="role-state">等待调度器报告</span></div><div class="role" id="role-terra"><span class="role-avatar dev">S</span><div><strong>Sol 内容子代理</strong><small class="role-model">等待调度器报告</small><small>执行总指挥分派的子任务</small><small class="role-task"></small></div><span class="role-state">等待调度器报告</span></div><div id="role-unassigned"></div><p class="subtle" id="business-stage">业务阶段：等待调度器报告</p></section>
+            <section class="side-block control-block"><div class="section-title"><h2>运行说明</h2><span class="local-label">本机</span></div><p id="control-description">正在确认调度服务状态。</p><p class="control-hint" id="control-hint">操作会保留当前任务和已有进度。</p></section>
             <div class="sidebar-foot"><span class="service-led" id="service-led"></span><span id="service-state">正在确认服务</span><span id="completed-count"></span></div>
           </aside>
         </div>
@@ -53,6 +64,12 @@
     </main>
     <footer class="page-footer"><span>Career Atlas 自动化控制台</span><span>状态每 5 秒更新 · 时间均为北京时间</span></footer>
   </div>
+  <dialog id="files-dialog" aria-labelledby="files-heading">
+    <div class="section-title"><h2 id="files-heading">检查点文件</h2><form method="dialog"><button class="button quiet">关闭</button></form></div>
+    <p class="subtle" id="files-meta"></p>
+    <input type="search" id="files-filter" aria-label="搜索文件名或目录" placeholder="搜索文件名或目录" autofocus>
+    <div id="files-list"></div><p class="subtle" id="files-count" role="status"></p>
+  </dialog>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 </body>
 </html>

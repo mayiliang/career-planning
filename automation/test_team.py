@@ -28,7 +28,7 @@ class ChildTrackingTests(unittest.TestCase):
         return team.track_children(self.active, e, 'timestamp')
 
     def test_policy_is_pinned_and_uses_separate_role_files(self):
-        self.assertEqual(team.TEAM['commander'], {'model': 'gpt-6.2-astra', 'reasoning_effort': 'medium'})
+        self.assertEqual(team.TEAM['commander'], {'model': 'gpt-6.3-astra', 'reasoning_effort': 'medium'})
         cfg = team.codex_config(Path('/runtime'))
         self.assertEqual(cfg['agents.default_subagent_model'], 'gpt-6.2-sol')
         self.assertTrue(cfg['features.multi_agent'])
@@ -175,12 +175,12 @@ class RunnerProtocolTests(unittest.TestCase):
         self.assertEqual(self.run_rpc(rpc), {'from': 'root'})
         method, params = rpc.requests[0]
         self.assertEqual(method, 'thread/resume')
-        self.assertEqual(params['model'], 'gpt-6.2-astra')
+        self.assertEqual(params['model'], 'gpt-6.3-astra')
         self.assertEqual(params['config'], team.codex_config(self.runner.runtime))
         self.assertIs(params['excludeTurns'], False)
         self.assertIn('CURRENT RULES', params['developerInstructions'])
         turn = rpc.requests[1][1]
-        self.assertEqual((turn['model'], turn['effort']), ('gpt-6.2-astra', 'medium'))
+        self.assertEqual((turn['model'], turn['effort']), ('gpt-6.3-astra', 'medium'))
         self.assertIn('latest', turn['input'][0]['text'])
         self.assertEqual(self.kept.read_text(), 'unfinished work')
 

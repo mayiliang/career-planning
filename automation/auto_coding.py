@@ -15,6 +15,7 @@ import queue
 import re
 import shutil
 import signal
+import ssl
 import subprocess
 import sys
 import threading
@@ -62,6 +63,14 @@ class TurnFailure(Exception):
 
 class ProtocolIdleTimeout(TurnFailure):
     idle_streak = 0
+
+
+class GitHubReadInterrupted(RuntimeError):
+    pass
+
+
+class QuotaCheckFailed(RuntimeError):
+    pass
 
 
 def now():
@@ -309,7 +318,16 @@ class GitHub:
                 reset = error.headers.get('X-RateLimit-Reset')
                 until = float(reset) + 60 if reset and reset.isdigit() else time.time() + 900
                 raise QuotaWait(until, f'GitHub 请求受限 HTTP {error.code}', scope='github') from None
+            if method == 'GET' and error.code in (502, 503, 504):
+                raise GitHubReadInterrupted(f'GitHub 读取失败：HTTP {error.code}') from None
             raise RuntimeError(f'GitHub {method} {path}: HTTP {error.code}') from None
+        except (urllib.error.URLError, ConnectionError, TimeoutError, ssl.SSLError) as error:
+            cause = error.reason if isinstance(error, urllib.error.URLError) else error
+            interrupted = isinstance(cause, (ConnectionError, TimeoutError, ssl.SSLEOFError)) or (
+                isinstance(cause, ssl.SSLError) and getattr(cause, 'reason', '') == 'UNEXPECTED_EOF_WHILE_READING')
+            if method == 'GET' and interrupted:
+                raise GitHubReadInterrupted(f'GitHub 读取中断：{cause}') from None
+            raise
 
     def pages(self, path):
         result = []
@@ -479,6 +497,7 @@ class Runner:
 
     def checkpoint(self):
         self.state['checkpoint'] = {'head': self.git('rev-parse', 'HEAD'),
+                                    'task_id': (self.state.get('task') or {}).get('id'),
                                     'changed_paths': self.changed_paths(), 'at': now()}
         self.save()
 
@@ -553,7 +572,7 @@ class Runner:
                 ensure_running()
                 if inflight or cache.checking():
                     raise QuotaCheckPending('额度查询正在进行，稍后核验完整结果')
-                raise RuntimeError('额度尚未得到有效完整查询确认，请稍后重试')
+                raise QuotaCheckFailed('额度尚未得到有效完整查询确认，请稍后重试')
         ensure_running()
         snapshot, checked = sample['snapshot'], sample['checked_at']
         self.state['quota'] = snapshot
@@ -1223,6 +1242,29 @@ class Runner:
             path.unlink(missing_ok=True)
             self.log('operator_control', detail=result['message'])
 
+    def schedule_retry(self, error):
+        if isinstance(error, GitHubReadInterrupted):
+            cause, initial, ceiling = 'github_read', 15, 300
+        elif isinstance(error, ProtocolIdleTimeout):
+            cause, initial, ceiling = 'idle', 60, 1800
+        elif isinstance(error, TurnFailure):
+            cause, initial, ceiling = 'turn', 60, 1800
+        elif isinstance(error, QuotaCheckFailed):
+            cause, initial, ceiling = 'quota_check', 60, 3600
+        else:
+            cause, initial, ceiling = 'other', 60, 3600
+        failures = self.state.get('failures', 0) + 1
+        previous = self.state.get('retry_cause')
+        streak = self.state.get('retry_streak', 0) + 1 if previous == cause else 1
+        if previous is None and cause in ('quota_check', 'other'):
+            streak = failures
+        delay = min(ceiling, initial * 2 ** min(streak - 1, 6))
+        self.state.update(status='waiting:retry', failures=failures, retry_streak=streak, retry_cause=cause,
+                          next_run_at=time.time() + delay, last_error=str(error)[-4000:])
+        self.checkpoint()
+        self.log('turn_failed' if isinstance(error, TurnFailure) else 'retry', failure=failures,
+                 cause=cause, streak=streak, detail=self.state['last_error'])
+
     def run(self, once=False):
         labels_ready = False
         while not STOP.is_set() and not (self.runtime / 'paused').exists():
@@ -1245,6 +1287,8 @@ class Runner:
                     labels_ready = True
                 self.step()
                 self.state['failures'] = 0
+                self.state.pop('retry_cause', None)
+                self.state.pop('retry_streak', None)
                 self.state.pop('last_error', None)
                 if not self.state.get('next_run_at'):
                     self.state['status'] = 'ready:' + self.state['phase']
@@ -1277,11 +1321,7 @@ class Runner:
                     result_path = self.runtime / 'runs' / active['run_id'] / 'result.json'
                     if result_path.exists():
                         result_path.rename(result_path.with_name(f'rejected-{time.time_ns()}.json'))
-                count = self.state.get('failures', 0) + 1
-                self.state.update(status='waiting:retry', failures=count, last_error=str(error),
-                                  next_run_at=time.time() + min(1800, 60 * 2 ** min(count - 1, 5)))
-                self.checkpoint()
-                self.log('turn_failed', failure=count, detail=str(error))
+                self.schedule_retry(error)
                 closed = self.rpc is not None
                 self.close_server()
                 if active and closed and isinstance(error, ProtocolIdleTimeout) and error.idle_streak:
@@ -1290,12 +1330,7 @@ class Runner:
                         active['idle_worktree'] = [list(item) for item in self.fingerprint()]
                     self.save()
             except Exception as error:
-                count = self.state.get('failures', 0) + 1
-                delay = min(3600, 60 * 2 ** min(count - 1, 6))
-                self.state.update(status='waiting:retry', failures=count,
-                                  next_run_at=time.time() + delay, last_error=str(error)[-4000:])
-                self.checkpoint()
-                self.log('retry', failure=count, detail=str(error)[-4000:])
+                self.schedule_retry(error)
                 self.close_server()
             if once:
                 return

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import copy
 import fcntl
 import json
@@ -29,6 +29,7 @@ from auto_coding import DEFAULT_HOME, LABEL, GitHub, atomic_json, now, read_json
 CONSOLE_LABEL = LABEL + '.console'
 PORT = 42880
 ASSETS = Path(__file__).with_name('console')
+BEIJING = timezone(timedelta(hours=8))
 
 
 def redact(value):
@@ -58,7 +59,9 @@ def json_lines(path, limit=100):
     result = []
     for line in tail_lines(path, limit):
         with contextlib.suppress(ValueError):
-            result.append(json.loads(line))
+            record = json.loads(line)
+            if isinstance(record, dict):
+                result.append(record)
     return result
 
 
@@ -104,6 +107,61 @@ def summarize_task(task, repo):
     }
 
 
+def retry_kind(detail, cause=None):
+    if cause in ('github_read', 'idle', 'quota_check'):
+        return 'network' if cause == 'github_read' else cause
+    text = str(detail or '').lower()
+    if '没有有效进展' in text or '协议空闲超时' in text:
+        return 'idle'
+    if '额度尚未得到有效完整查询确认' in text:
+        return 'quota_check'
+    if any(word in text for word in ('network', 'tls', 'ssl', 'timeout', 'timed out', 'connection',
+                                    'urlopen', '网络', '代理', '连接', 'http 502', 'http 503', 'http 504')):
+        return 'network'
+    return 'other'
+
+
+def retry_week(path, today):
+    days = {(today - timedelta(days=offset)).isoformat(): {} for offset in range(6, -1, -1)}
+    first_day = next(iter(days))
+    max_bytes = 1024 * 1024
+    truncated = path.exists() and path.stat().st_size > max_bytes
+    for line in tail_lines(path, limit=max_bytes, max_bytes=max_bytes):
+        try:
+            event = json.loads(line)
+            if not isinstance(event, dict):
+                continue
+            stamp = datetime.fromisoformat(event.get('at'))
+            day = (stamp if stamp.tzinfo else stamp.replace(tzinfo=BEIJING)).astimezone(BEIJING).date().isoformat()
+        except (ValueError, TypeError, OverflowError):
+            continue
+        if day < first_day:
+            truncated = False
+        if day not in days or event.get('event') not in ('retry', 'turn_failed', 'startup_failure'):
+            continue
+        kind = retry_kind(event.get('detail'), event.get('cause'))
+        days[day][kind] = days[day].get(kind, 0) + 1
+    return {'days': [{'date': day, 'counts': counts} for day, counts in days.items()], 'partial': truncated}
+
+
+def checkpoint_snapshot(state):
+    saved = state.get('checkpoint') or {}
+    task = state.get('task') or {}
+    if not task.get('id') or not isinstance(saved, dict) or not saved.get('at'):
+        return None
+    if 'task_id' in saved:
+        if saved.get('task_id') != task['id']:
+            return None
+    elif not task.get('base_sha') or task['base_sha'] != saved.get('head'):
+        return None
+    paths = saved.get('changed_paths')
+    if not isinstance(paths, list):
+        return None
+    names = [redact(name)[:500] for name in paths if isinstance(name, str) and name
+             and not Path(name).is_absolute() and '..' not in Path(name).parts]
+    return {'at': saved['at'], 'count': len(names), 'paths': names[:300]}
+
+
 def diagnostics(state):
     status = state.get('status', 'starting')
     effective = state.get('resume_status') if status == 'paused' else status
@@ -113,6 +171,8 @@ def diagnostics(state):
     category, reason, suggestion = 'none', '当前没有需要处理的故障', '可在此查看任务进度与验证结果。'
     if blocked:
         text = error.lower()
+        cause = state.get('retry_cause') if effective == 'waiting:retry' else None
+        kind = retry_kind(error, cause)
         quota = state.get('quota') or {}
         bucket = (quota.get('rateLimitsByLimitId') or {}).get('codex') or quota.get('rateLimits') or {}
         exhausted = quota.get('ordinaryUsageAllowed') is False or any(
@@ -126,9 +186,15 @@ def diagnostics(state):
                 reason, suggestion = 'Codex 登录凭据不可用或已失效', '恢复本机 Codex 登录后，再继续或重试任务。'
             else:
                 reason, suggestion = '服务登录凭据不可用或已失效', '查看当前错误以确认服务，恢复对应登录后，再继续或重试任务。'
+        elif effective == 'waiting:retry' and kind == 'quota_check':
+            category, reason, suggestion = 'quota_check', '暂时没能确认 Codex 额度', '这次查询没有返回完整结果。可先同步额度，调度器会在重试时重新核验。'
+        elif effective == 'waiting:retry' and kind == 'idle':
+            category, reason, suggestion = 'idle', '模型长时间没有新进展', '调度器已保留工作区。重试时会重新连接，连续两次超时后会核对现场并尝试接续会话。'
         elif effective == 'waiting:quota' or (not error and exhausted) or any(word in text for word in ('额度', 'quota', 'usage limit', 'rate limit')):
             category, reason, suggestion = 'quota', '服务额度或请求频率达到限制', '等待重置时间后，调度器会重新检查；暂停不会清除等待时间。'
-        elif any(word in text for word in ('network', 'tls', 'ssl', 'timeout', 'timed out', 'connection', 'urlopen', '网络', '代理', '连接', 'http 502', 'http 503', 'http 504')):
+        elif cause == 'github_read':
+            category, reason, suggestion = 'network', '读取 GitHub 时连接中断', '调度器会重新读取任务。若持续断开，可在连接诊断中检查 GitHub。'
+        elif kind == 'network':
             category, reason, suggestion = 'network', '连接 GitHub 或模型服务暂时失败', '检查网络与代理，恢复后使用重试；任务进度会保留。'
         else:
             category, reason, suggestion = 'attention', '任务需要人工检查后继续', '查看当前错误、任务反馈和验证日志，处理后再继续。'
@@ -323,6 +389,18 @@ class ControlStore:
         self.lock = threading.RLock()
         self.github = GitHubDiagnostic(self.runtime)
         self.quota = QuotaCache(self.runtime)
+        self.retry_cache_key = None
+
+    def retry_history(self, current_time):
+        path = self.runtime / 'events.jsonl'
+        today = datetime.fromtimestamp(current_time, BEIJING).date()
+        with self.lock:
+            stats = path.stat() if path.exists() else None
+            key = (today, stats and stats.st_mtime_ns, stats and stats.st_size)
+            if key != self.retry_cache_key:
+                self.retry_cache = retry_week(path, today)
+                self.retry_cache_key = key
+            return self.retry_cache
 
     def snapshot(self):
         state = read_json(self.runtime / 'state.json', {})
@@ -384,6 +462,8 @@ class ControlStore:
             'updated_at': state.get('updated_at'), 'next_run_at': state.get('next_run_at'),
             'diagnostics': diagnostics(state), 'resume_status': state.get('resume_status'),
             'last_error': redact(state.get('last_error')), 'failures': state.get('failures', 0),
+            'retry_streak': state.get('retry_streak'), 'retry_week': self.retry_history(current_time),
+            'checkpoint': checkpoint_snapshot(state),
             'repository': repo, 'branch': 'auto_coding',
             'repository_url': f'https://github.com/{repo}/tree/auto_coding' if repo else None,
             'task': summarize_task(state.get('task'), repo), 'history': history[:40],

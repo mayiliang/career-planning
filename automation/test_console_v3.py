@@ -29,6 +29,42 @@ class SnapshotTests(unittest.TestCase):
         runner.atomic_json(self.root/'state.json', self.state)
         return self.store.snapshot()
 
+    def test_retry_days_use_beijing_midnight_and_ignore_normal_waits(self):
+        current = console.datetime.fromisoformat('2026-12-16T00:15:00+08:00').timestamp()
+        records = [dict(at='2026-12-09T15:59:59Z', event='retry', detail='TLS failure'),
+                   dict(at='2026-12-09T16:00:00Z', event='retry', detail='TLS failure'),
+                   dict(at='2026-12-15T23:00:00+0800', event='turn_failed', detail='连续 1800 秒没有有效进展'),
+                   dict(at='2026-12-15T16:00:01Z', event='retry', detail='额度尚未得到有效完整查询确认'),
+                   dict(at='2026-12-16T00:02:01+0800', event='quota_wait'),
+                   dict(at='2026-12-16T00:04:00+0800', event='quota_check_pending')]
+        path = self.root/'events.jsonl'
+        path.write_text('broken line\n'+'\n'.join(json.dumps(row) for row in records))
+        days = self.store.retry_history(current)['days']
+        self.assertEqual(len(days), 7)
+        self.assertEqual(days[0], {'date':'2026-12-10', 'counts':{'network':1}})
+        self.assertEqual(days[-2]['counts'], {'idle':1})
+        self.assertEqual(days[-1]['counts'], {'quota_check':1})
+        with path.open('a') as stream:
+            stream.write('\n'+json.dumps(dict(at='2026-12-16T00:10:00+0800', event='retry', cause='github_read')))
+        self.assertEqual(self.store.retry_history(current)['days'][-1]['counts']['network'], 1)
+        self.assertEqual(self.store.retry_history(current+86400)['days'][0]['date'], '2026-12-11')
+
+    def test_checkpoint_only_lists_current_task_relative_paths(self):
+        self.state.update(task={'id':'current','base_sha':'old'},
+                          checkpoint={'at':'now','head':'old','changed_paths':['apps/test.ts','/tmp/hidden','../hidden','ghp_secret']})
+        self.assertEqual(self.snapshot()['checkpoint'], {'at':'now','count':2,'paths':['apps/test.ts','[已隐藏]']})
+        self.state['checkpoint']['task_id'] = 'previous'
+        self.assertIsNone(self.snapshot()['checkpoint'])
+        self.state['checkpoint'].pop('task_id')
+        self.state['task']['base_sha'] = 'new'
+        self.assertIsNone(self.snapshot()['checkpoint'])
+
+    def test_query_errors_are_not_exhaustion_and_old_failure_cannot_mask_quota(self):
+        self.state.update(status='waiting:retry', last_error='额度尚未得到有效完整查询确认')
+        self.assertEqual(self.snapshot()['diagnostics']['category'], 'quota_check')
+        self.state.update(status='waiting:quota', retry_cause='idle', last_error='Codex 额度耗尽')
+        self.assertEqual(self.snapshot()['diagnostics']['category'], 'quota')
+
     def archive(self, task_id, issue=8, verdict='defer', at=1000, stash='a'*40):
         raw = {'id': task_id, 'issue_number': issue, 'plan': {'title': '工作 Bearer hide123', 'body': '完整正文', 'decision_summary': '保留成果'},
                'review': {'verdict': verdict}, 'partial_work_stash': stash,

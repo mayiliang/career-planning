@@ -68,5 +68,9 @@ run("renderRoles({runner_online:true,status:'running:develop',phase:'develop',te
 assert.match(node('role-sol').fields['.role-task'].textContent, /技术任务/);
 assert.match(node('role-terra').fields['.role-task'].textContent, /内容任务/);
 assert.equal(node('role-unassigned').children.length, 0);
+run("renderRoles({runner_online:true,status:'waiting:retry',team:{commander:{model:'gpt-6.3-astra'}},active:{model:'gpt-6.2-astra'}})");
+assert.match(node('role-astra').fields['.role-model'].textContent, /配置 gpt-6.3-astra.*上次 gpt-6.2-astra/);
+run("renderRoles({runner_online:true,status:'running:develop',team:{commander:{model:'gpt-6.3-astra'}},active:{model:'gpt-6.3-astra'}})");
+assert.equal(node('role-astra').fields['.role-model'].textContent, '本轮 gpt-6.3-astra');
 
 console.log('quota and team UI behavior: passed');

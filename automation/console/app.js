@@ -24,7 +24,7 @@ function describeStatus(s) {
   const waiting = {
     'waiting:quota_check': ['正在查询额度', '等待查询结果'],
     'waiting:quota': s.quota_wait_scope === 'github' ? ['等待 GitHub 限流恢复', '按计划复查'] : ['等待额度恢复', '定期同步额度'],
-    'waiting:retry': ['等待重试', `第 ${s.failures || 1} 次重试`],
+    'waiting:retry': ['等待重试', s.retry_streak ? `同类连续 ${s.retry_streak} 次 · 本阶段累计 ${s.failures} 次` : `本阶段累计 ${s.failures || 1} 次`],
     'waiting:startup': ['正在恢复连接', '启动检查未完成'],
     'waiting:research': ['定期研究待命', '下一轮会自动开始'],
   }[s.status];
@@ -52,8 +52,7 @@ function render(s) {
   const waiting = s.status === 'waiting:research';
   text('task-title', task?.title || (waiting ? (s.blockers?.length ? '当前没有执行中的任务' : '等待下一轮研究') : '等待调度器报告当前任务'));
   const decision = task ? (task.recovery?.reason || task.decision || '') : (waiting && s.blockers?.length ? '下方流程等待下一项任务；可查看上方暂缓任务及恢复条件。' : '');
-  text('task-description', decision.length > 180 ? decision.slice(0, 180).trimEnd() + '…' : decision);
-  text('decision-full', decision); visible('decision-details', decision.length > 180);
+  text('decision-full', decision); visible('decision-details', !!decision);
   if (task?.url) { $('issue-link').href = task.url; text('issue-link', `Issue #${task.issue_number} ↗`); }
   visible('issue-link', !!task?.url);
   if (task?.priority) text('priority', task.priority); visible('priority', !!task?.priority);
@@ -66,6 +65,7 @@ function render(s) {
     li.append(element('span', 'step-dot', i < index ? '✓' : String(i + 1))); return li;
   }));
   updateCountdown();
+  renderCheckpoint(s); renderRetryWeek(s.retry_week);
   const diagnostic = s.diagnostics;
   const hasDiagnostic = diagnostic && diagnostic.category && diagnostic.category !== 'none';
   const showError = !!hasDiagnostic || (!diagnostic && !!s.last_error);
@@ -105,10 +105,100 @@ function updateCountdown() {
   else if (s.paused) next = `恢复后从“${phaseName(s.phase)}”阶段继续，已有任务和工作文件会保留。`;
   else if (s.status === 'waiting:quota_check') next = '正在查询额度，等待调度器确认结果。';
   else if (s.status === 'waiting:quota') next = quotaWaitNext(s, quotaData);
+  else if (s.status === 'waiting:retry' && s.next_run_at) next = s.next_run_at > Date.now()/1000
+    ? `${countdown(s.next_run_at)}后自动重试，计划时间 ${date(s.next_run_at)}。`
+    : '已到重试时间，等待调度器确认执行条件。';
   else if (s.next_run_at) next = `${countdown(s.next_run_at)}后${s.status === 'waiting:quota' ? '复查可用额度' : '继续检查执行条件'}，计划时间 ${date(s.next_run_at)}。`;
   else if (s.status === 'waiting:research') next = s.blockers?.length ? '查看暂缓任务的恢复条件，或等待下一次复查。' : '等待下一轮定期研究。';
   else next = {recover:'恢复保存的工作并诊断阻塞原因。', plan: '形成明确的任务范围与验收标准，随后发布 GitHub Issue。', publish: '任务发布成功后，交给开发者开始实现。', develop: '完成实现后，运行检查并提交到 auto_coding。', validate: '验证通过并推送代码后，交给产品经理独立验收。', review: '逐项核对验收标准，通过后关闭 Issue；需要改进时返回开发。', accept: '保存本轮结果，开始下一轮产品研究。'}[s.phase] || '继续处理当前任务。';
   text('next-step', next.replace('即将检查后', '即将'));
+}
+
+let shownCheckpoint = null;
+function renderCheckpoint(snapshot) {
+  const saved = snapshot.checkpoint;
+  visible('run-facts', !!saved || !!snapshot.active?.last_progress_at);
+  text('last-progress', date(snapshot.active?.last_progress_at));
+  text('checkpoint-time', saved ? date(saved.at) : '尚未记录');
+  text('show-files', saved?.count ? `${saved.count} 个文件  ↗` : saved ? '暂无改动' : '尚未记录');
+  $('show-files').disabled = !saved?.count;
+  if ($('files-dialog').open && shownCheckpoint?.taskId !== snapshot.task?.id) $('files-dialog').close();
+}
+
+function renderFiles() {
+  const {paths, count} = shownCheckpoint;
+  const query = $('files-filter').value.trim().toLowerCase();
+  const matches = paths.filter(path => path.toLowerCase().includes(query));
+  const groups = new Map();
+  for (const path of matches) {
+    const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '根目录';
+    if (!groups.has(folder)) groups.set(folder, []);
+    groups.get(folder).push(path.slice(path.lastIndexOf('/') + 1));
+  }
+  const list = $('files-list');
+  list.replaceChildren();
+  for (const [folder, names] of groups) {
+    list.append(element('h3', '', folder));
+    for (const name of names) list.append(element('code', '', name));
+  }
+  if (!matches.length) list.append(element('p', 'subtle', '没有匹配的文件，请尝试其他关键词。'));
+  text('files-count', `显示 ${matches.length} / ${count} 个文件${count > paths.length ? ` · 仅在前 ${paths.length} 个文件中搜索` : ''}`);
+}
+
+const retryNames = {idle:'模型无进展', network:'连接中断', quota_check:'额度查询失败', other:'其他原因'};
+let selectedDay = null, lastWeek = null;
+function renderRetryWeek(week) {
+  visible('week-block', !!week?.days?.length);
+  if (!week?.days?.length) return;
+  const days = week.days;
+  if (!days.some(day => day.date === selectedDay)) selectedDay = null;
+  const signature = JSON.stringify(week);
+  const total = counts => Object.values(counts).reduce((sum, value) => sum + value, 0);
+  if (lastWeek !== signature) {
+    lastWeek = signature;
+    const highest = Math.max(1, ...days.map(day => total(day.counts)));
+    const chart = $('week-chart');
+    const previous = document.activeElement?.dataset.day;
+    chart.replaceChildren();
+    for (const day of days) {
+      const button = element('button', 'day-bar');
+      button.dataset.day = day.date;
+      const count = total(day.counts);
+      button.setAttribute('aria-label', `${day.date}，重试 ${count} 次`);
+      const bar = element('span', 'bar-stack');
+      for (const key of Object.keys(retryNames)) {
+        if (!day.counts[key]) continue;
+        const segment = element('i', `cause-${key}`);
+        segment.style.height = `${day.counts[key] / highest * 100}%`;
+        bar.append(segment);
+      }
+      button.append(element('strong', '', count), bar, element('span', '', day.date.slice(5).replace('-', '/')));
+      chart.append(button);
+      if (day.date === previous) button.focus({preventScroll:true});
+    }
+  }
+  for (const button of $('week-chart').children) button.setAttribute('aria-pressed', String(button.dataset.day === selectedDay));
+  $('week-all').setAttribute('aria-pressed', String(!selectedDay));
+  const totals = {};
+  for (const day of days) {
+    if (selectedDay && selectedDay !== day.date) continue;
+    for (const [kind, amount] of Object.entries(day.counts)) totals[kind] = (totals[kind] || 0) + amount;
+  }
+  text('week-count', total(totals));
+  text('week-caption', selectedDay ? `次 · ${selectedDay.slice(5).replace('-', '/')} 当天` : '次 · 全部任务');
+  visible('week-note', week.partial);
+  const breakdown = $('week-breakdown');
+  const summary = JSON.stringify([selectedDay, totals]);
+  if (breakdown.dataset.summary === summary) return;
+  breakdown.dataset.summary = summary;
+  breakdown.replaceChildren();
+  for (const [kind, label] of Object.entries(retryNames)) {
+    if (!totals[kind]) continue;
+    const row = element('div', 'cause-row');
+    row.append(element('i', `cause-${kind}`), element('span', '', label), element('strong', '', `${totals[kind]} 次`));
+    breakdown.append(row);
+  }
+  if (!total(totals)) breakdown.append(element('p', 'subtle', '这段时间没有重试记录。'));
 }
 
 let feedbackTimer;
@@ -236,8 +326,10 @@ function renderQuota() {
     const reset = window?.resetsAt ? (expired ? `${date(window.resetsAt)} 已过重置时间，待复查` : `预计 ${date(window.resetsAt)} 重置`) : '重置时间未报告';
     box.append(row); if (value != null) box.append(progress); box.append(element('p', 'quota-reset', `${remaining} · ${reset}`)); container.append(box);
   }
-  const status = q.checking || quotaRequesting ? '正在同步' : q.error ? `同步失败：${q.error}` : q.stale ? '数据过期，待同步' : q.checked_at ? '最近快照' : '暂无成功快照';
-  text('quota-time', `${status}。来源：${q.source || 'Codex app-server'}。${q.checked_at ? `上次成功 ${date(q.checked_at)}。` : '尚无成功时间。'}${q.error && q.checked_at ? '显示上次数据，已标为过期。' : ''}`);
+  const status = q.checking || quotaRequesting ? '正在同步' : q.error ? '同步失败' : q.stale ? '数据过期，待同步' : q.checked_at ? '同步成功' : '暂无成功快照';
+  text('quota-time', `${status} · ${q.checked_at ? `${q.stale || q.error ? '上次数据 ' : ''}${date(q.checked_at)}` : '尚无可用数据'}${q.error && q.checked_at ? '（已过期）' : ''}`);
+  $('quota-time').title = q.source || 'Codex app-server';
+  visible('quota-details', !!q.error); text('quota-detail', q.error || '');
   if (state) updateCountdown();
 }
 function stopQuotaPolling() {
@@ -285,19 +377,22 @@ function classifyChildren(children) {
 }
 function renderRoles(s) {
   const team = s.team || {}, active = s.active || {};
-  const renderRole = (id, config, status, task) => {
+  const renderRole = (id, config, status, task, reported) => {
     const row = $(id);
-    row.querySelector('.role-model').textContent = config?.model
-      ? `${config.model}${config.reasoning_effort ? ` · ${config.reasoning_effort}` : ''}（配置）`
-      : '等待调度器报告';
+    const model = reported?.model;
+    const label = model && status === '执行中' ? '本轮' : '配置';
+    const value = label === '本轮' ? model : config?.model;
+    const note = model && model !== config?.model ? (label === '本轮' ? ` · 配置 ${config?.model || '未报告'}` : ` · 上次 ${model}`) : '';
+    row.querySelector('.role-model').textContent = value ? `${label} ${value}${note}` : '等待调度器报告';
+    row.querySelector('.role-model').title = config?.reasoning_effort ? `推理强度：${config.reasoning_effort}` : '';
     row.querySelector('.role-state').textContent = status;
     row.querySelector('.role-task').textContent = task ? `子任务：${task.slice(0, 120)}` : '';
     row.classList.toggle('current', status === '执行中');
   };
   const commanderStatus = !team.commander?.model ? '等待调度器报告'
     : !s.runner_online ? '待恢复' : s.paused ? '已暂停' : s.status.startsWith('waiting:') ? '等待中'
-    : active.model ? (active.model === team.commander.model && s.status.startsWith('running:') ? '执行中' : '待命') : '尚未开始';
-  renderRole('role-astra', team.commander, commanderStatus, '');
+    : active.model ? (s.status.startsWith('running:') ? '执行中' : '待命') : '尚未开始';
+  renderRole('role-astra', team.commander, commanderStatus, '', active);
   const statuses = {running:'执行中', in_progress:'执行中', completed:'已完成', complete:'已完成', failed:'出错', error:'出错', cancelled:'已结束', pending:'正在启动', queued:'等待执行', stopping:'正在结束'};
   const classified = classifyChildren(active.children);
   for (const role of ['sol', 'terra']) {
@@ -306,7 +401,7 @@ function renderRoles(s) {
     const child = classified.roles[role];
     const status = !config?.model || !Array.isArray(children) ? '等待调度器报告'
       : child ? (statuses[child.status] || '等待调度器报告') : '尚未派遣';
-    renderRole(`role-${role}`, config, status, child?.task || '');
+    renderRole(`role-${role}`, config, status, child?.task || '', child);
   }
   const unknown = $('role-unassigned'); unknown.replaceChildren();
   for (const child of classified.unassigned) {
@@ -476,6 +571,22 @@ async function refreshLogs() {
 
 document.addEventListener('click',event=>{const nav=event.target.closest('[data-view]');if(nav)showView(nav.dataset.view);const action=event.target.closest('[data-action]');if(action&&!action.disabled)control(action.dataset.action, action.dataset.taskId);const source=event.target.closest('[data-source]');if(source){logSource=source.dataset.source;document.querySelectorAll('[data-source]').forEach(b=>{b.classList.toggle('active',b===source);b.setAttribute('aria-pressed',String(b===source));});refreshLogs();}});
 $('refresh').addEventListener('click',()=>{refreshStatus();refreshQuota(true);});
+$('week-chart').addEventListener('click', event => {
+  const day = event.target.closest('[data-day]')?.dataset.day;
+  if (!day) return;
+  selectedDay = selectedDay === day ? null : day;
+  renderRetryWeek(state.retry_week);
+});
+$('week-all').addEventListener('click', () => { selectedDay = null; renderRetryWeek(state.retry_week); });
+$('show-files').addEventListener('click', () => {
+  if (!state.checkpoint?.count) return;
+  shownCheckpoint = {...state.checkpoint, taskId:state.task?.id};
+  text('files-meta', `记录于 ${date(shownCheckpoint.at)} · 以下为当时的未提交改动`);
+  $('files-filter').value = '';
+  renderFiles();
+  $('files-dialog').showModal();
+});
+$('files-filter').addEventListener('input', renderFiles);
 $('quota-sync').addEventListener('click',()=>refreshQuota(true));
 window.addEventListener('pagehide',stopQuotaPolling);
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshQuota(false);});

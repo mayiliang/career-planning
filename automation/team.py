@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 TEAM = {
-    'commander': {'model': 'gpt-6.2-astra', 'reasoning_effort': 'medium'},
+    'commander': {'model': 'gpt-6.3-astra', 'reasoning_effort': 'medium'},
     'workers': [
         {'role': 'sol', 'model': 'gpt-6.2-sol', 'reasoning_effort': 'medium'},
         {'role': 'terra', 'model': 'gpt-6.2-sol', 'reasoning_effort': 'medium'},
