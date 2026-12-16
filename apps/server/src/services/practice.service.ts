@@ -1,4 +1,4 @@
-import { practiceActivityId, ASSESSMENT_PENDING, practiceRecordVersion } from '@career-atlas/shared';
+import { usesReactComponentEvidence, practiceActivityId, ASSESSMENT_PENDING, practiceRecordVersion } from '@career-atlas/shared';
 import { firstAssessmentPassCriteria, legacyAsyncContract } from './async-pilot-contract.js';
 import { buildAsyncPilotContext } from './async-pilot-context.js';
 import { consumeSseData } from '../ai/sse.js';
@@ -95,7 +95,7 @@ export async function validatePracticeAttempt(
   if (!activity) throw new Error('练习任务不存在或不需要提交');
   const coverage = buildAsyncPilotContext(code, point.studyMaterialMd, undefined, 'FIRST');
   const saved = savePracticeAttempt(code, activityId, input);
-  const localChecks = buildLocalContractChecks(activity, input, point.challengeProfile as PracticeProfile, code === 'REACT-03');
+  const localChecks = buildLocalContractChecks(activity, input, point.challengeProfile as PracticeProfile, usesReactComponentEvidence(code));
   const locallyReady = localChecks.every((item) => item.passed);
   onProgress(ASSESSMENT_PENDING[code] ? '练习合同待修订，仅进行结构检查与草稿保存' : locallyReady ? '本地必备项已通过，正在依据学习资料进行 AI 核对' : '本地必备项尚未齐全，正在生成明确的补充要求');
   let review: PracticeReview | null = locallyReady && !ASSESSMENT_PENDING[code] ? await requestAiPracticeReview(point, activity, input, coverage, onProgress, signal) : null;
@@ -119,7 +119,7 @@ export async function validatePracticeAttempt(
     validationLevel: review.mode === 'AI' ? 'SEMANTIC' as const : 'STRUCTURE_ONLY' as const,
   };
   const now = new Date().toISOString();
-  const completed = merged.passed && !ASSESSMENT_PENDING[code] && (code !== 'REACT-03' || coverage?.complete);
+  const completed = merged.passed && !ASSESSMENT_PENDING[code] && (!usesReactComponentEvidence(code) || coverage?.complete);
   rawDb.prepare(`UPDATE learning_practice_attempts SET validation_json = ?, status = ?, updated_at = ? WHERE id = ?`)
     .run(JSON.stringify(merged), completed ? 'COMPLETED' : 'DRAFT', now, saved.id);
   onProgress('验证结论已完成并保存');
@@ -134,7 +134,7 @@ function assertStrictPracticeId(code: string, activityId: string) {
 
 type WorkspaceActivity = NonNullable<NonNullable<Awaited<ReturnType<typeof getKnowledgePointByCode>>>['learningActivities'][number]>;
 
-function buildLocalContractChecks(activity: WorkspaceActivity, input: PracticeAttemptInput, profile: PracticeProfile, runsReactForm: boolean) {
+function buildLocalContractChecks(activity: WorkspaceActivity, input: PracticeAttemptInput, profile: PracticeProfile, runsComponent: boolean) {
   const headings = PRACTICE_SECTION_HEADINGS[profile];
   const markdown = input.submissionMd.replace(/\r\n/g, '\n');
   const checks = [
@@ -149,9 +149,9 @@ function buildLocalContractChecks(activity: WorkspaceActivity, input: PracticeAt
       && /# (?:实际(?:结论|结果|输出|现象)|预期与实际结果)/.test(markdown)
       && /# (?:验证证据|回归验证证据)/.test(markdown) },
   ];
-  if (runsReactForm) {
+  if (runsComponent) {
     const source = (input.code ?? '').replace(/^(?:\s*\/\/.*|\s*)$/gm, '').trim();
-    checks.push({ label: '已提交组件源码，实际 DOM 与提交载荷证据由语义核对确认', passed: source.length > 0 });
+    checks.push({ label: '已提交组件源码，实际 DOM 与日志证据由语义核对确认', passed: source.length > 0 });
   } else if (activity.workspaceMode === 'CODE') {
     const source = input.code ?? '';
     checks.push(
@@ -240,8 +240,8 @@ async function requestAiPracticeReview(
             passCriteria: firstAssessmentPassCriteria(point.code, point.passCriteriaMd),
             submissionMd: input.submissionMd,
             code: input.code ?? '',
-            ...(point.code === 'REACT-03'
-              ? { executionEnvironment: '在 React 工程运行组件，按提交说明核对实际 DOM、表单提交和载荷；站内脚本执行状态不参与该表单的验证。' }
+            ...(usesReactComponentEvidence(point.code)
+              ? { executionEnvironment: '在 React 工程运行组件，按提交说明核对实际 DOM 和操作日志；站内脚本执行状态不参与组件验证。' }
               : { executionOutput: input.executionOutput ?? '', executionStatus: input.executionStatus ?? 'NOT_RUN' }),
           }) },
         ],

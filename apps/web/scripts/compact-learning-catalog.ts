@@ -18,6 +18,8 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
     throw new Error('学习目录字段发生变化，请同步构建编码规则；不能丢弃未知字段。');
   }
   return columns.map(key => {
+    // 章节锚点通常是小写编号。只压缩可无损还原的值，保留自定义锚点。
+    if (key === 'anchor' && value.anchor === String(value.id).toLowerCase()) return null;
     const childLevel = children[key];
     if (key === 'concepts') {
       const rows = (value[key] as Record<string, unknown>[]).map(child => pack(child, childLevel));
@@ -42,7 +44,8 @@ function unpackConcepts([prefix, pairs]) {
 }
 export function unpack(row, level = 0) {
   return Object.fromEntries(fields[level].map((key, index) => [key,
-    key === 'concepts' ? unpackConcepts(row[index])
+    key === 'anchor' && row[index] === null ? row[0].toLowerCase()
+      : key === 'concepts' ? unpackConcepts(row[index])
       : children[key] === undefined ? row[index] : row[index].map(child => unpack(child, children[key]))
   ]));
 }`;

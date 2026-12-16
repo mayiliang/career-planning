@@ -4,7 +4,7 @@
 
 资料详情从 A 切到 B，标题已经是 B，正文却被迟到的 A 请求改了回去；阅读面板关掉以后，后台计时器还在走。遇到这些问题，先别急着调整依赖数组。真正需要说明的是：这轮工作属于谁，什么时候不再需要它，以及结束后还能不能改界面。
 
-这一篇把 Effect 看成一次可以结束、也可以重新开始的同步过程。我们会用键盘监听、暂停计数、快慢请求和提示格式四个完整页面，观察它到底管理了什么。
+这一篇把 Effect 看成一次可以结束、也可以重新开始的同步过程。先用键盘监听和快慢请求读懂每轮清理，再手动推进房间连接，观察回调送达和写入状态的时刻。
 
 ### 学习前先确认
 
@@ -226,6 +226,215 @@ Effect 的 setup 不能直接写成 async 函数，因为返回的 Promise 不�
 键盘例子无论经过几轮建立，按一次键都应只增加一步；计时例子不应留下两个 interval。网络读取可能已到达远端，清理不能假装它没发生，所以不应把购买等不可重复动作放在挂载 Effect 里。
 
 用 hasRun ref 跳过第二轮，可能得到“第一轮连接已经关闭，第二轮又不允许建立”的坏状态。更可靠的目标是：每次建立只管理本次资源，每次清理准确结束它。
+
+### 从组件的一轮连接抽出同步 Hook
+
+打开某个房间，就要接收这个房间的消息。[键盘面板](#一次监听对应一份清理函数)按步长登记监听，下面的 RoomPanel 按 room 建立连接。逐行读一次 A 切到 B 的过程：A 那轮的清理函数先把 active 改为 false，再用它保存的 off 和 c 退订并关闭 A。B 的建立过程有自己的连接和 active，两轮各自持有自己的变量。
+
+```tsx
+function RoomPanel({ room, service }: { room: Room; service: RoomService }) {
+  const [status, setStatus] = useState('');
+  useEffect(() => {
+    const c = service.open(room);
+    let active = true;
+    const off = c.subscribe(message => {
+      if (active) setStatus(room + ' ' + message);
+    });
+    return () => { active = false; off(); c.close(); };
+  }, [room, service]);
+  return <p>{status}</p>;
+}
+```
+
+把状态和 Effect 移进 useRoom(room, service)，让它返回 status。RoomPanel 只需在函数顶层调用 useRoom 并显示结果。use 开头表明函数内部使用了 Hook，每次渲染都应按同一顺序调用它；父组件可以通过移除整个 RoomPanel 结束最后一轮。下面的完整实验还会显示连接中状态，并在调用 setter 时记日志。
+
+### 手动推进房间连接
+
+把整段复制到[已建立的 React 工程](../chinese-guides/react-01-render-purity-state-snapshot.md#建立可复现的练习工程)的 src/App.tsx。打开浏览器控制台，依次点四次“下一步”。控制台里的连接数与订阅数分别来自句柄集合和监听登记表。每条日志带逻辑时刻、房间和轮次；面板消失后仍可查阅。点“重置”会重新建立实验，控制台保留前一轮记录。
+
+```tsx example=react04-room-v1
+import { useEffect, useState } from 'react';
+
+type Room = 'A' | 'B';
+type Message = '旧消息' | '就绪' | '失败';
+const bResult: Message = '就绪';
+type Listener = (message: Message) => void;
+
+class RoomService {
+  time = 0;
+  round = 0;
+  connections = new Set<number>();
+  listeners = new Map<number, Listener>();
+  queued: Array<() => void> = [];
+
+  open(room: Room) {
+    const id = ++this.round;
+    this.connections.add(id);
+    const log = (event: string) => console.log(
+      `t=${this.time} ${room}#${id} ${event} 连接=${this.connections.size} 订阅=${this.listeners.size}`
+    );
+    log('建立');
+    return {
+      log,
+      subscribe: (receive: Listener) => {
+        this.listeners.set(id, receive);
+        log('订阅');
+        if (room === 'A') {
+          // 服务已取得回调的副本。退订只会删除登记表中的入口。
+          this.queued.push(() => { log('交付旧消息'); receive('旧消息'); });
+          log('预排');
+        } else if (bResult === '失败') {
+          receive('失败');
+        }
+        return () => { this.listeners.delete(id); log('退订'); };
+      },
+      close: () => { this.connections.delete(id); log('关闭'); },
+    };
+  }
+
+  deliverQueued() {
+    for (const deliver of this.queued.splice(0)) deliver();
+  }
+}
+
+function useRoom(room: Room, service: RoomService) {
+  const [status, setStatus] = useState('');
+  useEffect(() => {
+    const connection = service.open(room);
+    let active = true;
+    function write(value: string) {
+      connection.log('写入 ' + value);
+      setStatus(value);
+    }
+    write(room + ' 连接中');
+    const unsubscribe = connection.subscribe(message => {
+      if (!active) return;
+      write(room + ' ' + message);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+      connection.close();
+    };
+  }, [room, service]);
+  return status;
+}
+
+function RoomPanel({ room, service }: { room: Room; service: RoomService }) {
+  const status = useRoom(room, service);
+  return <p role="status">{status}</p>;
+}
+
+function Experiment() {
+  const [service] = useState(() => new RoomService());
+  const [time, setTime] = useState(0);
+  function advance() {
+    const next = time === 0 ? 50 : time === 50 ? 130 : time === 130 ? 150 : 300;
+    service.time = next;
+    if (next === 130 && bResult === '就绪') {
+      for (const receive of service.listeners.values()) receive('就绪');
+    }
+    if (next === 300) service.deliverQueued();
+    setTime(next);
+  }
+  return <section>
+    <h2>t={time}</h2>
+    {time < 150 ? <RoomPanel room={time === 0 ? 'A' : 'B'} service={service} /> : <p>面板已卸载</p>}
+    <button disabled={time === 300} onClick={advance}>下一步</button>
+    <button disabled={time !== 130} onClick={() => service.deliverQueued()}>挂载期间交付 A</button>
+  </section>;
+}
+
+export default function App() {
+  const [run, setRun] = useState(0);
+  return <main><button onClick={() => setRun(run + 1)}>重置</button><Experiment key={run} /></main>;
+}
+```
+
+```mermaid
+sequenceDiagram
+    participant A as 房间 A
+    participant P as 面板
+    participant B as 房间 B
+    P->>A: t=0 建立并预排消息
+    P->>A: t=50 退订并关闭
+    P->>B: t=50 建立
+    B->>P: t=130 就绪
+    P->>B: t=150 卸载时退订并关闭
+    A-->>P: t=300 已排队回调收到旧消息
+```
+
+在窄屏上可左右滑动时序图，依次查看 A、面板和 B。t=50 找同一轮 A 的退订和关闭，再找新一轮 B 的建立。t=130 抄下 B 就绪的 DOM。t=150 观察 B 的退订与关闭，订阅数归零。t=300 必须出现 A 的“交付旧消息”，沿同一个轮次查“写入 A 旧消息”。正确版收到了消息，但在 write 之前返回。两种实现卸载后的 DOM 都显示“面板已卸载”，所以只交这张截图无法判断调用过几次 setter。
+
+三个对象的寿命不同。连接句柄属于一次 setup；登记表里的监听到 unsubscribe 为止；已放进 queued 的函数保留 receive 的引用，直到测试服务交付。close 表示释放本地模拟句柄，服务的逻辑时钟由按钮推进。真实接口能否撤回已排队事件取决于接口约定。[快慢请求](#请求能否取消和结果能否提交是两个问题)里的 abort 和 active 分别处理取消与提交资格，这里退订和 active 也分别负责一件事。
+
+另开一轮，在 t=130 点击“挂载期间交付 A”。只改变交付点，此时 B 仍显示“B 就绪”。这轮已消费排队消息，重置后再做首考。开发环境保留 Strict Mode；同一房间可能有多个轮次。逐轮配对建立与关闭，检查 B 挂载时只有一份订阅、卸载后为零，并核对收到旧消息后的 DOM 和写入日志。
+
+### 八个候选各自由谁触发
+
+以下是八段独立的组件片段。先圈出输入，再问何时应该得到结果。前三项只转换当前数据；第四项对应一次保存意图；后四项分别管理浏览器或服务持有的资源。
+
+| 用途与输入 | 候选代码 |
+| --- | --- |
+| 按关键词筛选 names | `useEffect(() => setVisible(names.filter(n => n.includes(query))), [names, query])` |
+| 根据单价和数量显示总额 | `useEffect(() => setTotal(price * quantity), [price, quantity])` |
+| 按姓、名格式化全名 | `useEffect(() => setFullName(last + first), [last, first])` |
+| 点击按钮保存当前草稿 | `<button onClick={() => save(draft)}>保存</button>` |
+| 为面板登记键盘监听 | `useEffect(() => { window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey); }, [onKey])` |
+| 按 delay 定时触发 tick | `useEffect(() => { const id = setInterval(tick, delay); return () => clearInterval(id); }, [delay, tick])` |
+| 按房间打开连接 | `useEffect(() => { const c = service.open(room); return () => c.close(); }, [service, room])` |
+| 按 id 加载资料 | `useEffect(() => { const c = new AbortController(); let live = true; load(id, c.signal).then(text => { if (live) show(text); }, err => { if (live) showError(err); }); return () => { live = false; c.abort(); }; }, [id, load, show, showError])` |
+
+动手删除第二项。先用下面的组件代替 App，在 DOM 里记录 20，点“加一件”得到 30。删掉 total 的 state 和整个 Effect，换成 `const total = price * quantity;`，重载后重复操作并比较两个数字。提交修改后的组件和两次观察结果。数量变化引起渲染时就能计算金额，保存另一份 total 反而需要下一轮更新才能追平。
+
+```tsx example=react04-total-v1
+import { useEffect, useState } from 'react';
+
+export default function App() {
+  const price = 10;
+  const [quantity, setQuantity] = useState(2);
+  const [total, setTotal] = useState(0);
+  useEffect(() => setTotal(price * quantity), [price, quantity]);
+  return <main><p>{total}</p><button onClick={() => setQuantity(quantity + 1)}>加一件</button></main>;
+}
+```
+
+### 让 B 在切换时失败
+
+恢复房间实验的原组件。在工程根目录应用这一处差异，只替换 B 的结果脚本。订阅发生在 t=50，失败分支会立即调用 B 自己的 receive；到 t=130 没有成功通知。首考排错第三组回归直接使用这个脚本。
+
+```diff example=react04-room-failure-v1
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -4,3 +4,3 @@
+ type Message = '旧消息' | '就绪' | '失败';
+-const bResult: Message = '就绪';
++const bResult: Message = '失败';
+ type Listener = (message: Message) => void;
+```
+
+### 从同一轮日志排除故障
+
+在正确组件上应用下面的差异，得到固定错误源码。它保留依赖、失效赋值、退订、关闭与 write 入口，只让失效回调通过。还原这一个判断就是最小修复。
+
+```diff example=react04-room-broken-v1
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -53,7 +53,6 @@
+     }
+     write(room + ' 连接中');
+     const unsubscribe = connection.subscribe(message => {
+-      if (!active) return;
+       write(room + ' ' + message);
+     });
+     return () => {
+```
+
+分别重置并运行主时间线、挂载期间提前交付。错误版在 t=300 交付后多一条同轮“写入 A 旧消息”；提前交付时 DOM 从 B 就绪变为 A 旧消息。对照四个候选。说“缺 cleanup”要能解释为什么记录了该轮关闭；说“依赖遗漏导致旧连接”要能解释为什么切换后建立了 B；说“订阅未注销”要解释登记表为何已删除该轮。最后沿预排函数到 write 查“未取消/忽略回调”。至少选两个被证据推翻的判断，逐项写源码位置、轮次和日志。补回 guard 后做 A→B、卸载、B 失败三组回归。
+
+### 独立交付立即失败时间线
+
+复测从正确组件开始，只应用“让 B 在切换时失败”的脚本。重新交付完整源码、时序图和逐步证据：t=0 A 登记并预排；t=50 A 清理、B 建立并显示 B 失败；t=130 仍为 B 失败；t=150 清理 B、订阅数归零；t=300 A 的旧消息送达，但没有同轮写入。把 t=50 和 t=130 的 DOM 同最后的交付日志一起保存。说明为什么错误属于 B，以及失效判断如何同时保护成功和失败后的界面。
 
 ### Effect Event 读取最新提示格式但不重启同步
 

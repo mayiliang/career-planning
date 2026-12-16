@@ -296,6 +296,7 @@ onBeforeUnmount(() => {
       <p v-if="message" class="notice">{{ message }}</p>
 
       <RouterLink v-if="typeof route.query.entryReturn === 'string' && ['REACT-01', 'VUE-01'].includes(route.query.entryReturn)" :to="`/knowledge/${route.query.entryReturn}`">← 返回框架入口 {{ route.query.entryReturn }}</RouterLink>
+      <RouterLink v-if="route.query.entryReturn === 'REACT-04' && ['JS-05', 'REACT-03'].includes(point.code)" to="/knowledge/REACT-04">← 返回 REACT-04 房间实验</RouterLink>
       <FrameworkEntry v-if="['REACT-01', 'VUE-01'].includes(point.code)" :code="point.code" :refresh-key="point.learningState" />
       <AsyncPilotRoute v-if="['JS-04', 'JS-05'].includes(point.code)" :current-code="point.code" :refresh-key="point.learningState" />
 

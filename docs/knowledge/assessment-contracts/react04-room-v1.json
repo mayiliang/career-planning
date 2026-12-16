@@ -1,0 +1,9 @@
+{
+  "version": "react04-room-v1",
+  "blocks": {
+    "react04-room-v1": "e9ad1902b784403ba3fb2c42e6665e3f14a11bdef3259452c1723a6bc7bee1a4",
+    "react04-total-v1": "7c70b9e87bc2b1204b3943902be8285d23670291842628fe3a15cc89b3474e09",
+    "react04-room-failure-v1": "2f90e2d66fb8552cef9d69ee74e26288449f8232406dbfe8414ab8bb69315173",
+    "react04-room-broken-v1": "d3190faea7a95561474378b04674f68b356c996dc31e7111ab1157209e3fb42e"
+  }
+}

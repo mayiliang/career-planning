@@ -1,4 +1,4 @@
-import { assessmentContractVersion, FOUNDATION_HISTORY_CODES, frameworkEntry } from '@career-atlas/shared';
+import { usesReactComponentEvidence, assessmentContractVersion, FOUNDATION_HISTORY_CODES, frameworkEntry } from '@career-atlas/shared';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { projectRoot } from '../config/index.js';
@@ -6,13 +6,13 @@ import type { buildAsyncPilotContext } from './async-pilot-context.js';
 
 /** 首考练习与 M1–M3 共用本点标准，保留复测句之后的否决项和评估边界。 */
 export function firstAssessmentPassCriteria(code: string, passCriteria: string): string {
-  if (code === 'REACT-03') {
+  if (usesReactComponentEvidence(code)) {
     return passCriteria.replace(/复测[：:][^。]*。/, '').replace(/复测否决项[：:][^。]*。/, '');
   }
   return code === 'REACT-02' ? passCriteria.replace(/；复测[^。]*。/, '。') : passCriteria;
 }
 
-export function react03RetestPassCriteria(passCriteria: string): string {
+export function componentRetestPassCriteria(passCriteria: string): string {
   return passCriteria.replace(/^.*?[；。]\s*(?=复测[：:])/s, '').replace(/首考否决项[：:][^。]*。/, '');
 }
 

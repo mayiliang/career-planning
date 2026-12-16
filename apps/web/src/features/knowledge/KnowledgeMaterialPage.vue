@@ -606,4 +606,12 @@ onBeforeUnmount(() => {
 @media(max-width:800px){.material-page{width:min(100% - 22px,1460px);padding-top:12px}.page-actions{display:grid;grid-template-columns:1fr;align-items:start;gap:8px}.page-actions>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.page-actions button{width:100%;white-space:nowrap}.page-actions .back-link{width:max-content;padding-left:0}.material-hero{padding:25px 22px;border-radius:19px}.material-hero dl{width:100%;grid-template-columns:1fr}.reading-layout{display:block}.mobile-toc-trigger{display:block;width:100%;margin:0 0 10px;padding:11px;color:#315c4d;font-weight:800;background:#f3f8f5;border:1px solid #d7e2dc;border-radius:11px}.toc-rail{display:none;position:static;max-height:none;margin-bottom:10px;padding:10px 0;background:#fff;border:1px solid #dce5e0;border-radius:12px}.toc-open .toc-rail{display:block}.toc-rail>small{padding:0 12px}.support-rail{display:grid;grid-template-columns:1fr;margin-top:12px}.reader-content{padding:26px 21px 34px}.sheet-note{display:grid;padding:14px 20px}.material-sheet>footer{align-items:flex-start;flex-direction:column;padding:18px 20px}}
 @keyframes pronunciation-pulse{to{box-shadow:0 0 0 4px rgba(44,128,104,.15);transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.reading-progress i,.reader-content :deep(.pronunciation-button){transition:none;animation:none}}
+@media (max-width: 800px) {
+  .material-sheet[data-material-path$="/react-04"] :deep(.mermaid-diagram) {
+    justify-items: start;
+  }
+  .material-sheet[data-material-path$="/react-04"] :deep(.mermaid-diagram svg) {
+    min-width: 42rem;
+  }
+}
 </style>

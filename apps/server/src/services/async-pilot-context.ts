@@ -1,4 +1,4 @@
-import { pilotNode, frameworkEntry, assessmentContractVersion, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,7 +16,14 @@ const react03RetestHeading = '空数量复测';
 export function excludedReact03StageHeading(stage?: 'FIRST' | 'RETEST') {
   return stage === 'FIRST' ? react03RetestHeading : stage === 'RETEST' ? react03DebugHeading : undefined;
 }
+export function excludedStageHeading(code: string, stage?: 'FIRST' | 'RETEST') {
+  if (code === 'REACT-03') return excludedReact03StageHeading(stage);
+  if (code === 'REACT-04') return stage === 'FIRST' ? '独立交付立即失败时间线' : stage === 'RETEST' ? '从同一轮日志排除故障' : undefined;
+}
 const frameworkMechanisms: Record<string, string[]> = {
+  'REACT-04': ['先判断是在计算展示还是连接外部系统', '依赖变化时先结束旧同步再开始新同步', '依赖数组说明读取关系不能充当运行次数开关',
+    '请求能否取消和结果能否提交是两个问题', 'Strict Mode 帮你发现开始和结束不对称', '从组件的一轮连接抽出同步 Hook',
+    '手动推进房间连接', '八个候选各自由谁触发', '让 B 在切换时失败', '从同一轮日志排除故障', '独立交付立即失败时间线'],
   "REACT-02": ["学习前先确认", "先为工作台里的数据找主人", "用完整组件追踪数据下行与意图上行", "props 表达组件需要什么而不是允许改什么", "用事件名称说明业务意图", "多个消费者共享状态时才向上提升", "children 让容器不必了解所有业务字段", "列表重排时让草稿跟着资料走", "订单筛选采用另一项业务约定", "运行单选订单的完整工程", "旧提交入口也必须经过当前状态", "固定错误版本与三项候选证伪", "双面板复测只改变打开数量", "订单合同的交付与回归清单"],
   'REACT-03': [
     '学习前先确认',
@@ -60,11 +67,14 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
+  'REACT-04': { guide: 'react-04-effects-external-sync-cleanup.md', anchor: 'react-04' },
   'REACT-02': { guide: 'react-02-component-boundaries-data-flow-composition.md', anchor: 'react-02' },
   'REACT-03': { guide: 'react-03-state-model-derived-controlled.md', anchor: 'react-03' },
 };
 
 const verifiedFixtures: Record<string, { version: string; blocks: string[] }> = {
+  'REACT-04': { version: REACT04_ASSESSMENT_VERSION,
+    blocks: ['react04-room-v1', 'react04-room-failure-v1', 'react04-room-broken-v1', 'react04-total-v1'] },
   'REACT-02': {
     version: 'react02-orders-v1',
     blocks: ['react02-list-identity', 'react02-orders-single', 'react02-orders-broken',
@@ -124,7 +134,7 @@ export function buildAsyncPilotContext(code: string, studyMaterialMd: string, bu
     } catch { omitted.push({ title: fixture.version, reason: '已验证夹具清单不可读取' }); }
   }
   // 发布门禁校验全部夹具；评分上下文只发送适用阶段的完整小节。
-  const excludedHeading = code === 'REACT-03' ? excludedReact03StageHeading(stage) : undefined;
+  const excludedHeading = excludedStageHeading(code, stage);
   const stageSections = sections.filter(section => section.title !== excludedHeading);
   const stageUsed = stageSections.reduce((sum, { title, source, content }) => sum + title.length + source.length + content.length, 0);
   const stageFixtureManifest = excludedHeading && fixtureManifest?.blocks

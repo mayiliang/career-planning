@@ -29,7 +29,7 @@ const capture = (name: string, value: unknown) => writeFileSync(resolve(evidence
 describe('REACT-02 单点发布合同', () => {
   beforeAll(async () => { await executeImport(); mkdirSync(evidence, { recursive: true }); rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(code); });
   it('REACT-02 保留完整小节及预算内已验证夹具', async () => {
-    expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['REACT-04','VUE-02','VUE-03','VUE-04','VUE-05']);
+    expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['VUE-02','VUE-03','VUE-04','VUE-05']);
     expect(ASSESSMENT_READY_CODES).toContain(code);
     const point = (await getKnowledgePointByCode(code))!;
     const context = buildAsyncPilotContext(code, point.studyMaterialMd)!;

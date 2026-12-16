@@ -1,4 +1,5 @@
-import { excludedReact03StageHeading } from './async-pilot-context.js';
+import { usesReactComponentEvidence } from '@career-atlas/shared';
+import { excludedStageHeading } from './async-pilot-context.js';
 import { getLearningRoute } from './learning/routes.js';
 import { practiceActivityId, ROUTE_OUTCOME_TEXT, type LearningRoute } from '@career-atlas/shared';
 /**
@@ -365,8 +366,10 @@ function buildLearningActivities(
   }];
   const isCode = profile === 'CODING';
   const runsReactForm = point.code === 'REACT-03';
-  const practiceReferences = runsReactForm
-    ? references.filter(item => item.title !== excludedReact03StageHeading('FIRST'))
+  const runsComponent = usesReactComponentEvidence(point.code);
+  const roomOutputs = ['时序图、同步 Hook 与实验源码', '四个候选的源码与日志，至少两项证伪，最小修复及三组回归', '挂载与卸载两种交付点的 DOM 和写入断言，八项分类及纯计算移除前后的展示'];
+  const practiceReferences = runsComponent
+    ? references.filter(item => item.title !== excludedStageHeading(point.code, 'FIRST'))
     : references;
   const practiceSourceNames = practiceReferences.map(item => `《${item.title}》`).join('、');
   const label = ({
@@ -388,8 +391,8 @@ function buildLearningActivities(
     ...(runsReactForm
       ? ['在 React 工程实际运行组件，提交状态图、源码、逐步更新记录及三组 DOM/提交载荷断言',
         '题 4 的两项独立故障均有复现、三项候选的源代码证据、最小修复及回归']
-      : practiceEvidenceRequirements(practiceProfile)),
-    ...(isCode && !runsReactForm ? ['代码包含固定输入、expected、actual 与 console.assert，并已成功执行'] : []),
+      : point.code === 'REACT-04' ? roomOutputs : practiceEvidenceRequirements(practiceProfile)),
+    ...(isCode && !runsComponent ? ['代码包含固定输入、expected、actual 与 console.assert，并已成功执行'] : []),
   ];
   activities.push({
     id: practiceActivityId(point.code), type: profile === 'THEORY_ONLY' ? 'CASE_STUDY' : 'GUIDED_PRACTICE', label,
@@ -398,12 +401,12 @@ function buildLearningActivities(
     input: `首考题 3（最小产出）原文：${strictTasks.minimumOutput}\n\n首考题 4（受限排错）原文：${strictTasks.constrainedDebugging}\n\n仅可依据 ${practiceSourceNames} 和本点通过标准完成；不得用通用 PASS/CONTROLLED 模板替换题目给定的输入、预期或异常。`,
     outputRequirements: runsReactForm
       ? ['状态图与可运行的 React 表单源码', '按操作顺序记录三组 DOM 与提交载荷断言及更新记录', '题 4 的两项独立失败、三个候选的证伪和最小修复回归']
-      : outputByProfile[practiceProfile],
+      : point.code === 'REACT-04' ? roomOutputs : outputByProfile[practiceProfile],
     completionCriteria: verificationChecklist,
-    deliveryMode: 'WORKSPACE', workspaceMode: isCode ? 'CODE' : 'TEXT', language: isCode ? (runsReactForm || point.code.startsWith('TS-') ? 'typescript' : 'javascript') : null,
+    deliveryMode: 'WORKSPACE', workspaceMode: isCode ? 'CODE' : 'TEXT', language: isCode ? (runsComponent || point.code.startsWith('TS-') ? 'typescript' : 'javascript') : null,
     starterCode: runsReactForm
       ? '// 在真实 React 工程运行 TSX；在这里粘贴组件源码，并在练习说明中记录题 3 的 DOM、载荷断言和题 4 的独立故障证据。'
-      : isCode ? strictPracticeStarterCode(point, strictTasks.minimumOutput, strictTasks.constrainedDebugging) : null,
+      : point.code === 'REACT-04' ? '// 在 React 工程运行房间实验，将源码和逐轮日志附到答卷。' : isCode ? strictPracticeStarterCode(point, strictTasks.minimumOutput, strictTasks.constrainedDebugging) : null,
     submissionTemplate: practiceSubmissionTemplate(practiceProfile), materialReferences: practiceReferences,
     failureFixture: strictTasks.constrainedDebugging,
     verificationChecklist,

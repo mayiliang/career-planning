@@ -6,7 +6,12 @@ export const FRAMEWORK_ENTRY_NODES = [
  ] as const;
 export function frameworkEntry(code: string) { return FRAMEWORK_ENTRY_NODES.find(node => node.code === code); }
 export const REACT03_ASSESSMENT_VERSION = 'react03-form-v1';
+export const REACT04_ASSESSMENT_VERSION = 'react04-room-v1';
+export function usesReactComponentEvidence(code: string) {
+  return code === 'REACT-03' || code === 'REACT-04';
+}
 export function assessmentContractVersion(code: string) {
+  if (code === 'REACT-04') return REACT04_ASSESSMENT_VERSION;
   if (code === 'REACT-03') return REACT03_ASSESSMENT_VERSION;
   return code === 'REACT-02' ? 'framework-foundation-v1' : frameworkEntry(code) ? FRAMEWORK_ENTRY_VERSION : ['JS-04', 'JS-05'].includes(code) ? 'async-v2' : null;
 }

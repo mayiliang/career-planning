@@ -24,9 +24,9 @@ const hasContractSnapshot = computed(() => detail.value?.questions.some(question
   try { return Boolean(JSON.parse(question.questionContent).contractSnapshot); } catch { return false; }
 }));
 const historicalBasisLimited = computed(() => Boolean(detail.value
-  && ['REACT-02', 'REACT-03'].includes(detail.value.session.knowledgePointCode)
+  && ['REACT-02', 'REACT-03', 'REACT-04'].includes(detail.value.session.knowledgePointCode)
   && !hasContractSnapshot.value));
-const usesReactBrowserEvidence = computed(() => detail.value?.session.knowledgePointCode === 'REACT-03'
+const usesReactBrowserEvidence = computed(() => detail.value && ['REACT-03', 'REACT-04'].includes(detail.value.session.knowledgePointCode)
   && hasContractSnapshot.value);
 const now = ref(Date.now());
 let timer: number | undefined;
@@ -278,7 +278,7 @@ onBeforeUnmount(() => {
               <article v-for="hint in revealedHints[question.id] ?? []" :key="`${hint.kind}-${hint.level}`"><header><strong>{{ hintOptions.find(item => item[0] === hint.kind)?.[1] }}</strong><em>{{ hint.source === 'AI' ? 'AI 针对本题生成' : '题目规则提示' }}</em></header><MarkdownRenderer :source="hint.text" :thinking="hint.thinking" :thinking-open="false" aria-label="题目提示" /><small>{{ hint.independenceImpact }}</small></article>
             </div>
             <section v-if="question.questionType === 'CODE_WRITE'" class="challenge-code-lab">
-              <header v-if="usesReactBrowserEvidence"><div><span>表单源码与浏览器证据</span><small>在 React 工程运行表单，把源码、可见结果和提交日志写在本题答案中。</small></div></header>
+              <header v-if="usesReactBrowserEvidence"><div><span>{{ detail?.session.knowledgePointCode === 'REACT-04' ? '房间源码与浏览器证据' : '表单源码与浏览器证据' }}</span><small>在 React 工程运行组件，把源码、可见结果和提交日志写在本题答案中。</small></div></header>
               <header v-else><div><span>本地 Worker 自检区</span><small>非安全沙箱；结果可辅助排查，只作为 AI 上下文，不能成为服务端证明或单独决定通过。</small></div><button type="button" :disabled="busy || Boolean(runningQuestionId) || detail.session.status !== 'IN_PROGRESS'" @click="runQuestionCode(question)">{{ runningQuestionId === question.id ? '本地自检运行中…' : '运行本地自检并保存记录' }}</button></header>
               <textarea
                 v-model="answers[question.id]"

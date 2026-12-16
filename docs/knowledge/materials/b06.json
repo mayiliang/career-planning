@@ -8,11 +8,11 @@
       "id": "REACT-04",
       "title": "Effect 与外部同步",
       "question": "一轮外部工作什么时候开始，又由谁结束？",
-      "summary": "从监听、计时与快慢请求理解 Effect 的依赖、清理和提交资格。",
+      "summary": "用手动推进的房间连接观察每轮资源的释放，以及退订后已排队消息的提交资格。",
       "outcomes": [
         "区分展示计算、用户动作与外部同步",
         "为每轮资源安排对应清理并拒绝旧结果",
-        "说明 Effect Event、布局与客户端执行的边界"
+        "从连接日志和 DOM 证明旧消息无法覆盖 B，卸载后也没有写入状态"
       ],
       "guide": "react-04-effects-external-sync-cleanup.md",
       "anchor": "react-04",
@@ -52,6 +52,30 @@
         {
           "id": "effect-strict-restart",
           "heading": "Strict Mode 帮你发现开始和结束不对称"
+        },
+        {
+          "id": "effect-room-hook",
+          "heading": "从组件的一轮连接抽出同步 Hook"
+        },
+        {
+          "id": "effect-room-clock",
+          "heading": "手动推进房间连接"
+        },
+        {
+          "id": "effect-room-candidates",
+          "heading": "八个候选各自由谁触发"
+        },
+        {
+          "id": "effect-room-failure",
+          "heading": "让 B 在切换时失败"
+        },
+        {
+          "id": "effect-room-diagnosis",
+          "heading": "从同一轮日志排除故障"
+        },
+        {
+          "id": "effect-room-retest",
+          "heading": "独立交付立即失败时间线"
         },
         {
           "id": "effect-event-latest",
