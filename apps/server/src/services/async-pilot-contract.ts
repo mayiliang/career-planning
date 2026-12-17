@@ -4,12 +4,23 @@ import { resolve } from 'node:path';
 import { projectRoot } from '../config/index.js';
 import type { buildAsyncPilotContext } from './async-pilot-context.js';
 
-/** 首考练习与 M1–M3 共用本点标准，保留复测句之后的否决项和评估边界。 */
+/** M1–M3 使用首考标准，保留复测句之后的否决项和评估边界。 */
 export function firstAssessmentPassCriteria(code: string, passCriteria: string): string {
   if (usesReactComponentEvidence(code)) {
     return passCriteria.replace(/复测[：:][^。]*。/, '').replace(/复测否决项[：:][^。]*。/, '');
   }
   return code === 'REACT-02' ? passCriteria.replace(/；复测[^。]*。/, '。') : passCriteria;
+}
+
+export function practicePassCriteria(code: string, passCriteria: string): string {
+  if (code !== 'REACT-04') return firstAssessmentPassCriteria(code, passCriteria);
+  return [
+    '仅评估本地测试服务的题 3、4。资料机制映射应将所用小节与操作和断言对应。',
+    '题 3 的同步 Hook、实验源码、时序图、逐轮日志和 DOM 快照可复核。卸载后 A 旧消息送达但未调用 setter，B 仍挂载时交付 A 后 B 保持就绪。',
+    '八项按渲染、事件、外部同步归类，移除至少一个纯计算 Effect 并验证移除前后的展示。',
+    '题 4 固定错误版在卸载后写入、挂载时覆盖 B 均为排错证据。用源码与逐轮日志在四个候选中证伪至少两项，说明根因与最小修复，A→B、卸载、B 立即失败三组回归通过。',
+    '练习否决项包括关闭依赖检查、仅交最终截图、缺少挂载期间交付或候选证伪。卸载后写入的否决仅适用于题 3 正确实现和题 4 修复结果。',
+  ].join('');
 }
 
 export function componentRetestPassCriteria(passCriteria: string): string {

@@ -210,7 +210,18 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04') {
         expect(Object.keys(payload.contextCoverage.fixtureManifest.blocks)).toEqual(firstBlocks);
         expect(payload.executionEnvironment).toContain('实际 DOM');
         expect(payload).not.toHaveProperty('executionStatus');
-        expect(payload.passCriteria).toContain('首考否决项');
+        if (room) {
+          expect(payload.completionCriteria).toEqual(activity.completionCriteria);
+          for (const criterion of [
+            '资料机制映射', '逐轮日志和 DOM 快照', '卸载后 A 旧消息送达但未调用 setter', 'B 仍挂载时交付 A 后 B 保持就绪',
+            '八项按渲染、事件、外部同步归类', '移除至少一个纯计算 Effect', '验证移除前后的展示',
+            '固定错误版在卸载后写入、挂载时覆盖 B 均为排错证据', '四个候选中证伪至少两项', '根因与最小修复',
+            'A→B、卸载、B 立即失败三组回归', '关闭依赖检查、仅交最终截图、缺少挂载期间交付或候选证伪',
+            '卸载后写入的否决仅适用于题 3 正确实现和题 4 修复结果',
+          ]) expect(payload.passCriteria).toContain(criterion);
+          expect([payload.task, payload.input, ...payload.outputRequirements, ...payload.completionCriteria, payload.passCriteria].join(' '))
+            .not.toMatch(/题 5|复述|Strict Mode|首考否决项/);
+        } else expect(payload.passCriteria).toContain('首考否决项');
         expect(payload.passCriteria).not.toMatch(/两次提交|复测否决项/);
         expect(payload.materialContext.some((section: { title: string }) => section.title === retestHeading)).toBe(false);
         capture('practice-request.json', body);
@@ -284,6 +295,11 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04') {
           expect(message).toContain(sources.rubric);
           for (const [, heading] of officialSections) expect(message).toContain(heading);
           expect(message).toContain(sources.passCriteria);
+          if (room && stage !== 4) {
+            expect(sources.passCriteria).toContain('能定位资料并复述 Strict Mode');
+            expect(message).toContain('3 分钟解释为何纯计算放在渲染中');
+            expect(message).not.toContain('练习否决项');
+          }
           expect(message).toContain(sources.studyMaterial);
           expect(message).toContain(`《${allowedHeading}》`);
           expect(message).not.toContain(`《${excludedHeading}》`);

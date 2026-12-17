@@ -50,3 +50,11 @@ SQLite 样本同时包含旧 strict-practice、修订期结构草稿、旧题与
 沙箱内 Chrome 启动时收到 SIGABRT。获准在沙箱外使用隔离工程后，Chrome 158.0.8127.109 再次运行从讲义提取的六个变式。逐项深比较新旧 `components.json` 的 `tests` 数组，八组房间日志和 DOM 快照、两组总额结果均一致。
 
 使用相同的浏览器和隔离设置运行 `pnpm test:e2e react03-contract.spec.ts react04-contract.spec.ts framework-route.spec.ts`，六项全部通过，耗时 2.4 分钟。REACT-04 桌面与窄屏分别耗时 17.9 秒和 19.7 秒。该次构建通过体积检查，目录往返测试也通过。
+
+## 2026-12-17 练习评分范围复核
+
+从实际题源重新捕获[练习请求](evidence/react-04/server/practice-request.json)。解析用户消息后与基线 `7330486` 比较，只有 `passCriteria` 改变。练习只评题 3、4，保留资料机制映射、两个交付点、八项分类与移除前后展示、四个候选中至少两项证伪和三组回归。固定错误版的写入和覆盖用于复现，卸载后写入的否决只适用于正确实现和修复结果。评分要求不含第 5 题复述，讲义上下文保持完整。
+
+逐份比较 [M1](evidence/react-04/server/M1-assessments.json)、[M2](evidence/react-04/server/M2-assessments.json)、[M3](evidence/react-04/server/M3-assessments.json) 与 [M4](evidence/react-04/server/M4-assessments.json)，除会话 ID 和创建、更新时间外完全一致，沿用原证据。M1–M3 的通过标准仍包含“能定位资料并复述 Strict Mode”，请求保留第 5 题原文。四阶段重评均与首次评分请求一致。
+
+在工作副本隔离数据库中禁用真实配置和自动备份。默认 pnpm 启动器报错，改用 Node 22.14.0 直接执行 pnpm 12.10.1 的 `bin/pnpm.mjs`。服务端 `lint`、`build` 和 `vitest run src/services/{react02-contract,react03-contract,react04-contract,async-pilot,framework-entry}.test.ts` 全部通过，共 35 项测试。本轮未重跑组件实验、页面操作或真实模型评分。

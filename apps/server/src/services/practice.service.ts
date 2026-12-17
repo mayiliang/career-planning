@@ -1,5 +1,5 @@
 import { usesReactComponentEvidence, practiceActivityId, ASSESSMENT_PENDING, practiceRecordVersion } from '@career-atlas/shared';
-import { firstAssessmentPassCriteria, legacyAsyncContract } from './async-pilot-contract.js';
+import { practicePassCriteria, legacyAsyncContract } from './async-pilot-contract.js';
 import { buildAsyncPilotContext } from './async-pilot-context.js';
 import { consumeSseData } from '../ai/sse.js';
 import { randomUUID } from 'node:crypto';
@@ -237,7 +237,7 @@ async function requestAiPracticeReview(
             // 外部链接只提供元数据；本地中文讲义的已链接章节正文才是 AI 的可核验依据。
             materialContext: context?.sections ?? extractLocalMaterialContext(point.studyMaterialMd),
             contextCoverage: context ? { ...context, sections: undefined } : undefined,
-            passCriteria: firstAssessmentPassCriteria(point.code, point.passCriteriaMd),
+            passCriteria: practicePassCriteria(point.code, point.passCriteriaMd),
             submissionMd: input.submissionMd,
             code: input.code ?? '',
             ...(usesReactComponentEvidence(point.code)
