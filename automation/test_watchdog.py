@@ -90,7 +90,7 @@ class RunnerWatchdogTests(unittest.TestCase):
 
     def test_reconnecting_errors_do_not_immediately_fail_or_keep_stalled_turn_alive(self):
         retry=event('error',threadId='root',turnId='root-turn',willRetry=True,error={'message':'stream disconnected Bearer secret123'})
-        clock,rpc=self.clocked([(600,1,retry),(600,1,retry),(601,1,None)])
+        clock,rpc=self.clocked([(60,1,retry),(60,1,retry),(61,1,None)])
         self.runner.run(once=True)
         self.assertEqual(self.runner.state['status'],'waiting:retry')
         active=self.runner.state['active']
@@ -99,13 +99,39 @@ class RunnerWatchdogTests(unittest.TestCase):
         self.assertTrue(active['last_transport_error']['will_retry'])
         self.assertNotIn('secret123',json.dumps(active))
         self.assertEqual(len(rpc.script),0)
+        self.assertEqual(self.runner.state['retry_cause'], 'first_response')
         self.assertTrue(rpc.closed)
+
+    def test_start_notifications_and_user_echo_do_not_count_as_model_response(self):
+        _,rpc=self.clocked([(1,1,event('turn/started', threadId='root', turn={'id':'root-turn'})),
+                            (110,2,event('item/completed', threadId='root', item={'type':'userMessage'})),
+                            (70,2,None)])
+        self.runner.run(once=True)
+        self.assertEqual(self.runner.state['retry_cause'], 'first_response')
+        self.assertTrue(self.runner.state['active']['awaiting_response'])
+        self.assertTrue(rpc.closed)
+
+    def test_sleep_during_execution_does_not_discard_work_on_wake(self):
+        self.runner.config['turn_timeout_seconds'] = 7200
+        _,rpc = self.clocked([(1,1,event('item/started',threadId='root',item={'type':'commandExecution'})),
+                              (3600,2,None), (46,46,self.root_completion()[0]), (1,1,self.root_completion()[1])])
+        self.runner.wake = m.WakeGuard()
+        self.assertEqual(self.runner._agent('plan', {}), {'from':'root'})
+        self.assertFalse(self.runner.state['active']['awaiting_response'])
+        self.assertFalse(rpc.closed)
+
+    def test_long_command_keeps_full_execution_timeout_after_first_response(self):
+        _,rpc=self.clocked([(150,1,event('item/started', threadId='root',item={'type':'commandExecution'})),
+                            (1799,2,None),(2,1,None)])
+        self.runner.run(once=True)
+        self.assertEqual(len(rpc.script), 0)
+        self.assertEqual(self.runner.state['retry_cause'], 'idle')
 
     def test_legitimate_parent_and_child_progress_reset_idle_and_clear_old_errors(self):
         retry=event('error',threadId='root',willRetry=True,error={'message':'reconnecting'})
         _,rpc=self.clocked([
-            (500,1,retry),
-            (500,1,collab(model='gpt-6.2-sol')),
+            (50,1,retry),
+            (50,1,collab(model='gpt-6.2-sol')),
             (1000,1,event('turn/started',threadId='sol-id',turn={'id':'s-turn','status':'inProgress'})),
             (1000,1,event('item/commandExecution/outputDelta',threadId='sol-id',delta='progress')),
             (1000,1,event('turn/completed',threadId='sol-id',turn={'id':'s-turn','status':'completed'})),

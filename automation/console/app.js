@@ -20,6 +20,8 @@ function describeStatus(s) {
   if (!s.runner_online) return {title: '调度服务未运行', meta: '进度已保留', tone: 'paused'};
   if (s.status === 'needs_attention') return {title: '需要处理后继续', meta: '检查点已保存', tone: 'error'};
   if (s.paused) return {title: s.status.startsWith('running:') ? '正在暂停' : '流程已暂停', meta: '当前任务保留', tone: 'paused'};
+  if (s.wake_ready_at && s.status !== 'waiting:quota') return {title:'等待 Mac 稳定唤醒', meta:'保留当前任务', tone:'warning'};
+  if (s.status.startsWith('running:') && s.active?.awaiting_response) return {title:'等待模型响应', meta:phaseName(s.phase), tone:'warning'};
   if (s.status === 'waiting:research' && s.blockers?.length) return {title:'存在暂缓任务', meta:'等待恢复或下次复查', tone:'warning'};
   const waiting = {
     'waiting:quota_check': ['正在查询额度', '等待查询结果'],
@@ -53,6 +55,8 @@ function render(s) {
   text('task-title', task?.title || (waiting ? (s.blockers?.length ? '当前没有执行中的任务' : '等待下一轮研究') : '等待调度器报告当前任务'));
   const decision = task ? (task.recovery?.reason || task.decision || '') : (waiting && s.blockers?.length ? '下方流程等待下一项任务；可查看上方暂缓任务及恢复条件。' : '');
   text('decision-full', decision); visible('decision-details', !!decision);
+  visible('rework-details', s.phase === 'develop' && !!task?.feedback);
+  text('rework-feedback', task?.feedback || '');
   if (task?.url) { $('issue-link').href = task.url; text('issue-link', `Issue #${task.issue_number} ↗`); }
   visible('issue-link', !!task?.url);
   if (task?.priority) text('priority', task.priority); visible('priority', !!task?.priority);
@@ -105,6 +109,8 @@ function updateCountdown() {
   else if (s.paused) next = `恢复后从“${phaseName(s.phase)}”阶段继续，已有任务和工作文件会保留。`;
   else if (s.status === 'waiting:quota_check') next = '正在查询额度，等待调度器确认结果。';
   else if (s.status === 'waiting:quota') next = quotaWaitNext(s, quotaData);
+  else if (s.wake_ready_at) next = `Mac 刚从睡眠中唤醒，${countdown(s.wake_ready_at)}后重新检查运行条件。`;
+  else if (s.status.startsWith('running:') && s.active?.awaiting_response) next = `任务已发给模型。若 ${duration(s.active.first_response_timeout_seconds || 180)}内没有收到工作进展，调度器会保留现场并安排重连。`;
   else if (s.status === 'waiting:retry' && s.next_run_at) next = s.next_run_at > Date.now()/1000
     ? `${countdown(s.next_run_at)}后自动重试，计划时间 ${date(s.next_run_at)}。`
     : '已到重试时间，等待调度器确认执行条件。';
@@ -118,7 +124,7 @@ let shownCheckpoint = null;
 function renderCheckpoint(snapshot) {
   const saved = snapshot.checkpoint;
   visible('run-facts', !!saved || !!snapshot.active?.last_progress_at);
-  text('last-progress', date(snapshot.active?.last_progress_at));
+  text('last-progress', snapshot.active?.awaiting_response ? '本轮尚无进展' : date(snapshot.active?.last_progress_at));
   text('checkpoint-time', saved ? date(saved.at) : '尚未记录');
   text('show-files', saved?.count ? `${saved.count} 个文件  ↗` : saved ? '暂无改动' : '尚未记录');
   $('show-files').disabled = !saved?.count;
@@ -145,7 +151,7 @@ function renderFiles() {
   text('files-count', `显示 ${matches.length} / ${count} 个文件${count > paths.length ? ` · 仅在前 ${paths.length} 个文件中搜索` : ''}`);
 }
 
-const retryNames = {idle:'模型无进展', network:'连接中断', quota_check:'额度查询失败', other:'其他原因'};
+const retryNames = {first_response:'模型启动无响应', idle:'执行中无进展', network:'连接中断', quota_check:'额度查询失败', other:'其他原因'};
 let selectedDay = null, lastWeek = null;
 function renderRetryWeek(week) {
   visible('week-block', !!week?.days?.length);
@@ -270,13 +276,13 @@ function renderResearch(s) {
 function duration(seconds) { if (seconds == null) return null; seconds = Math.max(0, Math.floor(seconds)); return seconds >= 3600 ? `${Math.floor(seconds/3600)} 小时 ${Math.floor(seconds%3600/60)} 分钟` : seconds >= 60 ? `${Math.floor(seconds/60)} 分钟` : `${seconds} 秒`; }
 function renderProgress(s) {
   const p=s.progress; if (!p) { visible('progress-warning', false); return text('progress-summary','等待调度器报告进展'); }
-  const parts=[]; if (p.last_activity_at) parts.push(`最近活动 ${date(p.last_activity_at)}`);
+  const parts=[]; if (p.last_activity_at) parts.push(`${s.active?.awaiting_response ? '启动于' : '最近活动'} ${date(p.last_activity_at)}`);
   if (p.elapsed_seconds != null) parts.push(`本轮已持续 ${duration(p.elapsed_seconds)}`);
   if (p.quiet_seconds != null) parts.push(`${p.quiet ? '暂无新活动' : '距上次活动'} ${duration(p.quiet_seconds)}`);
   text('progress-summary',parts.join(' · ') || '调度器尚未报告活动时间');
   const active = s.active || {}, error = active.last_transport_error;
   const running = s.runner_online && !s.paused && s.status.startsWith('running:');
-  const timeout = active.protocol_idle_timeout_seconds;
+  const timeout = active.awaiting_response ? active.first_response_timeout_seconds : active.protocol_idle_timeout_seconds;
   const quiet = p.quiet_seconds != null && p.quiet;
   let warning = '';
   if (running && error && error.will_retry === true) warning = `模型连接中断，正在尝试重连。${error.message || ''}`;
@@ -380,7 +386,7 @@ function renderRoles(s) {
   const renderRole = (id, config, status, task, reported) => {
     const row = $(id);
     const model = reported?.model;
-    const label = model && status === '执行中' ? '本轮' : '配置';
+    const label = model && ['执行中','等待响应'].includes(status) ? '本轮' : '配置';
     const value = label === '本轮' ? model : config?.model;
     const note = model && model !== config?.model ? (label === '本轮' ? ` · 配置 ${config?.model || '未报告'}` : ` · 上次 ${model}`) : '';
     row.querySelector('.role-model').textContent = value ? `${label} ${value}${note}` : '等待调度器报告';
@@ -391,7 +397,7 @@ function renderRoles(s) {
   };
   const commanderStatus = !team.commander?.model ? '等待调度器报告'
     : !s.runner_online ? '待恢复' : s.paused ? '已暂停' : s.status.startsWith('waiting:') ? '等待中'
-    : active.model ? (s.status.startsWith('running:') ? '执行中' : '待命') : '尚未开始';
+    : active.model ? (s.status.startsWith('running:') ? (active.awaiting_response ? '等待响应' : '执行中') : '待命') : '尚未开始';
   renderRole('role-astra', team.commander, commanderStatus, '', active);
   const statuses = {running:'执行中', in_progress:'执行中', completed:'已完成', complete:'已完成', failed:'出错', error:'出错', cancelled:'已结束', pending:'正在启动', queued:'等待执行', stopping:'正在结束'};
   const classified = classifyChildren(active.children);
@@ -443,11 +449,11 @@ function renderHistory(s) {
 
 
 function renderDiagnostics(d) {
-  const labels = {auth:'后台身份验证需要处理',network:'网络连接需要处理',quota:'等待额度恢复',attention:'需要处理',none:'调度器未报告连接问题'};
+  const labels = {auth:'后台身份验证需要处理',network:'网络连接需要处理',first_response:'模型启动无响应',idle:'执行中无进展',quota_check:'暂时无法确认额度',quota:'等待额度恢复',attention:'需要处理',none:'调度器未报告连接问题'};
   text('diagnostic-title', d ? (labels[d.category] || '调度器诊断') : '等待调度器报告');
   text('diagnostic-message', [d?.reason, d?.category === 'auth' ? '浏览器登录与后台凭据不同。' : ''].filter(Boolean).join(' '));
   text('diagnostic-suggestion', d?.suggestion || '');
-  text('diagnostic-time', d?.updated_at ? `更新于 ${date(d.updated_at)}` : '');
+  text('diagnostic-time', [d?.updated_at ? `更新于 ${date(d.updated_at)}` : '', state?.github_fallback_at ? `上次通过备用连接读取 GitHub：${date(state.github_fallback_at)}` : ''].filter(Boolean).join(' · '));
 }
 let githubTimer = null, githubController = null, githubGeneration = 0;
 function stopGithubPolling() {

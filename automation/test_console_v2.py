@@ -125,7 +125,7 @@ class GitHubCacheTests(unittest.TestCase):
             self.cache.get(refresh=True); self.finish()
             self.assertEqual(len(calls), 4)
             self.assertTrue(all(method == 'GET' for method, _ in calls))
-            factory.assert_called_with('owner/repo', self.root)
+            factory.assert_called_with('owner/repo', self.root, fallback=False)
         self.assertEqual((self.root / 'state.json').read_bytes(), self.before)
 
     def test_error_categories_never_expose_error_or_claim_permissions(self):

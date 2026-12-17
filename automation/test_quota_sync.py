@@ -139,6 +139,22 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(self.runner.state['active']['thread_id'],'original')
         self.assertEqual(self.runner.state['quota']['ordinaryUsageAllowed'],True)
 
+    def test_only_a_new_full_read_can_end_query_failure_backoff(self):
+        failed_at = time.time() - 10
+        self.runner.state.update(status='waiting:retry',retry_cause='quota_check',quota_query_failed_at=failed_at)
+        self.cache.record(full(),failed_at-5,failed_at-4)
+        self.cache.record_event({'ordinaryUsageAllowed':True})
+        self.runner.sync_quota_cache()
+        self.assertEqual(self.runner.state['status'],'waiting:retry')
+        self.cache.record(full())
+        (self.root/'paused').touch()
+        self.runner.sync_quota_cache()
+        self.assertEqual(self.runner.state['status'],'waiting:retry')
+        (self.root/'paused').unlink()
+        self.runner.sync_quota_cache()
+        self.assertEqual(self.runner.state['status'],'ready:review')
+        self.assertNotIn('next_run_at',self.runner.state)
+
     def test_no_console_waiting_runner_queries_again_after_five_minutes(self):
         self.cache.record(full(False,100),time.time()-301,time.time()-301)
         self.runner.sync_quota_cache()
@@ -147,6 +163,14 @@ class RunnerTests(unittest.TestCase):
         self.runner.sync_quota_cache()
         self.assertEqual(self.runner.state['status'],'ready:review')
         self.fake_query.assert_called_once()
+
+    def test_query_backoff_changes_to_quota_wait_on_confirmed_exhaustion(self):
+        self.runner.state.update(status='waiting:retry',retry_cause='quota_check',quota_query_failed_at=time.time()-10)
+        self.cache.record(full(False,100))
+        self.runner.sync_quota_cache()
+        self.assertEqual(self.runner.state['status'],'waiting:quota')
+        self.assertGreater(self.runner.state['next_run_at'], time.time()+3600)
+        self.assertEqual(self.runner.state['active']['thread_id'],'original')
 
     def test_paused_github_and_other_states_are_not_unlocked(self):
         self.cache.record(full())

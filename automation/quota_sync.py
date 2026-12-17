@@ -18,6 +18,23 @@ import uuid
 SOURCE = 'Codex app-server'
 
 
+class WakeGuard:
+    """On macOS the monotonic clock stops during sleep; the calendar clock continues."""
+    def __init__(self):
+        self.offset = time.time() - time.monotonic()
+        self.ready = 0
+        self.lock = threading.Lock()
+
+    def remaining(self):
+        with self.lock:
+            tick = time.monotonic()
+            offset = time.time() - tick
+            if offset - self.offset >= 10:
+                self.ready = tick + 45
+            self.offset = offset
+            return max(0, self.ready - tick)
+
+
 def read(path):
     try:
         value = json.loads(path.read_text())
@@ -155,6 +172,7 @@ class QuotaCache:
     def __init__(self, runtime):
         self.runtime = Path(runtime)
         self.path = self.runtime/'quota-cache.json'
+        self.wake = WakeGuard()
 
     @contextlib.contextmanager
     def locked(self):
@@ -233,7 +251,8 @@ class QuotaCache:
         interval=10 if refresh else max_age
         due=not finite(attempt) or not 0 <= time.time()-attempt < interval
         configured=bool(read(self.runtime/'config.json').get('codex'))
-        scheduled=bool(start_refresh and configured and due and not self.checking())
+        settling = self.wake.remaining()
+        scheduled=bool(start_refresh and configured and due and (refresh or not settling) and not self.checking())
         if scheduled:
             threading.Thread(target=self.refresh,kwargs={'max_age':max_age,'force':refresh},daemon=True).start()
         complete_snapshot=current.get('snapshot') or sanitize(fallback or {})

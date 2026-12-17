@@ -51,6 +51,7 @@
 .day-bar[aria-pressed=true]{box-shadow:inset 0 0 0 1px #72a89a;font-weight:600}
 .bar-stack{width:58%;max-width:28px;height:100%;display:flex;flex-direction:column-reverse;border-radius:4px 4px 1px 1px;overflow:hidden;background:#e0e9e7}
 .cause-idle{background:#396881}.cause-network{background:#ce8435}.cause-quota_check{background:#429c8f}.cause-other{background:#9881b0}
+.cause-first_response{background:#96557b}
 .cause-row{display:flex;align-items:center;gap:9px;line-height:2.1;font-size:13px}
 .cause-row i{width:9px;height:9px;border-radius:2px}
 .cause-row strong{color:var(--ink);margin-left:auto;font-weight:550}

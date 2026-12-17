@@ -108,6 +108,8 @@ def summarize_task(task, repo):
 
 
 def retry_kind(detail, cause=None):
+    if cause == 'first_response':
+        return 'first_response'
     if cause in ('github_read', 'idle', 'quota_check'):
         return 'network' if cause == 'github_read' else cause
     text = str(detail or '').lower()
@@ -188,6 +190,8 @@ def diagnostics(state):
                 reason, suggestion = '服务登录凭据不可用或已失效', '查看当前错误以确认服务，恢复对应登录后，再继续或重试任务。'
         elif effective == 'waiting:retry' and kind == 'quota_check':
             category, reason, suggestion = 'quota_check', '暂时没能确认 Codex 额度', '这次查询没有返回完整结果。可先同步额度，调度器会在重试时重新核验。'
+        elif effective == 'waiting:retry' and kind == 'first_response':
+            category, reason, suggestion = 'first_response', '模型启动后没有返回工作进展', '调度器已保存任务。重试时会重新连接模型，继续处理同一个 Issue。'
         elif effective == 'waiting:retry' and kind == 'idle':
             category, reason, suggestion = 'idle', '模型长时间没有新进展', '调度器已保留工作区。重试时会重新连接，连续两次超时后会核对现场并尝试接续会话。'
         elif effective == 'waiting:quota' or (not error and exhausted) or any(word in text for word in ('额度', 'quota', 'usage limit', 'rate limit')):
@@ -253,7 +257,7 @@ class GitHubDiagnostic:
             config = read_json(self.runtime / 'config.json', {})
             repo = config.get('repository', '')
             # GitHub validates this unique, configured repository; URL/query input is never accepted.
-            github = GitHub(repo, Path(config['workspace']))
+            github = GitHub(repo, Path(config['workspace']), fallback=config.get('github_local_proxy_read_fallback') is True)
             result.update(repository=repo, repository_url='https://github.com/' + repo)
             repository = github.request('GET', '')
             batch = github.request('GET', '/issues?state=all&labels=auto-coding&sort=updated&direction=desc&per_page=40')
@@ -269,7 +273,8 @@ class GitHubDiagnostic:
                                'state': issue.get('state'), 'labels': labels,
                                'url': 'https://github.com/' + repo + '/issues/' + str(issue.get('number')),
                                'updated_at': issue.get('updated_at')})
-            result.update(status='connected', reason='GitHub 连接正常', suggestion='可查看自动迭代 Issue 队列。',
+            reason = '本机代理连接中断，已通过备用连接读取 GitHub' if github.fallback_at else 'GitHub 连接正常'
+            result.update(status='connected', reason=reason, suggestion='可查看自动迭代 Issue 队列。',
                           issues=issues[:40], issue_counts={'total': len(issues[:40]),
                           'open': sum(x['state'] == 'open' for x in issues[:40]),
                           'closed': sum(x['state'] == 'closed' for x in issues[:40])})
@@ -372,6 +377,8 @@ def team_snapshot(state):
                             if isinstance(workers, list) else None,
                  'max_workers': team.get('max_workers') if isinstance(team.get('max_workers'), int) else None},
         'active': {'phase': active.get('phase'), 'started_at': active.get('started_at'),
+                   'awaiting_response': active.get('awaiting_response') is True,
+                   'first_response_timeout_seconds': active.get('first_response_timeout_seconds'),
                    'last_event_at': last_event if isinstance(last_event, (int, float)) and not isinstance(last_event, bool) else None,
                    'last_progress_at': last_progress if isinstance(last_progress, (int, float)) and not isinstance(last_progress, bool) else None,
                    'protocol_idle_timeout_seconds': timeout, 'last_transport_error': transport,
@@ -460,6 +467,7 @@ class ControlStore:
             'phase': state.get('phase', 'plan'), 'paused': (self.runtime / 'paused').exists(),
             'runner_online': online, 'cycle': state.get('cycle', 0),
             'updated_at': state.get('updated_at'), 'next_run_at': state.get('next_run_at'),
+            'wake_ready_at': state.get('wake_ready_at'), 'github_fallback_at': state.get('github_fallback_at'),
             'diagnostics': diagnostics(state), 'resume_status': state.get('resume_status'),
             'last_error': redact(state.get('last_error')), 'failures': state.get('failures', 0),
             'retry_streak': state.get('retry_streak'), 'retry_week': self.retry_history(current_time),

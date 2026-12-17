@@ -2,7 +2,8 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
+import io
 
 import auto_coding as m
 
@@ -27,6 +28,55 @@ class StartupTests(unittest.TestCase):
         self.runner.run(once=True)
         self.runner.github.ensure_labels.assert_called_once()
         self.runner.step.assert_not_called()
+
+    def test_brief_wakes_do_not_spend_retries_or_change_deadlines(self):
+        self.runner.state.update(status='waiting:retry',phase='develop',failures=17,next_run_at=2000)
+        with patch.object(m.time, 'time') as wall, patch.object(m.time,'monotonic') as tick:
+            wall.return_value, tick.return_value = 1000, 10
+            self.runner.wake = m.WakeGuard()
+            for seconds, awake in [(2100,11), (2105,16), (2700,17), (2744,61)]:
+                wall.return_value, tick.return_value = seconds, awake
+                self.runner.run(once=True)
+                self.runner.step.assert_not_called()
+                self.assertEqual(self.runner.state['next_run_at'],2000)
+                self.assertEqual(self.runner.state['failures'],17)
+            wall.return_value, tick.return_value = 2745, 62
+            self.runner.run(once=True)
+            self.runner.github.ensure_labels.assert_not_called()
+            self.runner.step.assert_called_once()
+            self.assertNotIn('wake_ready_at',self.runner.state)
+
+    def test_local_proxy_fallback_rebuilds_authenticated_request_only_for_safe_reads(self):
+        github = m.GitHub('owner/repo',self.root,fallback=True)
+        github.token = Mock(return_value='fixture')
+        proxy, direct = MagicMock(), MagicMock()
+        def interrupted(request,timeout):
+            request.set_proxy('127.0.0.1:7890','http')
+            raise m.urllib.error.URLError(m.ssl.SSLEOFError('EOF'))
+        proxy.open.side_effect = interrupted
+        direct.open.return_value.__enter__.return_value = io.BytesIO(b'{"state":"open"}')
+        direct.open.return_value.__enter__.return_value.status = 200
+        with patch.object(m.subprocess,'run',return_value=Mock(returncode=0,stdout='http://127.0.0.1:7890')), \
+             patch.object(m.urllib.request,'build_opener',side_effect=[proxy,direct]) as build:
+            self.assertEqual(github.request('GET','/issues/16')['state'],'open')
+            self.assertEqual(build.call_args.args[0].proxies,{})
+            request = direct.open.call_args.args[0]
+            self.assertEqual(request.host,'api.github.com')
+            self.assertEqual(request.get_header('Authorization'),'Bearer fixture')
+            self.assertIsNotNone(github.fallback_at)
+        for method, endpoint, failure, expected in [
+                ('POST','127.0.0.1',TimeoutError(),TimeoutError),
+                ('GET','corp.invalid',TimeoutError(),m.GitHubReadInterrupted),
+                ('GET','127.0.0.1',m.urllib.error.HTTPError('url',401,'auth',{},None),m.Attention),
+                ('GET','127.0.0.1',m.urllib.error.HTTPError('url',429,'rate',{},None),m.QuotaWait),
+                ('GET','127.0.0.1',m.ssl.SSLCertVerificationError(),m.ssl.SSLCertVerificationError)]:
+            proxy.open.side_effect = failure
+            with self.subTest(method=method,endpoint=endpoint,failure=failure), \
+                 patch.object(m.subprocess,'run',return_value=Mock(returncode=0,stdout='http://'+endpoint+':7890')), \
+                 patch.object(m.urllib.request,'build_opener',return_value=proxy) as build:
+                with self.assertRaises(expected):
+                    github.request(method,'/issues/16')
+                build.assert_called_once()
 
     def test_future_backoff_prevents_startup_network_requests(self):
         deadline=time.time()+600

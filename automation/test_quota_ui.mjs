@@ -59,6 +59,10 @@ context.element = (tag, cls, value) => ({tag, cls, textContent:value || '', chil
 context.text = (id, value) => {node(id).textContent = value;};
 context.phaseName = () => '开发'; context.roleName = () => '开发者';
 vm.runInContext(roleCode + '\n' + statusCode, context);
+assert.equal(run("describeStatus({runner_online:true,status:'running:develop',active:{awaiting_response:true}}).title"), '等待模型响应');
+assert.equal(run("describeStatus({runner_online:true,status:'waiting:retry',wake_ready_at:123}).title"), '等待 Mac 稳定唤醒');
+assert.equal(run("describeStatus({runner_online:true,status:'waiting:quota',wake_ready_at:123}).title"), '等待额度恢复');
+assert.equal(run("describeStatus({runner_online:true,paused:true,status:'paused',wake_ready_at:123}).title"), '流程已暂停');
 assert.match(run("describeStatus({runner_online:true,status:'waiting:quota_check',phase:'plan'}).title"), /正在查询额度/);
 run("renderRoles({runner_online:true,status:'running:develop',phase:'develop',team:{workers:[{role:'sol',model:'gpt-6.2-sol'},{role:'terra',model:'gpt-6.2-sol'}]},active:{children:[{id:'same',role:'sol',status:'running',task:'共同任务'},{id:'same',role:'terra',status:'running',task:'共同任务'}]}})");
 assert.equal(node('role-sol').fields['.role-task'].textContent, '');

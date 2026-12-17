@@ -7,6 +7,7 @@ import contextlib
 import copy
 import fcntl
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -25,7 +26,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-from quota_sync import QuotaCache, available as quota_available, valid_full as valid_quota, merge_event as merge_quota_event, read as read_quota_cache
+from quota_sync import QuotaCache, WakeGuard, available as quota_available, valid_full as valid_quota, merge_event as merge_quota_event, read as read_quota_cache
 from team import TEAM, LIVE_STATES, WORKER_MODELS, codex_config, track_children
 
 APP_NAME = 'CareerPlanningAutoCoding'
@@ -63,6 +64,10 @@ class TurnFailure(Exception):
 
 class ProtocolIdleTimeout(TurnFailure):
     idle_streak = 0
+
+
+class FirstResponseTimeout(ProtocolIdleTimeout):
+    pass
 
 
 class GitHubReadInterrupted(RuntimeError):
@@ -191,8 +196,9 @@ def protocol_idle_timeout(config):
 
 class ProtocolWatchdog:
     """Wall time includes sleep; monotonic time protects against wall-clock rollback."""
-    def __init__(self, timeout):
+    def __init__(self, timeout, first_response=None):
         self.timeout = timeout
+        self.first_response = min(timeout, first_response) if first_response else None
         self.wall = self.last_wall = time.time()
         self.monotonic = time.monotonic()
 
@@ -203,10 +209,16 @@ class ProtocolWatchdog:
             self.wall += wall - self.last_wall
         self.last_wall = wall
         elapsed = max(wall - self.wall, time.monotonic() - self.monotonic, 0)
+        if self.first_response and elapsed >= self.first_response:
+            raise FirstResponseTimeout(f'Codex 启动后 {self.first_response:g} 秒没有有效进展，已保留工作区并安排重连')
         if elapsed >= self.timeout:
             raise ProtocolIdleTimeout(f'Codex 协议连续 {self.timeout:g} 秒没有有效进展，已保存检查点并重建连接后重试')
 
     def progress(self):
+        self.first_response = None
+        return self.restart_clock()
+
+    def restart_clock(self):
         self.wall = self.last_wall = time.time()
         self.monotonic = time.monotonic()
         return self.wall
@@ -270,10 +282,13 @@ def marker(key):
 
 
 class GitHub:
-    def __init__(self, repo, cwd):
+    def __init__(self, repo, cwd, *, fallback=False):
         if not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', repo):
             raise ValueError('Invalid repository')
         self.repo, self.cwd = repo, cwd
+        self.fallback = fallback is True
+        self.local_proxy = False
+        self.fallback_at = None
 
     def opener(self):
         # launchd does not inherit a shell's proxy environment. Respect the same
@@ -284,10 +299,13 @@ class GitHub:
         if result.returncode not in (0, 1):
             raise RuntimeError('无法读取 Git 的 GitHub 代理配置')
         proxy = result.stdout.strip()
+        self.local_proxy = False
         if not proxy:
             return urllib.request.build_opener()
-        if urllib.parse.urlsplit(proxy).scheme not in ('http', 'https'):
+        parsed = urllib.parse.urlsplit(proxy)
+        if parsed.scheme not in ('http', 'https'):
             raise Attention('GitHub API 需要 HTTP/HTTPS 代理；当前 Git 代理协议不受 urllib 支持')
+        self.local_proxy = parsed.hostname in ('localhost', '127.0.0.1', '::1')
         return urllib.request.build_opener(urllib.request.ProxyHandler({'http': proxy, 'https': proxy}))
 
     def token(self):
@@ -303,13 +321,30 @@ class GitHub:
 
     def request(self, method, path, data=None):
         url = f'https://api.github.com/repos/{self.repo}{path}'
-        req = urllib.request.Request(url, method=method,
-              data=json.dumps(data, ensure_ascii=False).encode() if data is not None else None,
-              headers={'Authorization': 'Bearer ' + self.token(), 'Accept': 'application/vnd.github+json',
-                       'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'career-auto-coding',
-                       'Content-Type': 'application/json'})
+        token = self.token()
+        primary = self.opener()
+        alternate = self.fallback and self.local_proxy and method == 'GET' and data is None
+        def send(opener, timeout):
+            req = urllib.request.Request(url, method=method,
+                  data=json.dumps(data, ensure_ascii=False).encode() if data is not None else None,
+                  headers={'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+                           'User-Agent': 'career-auto-coding', 'Content-Type': 'application/json'})
+            req.add_unredirected_header('Authorization', 'Bearer ' + token)
+            return self._send(opener, req, method, path, timeout)
+
         try:
-            with self.opener().open(req, timeout=45) as response:
+            return send(primary, 10 if alternate else 45)
+        except GitHubReadInterrupted:
+            if not alternate or STOP.is_set():
+                raise
+        response = send(urllib.request.build_opener(urllib.request.ProxyHandler({})), 15)
+        self.fallback_at = time.time()
+        return response
+
+    @staticmethod
+    def _send(opener, req, method, path, timeout):
+        try:
+            with opener.open(req, timeout=timeout) as response:
                 return json.load(response) if response.status != 204 else None
         except urllib.error.HTTPError as error:
             if error.code == 401:
@@ -321,9 +356,9 @@ class GitHub:
             if method == 'GET' and error.code in (502, 503, 504):
                 raise GitHubReadInterrupted(f'GitHub 读取失败：HTTP {error.code}') from None
             raise RuntimeError(f'GitHub {method} {path}: HTTP {error.code}') from None
-        except (urllib.error.URLError, ConnectionError, TimeoutError, ssl.SSLError) as error:
+        except (urllib.error.URLError, ConnectionError, TimeoutError, ssl.SSLError, http.client.IncompleteRead) as error:
             cause = error.reason if isinstance(error, urllib.error.URLError) else error
-            interrupted = isinstance(cause, (ConnectionError, TimeoutError, ssl.SSLEOFError)) or (
+            interrupted = isinstance(cause, (ConnectionError, TimeoutError, ssl.SSLEOFError, http.client.IncompleteRead)) or (
                 isinstance(cause, ssl.SSLError) and getattr(cause, 'reason', '') == 'UNEXPECTED_EOF_WHILE_READING')
             if method == 'GET' and interrupted:
                 raise GitHubReadInterrupted(f'GitHub 读取中断：{cause}') from None
@@ -467,11 +502,16 @@ class Runner:
             os.environ['PATH'] = str(runtime / 'bin') + os.pathsep + os.environ.get('PATH', '')
         self.state_path = runtime / 'state.json'
         self.state = read_json(self.state_path, {'version': 1, 'phase': 'plan', 'cycle': 0})
-        self.github = GitHub(self.config['repository'], self.workspace)
+        self.github = GitHub(self.config['repository'], self.workspace,
+                             fallback=self.config.get('github_local_proxy_read_fallback'))
+        self.wake = WakeGuard()
         self.rpc = None
 
     def save(self):
         self.state['team'] = TEAM
+        fallback_at = getattr(getattr(self, 'github', None), 'fallback_at', None)
+        if isinstance(fallback_at, (int, float)):
+            self.state['github_fallback_at'] = fallback_at
         self.state['updated_at'] = now()
         atomic_json(self.state_path, self.state)
 
@@ -537,6 +577,22 @@ class Runner:
             self.state['quota_checked_at'] = checked
             self.save()
         paused = (self.runtime / 'paused').exists() or status == 'paused'
+        if (not paused and status == 'waiting:retry' and self.state.get('retry_cause') == 'quota_check'
+                and not sample.get('error') and 0 <= time.time()-checked <= 60
+                and checked > self.state.get('quota_query_failed_at', float('inf'))):
+            self.state.pop('quota_query_failed_at', None)
+            until = quota_deadline(snapshot)
+            if until:
+                self.state.update(status='waiting:quota', next_run_at=until, last_error='Codex 额度耗尽',
+                                  quota_wait_scope='codex', quota_wait_since=checked)
+                self.save()
+                self.log('quota_wait', until=until, detail='完整查询确认 Codex 额度耗尽')
+                return
+            self.state.pop('next_run_at', None)
+            self.state.pop('last_error', None)
+            self.state['status'] = 'ready:' + self.state['phase']
+            self.save()
+            self.log('quota_check_completed', detail='已收到新的完整额度结果，继续核验当前任务。')
         if (codex_wait and not paused and not sample.get('error') and 0 <= time.time()-checked <= 300
                 and checked >= self.state.get('quota_wait_since', 0) and quota_available(snapshot)):
             self.state.pop('next_run_at', None)
@@ -698,12 +754,14 @@ class Runner:
         active['started_at'] = now()
         active['last_event_at'] = active['last_progress_at'] = time.time()
         active['protocol_idle_timeout_seconds'] = protocol_idle_timeout(self.config)
+        active['first_response_timeout_seconds'] = min(180, active['protocol_idle_timeout_seconds'])
+        active['awaiting_response'] = True
         active.pop('last_transport_error', None)
         self.state['status'] = f'running:{phase}'
         self.save()
         self.log('turn_started', phase=phase, thread=active['thread_id'], turn=turn['id'])
         deadline = time.monotonic() + self.config.get('turn_timeout_seconds', 7200)
-        watchdog = ProtocolWatchdog(active['protocol_idle_timeout_seconds'])
+        watchdog = ProtocolWatchdog(active['protocol_idle_timeout_seconds'], active['first_response_timeout_seconds'])
         final_text = ''
         last_checkpoint = time.monotonic()
         with open(run_dir / 'events.jsonl', 'a') as events:
@@ -711,7 +769,10 @@ class Runner:
                 while time.monotonic() < deadline:
                     if STOP.is_set() or (self.runtime / 'paused').exists():
                         raise Paused()
-                    watchdog.check()
+                    if getattr(self, 'wake', None) and self.wake.remaining():
+                        watchdog.restart_clock()
+                    else:
+                        watchdog.check()
                     event = rpc.events.pop(0) if rpc.events else rpc.receive()
                     if event is not None:
                         events.write(json.dumps(event, ensure_ascii=False) + '\n')
@@ -744,10 +805,14 @@ class Runner:
                                     self.state['quota_checked_at'] = time.time()
                                     raise QuotaWait(quota_deadline(snapshot, forced=True), 'Codex 额度耗尽')
                                 raise TurnFailure('Codex 终止性错误：' + active['last_transport_error']['message'])
-                        elif related and (method.startswith('item/') or method in
-                                          ('turn/started', 'turn/completed', 'turn/plan/updated', 'turn/diff/updated')):
+                        elif related and ((method.startswith('item/') and
+                                           (data.get('item') or {}).get('type') != 'userMessage')
+                                          or method in ('turn/completed', 'turn/plan/updated', 'turn/diff/updated')):
                             active['last_event_at'] = active['last_progress_at'] = watchdog.progress()
                             active.pop('last_transport_error', None)
+                            if active.get('awaiting_response'):
+                                active['awaiting_response'] = False
+                                self.save()
                         previous_children = {c['id']: c.get('status') for c in active.get('children', [])}
                         if track_children(active, event, now()):
                             self.save()
@@ -1245,12 +1310,15 @@ class Runner:
     def schedule_retry(self, error):
         if isinstance(error, GitHubReadInterrupted):
             cause, initial, ceiling = 'github_read', 15, 300
+        elif isinstance(error, FirstResponseTimeout):
+            cause, initial, ceiling = 'first_response', 60, 300
         elif isinstance(error, ProtocolIdleTimeout):
             cause, initial, ceiling = 'idle', 60, 1800
         elif isinstance(error, TurnFailure):
             cause, initial, ceiling = 'turn', 60, 1800
         elif isinstance(error, QuotaCheckFailed):
             cause, initial, ceiling = 'quota_check', 60, 3600
+            self.state['quota_query_failed_at'] = time.time()
         else:
             cause, initial, ceiling = 'other', 60, 3600
         failures = self.state.get('failures', 0) + 1
@@ -1265,12 +1333,29 @@ class Runner:
         self.log('turn_failed' if isinstance(error, TurnFailure) else 'retry', failure=failures,
                  cause=cause, streak=streak, detail=self.state['last_error'])
 
+    def settling_after_sleep(self):
+        remaining = self.wake.remaining() if getattr(self, 'wake', None) else 0
+        if not remaining:
+            if self.state.pop('wake_ready_at', None) is not None:
+                self.save()
+            return False
+        ready = time.time() + remaining
+        if abs(self.state.get('wake_ready_at', 0) - ready) > 1:
+            self.state['wake_ready_at'] = ready
+            self.save()
+        return True
+
     def run(self, once=False):
         labels_ready = False
         while not STOP.is_set() and not (self.runtime / 'paused').exists():
             self.process_controls()
             if (self.runtime / 'paused').exists():
                 break
+            if self.settling_after_sleep():
+                if once:
+                    return
+                STOP.wait(2)
+                continue
             self.sync_quota_cache()
             delay = self.state.get('next_run_at', 0) - time.time()
             if delay > 0:
@@ -1282,13 +1367,14 @@ class Runner:
             try:
                 # Startup I/O obeys the same backoff and authentication policy
                 # as regular steps. Never retry invalid credentials every 30s.
-                if not labels_ready:
+                if not labels_ready and self.state['phase'] in ('plan', 'publish'):
                     self.github.ensure_labels()
                     labels_ready = True
                 self.step()
                 self.state['failures'] = 0
                 self.state.pop('retry_cause', None)
                 self.state.pop('retry_streak', None)
+                self.state.pop('quota_query_failed_at', None)
                 self.state.pop('last_error', None)
                 if not self.state.get('next_run_at'):
                     self.state['status'] = 'ready:' + self.state['phase']
