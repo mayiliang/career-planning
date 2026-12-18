@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usesComponentCode } from '@career-atlas/shared';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { AssessmentDetail } from '@/api/client';
@@ -24,9 +25,9 @@ const hasContractSnapshot = computed(() => detail.value?.questions.some(question
   try { return Boolean(JSON.parse(question.questionContent).contractSnapshot); } catch { return false; }
 }));
 const historicalBasisLimited = computed(() => Boolean(detail.value
-  && ['REACT-02', 'REACT-03', 'REACT-04', 'VUE-02'].includes(detail.value.session.knowledgePointCode)
+  && ['REACT-02', 'REACT-03', 'REACT-04', 'VUE-02', 'VUE-03'].includes(detail.value.session.knowledgePointCode)
   && !hasContractSnapshot.value));
-const usesReactBrowserEvidence = computed(() => detail.value && ['REACT-03', 'REACT-04'].includes(detail.value.session.knowledgePointCode)
+const usesBrowserEvidence = computed(() => detail.value && usesComponentCode(detail.value.session.knowledgePointCode)
   && hasContractSnapshot.value);
 const now = ref(Date.now());
 let timer: number | undefined;
@@ -257,7 +258,7 @@ onBeforeUnmount(() => {
               <section v-if="question.content.failureFixture"><span>失败夹具</span><p>{{ question.content.failureFixture }}</p></section>
               <section v-if="question.content.verificationChecklist?.length"><span>验证清单</span><ul><li v-for="item in question.content.verificationChecklist" :key="item">{{ item }}</li></ul></section>
               <section class="veto-items"><span>否决项</span><ul v-if="question.content.vetoItems?.length"><li v-for="item in question.content.vetoItems" :key="item">{{ item }}</li></ul><p v-else>本题未列出额外否决项；仍须满足题干、资料依据与验证清单。</p></section>
-              <section v-if="!usesReactBrowserEvidence" class="deterministic-contract"><span>本地 Worker 自检（非安全沙箱 / 非服务端证明）</span><p>{{ deterministicStatus(question) }}</p><ul v-if="visibleTestCases(question).length"><li v-for="testCase in visibleTestCases(question)" :key="testCase.id"><b>{{ testCase.id }}</b><em v-if="testCase.input">输入：{{ testCase.input }}</em><em v-if="testCase.expectedOutput">预期：{{ testCase.expectedOutput }}</em></li></ul></section>
+              <section v-if="!usesBrowserEvidence" class="deterministic-contract"><span>本地 Worker 自检（非安全沙箱 / 非服务端证明）</span><p>{{ deterministicStatus(question) }}</p><ul v-if="visibleTestCases(question).length"><li v-for="testCase in visibleTestCases(question)" :key="testCase.id"><b>{{ testCase.id }}</b><em v-if="testCase.input">输入：{{ testCase.input }}</em><em v-if="testCase.expectedOutput">预期：{{ testCase.expectedOutput }}</em></li></ul></section>
             </div>
             <details v-if="question.content.materialReferences?.length" class="question-materials">
               <summary>本题对应的学习资料与具体位置</summary>
@@ -278,17 +279,17 @@ onBeforeUnmount(() => {
               <article v-for="hint in revealedHints[question.id] ?? []" :key="`${hint.kind}-${hint.level}`"><header><strong>{{ hintOptions.find(item => item[0] === hint.kind)?.[1] }}</strong><em>{{ hint.source === 'AI' ? 'AI 针对本题生成' : '题目规则提示' }}</em></header><MarkdownRenderer :source="hint.text" :thinking="hint.thinking" :thinking-open="false" aria-label="题目提示" /><small>{{ hint.independenceImpact }}</small></article>
             </div>
             <section v-if="question.questionType === 'CODE_WRITE'" class="challenge-code-lab">
-              <header v-if="usesReactBrowserEvidence"><div><span>{{ detail?.session.knowledgePointCode === 'REACT-04' ? '房间源码与浏览器证据' : '表单源码与浏览器证据' }}</span><small>在 React 工程运行组件，把源码、可见结果和提交日志写在本题答案中。</small></div></header>
+              <header v-if="usesBrowserEvidence"><div><span>{{ detail?.session.knowledgePointCode === 'REACT-04' ? '房间源码与浏览器证据' : '表单源码与浏览器证据' }}</span><small>在 {{ detail?.session.knowledgePointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，把源码、可见结果和提交日志写在本题答案中。</small></div></header>
               <header v-else><div><span>本地 Worker 自检区</span><small>非安全沙箱；结果可辅助排查，只作为 AI 上下文，不能成为服务端证明或单独决定通过。</small></div><button type="button" :disabled="busy || Boolean(runningQuestionId) || detail.session.status !== 'IN_PROGRESS'" @click="runQuestionCode(question)">{{ runningQuestionId === question.id ? '本地自检运行中…' : '运行本地自检并保存记录' }}</button></header>
               <textarea
                 v-model="answers[question.id]"
                 :disabled="busy || runningQuestionId === question.id || detail.session.status !== 'IN_PROGRESS'"
                 rows="13"
                 :aria-label="`代码答案：第 ${index + 1} 题`"
-                :placeholder="usesReactBrowserEvidence ? '粘贴源码并附上浏览器操作、实际结果与提交日志。' : '编写可在本地 Worker 自检区运行的代码；可为每个给定场景添加真实条件的 console.assert。'"
+                :placeholder="usesBrowserEvidence ? '粘贴源码并附上浏览器操作、实际结果与提交日志。' : '编写可在本地 Worker 自检区运行的代码；可为每个给定场景添加真实条件的 console.assert。'"
                 @blur="save(question.id)"
               />
-              <div v-if="!usesReactBrowserEvidence" class="challenge-execution-output" :data-status="codeExecutions[question.id]?.status ?? 'NOT_RUN'" aria-live="polite"><span>本地自检结果 · {{ codeExecutions[question.id]?.passed ? '通过' : codeExecutions[question.id]?.status ?? '尚未运行' }}</span><pre>{{ codeExecutions[question.id]?.output || '尚未运行。运行后会保存有界的本地自检记录。' }}</pre></div>
+              <div v-if="!usesBrowserEvidence" class="challenge-execution-output" :data-status="codeExecutions[question.id]?.status ?? 'NOT_RUN'" aria-live="polite"><span>本地自检结果 · {{ codeExecutions[question.id]?.passed ? '通过' : codeExecutions[question.id]?.status ?? '尚未运行' }}</span><pre>{{ codeExecutions[question.id]?.output || '尚未运行。运行后会保存有界的本地自检记录。' }}</pre></div>
             </section>
             <textarea
               v-else

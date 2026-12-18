@@ -155,6 +155,26 @@
           "heading": "中文输入先完成选词再提交意图"
         },
         {
+          "id": "vue-editor-example",
+          "heading": "三份同名资料的编辑页"
+        },
+        {
+          "id": "vue-editor-focus",
+          "heading": "先看草稿再看焦点"
+        },
+        {
+          "id": "vue-editor-payload",
+          "heading": "逐次核对提交记录"
+        },
+        {
+          "id": "vue-editor-faults",
+          "heading": "四份独立的表单故障"
+        },
+        {
+          "id": "vue-editor-reverse",
+          "heading": "只启用反转排序"
+        },
+        {
           "id": "vue-html-boundary",
           "heading": "v-html 不会把字符串变成 Vue 组件"
         },

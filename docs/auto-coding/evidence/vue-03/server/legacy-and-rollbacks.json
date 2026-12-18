@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "VUE-03",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## VUE-03 模板语法、指令、事件与表单\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：VUE-03 模板、指令、事件与表单](../chinese-guides/vue-03-template-directives-events-forms.md#vue-03)、[Template Syntax](https://cn.vuejs.org/guide/essentials/template-syntax.html)、[Event Handling](https://cn.vuejs.org/guide/essentials/event-handling.html)、[Form Input Bindings](https://cn.vuejs.org/guide/essentials/forms.html)。覆盖范围：用八个完整页面讲清文本与属性绑定、布尔属性、v-if/v-show、列表 key、事件传播与默认行为、原生 v-model、输入中间值及中文组合输入；补充 v-html 信任边界和自定义指令的 DOM 职责，给出逐步操作与可见结果。\n- 严格考核：挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-03 模板、指令、事件与表单》《Template Syntax》《Event Handling》《Form Input Bindings》，定位指令、事件、表单边界；首考题 2（机制解释）：闭卷解释编辑列表中稳定业务 key、`v-model.number` 空输入、IME 组合事件和 `.prevent` 如何影响 DOM/状态，不得把模板写成命令式副作用；首考题 3（最小产出）：固定夹具含三个同名显示项但不同 id、中文输入法、空数量、复选框和自定义日期组件；实现编辑页并提交交互录像、DOM 断言、提交 payload 和键盘路径；预期观察=排序后焦点仍绑定原业务 id，IME 组合期间不提交，空数量和日期组件按表单契约进入 payload；验证=回放固定交互步骤，核对录像、DOM 断言、键盘路径和提交 payload；首考题 4（受限排错）：仅可改模板/事件/表单；注入 index key 导致焦点错位、`v-if`/`v-for` 同节点、number 空值变 0、composition 中提前提交。提交预期/实际、三项假设、修复与回归；失败现象：index key 排序后焦点错位，IME 组合期间提前提交；首考题 5（掌握挑战）：现场解释为何 key 是身份而非性能提示，并为“删除后保留正在输入的草稿”选择模板结构。复测变式：仅在固定列表中启用排序；不变量=三个业务 id、中文输入法草稿、过滤条件、表单字段和提交契约不变；预期变化=排序后焦点、草稿值和提交 payload 仍对应同一业务 id；证据=新的交互录像、DOM 断言、键盘路径和 payload 快照。命题边界：只在所列资料和覆盖范围内命题。\n- 通过标准：排序/过滤后 DOM 身份稳定（证据=断言/录像）；表单四种输入按契约编码（证据=payload）；IME/键盘均可完成（证据=交互记录）；模板无副作用（证据=审查）。否决项：index 作业务 key、只鼠标 happy path、或以视觉正确替代表单值验证，均不能通过。 评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。\n- 预计耗时：资料 105 分钟；练习 165 分钟；项目 150 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "VUE-03",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "VUE-03",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定夹具含三个同名显示项但不同 id、中文输入法、空数量、复选框和自定义日期组件；实现编辑页并提交交互录像、DOM 断言、提交 payload 和键盘路径；预期观察=排序后焦点仍绑定原业务 id，IME 组合期间不提交，空数量和日期组件按表单契约进入 payload；验证=回放固定交互步骤，核对录像、DOM 断言、键盘路径和提交 payload；\",\"sourceBasis\":[\"排序/过滤后 DOM 身份稳定（证据=断言/录像）；表单四种输入按契约编码（证据=payload）；IME/键盘均可完成（证据=交互记录）；模板无副作用（证据=审查）。否决项：index 作业务 key、只鼠标 happy path、或以视觉正确替代表单值验证，均不能通过。 评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-03 模板、指令、事件与表单》《Template Syntax》《Event Handling》《Form Input Bindings》，定位指令、事件、表单边界；首考题 2（机制解释）：闭卷解释编辑列表中稳定业务 key、`v-model.number` 空输入、IME 组合事件和 `.prevent` 如何影响 DOM/状态，不得把模板写成命令式副作用；首考题 3（最小产出）：固定夹具含三个同名显示项但不同 id、中文输入法、空数量、复选框和自定义日期组件；实现编辑页并提交交互录像、DOM 断言、提交 payload 和键盘路径；预期观察=排序后焦点仍绑定原业务 id，IME 组合期间不提交，空数量和日期组件按表单契约进入 payload；验证=回放固定交互步骤，核对录像、DOM 断言、键盘路径和提交 payload；首考题 4（受限排错）：仅可改模板/事件/表单；注入 index key 导致焦点错位、`v-if`/`v-for` 同节点、number 空值变 0、composition 中提前提交。提交预期/实际、三项假设、修复与回归；失败现象：index key 排序后焦点错位，IME 组合期间提前提交；首考题 5（掌握挑战）：现场解释为何 key 是身份而非性能提示，并为“删除后保留正在输入的草稿”选择模板结构。复测变式：仅在固定列表中启用排序；不变量=三个业务 id、中文输入法草稿、过滤条件、表单字段和提交契约不变；预期变化=排序后焦点、草稿值和提交 payload 仍对应同一业务 id；证据=新的交互录像、DOM 断言、键盘路径和 payload 快照。命题边界：只在所列资料和覆盖范围内命题。",
+    "passCriteria": "排序/过滤后 DOM 身份稳定（证据=断言/录像）；表单四种输入按契约编码（证据=payload）；IME/键盘均可完成（证据=交互记录）；模板无副作用（证据=审查）。否决项：index 作业务 key、只鼠标 happy path、或以视觉正确替代表单值验证，均不能通过。 评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。",
+    "studyMaterial": "[中文主讲义：VUE-03 模板、指令、事件与表单](../chinese-guides/vue-03-template-directives-events-forms.md#vue-03)、[Template Syntax](https://cn.vuejs.org/guide/essentials/template-syntax.html)、[Event Handling](https://cn.vuejs.org/guide/essentials/event-handling.html)、[Form Input Bindings](https://cn.vuejs.org/guide/essentials/forms.html)。覆盖范围：用八个完整页面讲清文本与属性绑定、布尔属性、v-if/v-show、列表 key、事件传播与默认行为、原生 v-model、输入中间值及中文组合输入；补充 v-html 信任边界和自定义指令的 DOM 职责，给出逐步操作与可见结果。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}

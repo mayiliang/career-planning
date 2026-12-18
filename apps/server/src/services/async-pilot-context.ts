@@ -1,4 +1,4 @@
-import { VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -13,12 +13,14 @@ const mechanisms: Record<string, string[]> = {
 // 同一个阶段范围用于题面链接、模型正文和夹具摘要。
 export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
   if (!stage) return [];
+  if (code === 'VUE-03') return [stage === 'FIRST' ? '只启用反转排序' : '四份独立的表单故障'];
   if (code === 'VUE-02') return stage === 'FIRST' ? ['只替换筛选容器'] : ['十项预测表', '逐个复现四种筛选故障'];
   if (code === 'REACT-03') return [stage === 'FIRST' ? '空数量复测' : '独立排错与空数量复测'];
   if (code === 'REACT-04') return [stage === 'FIRST' ? '独立交付立即失败时间线' : '从同一轮日志排除故障'];
   return [];
 }
 const frameworkMechanisms: Record<string, string[]> = {
+  'VUE-03': ['文本插值与属性绑定各有入口', 'v-if 与 v-show 决定的是两种保留方式', '列表 key 让输入跟随稳定身份', '事件处理器先提取当前任务需要的值', 'prevent 和 stop 处理不同的问题', 'v-model 根据原生控件选择值与事件', '输入过程允许暂时不是合法业务值', '中文输入先完成选词再提交意图', '三份同名资料的编辑页', '先看草稿再看焦点', '逐次核对提交记录', '四份独立的表单故障', '只启用反转排序', '自定义指令只承担清楚的 DOM 操作'],
   'VUE-02': ['十项预测表', '从一份会变化的资料数量认识 ref', 'reactive 让对象属性访问经过代理', '原对象变了不代表依赖收到通知', '整体替换时要保留被订阅的入口', '解构基本类型会取走当时的值', '自动解包取决于 ref 放在哪里', 'computed 让筛选结果跟着源状态变化', '筛选实验', 'computed 的 getter 只计算结果', '可写 computed 把编辑转换回源状态', '浅层响应式要求配套的更新方式', '外部实例和对象身份需要明确保留', '数据立即变化与 DOM 稍后更新可以同时成立', '逐个复现四种筛选故障', '只替换筛选容器'],
   'REACT-04': ['先判断是在计算展示还是连接外部系统', '依赖变化时先结束旧同步再开始新同步', '依赖数组说明读取关系不能充当运行次数开关',
     '请求能否取消和结果能否提交是两个问题', 'Strict Mode 帮你发现开始和结束不对称', '从组件的一轮连接抽出同步 Hook',
@@ -66,6 +68,7 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
+  'VUE-03': { guide: 'vue-03-template-directives-events-forms.md', anchor: 'vue-03' },
   'VUE-02': { guide: 'vue-02-ref-reactive-computed-boundaries.md', anchor: 'vue-02' },
   'REACT-04': { guide: 'react-04-effects-external-sync-cleanup.md', anchor: 'react-04' },
   'REACT-02': { guide: 'react-02-component-boundaries-data-flow-composition.md', anchor: 'react-02' },
@@ -73,6 +76,8 @@ const foundationGuides: Record<string, { guide: string; anchor: string }> = {
 };
 
 const verifiedFixtures: Record<string, { version: string; blocks: string[] }> = {
+  'VUE-03': { version: VUE03_ASSESSMENT_VERSION,
+    blocks: ['vue03-bindings', 'vue03-visibility', 'vue03-list-key', 'vue03-events', 'vue03-model-controls', 'vue03-editing-number', 'vue03-ime-search', 'vue03-editor-v1', 'vue03-index', 'vue03-scope', 'vue03-zero', 'vue03-sequence', 'vue03-ime', 'vue03-retest', 'vue03-focus-directive'] },
   'VUE-02': { version: VUE02_ASSESSMENT_VERSION,
     blocks: ['vue02-ref', 'vue02-proxy', 'vue02-raw-write', 'vue02-ref-replace', 'vue02-reactive-replace', 'vue02-destructure', 'vue02-unwrapping', 'vue02-filter', 'vue02-writable-computed', 'vue02-shallow-ref', 'vue02-mark-raw', 'vue02-next-tick', 'vue02-append', 'vue02-sort', 'vue02-engine', 'vue02-copy', 'vue02-retest'] },
   'REACT-04': { version: REACT04_ASSESSMENT_VERSION,

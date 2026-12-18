@@ -367,8 +367,12 @@ function buildLearningActivities(
   const isCode = profile === 'CODING';
   const runsReactForm = point.code === 'REACT-03';
   const runsComponent = componentProfile(point.code);
+  const editorOutputs = ['Vue 组件源码、交互录像时间码和键盘路径', '过滤与删除的节点、焦点、草稿断言和四字段逐次载荷', '四种故障各三项假设、两项反证、修复与回归'];
   const vueOutputs = ['十项预测、原因与实测日志，至少 9/10', '组件源码、四步状态表、DOM 与实例 ID 和身份断言', '四个故障各三项假设、两项反证、根因、最小修复与回归'];
   const roomOutputs = ['时序图、同步 Hook 与实验源码', '四个候选的源码与日志，至少两项证伪，最小修复及三组回归', '挂载与卸载两种交付点的 DOM 和写入断言，八项分类及纯计算移除前后的展示'];
+  const componentOutputs: Record<string, string[]> = {
+    'VUE-02': vueOutputs, 'VUE-03': editorOutputs, 'REACT-04': roomOutputs,
+  };
   const practiceReferences = runsComponent
     ? references.filter(item => !excludedStageHeadings(point.code, 'FIRST').includes(item.title))
     : references;
@@ -392,7 +396,7 @@ function buildLearningActivities(
     ...(runsReactForm
       ? ['在 React 工程实际运行组件，提交状态图、源码、逐步更新记录及三组 DOM/提交载荷断言',
         '题 4 的两项独立故障均有复现、三项候选的源代码证据、最小修复及回归']
-      : point.code === 'VUE-02' ? vueOutputs : point.code === 'REACT-04' ? roomOutputs : practiceEvidenceRequirements(practiceProfile)),
+      : componentOutputs[point.code] ?? practiceEvidenceRequirements(practiceProfile)),
     ...(isCode && !runsComponent ? ['代码包含固定输入、expected、actual 与 console.assert，并已成功执行'] : []),
   ];
   activities.push({
@@ -402,16 +406,16 @@ function buildLearningActivities(
     input: `首考题 3（最小产出）原文：${strictTasks.minimumOutput}\n\n首考题 4（受限排错）原文：${strictTasks.constrainedDebugging}\n\n仅可依据 ${practiceSourceNames} 和本点通过标准完成；不得用通用 PASS/CONTROLLED 模板替换题目给定的输入、预期或异常。`,
     outputRequirements: runsReactForm
       ? ['状态图与可运行的 React 表单源码', '按操作顺序记录三组 DOM 与提交载荷断言及更新记录', '题 4 的两项独立失败、三个候选的证伪和最小修复回归']
-      : point.code === 'VUE-02' ? vueOutputs : point.code === 'REACT-04' ? roomOutputs : outputByProfile[practiceProfile],
+      : componentOutputs[point.code] ?? outputByProfile[practiceProfile],
     completionCriteria: verificationChecklist,
     deliveryMode: 'WORKSPACE', workspaceMode: isCode ? 'CODE' : 'TEXT', language: isCode ? (runsComponent || point.code.startsWith('TS-') ? 'typescript' : 'javascript') : null,
-    starterCode: runsReactForm
+    starterCode: point.code === 'VUE-03' ? '// 在 Vue 工程运行 App.vue，粘贴源码并在验证记录附上键盘、焦点与提交日志。' : runsReactForm
       ? '// 在真实 React 工程运行 TSX；在这里粘贴组件源码，并在练习说明中记录题 3 的 DOM、载荷断言和题 4 的独立故障证据。'
       : point.code === 'REACT-04' ? '// 在 React 工程运行房间实验，将源码和逐轮日志附到答卷。' : isCode ? strictPracticeStarterCode(point, strictTasks.minimumOutput, strictTasks.constrainedDebugging) : null,
     submissionTemplate: practiceSubmissionTemplate(practiceProfile), materialReferences: practiceReferences,
     failureFixture: strictTasks.constrainedDebugging,
     verificationChecklist,
-    vetoItems: [...(point.code === 'VUE-02' ? ['只交截图、仅靠试错、用 watch 同步副本或缺少故障证据'] : []), '未保留首考题 3 的具体产出或首考题 4 的受限排错证据', '以资料外经验、空泛描述或预设 PASS/CONTROLLED 状态替代题目要求'],
+    vetoItems: [...(point.code === 'VUE-03' ? ['正确版使用索引 key、模板求值有副作用、缺少键盘、录像时间码或实际载荷'] : point.code === 'VUE-02' ? ['只交截图、仅靠试错、用 watch 同步副本或缺少故障证据'] : []), '未保留首考题 3 的具体产出或首考题 4 的受限排错证据', '以资料外经验、空泛描述或预设 PASS/CONTROLLED 状态替代题目要求'],
   });
   return activities;
 }

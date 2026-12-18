@@ -13,6 +13,7 @@ export function firstAssessmentPassCriteria(code: string, passCriteria: string):
 }
 
 export function practicePassCriteria(code: string, passCriteria: string): string {
+  if (code === 'VUE-03') return '只评题 3、4。原序过滤、恢复和删除回退有键盘路径与节点断言，选词零提交，四字段逐次核对值、类型与次数。四种故障各三项假设、两项反证、最小修复与回归。练习否决项：正确版使用索引 key、模板求值有副作用、缺少键盘、录像时间码或实际载荷。录像由人工回放，模型不得声称看过录像或凭文件名、源码关键词确认行为。';
   if (code === 'VUE-02') return '只评题 3、4。十项预测的输出与原因至少 9/10，组件源码、四步触发日志、状态表和 DOM 断言（3/90、2/65、1/35、0/0）、实例 ID 与身份均可核对。每种故障各交三项假设、两项反证、根因、最小修复和回归，分别检查长度、源顺序、代理和副本。练习否决项：只交截图、仅靠试错、用 watch 同步副本或缺少故障证据。';
   if (code !== 'REACT-04') return firstAssessmentPassCriteria(code, passCriteria);
   return [

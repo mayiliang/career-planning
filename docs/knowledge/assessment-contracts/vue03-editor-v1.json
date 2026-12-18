@@ -1,0 +1,20 @@
+{
+  "version": "vue03-editor-v1",
+  "blocks": {
+    "vue03-bindings": "7b1f632e83d1db8951cb6f118636df0caf9819cbfd338a745699a6915893b985",
+    "vue03-visibility": "db84484fcf1ac533d28d9e4e91db9ca5b847ea043301e171bd152d8fb3f51c4c",
+    "vue03-list-key": "0aa7252d5e7afb35cf17e91f9f7ab7aae4baecb1250115bf82c41ae6f21fd910",
+    "vue03-events": "d062ec12a736e8f36aaa719b1c2c97537b84261ff02906fcb5b32a65a76f4d63",
+    "vue03-model-controls": "823e74d68d6f42c99a6b2e4ee1f935f400c86c9f8bdb16cf2441ee73fffeff2e",
+    "vue03-editing-number": "f6b49bca4256f65e7f79899ae15abb09d866f5bb11a2f2cb0a01f99e5f05acaa",
+    "vue03-ime-search": "d866fa03cf555321886ff6181ab5321d3e0f3badde36980126de9d819088550e",
+    "vue03-editor-v1": "d3be1e4eca1845bf180c12785e8dab616e7ecdbc2c952ccb4c61a633fea8ba89",
+    "vue03-index": "e0dea293b5300d562e68eb7cc2b36e1e7a7bccd78cc9d049b027334e372deefb",
+    "vue03-scope": "3a4d1c42b5cd8fca2138578346c445502cd2f57b3d7daba0ca861286f1d86cc2",
+    "vue03-zero": "7f88e9f7ad62cd9a7024b50ac395eba7163e2bbecc5c96af4ec1b4680e5170eb",
+    "vue03-sequence": "67ccd1eb076f2be2539a42b662332ddf1a441b1e0fde429987767a11ff42a144",
+    "vue03-ime": "00daf91b52c2f8af9cc19ab1668eee36577426d3fa2785475257fd065848c2a7",
+    "vue03-retest": "50c4691250f6bfd67257ad7b0dc66849786d35be4c578ca5dc62133e2dc66cfa",
+    "vue03-focus-directive": "e019cbcccbf2ae20bef00174d10a0a9c0cf4b1e2b88a4ab93d7ee696581821d7"
+  }
+}

@@ -300,6 +300,234 @@ keyCode 已被弃用，这里只作为 229 的兼容补充，不应用它设计�
 
 如果希望边输入边搜索，可以对稳定的 query 进行防抖并处理旧请求，而不是为 v-model 再复制一套可能重复的 compositionend 请求。防抖解决频率，组合阶段解决输入意图，旧请求门禁解决先后覆盖，三件事各有职责。
 
+### 三份同名资料的编辑页
+
+把下面的组件放进 [VUE-01 的练习工程](../chinese-guides/vue-01-vite-sfc-project-structure.md#建立可复现的练习工程)，替换 src/App.vue。页面有三份标题都叫“资料”的记录。试着只说“保存资料”，同伴能知道你指哪一行吗？所以标题照旧，字段标签和按钮名称都带上业务 ID。每行一个 form，按 Enter 只保存这一行。刷新页面从初值开始，保存只向页面底部的数组追加快照。
+
+```vue example=vue03-editor-v1 runtime=project file=src/App.vue
+<script setup lang="ts">
+import { computed, nextTick, ref } from 'vue';
+
+const allowReverse = false;
+const reversed = ref(false);
+const hidden = ref(false);
+const rows = ref(['a', 'b', 'c'].map(id => ({
+  id, title: '资料', note: '', count: '2', checked: false, date: '', error: ''
+})));
+type Row = typeof rows.value[number];
+const visible = computed(() => {
+  const list = rows.value.filter(row => !hidden.value || row.id !== 'a');
+  return reversed.value ? list.reverse() : list;
+});
+const composing = ref('');
+const submissions = ref<object[]>([]);
+function save(row: Row) {
+  if (composing.value) return;
+  const raw = row.count;
+  const quantity = raw === '' ? null : Number(raw);
+  if (raw !== '' && (!/^\d+$/.test(raw) || !Number.isSafeInteger(quantity) || Number(raw) < 1)) {
+    row.error = '请输入正整数或清空数量';
+    return;
+  }
+  row.error = '';
+  submissions.value.push({ id: row.id, note: row.note, quantity, checked: row.checked, date: row.date || null });
+}
+
+function snapshot() {
+  const node = document.activeElement;
+  return { node, field: node?.id, id: node?.closest('form')?.id,
+    drafts: rows.value.map(row => [row.id, row.note]) };
+}
+async function change(action: 'filter' | 'remove' | 'reverse', target?: string) {
+  if (composing.value) return;
+  const before = snapshot();
+  const list = visible.value;
+  const i = list.findIndex(row => row.id === before.id);
+  const fallback = list[i + 1] ?? list[i - 1];
+  if (action === 'filter') hidden.value = !hidden.value;
+  if (action === 'remove') rows.value = rows.value.filter(row => row.id !== target);
+  if (action === 'reverse' && allowReverse) reversed.value = !reversed.value;
+  await nextTick();
+  const natural = snapshot();
+  if (i >= 0 && before.field) {
+    const field = document.getElementById(before.field);
+    const next = document.getElementById('note-' + fallback?.id);
+    (field ?? next ?? document.getElementById('filter'))?.focus();
+  }
+  const after = snapshot();
+  console.log(action, { before, natural, after, same: before.node === after.node });
+}
+function shortcut(event: KeyboardEvent, row: Row) {
+  if (event.isComposing || composing.value) return;
+  if (event.key === 'F2') change('filter');
+  if (event.key === 'F4') change('remove', row.id);
+  if (event.key === 'F6' && allowReverse) change('reverse');
+  if (event.key === 'F8') change('remove', 'a');
+  if (['F2', 'F4', 'F8'].includes(event.key) || (event.key === 'F6' && allowReverse)) event.preventDefault();
+}
+</script>
+<template>
+  <main>
+    <button id="filter" @click="change('filter')">{{ hidden ? '显示 a' : '隐藏 a' }}</button>
+    <p>备注框内 F2 切换过滤，F4 删除本行，F8 删除 a。<span v-if="allowReverse">F6 反转</span></p>
+    <form v-for="row in visible" :key="row.id" :id="row.id" @submit.prevent="save(row)">
+      <h2>{{ row.title }}</h2>
+      <label>{{ row.id }} 备注 <input :id="'note-' + row.id" v-model="row.note"
+        @keydown="shortcut($event, row)" @compositionstart="composing = row.id" @compositionend="composing = ''"></label>
+      <label>{{ row.id }} 数量 <input :id="'count-' + row.id" v-model="row.count" inputmode="numeric" :aria-describedby="'error-' + row.id"></label>
+      <label>{{ row.id }} 收藏 <input type="checkbox" :id="'checked-' + row.id" v-model="row.checked"></label>
+      <label>{{ row.id }} 日期 <input type="date" :id="'date-' + row.id" v-model="row.date" min="0001-01-01" max="9999-12-31"></label>
+      <button type="submit" :id="'save-' + row.id">保存 {{ row.id }}</button>
+      <button type="button" :id="'remove-' + row.id" @click="change('remove', row.id)">删除 {{ row.id }}</button>
+      <p role="alert" :id="'error-' + row.id">{{ row.error }}</p>
+      <output>{{ JSON.stringify(row) }}</output>
+    </form>
+    <pre aria-live="polite">{{ JSON.stringify(submissions, null, 2) }}</pre>
+  </main>
+</template>
+```
+
+### 先看草稿再看焦点
+
+```mermaid
+flowchart LR
+  A[按 ID 保存的草稿] --> B[派生可见记录]
+  B --> C[按 key 匹配节点]
+  C --> D[等待 DOM 更新]
+  D --> E[核对焦点与节点]
+  A --> F[明确提交并校验]
+  F --> G[追加一条快照]
+```
+
+1. **状态放在哪里？** rows 中每个对象带自己的 id 和草稿。filter 生成新数组，里面仍是同一批记录对象。给 a 写“明早看”，给 b 写“先读”。在 b 备注按 F2，a 从 DOM 消失，草稿仍在 rows。再按 F2，a 的新输入框从原记录读回“明早看”。在 b 按 F8 则从源数组删除 a，连它的草稿一起移除。切换两次过滤也找不回来。已经提交的历史快照不跟着改。
+2. **哪一个节点还在？** 打开控制台，操作时让光标留在备注框。快捷键直接调用 change，避免先点按钮改变观察对象。snapshot 用 document.activeElement 取实际焦点，用 closest('form') 找到所属行。before 先抄下字段名、业务 ID 和草稿，再保留节点引用。展开日志里的活节点时属性可能已经变化，要对照当时抄下的字符串。隐藏或删除 a 后，b 从第二行变为第一行，before 和 after 的 field 都应为 note-b，same 应为 true。用严格相等检验引用，不能只读文本。
+3. **下一键落到哪里？** nextTick 后先记录 natural，再按原字段 ID 调用 getElementById。稳定 key 让 Vue 能匹配同一节点，浏览器移动节点时仍可能失焦。原字段还在就用 focus 恢复。若整行消失，用变更前可见列表中的下一行备注，再试上一行，最后回到列表外的过滤按钮。原焦点在按钮上时 i 为 -1，不干预。试着 Tab 到过滤按钮按 Space，它应继续持有焦点。
+
+完整键盘路径从刷新开始。Tab 到过滤按钮，再 Tab 到 a 备注，输入“明早看”。按 F2 到 b，写“先读”，再按 F2 恢复 a。按 Enter 保存 b，按 F8 删除 a，按 F4 删除 b 到 c，再按 F4 回过滤按钮。另起一轮，在最后的 c 按 F4 应回 b。若系统接管功能键，试用 Fn 组合，或在自动化中聚焦备注后发送对应按键。
+
+### 逐次核对提交记录
+
+看每行 output 的编辑状态，再看底部数组。按 Enter 与点击保存都通过原生 submit 进入 save，.prevent 取消默认导航，.stop 只管传播。不要在按键、点击和 submit 中各写一次保存。模板求值只读取状态，删除、提交等写操作由明确的事件触发。
+
+| 在 b 行操作 | 控件与编辑状态 | 数组变化 |
+| --- | --- | --- |
+| 写“先读”，清空数量，按 Enter | 数量 value 和 count 都是空字符串 | 新增 {"id":"b","note":"先读","quantity":null,"checked":false,"date":null} |
+| 依次试 0、-1、1.5、3x、空格和超出安全范围的整数，每次保存 | 保留原文，显示错误 | 长度和上一条记录均不变 |
+| 输入 3，勾选收藏，选择 2026 年 12 月 18 日，点击保存 | count 为字符串 "3"，checked 为 true | 新增 {"id":"b","note":"先读","quantity":3,"checked":true,"date":"2026-12-18"} |
+
+数量使用文本框和 inputmode，保留非法输入供诊断。原生 value 是字符串，v-model.number 会尝试解析，清空仍可得到空串，不能拿它判定完整输入是否合法。这里允许留空，所以先分出空串编码成 null，非空只收十进制数字组成的安全正整数。前面的分钟计划必填，空白必须报错。单个复选框总写布尔值，未选也有 false。日期只读原生控件的规范值或空串，空串提交为 null，不解析为时间戳。
+
+备注从 compositionstart 到 compositionend 处于选词阶段。此时不执行快捷键，save 即便收到 submit 也直接返回。组合结束让文本绑定接收确认值，等下一次明确提交才保存。不同输入法的选词键和事件顺序可能不同，请记录实际事件，尤其检查确认键有没有额外触发 submit。
+
+录像从刷新到最后一条日志，包含按键、可见焦点、控制台和提交数组。随项目交原片供人工按时间码回放。站内提交源码并粘贴逐步日志，每行写时间码、操作、前后 field 和 id、natural、same、草稿、载荷及累计次数，附 DOM 断言和预期差异。用同一时间码对齐录像和日志。文本模型只评传入的源码与记录，不得声称看过录像，也不能凭文件名或源码关键词认定行为通过。
+
+### 四份独立的表单故障
+
+每次从正确版开始，把一段差异保存为 fault.diff，在工程根目录运行 git apply fault.diff，复现后用 git apply -R fault.diff 撤销并重跑。只改模板、事件或表单处理。每项先写预期与实际，再从三项假设中用证据排除两项，交根因、最小修复与回归。
+
+**一、文本正确，节点却换了。** 在 b 写“先读”按 F2。预期 same 为真，错误版为假。候选有草稿丢失、按钮抢焦点、位置充当身份。rows 仍有 b 的原文，按键前焦点在 note-b，natural 却指向 c。恢复业务 key 后再隐藏 a，核对 b 原引用和焦点。
+
+```diff example=vue03-index
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -63,7 +63,7 @@
+   <main>
+     <button id="filter" @click="change('filter')">{{ hidden ? '显示 a' : '隐藏 a' }}</button>
+     <p>备注框内 F2 切换过滤，F4 删除本行，F8 删除 a。<span v-if="allowReverse">F6 反转</span></p>
+-    <form v-for="row in visible" :key="row.id" :id="row.id" @submit.prevent="save(row)">
++    <form v-for="(row, index) in visible" :key="index" :id="row.id" @submit.prevent="save(row)">
+       <h2>{{ row.title }}</h2>
+       <label>{{ row.id }} 备注 <input :id="'note-' + row.id" v-model="row.note"
+         @keydown="shortcut($event, row)" @compositionstart="composing = row.id" @compositionend="composing = ''"></label>
+```
+
+**二、列表还没出现就读了行。** 预期显示三行。应用后运行 npm run typecheck，本工程报告 TS2339，模板上下文没有 row 属性。候选有空数据、key 重复、条件读不到循环变量。初始数组仍有三个不同 ID，诊断指向条件中的 row。v-if 先于同节点的 v-for 求值。移走条件，只循环已筛好的 visible，重新检查并切换到 b、c。其他工具链请记录实际诊断阶段。
+
+```diff example=vue03-scope
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -63,7 +63,7 @@
+   <main>
+     <button id="filter" @click="change('filter')">{{ hidden ? '显示 a' : '隐藏 a' }}</button>
+     <p>备注框内 F2 切换过滤，F4 删除本行，F8 删除 a。<span v-if="allowReverse">F6 反转</span></p>
+-    <form v-for="row in visible" :key="row.id" :id="row.id" @submit.prevent="save(row)">
++    <form v-if="row.id !== 'a' || !hidden" v-for="row in visible" :key="row.id" :id="row.id" @submit.prevent="save(row)">
+       <h2>{{ row.title }}</h2>
+       <label>{{ row.id }} 备注 <input :id="'note-' + row.id" v-model="row.note"
+         @keydown="shortcut($event, row)" @compositionstart="composing = row.id" @compositionend="composing = ''"></label>
+```
+
+**三、空数量变成了零。** 清空 b 并提交，预期 null，实际 0。候选有控件自动补零、绑定先转数字、提交时强转。读取输入的 value 与 output 的 count，都是空串，只有载荷变了。恢复空串分支，再试空、0 和 3，应分别新增 null、拒绝、新增数字 3。
+
+```diff example=vue03-zero
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -17,7 +17,7 @@
+ function save(row: Row) {
+   if (composing.value) return;
+   const raw = row.count;
+-  const quantity = raw === '' ? null : Number(raw);
++  const quantity = Number(raw);
+   if (raw !== '' && (!/^\d+$/.test(raw) || !Number.isSafeInteger(quantity) || Number(raw) < 1)) {
+     row.error = '请输入正整数或清空数量';
+     return;
+```
+
+**四、确认候选时提前保存。** 在新页面控制台执行下面的合成序列。requestSubmit 让表单走提交事件，每次等待一个微任务让本例的 Vue 更新先写入日志区。它主动触发一次组合中的提交尝试，不依赖合成按键产生浏览器默认行为。预期次数 0 → 0 → 1，错误版 1 → 1 → 2。候选有重复点击、结束事件保存、提交入口缺少保护。全程没有点击，首条错误记录在结束前出现。恢复 save 的守卫，再跑同一序列，唯一记录的备注应为“资料”。这只能检查守卫，真实选词仍要单独回放。
+
+```js example=vue03-sequence runtime=project
+const input = document.getElementById('note-b');
+const count = () => JSON.parse(document.querySelector('pre').textContent).length;
+input.focus();
+input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+input.value = 'zi';
+input.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+input.form.requestSubmit();
+await Promise.resolve();
+console.log(count());
+input.value = '资料';
+input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+await Promise.resolve();
+console.log(count());
+input.form.requestSubmit();
+await Promise.resolve();
+console.log(count());
+```
+
+```diff example=vue03-ime
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -15,7 +15,6 @@
+ const composing = ref('');
+ const submissions = ref<object[]>([]);
+ function save(row: Row) {
+-  if (composing.value) return;
+   const raw = row.count;
+   const quantity = raw === '' ? null : Number(raw);
+   if (raw !== '' && (!/^\d+$/.test(raw) || !Number.isSafeInteger(quantity) || Number(raw) < 1)) {
+```
+
+### 只启用反转排序
+
+从正确版开始，把下面的补丁单独保存为 reverse.diff，运行 git apply reverse.diff，结束后用 git apply -R reverse.diff 撤销。唯一变化是开放 F6。用完整初始列表，先在 c 写“周末读”，按 F6 从 a、b、c 变到 c、b、a。b 仍在中间，只看它不能证明位置变过。对比 c 的原节点、natural 与恢复后的焦点、草稿，再按 Enter，新增记录必须是 c、“周末读”、数字 2、false 和 null。
+
+```diff example=vue03-retest
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -1,7 +1,7 @@
+ <script setup lang="ts">
+ import { computed, nextTick, ref } from 'vue';
+
+-const allowReverse = false;
++const allowReverse = true;
+ const reversed = ref(false);
+ const hidden = ref(false);
+ const rows = ref(['a', 'b', 'c'].map(id => ({
+```
+
+再按 F2 隐藏和恢复 a，按 F8 删除 a，按 F4 删除 c 应到 b，再删 b 回过滤按钮。另起一轮反转，删除最后的 a 应回 b。按相同协议复跑字段和组合输入，交新录像、时间码、键盘路径、DOM 断言和载荷。撤销补丁后 F6 不再改变顺序。
+
 ### v-html 不会把字符串变成 Vue 组件
 
 双大括号显示文本，v-html 把字符串当 HTML 解释。只有来自明确可信来源或经过适当净化的内容，才应进入这条路径。Vue 不会进一步编译字符串中的 v-if、事件绑定或组件标签，所以它也不是动态创建组件的办法。
@@ -342,6 +570,10 @@ const vFocus: Directive<HTMLInputElement> = {
 加入异步保存以后，应明确编辑、提交、成功和失败的行为，失败时保留可修正输入。原生 required 与 autocomplete 等仍有价值；`.prevent` 只是把默认流程交给你，不会自动提供 loading、重试或服务器校验。先把单次任务做完整，再扩展外部同步与取消。
 
 ### 参考与延伸阅读
+
+- [Vue：条件与循环的作用域](https://cn.vuejs.org/guide/essentials/list#v-for-with-v-if)与[数字转换](https://cn.vuejs.org/guide/essentials/forms#number)分别对应同节点故障和清空输入。
+- [MDN：原生日期的值](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/date#value)与[提交事件](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/submit_event#description)用于核对日期格式和提交入口。
+- [MDN：当前焦点](https://developer.mozilla.org/en-US/docs/Web/API/Document/activeElement)与[主动聚焦](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/focus)用于核对节点移动前后的实际操作对象。
 
 - [Vue：模板语法](https://cn.vuejs.org/guide/essentials/template-syntax.html)：查表达式、插值、属性绑定与指令。
 - [Vue：条件渲染](https://cn.vuejs.org/guide/essentials/conditional.html)：查 v-if、v-show 与切换成本。

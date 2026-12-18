@@ -1,0 +1,18 @@
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  02:27:55
+   Duration  2.52s (transform 216ms, setup 43ms, collect 348ms, tests 1.57s, environment 0ms, prepare 296ms)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  02:27:58
+   Duration  881ms (transform 167ms, setup 59ms, collect 218ms, tests 16ms, environment 1ms, prepare 305ms)
+ ✓ src/services/vue03-contract.test.ts (5 tests) 1652ms
+ Test Files  41 passed (41)
+      Tests  290 passed (290)
+   Start at  02:28:00
+   Duration  25.01s (transform 5.75s, setup 76.62s, collect 32.15s, tests 55.20s, environment 27ms, prepare 17.42s)
+ ✓ src/features/assessment/useAssessmentSession.test.ts (11 tests) 38ms
+ Test Files  9 passed (9)
+      Tests  51 passed (51)
+   Start at  02:28:27
+   Duration  2.95s (transform 2.99s, setup 0ms, collect 7.24s, tests 563ms, environment 5ms, prepare 4.06s)

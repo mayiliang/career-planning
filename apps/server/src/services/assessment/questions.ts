@@ -115,15 +115,15 @@ export function buildAssessmentQuestions(
     const contract = buildQuestionContract({
       source, context, stageContract, materialReferences, passCriteria, coding: browserWorker,
     });
-    if (knowledgePoint.code === 'VUE-02' && firstStage) {
+    if (usesComponent && knowledgePoint.code.startsWith('VUE-') && firstStage) {
       const stageVeto = passCriteria.match(/首考否决项：[^。]+。/)?.[0];
-      if (!stageVeto) throw new Error('VUE-02 缺少首考否决项。');
+      if (!stageVeto) throw new Error(knowledgePoint.code + ' 缺少首考否决项。');
       contract.vetoItems.push(stageVeto);
     }
     const effectiveContract = request.masteryStage === 4
       ? buildM4VariantContract(source, retestVariant!, contract, knowledgePoint.code)
       : usesComponent && isPractice
-        ? { ...contract, verificationChecklist: [...contract.verificationChecklist, knowledgePoint.code === 'VUE-02' ? '提交十项预测与原因、源码、四步状态和 DOM、实例 ID 与身份日志' : knowledgePoint.code === 'REACT-04' ? '提交连接轮次日志、DOM 与状态写入断言' : '提交三组浏览器 DOM 与提交载荷断言及逐步更新记录'] }
+        ? { ...contract, verificationChecklist: [...contract.verificationChecklist, knowledgePoint.code === 'VUE-03' ? '提交 Vue 源码、录像时间码、键盘路径、节点与焦点断言、草稿和四字段逐次载荷' : knowledgePoint.code === 'VUE-02' ? '提交十项预测与原因、源码、四步状态和 DOM、实例 ID 与身份日志' : knowledgePoint.code === 'REACT-04' ? '提交连接轮次日志、DOM 与状态写入断言' : '提交三组浏览器 DOM 与提交载荷断言及逐步更新记录'] }
         : contract;
     return {
       id: randomUUID(),
@@ -178,7 +178,7 @@ export function buildAssessmentQuestions(
         executionEvidenceKind: browserWorker ? 'BROWSER_SELF_CHECK' : undefined,
         language: coding ? 'typescript' : undefined,
         starterCode: browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : usesComponent && coding
-          ? '// 在实际 React 工程运行 TSX，提交组件源码，并在注释中附上题目要求的 DOM 和提交日志断言。'
+          ? knowledgePoint.code === 'VUE-03' ? '// 在 Vue 工程运行 App.vue，提交源码、DOM 断言和逐次载荷日志。' : '// 在实际 React 工程运行 TSX，提交组件源码，并在注释中附上题目要求的 DOM 和提交日志断言。'
           : undefined,
         testCases: browserWorker ? effectiveContract.testCases : undefined,
         wordLimit: source.number === 5 ? 520 : undefined,
@@ -398,6 +398,16 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'VUE-03') {
+    const outputs = ['定位列表身份、焦点恢复与反转小节并对应断言', '解释反转后 c 的引用和浏览器焦点为何要分开验证',
+      '提交 Vue 组件差异、录像时间码、键盘路径、c 的节点与焦点、草稿、逐次载荷和过滤删除回归',
+      '用 c 的位置与引用反证只看 b 或只看文本的判断，核对焦点恢复前后的差异',
+      '向维护者说明反转前后保持的提交与焦点规则及回归步骤'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + trace, input: shared, output, format: '## 操作与证据\n## 对应断言',
+        failure: '仅运行 vue03-retest 的反转步骤，保留其余协议。' };
+    }
+  }
   if (code === 'VUE-02') {
     const outputs = ['定位整体替换与浅层响应两节，分别对应一项断言', '沿 change 到 getter 解释为何替换仍能触发更新',
       '提交单行差异、四步触发日志、状态表、列表与 DOM 断言', '对照四次发送的资料 ID、原始引用和 isReactive，排除实例被替换或代理',
@@ -426,6 +436,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'VUE-03' ? ['复测否决项：只看 b、改变其他条件或缺少本题要求的键盘、录像时间码与载荷证据。']
       : code === 'VUE-02' ? ['缺少本题产物，或改变整体替换协议、数据或外部实例。']
       : code === 'REACT-04' ? ['缺少立即失败的本题证据，或 A 的旧消息仍写状态。']
       : code === 'REACT-03'
