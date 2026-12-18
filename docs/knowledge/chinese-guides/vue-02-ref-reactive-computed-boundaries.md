@@ -12,6 +12,25 @@
 
 完整 Vue 组件可放进 Vue 3 项目的 `App.vue`。其余 JavaScript 片段各自独立，作为项目里的 ES Module 运行，或逐段放入 Vue 官方演练场 `App.vue` 的 script setup 中；每次只运行一个，观察控制台。每段都包含所需 import，`// =>` 是预期输出。单独复制到没有 Vue 导入环境的浏览器控制台，不能直接解析裸模块名 `vue`。
 
+### 十项预测表
+
+先把下表前两列抄进笔记，另留“我的预测、原因、实际日志、差异”四列。先遮住核对列和代码里的输出注释，逐行推演，再分别运行。每行对应一个完整示例，第一列省略共同前缀 `vue02-`。斜线分隔多次打印。输出和值为何改变都说对才计一项，至少答对 9/10。不猜框架内部调用次数。
+
+| 示例 | 从什么值开始，读写哪里 | 运行后核对 | 为什么 |
+| --- | --- | --- | --- |
+| ref | 读 2 的标签，给容器加一 | 还有 2 篇 / 3 / 还有 3 篇 | 标签读了同一个 value |
+| proxy | 比较原对象与代理，经代理把页码从 1 改成 2 | false true / 第 1 页 / 第 2 页 | 身份不同，写入经过代理 |
+| raw-write | 先读两倍值，原对象写 1，再经代理写 2 | 0 / 1 0 / 4 | 绕写没有通知缓存 |
+| ref-replace | 把标题为表单的对象整体换掉 | 表单 / 响应式 | 读取仍经过原容器 |
+| reactive-replace | 新代理从 10 开始，旧代理从 0 改到 1 | 0 / 10 0 / 1 | 计算捕获了旧代理 |
+| destructure | 取出 0，再通过对象和属性 ref 读写 | 0 2 响应式 / 3 | 数字是快照，属性 ref 仍相连 |
+| unwrapping | 读对象、数组和 Map，再给对象属性写 4 | 1 / 2 / 3 / 4 | 后两种集合要读 value，对象属性写回原 ref |
+| writable-computed | 从 90 分钟开始，依次写 2:05、2:90 | 1:30 / 125 2:05 / 请按 小时:分钟 填写，例如 1:30 / 125 | 先校验再写，非法分钟不覆盖源值 |
+| shallow-ref | 一篇变两篇，先追加再换数组 | 1 / 2 1 / 2 | 只替换容器内容才发出本例的更新通知 |
+| mark-raw | 打开第 3 页，检查身份和页码 | true false / 3 | 实例未代理，方法仍能写入 |
+
+分支依赖、只读入口和 Map 按键读取三个示例用于补充观察，不替换表内项目。
+
 ### 从一份会变化的资料数量认识 ref
 
 普通局部数字本身没有办法告诉框架“有人改我了”。**ref** 提供一个稳定容器，把需要追踪的读取和写入放在 `.value` 上：
@@ -156,9 +175,15 @@ console.log(count.value); // => 4
 
 现在做一个完整资料筛选页面。列表、关键词和“只看未完成”是源状态；筛选结果与总用时由它们计算得到。
 
+**计算属性（computed property）**表达派生关系。先读源数据，再计算结果。源数据变化后，结果在需要时重新求出，依赖未变则可以复用缓存。不是每次写入都无条件立即执行所有 getter。
+
+### 筛选实验
+
+沿用 [VUE-01 的练习工程](../chinese-guides/vue-01-vite-sfc-project-structure.md#建立可复现的练习工程)，用下面的完整文件替换 `src/App.vue`。先打开控制台，暂时别点“追加一篇”。列表按用时从短到长排列。
+
 ```vue example=vue02-filter runtime=project file=src/App.vue
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, isReactive, nextTick, ref, shallowRef } from 'vue';
 
 type Lesson = { id: string; title: string; minutes: number; completed: boolean };
 const lessons = ref<Lesson[]>([
@@ -166,18 +191,51 @@ const lessons = ref<Lesson[]>([
   { id: 'react', title: 'React 状态快照', minutes: 30, completed: false },
   { id: 'vue', title: 'Vue 响应式', minutes: 35, completed: false },
 ]);
-const query = ref('');
-const onlyPending = ref(false);
-const visible = computed(() => {
-  const keyword = query.value.trim().toLowerCase();
-  return lessons.value.filter(item =>
-    item.title.toLowerCase().includes(keyword) && (!onlyPending.value || !item.completed),
+const filters = ref({ query: '', onlyPending: false });
+const ids = (rows: Lesson[]) => rows.map(row => row.id);
+const visibleItems = computed(() => {
+  const { query, onlyPending } = filters.value;
+  const keyword = query.trim().toLowerCase();
+  const rows = [...lessons.value].sort((a, b) => a.minutes - b.minutes);
+  return rows.filter(item =>
+    item.title.toLowerCase().includes(keyword) && (!onlyPending || !item.completed),
   );
 });
-const totalMinutes = computed(() => visible.value.reduce((total, item) => total + item.minutes, 0));
+const totalMinutes = computed(() => visibleItems.value.reduce((n, row) => n + row.minutes, 0));
+
+class ReaderEngine {
+  received: string[] = [];
+  open(input: string[]) { this.received = input; }
+}
+const original = new ReaderEngine();
+const engine = shallowRef(original);
+const summary = ref<HTMLElement | null>(null);
+async function inspect() {
+  await nextTick();
+  engine.value.open(ids(visibleItems.value));
+  console.log(JSON.stringify({
+    filters: filters.value, source: ids(lessons.value), count: visibleItems.value.length,
+    minutes: totalMinutes.value, dom: summary.value?.textContent,
+    same: engine.value === original, reactive: isReactive(engine.value), received: original.received,
+  }));
+}
+function change(event: Event) {
+  const input = event.target as HTMLInputElement;
+  filters.value = input.type === 'checkbox'
+    ? { ...filters.value, onlyPending: input.checked }
+    : { ...filters.value, query: input.value };
+  console.log('写入后', JSON.stringify(filters.value), visibleItems.value.length, summary.value?.textContent);
+}
 function complete(id: string) {
-  const lesson = lessons.value.find(item => item.id === id);
-  if (lesson) lesson.completed = true;
+  lessons.value = lessons.value.map(row => row.id === id ? { ...row, completed: true } : row);
+  console.log('完成后', lessons.value.find(row => row.id === id)?.completed);
+}
+function append() {
+  const extra = { id: 'css', title: 'CSS 布局', minutes: 10, completed: false };
+  lessons.value = [...lessons.value, extra];
+  console.log('求值前', ids(lessons.value).join(','));
+  console.log('追加后', lessons.value.length, visibleItems.value.length);
+  console.log('求值后', ids(lessons.value).join(','));
 }
 </script>
 
@@ -185,26 +243,46 @@ function complete(id: string) {
   <main>
     <h1>筛选学习资料</h1>
     <label for="lesson-query">关键词</label>
-    <input id="lesson-query" v-model="query">
-    <label><input v-model="onlyPending" type="checkbox"> 只看未完成</label>
-    <p>找到 {{ visible.length }} 篇，共 {{ totalMinutes }} 分钟</p>
+    <input id="lesson-query" :value="filters.query" @input="change">
+    <label><input type="checkbox" :checked="filters.onlyPending" @change="change"> 只看未完成</label>
+    <p ref="summary">找到 {{ visibleItems.length }} 篇，共 {{ totalMinutes }} 分钟</p>
     <ul>
-      <li v-for="lesson in visible" :key="lesson.id">
+      <li v-for="lesson in visibleItems" :key="lesson.id">
         {{ lesson.title }}：{{ lesson.minutes }} 分钟
         <button type="button" :disabled="lesson.completed" @click="complete(lesson.id)">
           {{ lesson.completed ? '已完成' : '标为完成' }}
         </button>
       </li>
     </ul>
+    <button @click="inspect">发送并核对</button>
+    <button :disabled="lessons.some(row => row.id === 'css')" @click="append">追加一篇</button>
   </main>
 </template>
 ```
 
-初始显示三篇、90 分钟；勾选只看未完成，变成两篇、65 分钟；输入 `vue`，只剩一篇、35 分钟；再标为完成，变成零篇、零分钟。没有一行代码手动同步 `visible` 或 `totalMinutes`。
+`:value` 和 `:checked` 把状态显示到控件上，`@input` 和 `@change` 把浏览器事件交给 change。这里两个控件都是 input，所以可以按 HTMLInputElement 读它的值或勾选状态。`...filters.value` 先复制原字段，再用后写的字段覆盖其中一个。这样输入关键词时仍保留勾选。getter 每次运行都重新解构当前对象，若在它外面只取一次 query，就会留下旧字符串。
 
-**计算属性（computed property）**表达的是这种派生关系。先读源数据，再计算结果；源数据变化后，结果在需要时重新求出，依赖未变则可以复用缓存。不是每次写入都无条件立即执行所有 getter。
+```mermaid
+flowchart TD
+  A[输入 vue] --> B[替换 filters.value]
+  B --> C[读取 visibleItems]
+  D[资料和完成状态] --> C
+  C --> E[计算总分钟数]
+  C --> F[提交列表与篇数]
+  E --> F
+  C --> G[点击后发送 ID]
+```
 
-`v-model` 在此连接输入值与源状态，`v-for` 根据数组生成列表，`v-if` 则按条件显示内容；后续资料会深入这些模板指令。当前先沿“输入改源状态 → visible 变化 → totalMinutes 变化 → 页面更新”追踪即可。
+`v-for` 为每篇生成一行，`:key` 用 ID 区分行，`:disabled` 禁用已完成的按钮，`@click` 指定点击动作。模板中的顶层 ref 会解包。`ref="summary"` 让脚本拿到显示总数的段落。勾选后输入 vue，写入日志已经读到 1 篇，段落可能仍写着 2 篇。`await nextTick()` 让后面的核对等到 Vue 提交本轮 DOM 更新。它不会修复丢失的依赖。
+
+每一步都点一次“发送并核对”。只有点击才调用本地阅读器，把当时可见的 ID 数组交给 open，连空数组也发送。日志转成字符串，避免稍后展开对象看到新值。逐行抄下触发动作、写入入口、派生值和实际 DOM，再对照列表文本与 received。四次都应有 same 为 true、reactive 为 false。
+
+| 操作 | query / onlyPending | 篇数 / 分钟 | received |
+| --- | --- | --- | --- |
+| 刷新 | 空 / false | 3 / 90 | html, react, vue |
+| 勾选只看未完成 | 空 / true | 2 / 65 | react, vue |
+| 输入 vue | vue / true | 1 / 35 | vue |
+| 点击标为完成 | vue / true | 0 / 0 | 空数组 |
 
 与 [React 的派生列表](../chinese-guides/react-01-render-purity-state-snapshot.md#派生值直接计算可以少一份需要同步的状态)对照，二者都只保存必要源数据。Vue 的 computed 显式描述并缓存派生计算，React 示例则在组件渲染时直接计算。正确的状态含义不依赖于 API 名字相似。
 
@@ -396,6 +474,111 @@ async function addTwo() {
 常见修复对应的都是具体断点：基本类型解构改为 toRef 或继续访问对象；整体换数据使用 ref；shallowRef 的深层变更改为替换或明确通知；把副作用移出 computed；让外部实例通过事件更新页面所需状态。不要先加 watch 在两份相同数据之间来回补同步。
 
 最后按所有权放置状态：单个组件的草稿留在实例中，多个组件共同需要的数据提升到合适的共同拥有者，服务器数据考虑专门缓存。能解释一份数据由谁改、何时结束使用，比把所有对象都包进 reactive 更有帮助。
+
+### 逐个复现四种筛选故障
+
+每次从正确的 App.vue 开始。把一个差异块保存为工程根目录的 change.diff，末尾保留换行，运行 `git apply change.diff`，刷新页面。记录后用 `git apply -R change.diff` 撤销，再刷新并重做同一操作。也可以按减号删行、加号添行。只改状态形态和派生层，保留控件、输入、日志和断言。每例列三项假设，用记录排除两项，指出剩下的根因。故障日志是诊断依据，修复后才按正确结果验收。
+
+**一、追加成功，计数没动。** 空关键词、不勾选，先核对一次，再点一次“追加一篇”和“发送并核对”。
+
+```diff example=vue02-append
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -4,4 +4,4 @@
+ type Lesson = { id: string; title: string; minutes: number; completed: boolean };
+-const lessons = ref<Lesson[]>([
++const lessons = shallowRef<Lesson[]>([
+   { id: 'html', title: 'HTML 表单', minutes: 25, completed: true },
+   { id: 'react', title: 'React 状态快照', minutes: 30, completed: false },
+@@ -49,5 +49,5 @@
+ function append() {
+   const extra = { id: 'css', title: 'CSS 布局', minutes: 10, completed: false };
+-  lessons.value = [...lessons.value, extra];
++  lessons.value.push(extra);
+   console.log('求值前', ids(lessons.value).join(','));
+   console.log('追加后', lessons.value.length, visibleItems.value.length);
+```
+
+可能是追加失败、筛选排除了 CSS，或缓存未失效。source 已有 css，长度为 4，两个条件又都放行，但派生和段落仍为 3 篇 90 分钟。保留浅层数组，只把 push 改回整体替换。刷新重做应为 4 篇 100 分钟，css 排在最前。
+
+**二、读列表改变了资料顺序。** 空条件下追加一次。比较求值前后两条日志和发送后的 source。
+
+```diff example=vue02-sort
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -13,5 +13,5 @@
+   const { query, onlyPending } = filters.value;
+   const keyword = query.trim().toLowerCase();
+-  const rows = [...lessons.value].sort((a, b) => a.minutes - b.minutes);
++  const rows = lessons.value.sort((a, b) => a.minutes - b.minutes);
+   return rows.filter(item =>
+     item.title.toLowerCase().includes(keyword) && (!onlyPending || !item.completed),
+```
+
+可能是追加时插到了开头、模板重排，或 getter 改了源数组。求值前 css 还在末尾，读取 visibleItems 后、DOM 提交前，css 已在源数组开头。恢复展开复制后再排序，重做后 source 仍以 css 结尾，received 以 css 开头，两版都是 4 篇 100 分钟。只看页面会漏掉这个错误。
+
+**三、能打开资料，却找不到原实例。** 勾选并输入 vue，再发送。
+
+```diff example=vue02-engine
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -25,5 +25,5 @@
+ }
+ const original = new ReaderEngine();
+-const engine = shallowRef(original);
++const engine = ref(original);
+ const summary = ref<HTMLElement | null>(null);
+ async function inspect() {
+```
+
+可能传错 ID、重新创建了实例，或持有的是代理。原实例收到的仍是 vue，构造处断点显示本次挂载只创建了一个对象，但 same 为 false、reactive 为 true。恢复 shallowRef 后应为 true、false，输入不变。这里测的是引用身份，不能从代理存在推断性能下降。
+
+**四、完成后仍显示刚才的资料。** 依次勾选、输入 vue、标为完成，每步核对。
+
+```diff example=vue02-copy
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -10,5 +10,5 @@
+ const filters = ref({ query: '', onlyPending: false });
+ const ids = (rows: Lesson[]) => rows.map(row => row.id);
+-const visibleItems = computed(() => {
++const filtered = computed(() => {
+   const { query, onlyPending } = filters.value;
+   const keyword = query.trim().toLowerCase();
+@@ -18,3 +18,4 @@
+   );
+ });
++const visibleItems = ref(filtered.value);
+ const totalMinutes = computed(() => visibleItems.value.reduce((n, row) => n + row.minutes, 0));
+@@ -41,4 +42,5 @@
+     ? { ...filters.value, onlyPending: input.checked }
+     : { ...filters.value, query: input.value };
++  visibleItems.value = filtered.value;
+   console.log('写入后', JSON.stringify(filters.value), visibleItems.value.length, summary.value?.textContent);
+ }
+```
+
+可能是完成动作没写入、条件丢失，或结果副本过期。完成日志为 true，条件仍是 vue 和 true。在 complete 末尾打断点读 filtered.value 已为空，但副本、段落和 received 仍留着 vue，显示 1 篇 35 分钟。删掉副本与手动赋值，让 visibleItems 直接指向计算属性，重做后应为 0 篇 0 分钟且收到空数组。
+
+用 watch 补抄同一结果，还得保证初次赋值、监听范围和读取时机都一致。若产品改成按“应用”才生效，未提交的草稿可以与生效条件不同。让编辑表单拥有草稿，应用时交给列表拥有者整体替换 filters，取消时丢弃草稿。列表只读生效条件。
+
+### 只替换筛选容器
+
+回到正确版，只应用下面一处改动。沿用筛选实验的四步和发送时机，提交差异、触发日志、状态表、DOM 与实例检查。对比首考四行，解释为什么全部相同。每次 change 都给同一个容器写入新对象，getter 读取这个容器，所以浅层追踪已足够。外部实例的持有方式始终不变。
+
+```diff example=vue02-retest
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -8,5 +8,5 @@
+   { id: 'vue', title: 'Vue 响应式', minutes: 35, completed: false },
+ ]);
+-const filters = ref({ query: '', onlyPending: false });
++const filters = shallowRef({ query: '', onlyPending: false });
+ const ids = (rows: Lesson[]) => rows.map(row => row.id);
+ const visibleItems = computed(() => {
+```
+
+**另做对照，不计入复测。** 各自从两种正确版本开始，临时把 change 函数里从 `filters.value = input.type` 到三元表达式末尾的三行换成 `filters.value.query = input.value;`，刷新后先核对初始结果，只输入 vue，不勾选。两边都读到 query 为 vue，但深层版显示 1 篇 35 分钟，浅层版仍是 3 篇 90 分钟。输入框文字也可能由浏览器自己改动，核对时看段落和 received。撤销临时写法，再用整体替换复验。
 
 ### 参考与延伸阅读
 

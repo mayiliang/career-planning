@@ -607,6 +607,10 @@ onBeforeUnmount(() => {
 @keyframes pronunciation-pulse{to{box-shadow:0 0 0 4px rgba(44,128,104,.15);transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.reading-progress i,.reader-content :deep(.pronunciation-button){transition:none;animation:none}}
 @media (max-width: 800px) {
+  .material-sheet[data-material-path$="/vue-02"] :deep(.mermaid-diagram svg) {
+    min-width: 29rem;
+  }
+  .material-sheet[data-material-path$="/vue-02"] :deep(.mermaid-diagram),
   .material-sheet[data-material-path$="/react-04"] :deep(.mermaid-diagram) {
     justify-items: start;
   }

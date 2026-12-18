@@ -21,6 +21,8 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
     // 章节锚点通常是小写编号。只压缩可无损还原的值，保留自定义锚点。
     if (key === 'anchor' && value.anchor === String(value.id).toLowerCase()) return null;
     const childLevel = children[key];
+    // 每条连接固定为概念与原因两列，省去每行的嵌套数组。
+    if (key === 'connections') return (value[key] as Record<string, unknown>[]).flatMap(child => pack(child, childLevel));
     if (key === 'concepts') {
       const rows = (value[key] as Record<string, unknown>[]).map(child => pack(child, childLevel));
       let prefix = (rows[0]?.[0] as string | undefined) ?? '';
@@ -42,9 +44,15 @@ function unpackConcepts([prefix, pairs]) {
   for (let i = 0; i < pairs.length; i += 2) concepts.push({ id: prefix + pairs[i], heading: pairs[i + 1] });
   return concepts;
 }
+function unpackConnections(pairs) {
+  const rows = [];
+  for (let i = 0; i < pairs.length; i += 2) rows.push({ concept: pairs[i], reason: pairs[i + 1] });
+  return rows;
+}
 export function unpack(row, level = 0) {
   return Object.fromEntries(fields[level].map((key, index) => [key,
     key === 'anchor' && row[index] === null ? row[0].toLowerCase()
+      : key === 'connections' ? unpackConnections(row[index])
       : key === 'concepts' ? unpackConcepts(row[index])
       : children[key] === undefined ? row[index] : row[index].map(child => unpack(child, children[key]))
   ]));

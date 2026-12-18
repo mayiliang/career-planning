@@ -24,7 +24,7 @@ const hasContractSnapshot = computed(() => detail.value?.questions.some(question
   try { return Boolean(JSON.parse(question.questionContent).contractSnapshot); } catch { return false; }
 }));
 const historicalBasisLimited = computed(() => Boolean(detail.value
-  && ['REACT-02', 'REACT-03', 'REACT-04'].includes(detail.value.session.knowledgePointCode)
+  && ['REACT-02', 'REACT-03', 'REACT-04', 'VUE-02'].includes(detail.value.session.knowledgePointCode)
   && !hasContractSnapshot.value));
 const usesReactBrowserEvidence = computed(() => detail.value && ['REACT-03', 'REACT-04'].includes(detail.value.session.knowledgePointCode)
   && hasContractSnapshot.value);

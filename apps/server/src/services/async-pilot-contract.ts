@@ -1,4 +1,4 @@
-import { usesReactComponentEvidence, assessmentContractVersion, FOUNDATION_HISTORY_CODES, frameworkEntry } from '@career-atlas/shared';
+import { componentProfile, assessmentContractVersion, FOUNDATION_HISTORY_CODES, frameworkEntry } from '@career-atlas/shared';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { projectRoot } from '../config/index.js';
@@ -6,13 +6,14 @@ import type { buildAsyncPilotContext } from './async-pilot-context.js';
 
 /** M1–M3 使用首考标准，保留复测句之后的否决项和评估边界。 */
 export function firstAssessmentPassCriteria(code: string, passCriteria: string): string {
-  if (usesReactComponentEvidence(code)) {
+  if (componentProfile(code)) {
     return passCriteria.replace(/复测[：:][^。]*。/, '').replace(/复测否决项[：:][^。]*。/, '');
   }
   return code === 'REACT-02' ? passCriteria.replace(/；复测[^。]*。/, '。') : passCriteria;
 }
 
 export function practicePassCriteria(code: string, passCriteria: string): string {
+  if (code === 'VUE-02') return '只评题 3、4。十项预测的输出与原因至少 9/10，组件源码、四步触发日志、状态表和 DOM 断言（3/90、2/65、1/35、0/0）、实例 ID 与身份均可核对。每种故障各交三项假设、两项反证、根因、最小修复和回归，分别检查长度、源顺序、代理和副本。练习否决项：只交截图、仅靠试错、用 watch 同步副本或缺少故障证据。';
   if (code !== 'REACT-04') return firstAssessmentPassCriteria(code, passCriteria);
   return [
     '仅评估本地测试服务的题 3、4。资料机制映射应将所用小节与操作和断言对应。',

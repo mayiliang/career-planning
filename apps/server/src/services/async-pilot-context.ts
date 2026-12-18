@@ -1,4 +1,4 @@
-import { pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,17 +10,16 @@ const mechanisms: Record<string, string[]> = {
   'JS-04': ['先区分现在调用和以后回调', 'Promise 的执行器现在就会运行', '状态已决定和结果已到手不是同一件事', '链上的返回值决定下一步收到什么', '用调用栈任务和微任务推演顺序', 'await 暂停的是当前异步函数', '微任务执行完不等于浏览器已经绘制', '并发从启动动作开始', '组合 Promise 不会自动取消工作', '限制并发需要推迟启动'],
   'JS-05': ['调用方等待的究竟是哪一件事', 'return 和 return await 的区别出现在错误边界内', 'catch 的位置决定它能处理哪些失败', '错误要保留原因也要补上当前语境', 'HTTP 失败和 Promise 拒绝需要分别判断', '两种 finally 的返回值不要混在一起', '一组工作需要先约定怎样算完成', '可取消的等待需要处理开始前和结束后的情况', '把领取取消和结果槽位放进同一个协议', '取消之后仍要判断结果是否过期', '新请求开始后旧请求的清理也可能过期', '区分取消与需要告知用户的失败', '重试前先问上一次可能已经做成了吗', '超时结束等待并不代表远端撤销'],
 };
-const react03DebugHeading = '独立排错与空数量复测';
-const react03RetestHeading = '空数量复测';
-
-export function excludedReact03StageHeading(stage?: 'FIRST' | 'RETEST') {
-  return stage === 'FIRST' ? react03RetestHeading : stage === 'RETEST' ? react03DebugHeading : undefined;
-}
-export function excludedStageHeading(code: string, stage?: 'FIRST' | 'RETEST') {
-  if (code === 'REACT-03') return excludedReact03StageHeading(stage);
-  if (code === 'REACT-04') return stage === 'FIRST' ? '独立交付立即失败时间线' : stage === 'RETEST' ? '从同一轮日志排除故障' : undefined;
+// 同一个阶段范围用于题面链接、模型正文和夹具摘要。
+export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
+  if (!stage) return [];
+  if (code === 'VUE-02') return stage === 'FIRST' ? ['只替换筛选容器'] : ['十项预测表', '逐个复现四种筛选故障'];
+  if (code === 'REACT-03') return [stage === 'FIRST' ? '空数量复测' : '独立排错与空数量复测'];
+  if (code === 'REACT-04') return [stage === 'FIRST' ? '独立交付立即失败时间线' : '从同一轮日志排除故障'];
+  return [];
 }
 const frameworkMechanisms: Record<string, string[]> = {
+  'VUE-02': ['十项预测表', '从一份会变化的资料数量认识 ref', 'reactive 让对象属性访问经过代理', '原对象变了不代表依赖收到通知', '整体替换时要保留被订阅的入口', '解构基本类型会取走当时的值', '自动解包取决于 ref 放在哪里', 'computed 让筛选结果跟着源状态变化', '筛选实验', 'computed 的 getter 只计算结果', '可写 computed 把编辑转换回源状态', '浅层响应式要求配套的更新方式', '外部实例和对象身份需要明确保留', '数据立即变化与 DOM 稍后更新可以同时成立', '逐个复现四种筛选故障', '只替换筛选容器'],
   'REACT-04': ['先判断是在计算展示还是连接外部系统', '依赖变化时先结束旧同步再开始新同步', '依赖数组说明读取关系不能充当运行次数开关',
     '请求能否取消和结果能否提交是两个问题', 'Strict Mode 帮你发现开始和结束不对称', '从组件的一轮连接抽出同步 Hook',
     '手动推进房间连接', '八个候选各自由谁触发', '让 B 在切换时失败', '从同一轮日志排除故障', '独立交付立即失败时间线'],
@@ -34,8 +33,8 @@ const frameworkMechanisms: Record<string, string[]> = {
     '受控值由外层决定非受控输入由 DOM 保存',
     '重置应跟随身份或明确动作',
     '同步价格与数量表单',
-    react03DebugHeading,
-    react03RetestHeading,
+    '独立排错与空数量复测',
+    '空数量复测',
   ],
   "REACT-01": [
     "学习前先确认",
@@ -67,12 +66,15 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
+  'VUE-02': { guide: 'vue-02-ref-reactive-computed-boundaries.md', anchor: 'vue-02' },
   'REACT-04': { guide: 'react-04-effects-external-sync-cleanup.md', anchor: 'react-04' },
   'REACT-02': { guide: 'react-02-component-boundaries-data-flow-composition.md', anchor: 'react-02' },
   'REACT-03': { guide: 'react-03-state-model-derived-controlled.md', anchor: 'react-03' },
 };
 
 const verifiedFixtures: Record<string, { version: string; blocks: string[] }> = {
+  'VUE-02': { version: VUE02_ASSESSMENT_VERSION,
+    blocks: ['vue02-ref', 'vue02-proxy', 'vue02-raw-write', 'vue02-ref-replace', 'vue02-reactive-replace', 'vue02-destructure', 'vue02-unwrapping', 'vue02-filter', 'vue02-writable-computed', 'vue02-shallow-ref', 'vue02-mark-raw', 'vue02-next-tick', 'vue02-append', 'vue02-sort', 'vue02-engine', 'vue02-copy', 'vue02-retest'] },
   'REACT-04': { version: REACT04_ASSESSMENT_VERSION,
     blocks: ['react04-room-v1', 'react04-room-failure-v1', 'react04-room-broken-v1', 'react04-total-v1'] },
   'REACT-02': {
@@ -134,14 +136,15 @@ export function buildAsyncPilotContext(code: string, studyMaterialMd: string, bu
     } catch { omitted.push({ title: fixture.version, reason: '已验证夹具清单不可读取' }); }
   }
   // 发布门禁校验全部夹具；评分上下文只发送适用阶段的完整小节。
-  const excludedHeading = excludedStageHeading(code, stage);
-  const stageSections = sections.filter(section => section.title !== excludedHeading);
+  const excluded = excludedStageHeadings(code, stage);
+  const stageSections = sections.filter(section => !excluded.includes(section.title));
   const stageUsed = stageSections.reduce((sum, { title, source, content }) => sum + title.length + source.length + content.length, 0);
-  const stageFixtureManifest = excludedHeading && fixtureManifest?.blocks
-    ? { ...fixtureManifest, blocks: Object.fromEntries(Object.entries(fixtureManifest.blocks)
-        .filter(([id]) => stageSections.some(section => section.content.includes(` example=${id}\n`)))) }
+  const stageBlocks = new Set(stageSections.flatMap(section =>
+    [...section.content.matchAll(/^```\w+ example=(\S+)/gm)].map(match => match[1])));
+  const stageFixtureManifest = excluded.length && fixtureManifest?.blocks
+    ? { ...fixtureManifest, blocks: Object.fromEntries(Object.entries(fixtureManifest.blocks).filter(([id]) => stageBlocks.has(id))) }
     : fixtureManifest;
   return { fixtureManifest: stageFixtureManifest, contentDigest: createHash('sha256').update(JSON.stringify(stageSections)).digest('hex'), contractVersion: assessmentContractVersion(code),
-    budget, used: stageUsed, releaseUsed: excludedHeading ? used : undefined, sections: stageSections, omitted, complete: omitted.length === 0,
+    budget, used: stageUsed, releaseUsed: excluded.length ? used : undefined, sections: stageSections, omitted, complete: omitted.length === 0,
     scope: '仅覆盖当前版本已审读的任务机制；外链为参考元数据，未作为已发送正文。' };
 }

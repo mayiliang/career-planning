@@ -1,6 +1,6 @@
-import { usesReactComponentEvidence } from '@career-atlas/shared';
+import { componentProfile } from '@career-atlas/shared';
 import { firstAssessmentPassCriteria, componentRetestPassCriteria } from '../async-pilot-contract.js';
-import { buildAsyncPilotContext, excludedStageHeading } from '../async-pilot-context.js';
+import { buildAsyncPilotContext, excludedStageHeadings } from '../async-pilot-context.js';
 /** 按知识点合同构建题目；读取本地资料上下文，不写入数据库。 */
 import { randomUUID } from 'node:crypto';
 import type { CreateAssessmentRequest } from '@career-atlas/shared';
@@ -76,7 +76,8 @@ export function buildAssessmentQuestions(
 
   const context = `${knowledgePoint.code} ${knowledgePoint.title}`;
   const firstStage = request.masteryStage < 4;
-  const usesComponent = usesReactComponentEvidence(knowledgePoint.code);
+  const publishedProfile = componentProfile(knowledgePoint.code);
+  const usesComponent = Boolean(publishedProfile);
   const hasStageRubric = knowledgePoint.code === 'REACT-02' || usesComponent;
   let stagePassCriteria = knowledgePoint.passCriteriaMd;
   if (firstStage) {
@@ -89,21 +90,21 @@ export function buildAssessmentQuestions(
   const passCriteria = compactMarkdown(stagePassCriteria, 1200);
   const knowledgeTags = extractKnowledgeTags(knowledgePoint.title);
   const stage = firstStage ? 'FIRST' : 'RETEST';
-  const excludedHeading = usesComponent ? excludedStageHeading(knowledgePoint.code, stage) : undefined;
+  const excluded = excludedStageHeadings(knowledgePoint.code, stage);
   const materialReferences = extractLearningMaterialReferences(knowledgePoint.studyMaterialMd, knowledgePoint.title)
-    .filter(item => item.title !== excludedHeading);
+    .filter(item => !excluded.includes(item.title));
   const studySource = usesComponent
     ? materialReferences.map(item => `《${item.title}》 ${item.locator}`).join('；')
     : compactMarkdown(knowledgePoint.studyMaterialMd, 1600);
   const pilotContext = buildAsyncPilotContext(knowledgePoint.code, knowledgePoint.studyMaterialMd, undefined, stage);
-  if (pilotContext && !pilotContext.complete) throw new Error('当前合同必需机制正文不足，暂不能创建语义挑战；可继续阅读或保存练习草稿。');
+  if ((usesComponent || pilotContext) && !pilotContext?.complete) throw new Error('当前合同必需机制正文不足，暂不能创建语义挑战；可继续阅读或保存练习草稿。');
   const localMaterialContext = (pilotContext?.sections ?? extractLocalMaterialContext(knowledgePoint.studyMaterialMd))
     .map((item) => `【${item.title}｜${item.source}】\n${item.content}`);
   const directGuide = buildDerivationGuide(knowledgePoint.title, materialReferences, false);
-  if (usesComponent && !/挑战类型\s*[:：]\s*CODING\b/.test(knowledgePoint.assessmentSpecMd)) {
-    throw new Error(`${knowledgePoint.code} 的发布合同缺少 CODING 类型。`);
+  if (publishedProfile && /挑战类型\s*[:：]\s*(\w+)/.exec(knowledgePoint.assessmentSpecMd)?.[1] !== publishedProfile) {
+    throw new Error(`${knowledgePoint.code} 的发布合同缺少 ${publishedProfile} 类型。`);
   }
-  const profile = usesComponent ? 'CODING' : resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body, knowledgePoint);
+  const profile = publishedProfile ?? resolveChallengeProfile(request.challengeProfile, request.challengeMode, firstQuestions[2]!.body, knowledgePoint);
   const stageContract = buildStageContract(request.masteryStage, retestVariant);
   return firstQuestions.map((source, index) => {
     const sourceQuestion = `首考题 ${source.number}（${source.label}）`;
@@ -114,10 +115,15 @@ export function buildAssessmentQuestions(
     const contract = buildQuestionContract({
       source, context, stageContract, materialReferences, passCriteria, coding: browserWorker,
     });
+    if (knowledgePoint.code === 'VUE-02' && firstStage) {
+      const stageVeto = passCriteria.match(/首考否决项：[^。]+。/)?.[0];
+      if (!stageVeto) throw new Error('VUE-02 缺少首考否决项。');
+      contract.vetoItems.push(stageVeto);
+    }
     const effectiveContract = request.masteryStage === 4
       ? buildM4VariantContract(source, retestVariant!, contract, knowledgePoint.code)
       : usesComponent && isPractice
-        ? { ...contract, verificationChecklist: [...contract.verificationChecklist, knowledgePoint.code === 'REACT-04' ? '提交连接轮次日志、DOM 与状态写入断言' : '提交三组浏览器 DOM 与提交载荷断言及逐步更新记录'] }
+        ? { ...contract, verificationChecklist: [...contract.verificationChecklist, knowledgePoint.code === 'VUE-02' ? '提交十项预测与原因、源码、四步状态和 DOM、实例 ID 与身份日志' : knowledgePoint.code === 'REACT-04' ? '提交连接轮次日志、DOM 与状态写入断言' : '提交三组浏览器 DOM 与提交载荷断言及逐步更新记录'] }
         : contract;
     return {
       id: randomUUID(),
@@ -392,6 +398,15 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'VUE-02') {
+    const outputs = ['定位整体替换与浅层响应两节，分别对应一项断言', '沿 change 到 getter 解释为何替换仍能触发更新',
+      '提交单行差异、四步触发日志、状态表、列表与 DOM 断言', '对照四次发送的资料 ID、原始引用和 isReactive，排除实例被替换或代理',
+      '向维护者解释为何只改容器仍能保持结果，以及就地写入为何不在本次操作内'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: `${output}。${shared} ${trace}`, input: shared, output, format: '## 操作与证据\n## 对应断言',
+        failure: '只验证 vue02-retest 的整体替换，不注入首考故障。' };
+    }
+  }
   const role = roles[source.number - 1]!;
   const testCases = source.number === 3
     ? base.testCases.map((test, index) => ({
@@ -411,6 +426,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'VUE-02' ? ['缺少本题产物，或改变整体替换协议、数据或外部实例。']
       : code === 'REACT-04' ? ['缺少立即失败的本题证据，或 A 的旧消息仍写状态。']
       : code === 'REACT-03'
         ? ['仅按复测指定的空数量操作评分；缺失本题指定产出或把空串静默当 0 时不得通过。']
@@ -418,7 +434,7 @@ function buildM4VariantContract(
     verificationChecklist: [
       ...(code === 'REACT-02' && source.number === 4
         ? ['逐步记录固定回归的预期与实际', '两个判断均有源码与操作反证']
-        : usesReactComponentEvidence(code) ? [role.output] : base.verificationChecklist),
+        : componentProfile(code) ? [role.output] : base.verificationChecklist),
       '实际输出必须针对本题变式，且能与首考题干区分',
     ],
     testCases,

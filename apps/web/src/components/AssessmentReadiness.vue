@@ -24,6 +24,11 @@ defineProps<{ code: string }>();
     <p>本篇基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency"
       :to="{ path: '/knowledge/' + dependency, query: { entryReturn: code } }">{{ dependency }}</RouterLink></p>
   </aside>
+  <aside v-else-if="code === 'VUE-02'" class="assessment-readiness" aria-label="练习合同状态">
+    <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
+    <p>先预测十项输出，再用筛选实验逐个排错。请在 Vue 工程运行，把源码和日志写进答卷。</p>
+    <p>本篇基础：<RouterLink to="/knowledge/VUE-01">VUE-01</RouterLink></p>
+  </aside>
 </template>
 <style scoped>
 .assessment-readiness{padding:18px;border:1px solid #dfcca5;border-radius:12px;background:#fff9ed;color:#634d28;line-height:1.7}.assessment-readiness p{margin:7px 0}.assessment-readiness a{margin-right:8px;text-decoration:underline;color:inherit}

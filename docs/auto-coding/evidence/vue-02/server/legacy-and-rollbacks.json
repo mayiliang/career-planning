@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "VUE-02",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## VUE-02 `ref`、`reactive`、`computed` 与响应式边界\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：VUE-02 ref、reactive、computed 与边界](../chinese-guides/vue-02-ref-reactive-computed-boundaries.md#vue-02)、[Reactivity Fundamentals](https://cn.vuejs.org/guide/essentials/reactivity-fundamentals.html)、[Computed Properties](https://cn.vuejs.org/guide/essentials/computed.html)、[Reactivity in Depth](https://cn.vuejs.org/guide/extras/reactivity-in-depth.html)。覆盖范围：通过独立响应式模块和完整筛选/nextTick 组件，解释 ref/reactive、raw 绕写、整体替换、解构与解包、Vue 3.5 props 特例、computed 动态依赖与纯度、可写适配、深浅响应、外部实例、readonly、集合和 DOM 时机；直接前置为 VUE-01。\n- 严格考核：挑战类型：DEBUGGING；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-02 ref、reactive、computed 与边界》《Reactivity Fundamentals》《Computed Properties》《Reactivity in Depth》，定位依赖追踪、解包和反例；首考题 2（机制解释）：闭卷对筛选页的 `filters`、`visibleItems`、外部地图实例说明哪些应为 ref/reactive/computed/普通对象，画出一次访问到触发的依赖链；首考题 3（最小产出）：固定夹具为 10 个可运行片段：解构丢响应、嵌套 ref、可写派生、shallowRef 外部对象等；提交预测表、四处修复、筛选页状态表和 DOM 断言；预期观察=至少 9 个片段的触发顺序预测正确，四个边界修复后筛选结果随 `filters` 更新且外部地图对象不被深代理；验证=运行 10 个固定片段，核对预测表、触发日志、状态表和 DOM 断言；首考题 4（受限排错）：仅可改状态形态/派生层；注入数组就地修改不更新、computed 副作用、深代理拖慢地图对象、重复派生不同步。提交触发日志、三项假设、根因/修复和回归；首考题 5（掌握挑战）：解释为何 watch 不是同步两份派生状态的补丁，并判断新增“草稿筛选条件”应归哪个状态层。复测变式：仅将 `filters` 的持有方式改为传入第三方地图实例的 `shallowRef`；不变量=10 个固定片段、筛选条件、`visibleItems` 派生规则和地图输入不变；预期变化=筛选结果仍更新而地图实例不出现深代理触发；证据=触发日志、状态表、DOM 断言和代理检查快照。命题边界：只在所列资料和覆盖范围内命题。\n- 通过标准：预测至少 9/10（证据=运行日志）；四种边界缺陷均被修复（证据=DOM 断言）；派生值无独立可变副本（证据=状态表）；外部对象不被误深代理（证据=夹具）。否决项：用 watch 维持 computed、只靠试错描述依赖链、或忽略解构边界，均不能通过。 评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。\n- 预计耗时：资料 105 分钟；练习 165 分钟；项目 150 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "VUE-02",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "VUE-02",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定夹具为 10 个可运行片段：解构丢响应、嵌套 ref、可写派生、shallowRef 外部对象等；提交预测表、四处修复、筛选页状态表和 DOM 断言；预期观察=至少 9 个片段的触发顺序预测正确，四个边界修复后筛选结果随 `filters` 更新且外部地图对象不被深代理；验证=运行 10 个固定片段，核对预测表、触发日志、状态表和 DOM 断言；\",\"sourceBasis\":[\"预测至少 9/10（证据=运行日志）；四种边界缺陷均被修复（证据=DOM 断言）；派生值无独立可变副本（证据=状态表）；外部对象不被误深代理（证据=夹具）。否决项：用 watch 维持 computed、只靠试错描述依赖链、或忽略解构边界，均不能通过。 评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：DEBUGGING；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-02 ref、reactive、computed 与边界》《Reactivity Fundamentals》《Computed Properties》《Reactivity in Depth》，定位依赖追踪、解包和反例；首考题 2（机制解释）：闭卷对筛选页的 `filters`、`visibleItems`、外部地图实例说明哪些应为 ref/reactive/computed/普通对象，画出一次访问到触发的依赖链；首考题 3（最小产出）：固定夹具为 10 个可运行片段：解构丢响应、嵌套 ref、可写派生、shallowRef 外部对象等；提交预测表、四处修复、筛选页状态表和 DOM 断言；预期观察=至少 9 个片段的触发顺序预测正确，四个边界修复后筛选结果随 `filters` 更新且外部地图对象不被深代理；验证=运行 10 个固定片段，核对预测表、触发日志、状态表和 DOM 断言；首考题 4（受限排错）：仅可改状态形态/派生层；注入数组就地修改不更新、computed 副作用、深代理拖慢地图对象、重复派生不同步。提交触发日志、三项假设、根因/修复和回归；首考题 5（掌握挑战）：解释为何 watch 不是同步两份派生状态的补丁，并判断新增“草稿筛选条件”应归哪个状态层。复测变式：仅将 `filters` 的持有方式改为传入第三方地图实例的 `shallowRef`；不变量=10 个固定片段、筛选条件、`visibleItems` 派生规则和地图输入不变；预期变化=筛选结果仍更新而地图实例不出现深代理触发；证据=触发日志、状态表、DOM 断言和代理检查快照。命题边界：只在所列资料和覆盖范围内命题。",
+    "passCriteria": "预测至少 9/10（证据=运行日志）；四种边界缺陷均被修复（证据=DOM 断言）；派生值无独立可变副本（证据=状态表）；外部对象不被误深代理（证据=夹具）。否决项：用 watch 维持 computed、只靠试错描述依赖链、或忽略解构边界，均不能通过。 评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。",
+    "studyMaterial": "[中文主讲义：VUE-02 ref、reactive、computed 与边界](../chinese-guides/vue-02-ref-reactive-computed-boundaries.md#vue-02)、[Reactivity Fundamentals](https://cn.vuejs.org/guide/essentials/reactivity-fundamentals.html)、[Computed Properties](https://cn.vuejs.org/guide/essentials/computed.html)、[Reactivity in Depth](https://cn.vuejs.org/guide/extras/reactivity-in-depth.html)。覆盖范围：通过独立响应式模块和完整筛选/nextTick 组件，解释 ref/reactive、raw 绕写、整体替换、解构与解包、Vue 3.5 props 特例、computed 动态依赖与纯度、可写适配、深浅响应、外部实例、readonly、集合和 DOM 时机；直接前置为 VUE-01。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}

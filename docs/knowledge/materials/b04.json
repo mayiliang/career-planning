@@ -387,6 +387,10 @@
       ],
       "concepts": [
         {
+          "id": "vue02-prediction",
+          "heading": "十项预测表"
+        },
+        {
           "id": "vue-ref",
           "heading": "从一份会变化的资料数量认识 ref"
         },
@@ -413,6 +417,10 @@
         {
           "id": "vue-computed",
           "heading": "computed 让筛选结果跟着源状态变化"
+        },
+        {
+          "id": "vue02-filter-lab",
+          "heading": "筛选实验"
         },
         {
           "id": "vue-dynamic-dependency",
@@ -449,6 +457,14 @@
         {
           "id": "vue-reactivity-diagnosis",
           "heading": "从不更新的现象反推哪条联系断了"
+        },
+        {
+          "id": "vue02-faults",
+          "heading": "逐个复现四种筛选故障"
+        },
+        {
+          "id": "vue02-retest",
+          "heading": "只替换筛选容器"
         }
       ]
     }

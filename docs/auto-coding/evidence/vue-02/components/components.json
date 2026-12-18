@@ -1,0 +1,979 @@
+{
+  "versions": {
+    "vue": "3.5.43",
+    "vue-tsc": "2.2.12",
+    "@vitejs/plugin-vue": "5.2.4",
+    "typescript": "5.7.3",
+    "vite": "6.4.4"
+  },
+  "node": "v22.14.0",
+  "browser": "158.0.8127.109",
+  "url": "http://127.0.0.1:42819",
+  "typecheck": "\n> typecheck\n> vue-tsc --noEmit\n\n",
+  "build": "\n> build\n> vite build\n\nvite v6.4.4 building for production...\ntransforming...\n✓ 50 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/tick.html                                    0.34 kB │ gzip:  0.26 kB\ndist/sort.html                                    0.34 kB │ gzip:  0.26 kB\ndist/copy.html                                    0.34 kB │ gzip:  0.26 kB\ndist/append.html                                  0.34 kB │ gzip:  0.26 kB\ndist/engine.html                                  0.34 kB │ gzip:  0.26 kB\ndist/retest.html                                  0.34 kB │ gzip:  0.26 kB\ndist/correct.html                                 0.35 kB │ gzip:  0.26 kB\ndist/repaired.html                                0.35 kB │ gzip:  0.26 kB\ndist/replaceArray.html                            0.35 kB │ gzip:  0.27 kB\ndist/retestNested.html                            0.35 kB │ gzip:  0.27 kB\ndist/correctNested.html                           0.35 kB │ gzip:  0.27 kB\ndist/assets/tick-BRyCgLuN.js                      0.60 kB │ gzip:  0.44 kB\ndist/assets/correctNested-CWhfX8jT.js             2.65 kB │ gzip:  1.44 kB\ndist/assets/retestNested-BFsfJ_kP.js              2.65 kB │ gzip:  1.44 kB\ndist/assets/sort-47jhzVGh.js                      2.71 kB │ gzip:  1.47 kB\ndist/assets/append-DbZ9qc1r.js                    2.71 kB │ gzip:  1.47 kB\ndist/assets/engine-Dt3Ddfu1.js                    2.71 kB │ gzip:  1.47 kB\ndist/assets/correct-wamecryq.js                   2.71 kB │ gzip:  1.47 kB\ndist/assets/repaired-wamecryq.js                  2.71 kB │ gzip:  1.47 kB\ndist/assets/replaceArray-D1bjWZ0n.js              2.72 kB │ gzip:  1.47 kB\ndist/assets/retest-D6QiY-Wi.js                    2.72 kB │ gzip:  1.47 kB\ndist/assets/copy-BGdweJJl.js                      2.74 kB │ gzip:  1.48 kB\ndist/assets/runtime-dom.esm-bundler-6aTBht8w.js  63.96 kB │ gzip: 25.39 kB\n✓ built in 2.22s\n",
+  "snippets": {
+    "vue02-ref": [
+      "还有 2 篇",
+      "3",
+      "还有 3 篇"
+    ],
+    "vue02-proxy": [
+      "false true",
+      "第 1 页",
+      "第 2 页"
+    ],
+    "vue02-raw-write": [
+      "0",
+      "1 0",
+      "4"
+    ],
+    "vue02-ref-replace": [
+      "表单",
+      "响应式"
+    ],
+    "vue02-reactive-replace": [
+      "0",
+      "10 0",
+      "1"
+    ],
+    "vue02-destructure": [
+      "0 2 响应式",
+      "3"
+    ],
+    "vue02-unwrapping": [
+      "1",
+      "2",
+      "3",
+      "4"
+    ],
+    "vue02-conditional-dependencies": [
+      "暂不显示 1",
+      "暂不显示 1",
+      "响应式 2",
+      "状态快照 3"
+    ],
+    "vue02-writable-computed": [
+      "1:30",
+      "125 2:05",
+      "请按 小时:分钟 填写，例如 1:30",
+      "125"
+    ],
+    "vue02-shallow-ref": [
+      "1",
+      "2 1",
+      "2"
+    ],
+    "vue02-mark-raw": [
+      "true false",
+      "3"
+    ],
+    "vue02-readonly": [
+      "true 0",
+      "1"
+    ],
+    "vue02-map": [
+      "1 1",
+      "1 3",
+      "undefined 2"
+    ]
+  },
+  "predictions": [
+    [
+      "",
+      "ref",
+      "读 2 的标签，给容器加一",
+      "还有 2 篇 / 3 / 还有 3 篇",
+      "标签读了同一个 value",
+      ""
+    ],
+    [
+      "",
+      "proxy",
+      "比较原对象与代理，经代理把页码从 1 改成 2",
+      "false true / 第 1 页 / 第 2 页",
+      "身份不同，写入经过代理",
+      ""
+    ],
+    [
+      "",
+      "raw-write",
+      "先读两倍值，原对象写 1，再经代理写 2",
+      "0 / 1 0 / 4",
+      "绕写没有通知缓存",
+      ""
+    ],
+    [
+      "",
+      "ref-replace",
+      "把标题为表单的对象整体换掉",
+      "表单 / 响应式",
+      "读取仍经过原容器",
+      ""
+    ],
+    [
+      "",
+      "reactive-replace",
+      "新代理从 10 开始，旧代理从 0 改到 1",
+      "0 / 10 0 / 1",
+      "计算捕获了旧代理",
+      ""
+    ],
+    [
+      "",
+      "destructure",
+      "取出 0，再通过对象和属性 ref 读写",
+      "0 2 响应式 / 3",
+      "数字是快照，属性 ref 仍相连",
+      ""
+    ],
+    [
+      "",
+      "unwrapping",
+      "读对象、数组和 Map，再给对象属性写 4",
+      "1 / 2 / 3 / 4",
+      "后两种集合要读 value，对象属性写回原 ref",
+      ""
+    ],
+    [
+      "",
+      "writable-computed",
+      "从 90 分钟开始，依次写 2:05、2:90",
+      "1:30 / 125 2:05 / 请按 小时:分钟 填写，例如 1:30 / 125",
+      "先校验再写，非法分钟不覆盖源值",
+      ""
+    ],
+    [
+      "",
+      "shallow-ref",
+      "一篇变两篇，先追加再换数组",
+      "1 / 2 1 / 2",
+      "只替换容器内容才发出本例的更新通知",
+      ""
+    ],
+    [
+      "",
+      "mark-raw",
+      "打开第 3 页，检查身份和页码",
+      "true false / 3",
+      "实例未代理，方法仍能写入",
+      ""
+    ]
+  ],
+  "tests": [
+    {
+      "name": "correct",
+      "logs": [
+        "Failed to load resource: the server responded with a status of 404 (Not Found)",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"\",\"onlyPending\":true} 2 找到 3 篇，共 90 分钟",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":2,\"minutes\":65,\"dom\":\"找到 2 篇，共 65 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"vue\",\"onlyPending\":true} 1 找到 2 篇，共 65 分钟",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":1,\"minutes\":35,\"dom\":\"找到 1 篇，共 35 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"vue\"]}",
+        "完成后 true",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":0,\"minutes\":0,\"dom\":\"找到 0 篇，共 0 分钟\",\"same\":true,\"reactive\":false,\"received\":[]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 2,
+          "minutes": 65,
+          "dom": "找到 2 篇，共 65 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 1,
+          "minutes": 35,
+          "dom": "找到 1 篇，共 35 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "vue"
+          ],
+          "rows": [
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 0,
+          "minutes": 0,
+          "dom": "找到 0 篇，共 0 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [],
+          "rows": []
+        }
+      ]
+    },
+    {
+      "name": "tick",
+      "logs": [
+        "赋值后 2 0",
+        "DOM 更新后 2 2"
+      ],
+      "snapshots": []
+    },
+    {
+      "name": "append",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "求值前 html,react,vue,css",
+        "追加后 4 3",
+        "求值后 html,react,vue,css",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\",\"css\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue",
+            "css"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sort",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "求值前 html,react,vue,css",
+        "追加后 4 4",
+        "求值后 css,html,react,vue",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"css\",\"html\",\"react\",\"vue\"],\"count\":4,\"minutes\":100,\"dom\":\"找到 4 篇，共 100 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"css\",\"html\",\"react\",\"vue\"]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "css",
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 4,
+          "minutes": 100,
+          "dom": "找到 4 篇，共 100 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "css",
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "CSS 布局：10 分钟 标为完成",
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "engine",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":false,\"reactive\":true,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"\",\"onlyPending\":true} 2 找到 3 篇，共 90 分钟",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":2,\"minutes\":65,\"dom\":\"找到 2 篇，共 65 分钟\",\"same\":false,\"reactive\":true,\"received\":[\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"vue\",\"onlyPending\":true} 1 找到 2 篇，共 65 分钟",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":1,\"minutes\":35,\"dom\":\"找到 1 篇，共 35 分钟\",\"same\":false,\"reactive\":true,\"received\":[\"vue\"]}",
+        "完成后 true",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":0,\"minutes\":0,\"dom\":\"找到 0 篇，共 0 分钟\",\"same\":false,\"reactive\":true,\"received\":[]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": false,
+          "reactive": true,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 2,
+          "minutes": 65,
+          "dom": "找到 2 篇，共 65 分钟",
+          "same": false,
+          "reactive": true,
+          "received": [
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 1,
+          "minutes": 35,
+          "dom": "找到 1 篇，共 35 分钟",
+          "same": false,
+          "reactive": true,
+          "received": [
+            "vue"
+          ],
+          "rows": [
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 0,
+          "minutes": 0,
+          "dom": "找到 0 篇，共 0 分钟",
+          "same": false,
+          "reactive": true,
+          "received": [],
+          "rows": []
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"\",\"onlyPending\":true} 2 找到 3 篇，共 90 分钟",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":2,\"minutes\":65,\"dom\":\"找到 2 篇，共 65 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"vue\",\"onlyPending\":true} 1 找到 2 篇，共 65 分钟",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":1,\"minutes\":35,\"dom\":\"找到 1 篇，共 35 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"vue\"]}",
+        "完成后 true",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":1,\"minutes\":35,\"dom\":\"找到 1 篇，共 35 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"vue\"]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 2,
+          "minutes": 65,
+          "dom": "找到 2 篇，共 65 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 1,
+          "minutes": 35,
+          "dom": "找到 1 篇，共 35 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "vue"
+          ],
+          "rows": [
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 1,
+          "minutes": 35,
+          "dom": "找到 1 篇，共 35 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "vue"
+          ],
+          "rows": [
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "retest",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"\",\"onlyPending\":true} 2 找到 3 篇，共 90 分钟",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":2,\"minutes\":65,\"dom\":\"找到 2 篇，共 65 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"vue\",\"onlyPending\":true} 1 找到 2 篇，共 65 分钟",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":1,\"minutes\":35,\"dom\":\"找到 1 篇，共 35 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"vue\"]}",
+        "完成后 true",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":true},\"source\":[\"html\",\"react\",\"vue\"],\"count\":0,\"minutes\":0,\"dom\":\"找到 0 篇，共 0 分钟\",\"same\":true,\"reactive\":false,\"received\":[]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 2,
+          "minutes": 65,
+          "dom": "找到 2 篇，共 65 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 1,
+          "minutes": 35,
+          "dom": "找到 1 篇，共 35 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "vue"
+          ],
+          "rows": [
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": true
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 0,
+          "minutes": 0,
+          "dom": "找到 0 篇，共 0 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [],
+          "rows": []
+        }
+      ]
+    },
+    {
+      "name": "repaired",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "求值前 html,react,vue,css",
+        "追加后 4 4",
+        "求值后 html,react,vue,css",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\",\"css\"],\"count\":4,\"minutes\":100,\"dom\":\"找到 4 篇，共 100 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"css\",\"html\",\"react\",\"vue\"]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue",
+            "css"
+          ],
+          "count": 4,
+          "minutes": 100,
+          "dom": "找到 4 篇，共 100 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "css",
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "CSS 布局：10 分钟 标为完成",
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "replaceArray",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "求值前 html,react,vue,css",
+        "追加后 4 4",
+        "求值后 html,react,vue,css",
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\",\"css\"],\"count\":4,\"minutes\":100,\"dom\":\"找到 4 篇，共 100 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"css\",\"html\",\"react\",\"vue\"]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue",
+            "css"
+          ],
+          "count": 4,
+          "minutes": 100,
+          "dom": "找到 4 篇，共 100 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "css",
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "CSS 布局：10 分钟 标为完成",
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "correctNested",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"vue\",\"onlyPending\":false} 1 找到 3 篇，共 90 分钟",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":1,\"minutes\":35,\"dom\":\"找到 1 篇，共 35 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"vue\"]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 1,
+          "minutes": 35,
+          "dom": "找到 1 篇，共 35 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "vue"
+          ],
+          "rows": [
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "retestNested",
+      "logs": [
+        "{\"filters\":{\"query\":\"\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}",
+        "写入后 {\"query\":\"vue\",\"onlyPending\":false} 3 找到 3 篇，共 90 分钟",
+        "{\"filters\":{\"query\":\"vue\",\"onlyPending\":false},\"source\":[\"html\",\"react\",\"vue\"],\"count\":3,\"minutes\":90,\"dom\":\"找到 3 篇，共 90 分钟\",\"same\":true,\"reactive\":false,\"received\":[\"html\",\"react\",\"vue\"]}"
+      ],
+      "snapshots": [
+        {
+          "filters": {
+            "query": "",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        },
+        {
+          "filters": {
+            "query": "vue",
+            "onlyPending": false
+          },
+          "source": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "count": 3,
+          "minutes": 90,
+          "dom": "找到 3 篇，共 90 分钟",
+          "same": true,
+          "reactive": false,
+          "received": [
+            "html",
+            "react",
+            "vue"
+          ],
+          "rows": [
+            "HTML 表单：25 分钟 已完成",
+            "React 状态快照：30 分钟 标为完成",
+            "Vue 响应式：35 分钟 标为完成"
+          ]
+        }
+      ]
+    }
+  ]
+}
