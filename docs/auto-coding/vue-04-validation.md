@@ -60,3 +60,11 @@ both 入口同时出现两种故障。只修日期对应 modal 入口，背景�
 在工作副本内使用临时目录，服务端测试由 setup 按进程和 worker 隔离 SQLite。修订前后各执行三轮 `pnpm --filter @career-atlas/server exec vitest run src/http/sse.test.ts src/services/knowledge-material.service.test.ts --reporter=json`，每轮 22 项通过，见[逐轮耗时](evidence/vue-04/server/timeout-recheck.json)。修订后全量 `pnpm test` 共 373 项通过，服务端 294 项用时 35.96 秒，断连 347 毫秒，链接遍历 1,055 毫秒。并行负载不同，单轮差值不能当作稳定提速幅度。
 
 复验 `pnpm lint` 和两项目录往返测试通过。首次误将单测的 `NODE_ENV=test` 带入构建，全部 JS 为 8.08 MiB，预算检查拒绝。清除该变量后重新执行默认 `pnpm build`，生产体积预算和服务端编译均通过，未调整阈值。本次复验没有修改讲义、界面或合同，组件和页面沿用上方同一版本的浏览器记录。
+
+## #21 复验待定期间的提交
+
+2026-12-19（Asia/Shanghai），基线 b59e3f8。沿用上文的隔离设置，DATA_DIR 改为工作副本 tmp/issue21/rework-data。新增请求断言在旧题源上失败，旧标准把提交动作本身列为否决项。修订后重新运行上文的 VUE-04 合同测试，5 项通过。
+
+- [M4 请求与逐题快照](evidence/vue-04/server/M4-assessments.json)的第三题模拟答卷记录了请求图和 ! 后、推进前各提交一次书、第 2 页，结果仍为 b。评分与重评均含讲义的操作要求、允许提交旧值的通过标准和这条答卷。五题的 vetoItems 与 vetoRules 一致，均限定为未确认的 query 进入载荷或确认前改变父层权威值或筛选结果，保留拒绝后冲突、改动无关条件和缺证否决。两次请求逐字段相同，归档一份正文和比较结果。
+- 阶段过滤按句提取标准，复测的接受与拒绝要求须留在同一句内。重新生成 M1–M3 的完整题源快照，逐份对比 b59e3f8 的 assessmentRequest 均相同。新增断言防止复测要求混入首考。
+- 本轮只验证评分输入。沿用上文的组件实测和页面记录，模拟提供方固定返回 FAIL，不能据此推断真实评分结果。已创建的挑战继续使用原快照。

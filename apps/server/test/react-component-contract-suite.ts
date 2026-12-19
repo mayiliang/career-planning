@@ -291,9 +291,11 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
           else expect(sources.studyMaterial).not.toContain('diff example=' + variant);
         }
 
+        const pendingAnswer = '请求图和 ! 的两轮实验中，推进前都点击提交筛选，载荷均为书、第 2 页，结果仍为 b。';
         await startAssessmentSession(created.session.id);
         for (const question of detail.questions) {
-          await saveAnswer(created.session.id, question.id, `隔离模拟第 ${question.orderIndex + 1} 题作答，验证持久化与请求边界。`);
+          const observation = design && stage === 4 && question.orderIndex === 2 ? pendingAnswer : '';
+          await saveAnswer(created.session.id, question.id, `隔离模拟第 ${question.orderIndex + 1} 题作答，验证持久化与请求边界。${observation}`);
         }
         await submitAssessmentSession(created.session.id);
         rawDb.prepare("UPDATE knowledge_points SET assessment_spec_md='不得进入快照',pass_criteria_md='不得进入快照',study_material_md='不得进入快照' WHERE code=?").run(code);
@@ -327,8 +329,24 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
             for (const q of parsed) expect(q.vetoItems.join('')).toContain(stage === 4 ? '复测否决项' : '首考否决项');
             for (const token of ['DESIGN_CASE',version,'Vue 工程','function receive','function decide','showModal()', 'update:modelValue', '#overlays']) expect(message).toContain(token);
             expect(message).not.toMatch(/React 工程|运行 TSX/);
-            if (stage === 4) expect(message).not.toMatch(/vue04-nested|首考否决项/);
-            else expect(message).not.toMatch(/vue04-retest|复测否决项/);
+            if (stage === 4) {
+              const allowed = '待定期间允许提交上一次已确认值（书、第 2 页），结果仍为 b';
+              const veto = '复测否决项：将未确认的 query 写入提交载荷、在确认前改变父层权威值或筛选结果';
+              expect(sources.passCriteria).toContain(allowed);
+              expect(sources.passCriteria).toContain(veto);
+              for (const q of parsed) {
+                expect(q.vetoItems).toEqual([veto + '、拒绝后冲突、改动无关条件或缺失本题证据。']);
+                expect(q.vetoRules).toEqual(q.vetoItems);
+              }
+              for (const body of [grading, regrading]) {
+                const prompt = body.messages[1].content;
+                expect(prompt).toContain(pendingAnswer);
+                expect(prompt).toContain('每次推进前后都点一次提交筛选');
+                expect(prompt).toContain(allowed);
+                expect(prompt).toContain(parsed[2]!.vetoItems[0]);
+                expect(JSON.stringify(body.messages)).not.toMatch(/vue04-nested|首考否决项|提前提交|待定不改变提交/);
+              }
+            } else expect(message).not.toMatch(/vue04-retest|复测否决项|待定期间允许提交|接受和拒绝分别有五项观察/);
           } else if (editor) {
             expect(parsed[2]!.starterCode).toContain('Vue 工程');
             for (const q of parsed) expect(q.vetoItems.join('')).toContain(stage === 4 ? '复测否决项' : '首考否决项');

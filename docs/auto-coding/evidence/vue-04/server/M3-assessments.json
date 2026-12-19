@@ -8,7 +8,7 @@
     "challengeProfile": "DESIGN_CASE"
   },
   "session": {
-    "id": "2d55f730-12c4-4578-82c1-b18051bd7f88",
+    "id": "4a377431-ce7d-461d-90f8-4f1e075990a6",
     "knowledgePointCode": "VUE-04",
     "assessmentType": "FIRST",
     "status": "DRAFT",
@@ -24,14 +24,14 @@
     "provider": "deepseek",
     "model": "deepseek-v4-pro",
     "promptVersion": "2.0-point-contract",
-    "createdAt": "2026-12-18T19:02:37.281Z",
-    "updatedAt": "2026-12-18T19:02:37.281Z"
+    "createdAt": "2026-12-19T05:40:39.562Z",
+    "updatedAt": "2026-12-19T05:40:39.562Z"
   },
   "questions": [
     {
       "contractSnapshot": {
         "assessmentSpecMd": "挑战类型：DESIGN_CASE；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-04 类型化组件、Slot、Model 与 Teleport》、《谁决定筛选结果》、《日期组件附件》、《六个独立反例》、《Props》、《组件事件》、《组件模型》、《插槽》、《透传属性》、《类型化宏》、《Teleport》，逐项定位输入、事件、类型与两棵树的断言；首考题 2（机制解释）：闭卷展开 query、page 具名模型，解释拒绝后的回写、业务事件与保存状态、result 参数和父层作用域，以及 Teleport 为何不改变事件与注入归属；首考题 3（最小产出）：在 Vue 工程实现《谁决定筛选结果》和《日期组件附件》，书、第 1 页起步，每页一项，同步确认。提交设计取舍、类型化 Props/Emits/Slots/Model 和可运行源码、类型检查、父子交互和键盘日志。预期观察=父层独占 query/page，翻页越界和 ! 被拒，图回到第 1 页，替换 result 保留完整类型，标签、禁用、描述和一次监听落在输入框，保存中、失败、成功和取消各有记录。验证=核对日期选择、注入非法值与清空的事件名、次数、值、类型和实际提交，独立断言 #overlays 归属、初焦、背景点击与聚焦限制、确认、取消、Escape、归焦、重开和卸载，逐个复现六个独立反例并修复回归；首考题 4（受限排错）：仅可改组件合同和浮层边界，同时应用日期放行和普通浮层补丁，失败现象为错误载荷通过且传到 #overlays 后背景仍可操作。逐一检验 prop 被直接修改、emit/model 载荷声明不一致、slot prop 被 any 绕过、Teleport 目标或焦点合同缺失，交假设、反证、事件与焦点序列、根因、分开修复后另一症状仍在的记录及同输入回归，另验目标错误；首考题 5（掌握挑战）：解释为何不用全局 store，评审把关闭命名为 update:modelValue 和把 Teleport 当安全边界的接口。复测变式：仅应用 vue04-retest，题源包含《只延迟查询确认》，在 Vue 工程手动推进 200 ms，保留书、第 1 页初值、字段、每页一项和父层所有权。分别刷新到第 2 页请求图和 !，记录发出、待定、接受和拒绝时的输入框、子层 prop、父层 query、结果和提交值。交设计、可运行源码差异、类型检查、事件及焦点序列，复跑分页、插槽、日期与模态回归。命题边界：仅按中文讲义与本阶段实际交付核验。",
-        "passCriteriaMd": "首考：定位与接口解释准确，同步受控、日期三路、插槽、透传、保存和模态均有源码、类型与交互证据，六例和组合故障可独立复现、反证、修复和回归，评审覆盖共享范围、命名及安全。复测：仅延迟 query，待定不改变提交，接受和拒绝分别有五项观察与不变量回归。首考否决项：正确实现改写 prop、用 any 绕过检查、事件含混、把传送当安全隔离、只交截图或缺少实际载荷和焦点证据。复测否决项：提前提交、拒绝后冲突、改动无关条件或缺失状态与键盘证据。评估边界：按阶段核对 Vue 工程设计、源码和实测记录，不能凭关键词确认行为。",
+        "passCriteriaMd": "首考：定位与接口解释准确，同步受控、日期三路、插槽、透传、保存和模态均有源码、类型与交互证据，六例和组合故障可独立复现、反证、修复和回归，评审覆盖共享范围、命名及安全。复测：仅延迟 query，待定期间允许提交上一次已确认值（书、第 2 页），结果仍为 b，接受和拒绝分别有五项观察与不变量回归。首考否决项：正确实现改写 prop、用 any 绕过检查、事件含混、把传送当安全隔离、只交截图或缺少实际载荷和焦点证据。复测否决项：将未确认的 query 写入提交载荷、在确认前改变父层权威值或筛选结果、拒绝后冲突、改动无关条件或缺失状态与键盘证据。评估边界：按阶段核对 Vue 工程设计、源码和实测记录，不能凭关键词确认行为。",
         "gradingSpecMd": "首考题 1（资料定位）：只允许使用《中文主讲义：VUE-04 类型化组件、Slot、Model 与 Teleport》、《谁决定筛选结果》、《日期组件附件》、《六个独立反例》、《Props》、《组件事件》、《组件模型》、《插槽》、《透传属性》、《类型化宏》、《Teleport》，逐项定位输入、事件、类型与两棵树的断言；\n首考题 2（机制解释）：闭卷展开 query、page 具名模型，解释拒绝后的回写、业务事件与保存状态、result 参数和父层作用域，以及 Teleport 为何不改变事件与注入归属；\n首考题 3（最小产出）：在 Vue 工程实现《谁决定筛选结果》和《日期组件附件》，书、第 1 页起步，每页一项，同步确认。提交设计取舍、类型化 Props/Emits/Slots/Model 和可运行源码、类型检查、父子交互和键盘日志。预期观察=父层独占 query/page，翻页越界和 ! 被拒，图回到第 1 页，替换 result 保留完整类型，标签、禁用、描述和一次监听落在输入框，保存中、失败、成功和取消各有记录。验证=核对日期选择、注入非法值与清空的事件名、次数、值、类型和实际提交，独立断言 #overlays 归属、初焦、背景点击与聚焦限制、确认、取消、Escape、归焦、重开和卸载，逐个复现六个独立反例并修复回归；\n首考题 4（受限排错）：仅可改组件合同和浮层边界，同时应用日期放行和普通浮层补丁，失败现象为错误载荷通过且传到 #overlays 后背景仍可操作。逐一检验 prop 被直接修改、emit/model 载荷声明不一致、slot prop 被 any 绕过、Teleport 目标或焦点合同缺失，交假设、反证、事件与焦点序列、根因、分开修复后另一症状仍在的记录及同输入回归，另验目标错误；\n首考题 5（掌握挑战）：解释为何不用全局 store，评审把关闭命名为 update:modelValue 和把 Teleport 当安全边界的接口\n命题边界：仅按中文讲义与本阶段实际交付核验。",
         "gradingPassCriteriaMd": "首考：定位与接口解释准确，同步受控、日期三路、插槽、透传、保存和模态均有源码、类型与交互证据，六例和组合故障可独立复现、反证、修复和回归，评审覆盖共享范围、命名及安全。首考否决项：正确实现改写 prop、用 any 绕过检查、事件含混、把传送当安全隔离、只交截图或缺少实际载荷和焦点证据。评估边界：按阶段核对 Vue 工程设计、源码和实测记录，不能凭关键词确认行为。",
         "studyMaterialMd": "[中文主讲义：VUE-04 类型化组件、Slot、Model 与 Teleport](../chinese-guides/vue-04-typed-components-slots-model-teleport.md#vue-04)、[谁决定筛选结果](../chinese-guides/vue-04-typed-components-slots-model-teleport.md#谁决定筛选结果)、[日期组件附件](../chinese-guides/vue-04-typed-components-slots-model-teleport.md#日期组件附件)、[六个独立反例](../chinese-guides/vue-04-typed-components-slots-model-teleport.md#六个独立反例)、[只延迟查询确认](../chinese-guides/vue-04-typed-components-slots-model-teleport.md#只延迟查询确认)、[Props](https://cn.vuejs.org/guide/components/props#one-way-data-flow)（小节：单向数据流；重点：检查嵌套写入）、[组件事件](https://cn.vuejs.org/guide/components/events#emitting-and-listening-to-events)（小节：触发与监听事件；重点：确认直接监听者）、[组件模型](https://cn.vuejs.org/guide/components/v-model#under-the-hood)（小节：底层机制；重点：拆开值与请求）、[插槽](https://cn.vuejs.org/guide/components/slots#scoped-slots)（小节：作用域插槽；重点：核对资料和索引）、[透传属性](https://cn.vuejs.org/guide/components/attrs#disabling-attribute-inheritance)（小节：禁用 Attributes 继承；重点：检查监听落点）、[类型化宏](https://cn.vuejs.org/api/sfc-script-setup#defineslots)（小节：defineSlots()；重点：检查参数类型）、[Teleport](https://cn.vuejs.org/guide/built-ins/teleport#using-with-components)（小节：搭配组件使用；重点：区分组件树和 DOM）。覆盖范围：七组基础示例与筛选器、日期和确认实验。以本阶段中文正文为准，外链仅作机制定位。",

@@ -456,7 +456,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
-      : code === 'VUE-04' ? ['复测否决项：提前提交、拒绝后冲突、改动无关条件或缺失本题证据。']
+      : code === 'VUE-04' ? ['复测否决项：将未确认的 query 写入提交载荷、在确认前改变父层权威值或筛选结果、拒绝后冲突、改动无关条件或缺失本题证据。']
       : code === 'VUE-03' ? ['复测否决项：只看 b、改变其他条件或缺少本题要求的键盘、录像时间码与载荷证据。']
       : code === 'VUE-02' ? ['缺少本题产物，或改变整体替换协议、数据或外部实例。']
       : code === 'REACT-04' ? ['缺少立即失败的本题证据，或 A 的旧消息仍写状态。']
