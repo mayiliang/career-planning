@@ -9,6 +9,14 @@ import {
   validateKnowledgeMaterialPath,
 } from './knowledge-material.service.js';
 
+// 批量读取时限制并发，避免全量链接逐个等待磁盘，也不一次打开所有文件。
+async function forEachInBatch(items: string[], check: (item: string) => Promise<void>) {
+  const batchSize = 8;
+  for (let start = 0; start < items.length; start += batchSize) {
+    await Promise.all(items.slice(start, start + batchSize).map(check));
+  }
+}
+
 describe('站内中文学习资料', () => {
   it('代码围栏内的注释与示例标题不截断正文，也不能作为章节入口', async () => {
     const source = ['## 起点', '````powershell', '# 代码注释', '```', '## 仍在代码中', '````', '~~~text', '## 示例标题', '~~~', '### 正文小节', '## 下一篇'];
@@ -552,21 +560,21 @@ describe('站内中文学习资料', () => {
     ];
     const references = new Set<string>();
 
-    for (const guideFile of guideFiles) {
+    await forEachInBatch(guideFiles, async guideFile => {
       const markdown = await readFile(resolve(projectRoot, 'docs', 'knowledge', 'chinese-guides', guideFile), 'utf8');
       for (const match of markdown.matchAll(/\.\.\/chinese-guides\/([a-z0-9][a-z0-9.-]*\.md)#([\p{L}\p{N}_-]+)/giu)) {
         references.add(`${match[1]}#${match[2]}`);
       }
-    }
+    });
 
     expect(references.size).toBeGreaterThan(10);
-    for (const reference of references) {
+    await forEachInBatch([...references], async reference => {
       const [guide, anchor] = reference.split('#');
       await expect(getKnowledgeMaterial(guide ?? '', anchor ?? ''), reference).resolves.toMatchObject({
         guide,
         anchor: anchor?.toLocaleLowerCase('en-US'),
       });
-    }
+    });
   });
 
   it('不会把下一知识点的独立 HTML 锚点带进当前讲义', async () => {

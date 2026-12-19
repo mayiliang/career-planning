@@ -20,6 +20,12 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
   return columns.map(key => {
     // 章节锚点通常是小写编号。只压缩可无损还原的值，保留自定义锚点。
     if (key === 'anchor' && value.anchor === String(value.id).toLowerCase()) return null;
+    // 标准文件名可从知识点编号还原前缀。自定义文件名原样保留。
+    if (key === 'guide' && typeof value.guide === 'string') {
+      const prefix = String(value.id).toLowerCase() + '-';
+      return value.guide.startsWith(prefix) && value.guide.endsWith('.md')
+        ? value.guide.slice(prefix.length, -3) : [value.guide];
+    }
     const childLevel = children[key];
     // 每条连接固定为概念与原因两列，省去每行的嵌套数组。
     if (key === 'connections') return (value[key] as Record<string, unknown>[]).flatMap(child => pack(child, childLevel));
@@ -52,6 +58,7 @@ function unpackConnections(pairs) {
 export function unpack(row, level = 0) {
   return Object.fromEntries(fields[level].map((key, index) => [key,
     key === 'anchor' && row[index] === null ? row[0].toLowerCase()
+      : key === 'guide' ? (Array.isArray(row[index]) ? row[index][0] : row[0].toLowerCase() + '-' + row[index] + '.md')
       : key === 'connections' ? unpackConnections(row[index])
       : key === 'concepts' ? unpackConcepts(row[index])
       : children[key] === undefined ? row[index] : row[index].map(child => unpack(child, children[key]))

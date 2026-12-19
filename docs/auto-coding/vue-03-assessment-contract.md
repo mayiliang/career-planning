@@ -11,7 +11,7 @@
 | 题 3 同名编辑项与中文草稿 | [三份同名资料的编辑页](../knowledge/chinese-guides/vue-03-template-directives-events-forms.md#三份同名资料的编辑页) | a、b、c 标题都为资料，标签含 ID，初始备注空、数量文本 2、未收藏、无日期。隐藏 a 后 b 原引用不变，恢复 a 时从源记录读回草稿 |
 | 题 3 排序后仍对应原 ID | [先看草稿再看焦点](../knowledge/chinese-guides/vue-03-template-directives-events-forms.md#先看草稿再看焦点) | 首考改用过滤和删除造成的位置变化。b 聚焦时删 a，b 保留草稿和节点。删当前行依次选下一条、上一条、过滤按钮。删除清除对应草稿，主动操作过滤按钮不夺焦点。反转移到 M4 |
 | 题 3 四类字段、键盘路径、录像、DOM 和 payload | [逐次核对提交记录](../knowledge/chinese-guides/vue-03-template-directives-events-forms.md#逐次核对提交记录) | b 写“先读”，数量清空按 Enter 得 null、false、null。非法非空不追加。改 3、勾选、选 2026-12-18 后按钮保存得数字 3、true 和日期字符串。逐条核对 ID、原文、类型、次数，选词期间为零 |
-| 自定义日期组件 | 本点改为原生 date，按[基础路线裁决](framework-foundation-route-contract.md)拆分 | **VUE-04 待交付**。父层传入 modelValue 为 YYYY-MM-DD 或 null，子组件选择、清空各发一次 update:modelValue，检查事件名、值与类型，父层接受后提交同一值，非法值不得写入。需另做组件和父层载荷测试，当前未发布该能力 |
+| 自定义日期组件 | 本点改为原生 date，按[基础路线裁决](framework-foundation-route-contract.md)拆分 | [VUE-04 已承接](vue-04-assessment-contract.md)。父层传入 modelValue 为 YYYY-MM-DD 或 null，子组件选择、清空各发一次 update:modelValue，检查事件名、值与类型，父层接受后提交同一值，非法值不得写入。[组件和父层载荷实测](vue-04-validation.md) |
 | 题 4 四个注入错误与三项假设 | [四份独立的表单故障](../knowledge/chinese-guides/vue-03-template-directives-events-forms.md#四份独立的表单故障) | 每次重置，逐一应用 index、scope、zero、ime。分别比较 b 与原节点、条件诊断、空串到 0、选词期间日志。每项交预期、实际、三项假设、两项反证、根因、限制在模板或事件表单层的最小修复和同操作回归 |
 | 题 5 解释 key 与删除后的草稿归属 | 列表 key、先看草稿再看焦点 | 说明同一文本为何可能来自新节点，区分删前项和删本行，指出状态所有者和下一键落点 |
 | 复测只启用排序 | [只启用反转排序](../knowledge/chinese-guides/vue-03-template-directives-events-forms.md#只启用反转排序) | 仅将 allowReverse 改为 true。完整列表 c 写“周末读”按 F6，从第三到第一。检查原引用、自然焦点与恢复焦点、草稿和实际提交 ID，再跑过滤、删除、四字段和组合守卫。五题依次交定位、机制、差异与运行证据、对两种错误判断的反证、回归交接 |

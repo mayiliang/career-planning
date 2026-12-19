@@ -35,23 +35,24 @@ vi.mock('node:fs', async importOriginal => {
   return { ...original, readFileSync: vi.fn(original.readFileSync) };
 });
 
-export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03') {
+export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03' | 'VUE-04') {
+  const design = code === 'VUE-04';
   const editor = code === 'VUE-03';
   const vue = code.startsWith('VUE-');
-  const profile = vue && !editor ? 'DEBUGGING' : 'CODING';
+  const profile = design ? 'DESIGN_CASE' : vue && !editor ? 'DEBUGGING' : 'CODING';
   const room = code === 'REACT-04';
-  const version = editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
-  const broken = editor ? 'vue03-index' : vue ? 'vue02-append' : room ? 'react04-room-broken-v1' : 'react03-form-broken-v1';
-  const variant = editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? 'react04-room-failure-v1' : 'react03-form-empty-v1';
-  const sharedBlocks = editor ? ['vue03-bindings', 'vue03-visibility', 'vue03-list-key', 'vue03-events', 'vue03-model-controls', 'vue03-editing-number', 'vue03-ime-search', version] : vue ? ['ref', 'proxy', 'raw-write', 'ref-replace', 'reactive-replace', 'destructure', 'unwrapping',
+  const version = design ? 'vue04-contract-v1' : editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
+  const broken = design ? 'vue04-nested' : editor ? 'vue03-index' : vue ? 'vue02-append' : room ? 'react04-room-broken-v1' : 'react03-form-broken-v1';
+  const variant = design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? 'react04-room-failure-v1' : 'react03-form-empty-v1';
+  const sharedBlocks = design ? ['vue04-html','vue04-filter','vue04-confirm',version,'vue04-date'] : editor ? ['vue03-bindings', 'vue03-visibility', 'vue03-list-key', 'vue03-events', 'vue03-model-controls', 'vue03-editing-number', 'vue03-ime-search', version] : vue ? ['ref', 'proxy', 'raw-write', 'ref-replace', 'reactive-replace', 'destructure', 'unwrapping',
     'filter', 'writable-computed', 'shallow-ref', 'mark-raw', 'next-tick'].map(id => 'vue02-' + id) : room ? [version, 'react04-total-v1', variant] : [version];
-  const firstBlocks = editor ? [...sharedBlocks, broken, 'vue03-scope', 'vue03-zero', 'vue03-sequence', 'vue03-ime', 'vue03-focus-directive'] : [...sharedBlocks, broken, ...(vue ? ['vue02-sort', 'vue02-engine', 'vue02-copy'] : [])];
+  const firstBlocks = design ? [...sharedBlocks,broken,'vue04-payload','vue04-slot','vue04-copy','vue04-duplicate','vue04-modal'] : editor ? [...sharedBlocks, broken, 'vue03-scope', 'vue03-zero', 'vue03-sequence', 'vue03-ime', 'vue03-focus-directive'] : [...sharedBlocks, broken, ...(vue ? ['vue02-sort', 'vue02-engine', 'vue02-copy'] : [])];
   const retestBlocks = editor ? [...sharedBlocks, variant, 'vue03-focus-directive'] : vue ? [...sharedBlocks, variant] : room ? sharedBlocks : [version, variant];
-  const experiment = editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
+  const experiment = design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
   const anchor = code.toLowerCase();
-  const guide = editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
+  const guide = design ? 'vue-04-typed-components-slots-model-teleport.md' : editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
   const guidePath = resolve(projectRoot, 'docs/knowledge/chinese-guides', guide);
-  const officialSections = editor ? [['模板语法', '调用函数'], ['列表渲染', '通过 key 管理状态'], ['事件处理', '事件修饰符'], ['表单输入绑定', '文本']] : vue ? [['响应式基础', 'DOM 更新时机'], ['计算属性', '最佳实践'], ['响应式 API 进阶', 'shallowRef()']] : room ? [['useEffect', '参数'], ['使用 Effect 进行同步', '什么是 Effect，它与事件（event）有何不同？']] : [
+  const officialSections = design ? [['Props', '单向数据流'], ['组件事件', '触发与监听事件'], ['组件模型', '底层机制'], ['插槽', '作用域插槽'], ['透传属性', '禁用 Attributes 继承'], ['类型化宏', 'defineSlots()'], ['Teleport', '搭配组件使用']] : editor ? [['模板语法', '调用函数'], ['列表渲染', '通过 key 管理状态'], ['事件处理', '事件修饰符'], ['表单输入绑定', '文本']] : vue ? [['响应式基础', 'DOM 更新时机'], ['计算属性', '最佳实践'], ['响应式 API 进阶', 'shallowRef()']] : room ? [['useEffect', '参数'], ['使用 Effect 进行同步', '什么是 Effect，它与事件（event）有何不同？']] : [
     ['选择 State 结构', '避免冗余的 state'],
     ['在组件间共享状态', '举例说明一下状态提升'],
     ['对 state 进行保留和重置', '使用 key 重置表单'],
@@ -63,7 +64,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
     }
   }
 
-  const evidenceDir = editor ? process.env.VUE03_EVIDENCE_DIR : vue ? process.env.VUE02_EVIDENCE_DIR : room ? process.env.REACT04_EVIDENCE_DIR : process.env.REACT03_EVIDENCE_DIR;
+  const evidenceDir = design ? process.env.VUE04_EVIDENCE_DIR : editor ? process.env.VUE03_EVIDENCE_DIR : vue ? process.env.VUE02_EVIDENCE_DIR : room ? process.env.REACT04_EVIDENCE_DIR : process.env.REACT03_EVIDENCE_DIR;
   const createRequest = { knowledgePointCode: code, type: 'FIRST', durationMinutes: 30, masteryStage: 1, challengeMode: 'MIXED', challengeProfile: 'AUTO' } as const;
   const practiceSubmission = {
     submissionMd: PRACTICE_SECTION_HEADINGS[profile].map(heading => `# ${heading}\n模拟提交：实际核对请求边界，源码和操作证据由单独的浏览器验证交付。`).join('\n'),
@@ -92,9 +93,9 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
     });
 
     it('单点就绪，完整选节和已校验的夹具在 24000 字符内', async () => {
-      expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-04', 'JS-05', 'REACT-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-01', 'VUE-02', 'VUE-03']);
-      expect(AUDITED_PREREQUISITES[code]).toEqual(editor ? ['VUE-02'] : vue ? ['VUE-01'] : room ? ['REACT-03', 'JS-05'] : ['REACT-02']);
-      expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['VUE-04', 'VUE-05']);
+      expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-04', 'JS-05', 'REACT-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04']);
+      expect(AUDITED_PREREQUISITES[code]).toEqual(design ? ['VUE-03'] : editor ? ['VUE-02'] : vue ? ['VUE-01'] : room ? ['REACT-03', 'JS-05'] : ['REACT-02']);
+      expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['VUE-05']);
       const point = (await getKnowledgePointByCode(code))!;
       expect(point.challengeProfile).toBe(profile);
       const context = buildAsyncPilotContext(code, point.studyMaterialMd)!;
@@ -114,7 +115,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       const original = readFileSync(guidePath, 'utf8');
       const variants = [
         { name: '缺节', body: original.replace('### ' + experiment, '### 已移除'), reason: '必需机制小节缺失' },
-        { name: '夹具摘要不匹配', body: original.replace(editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? "log('预排')" : '<Editor key={selected.id}', 'altered'), reason: '摘要不匹配' },
+        { name: '夹具摘要不匹配', body: original.replace(design ? 'function decide(' : editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? "log('预排')" : '<Editor key={selected.id}', 'altered'), reason: '摘要不匹配' },
         { name: '24000 字符超预算', body: original.replace('### ' + experiment, '### ' + experiment + '\n' + '超'.repeat(24_000)), reason: '超过剩余预算' },
       ];
       const reports = [];
@@ -142,7 +143,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       } finally { fetch.mockRestore(); }
     });
 
-    it('其余两点仍受保护，REACT-02、框架入口与异步节点保留不同选择及阶段', async () => {
+    it('VUE-05 仍受保护，REACT-02、框架入口与异步节点保留不同选择及阶段', async () => {
       const guarded = [];
       for (const pending of Object.keys(ASSESSMENT_PENDING)) {
         rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(pending);
@@ -169,7 +170,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
           comparisons.push({ code: pointCode, stage, inputProfile, profile: content.profile, type });
         }
       }
-      await expect(createAssessmentSession({ ...createRequest, challengeProfile: 'DESIGN_CASE' })).rejects.toThrow('仅发布 ' + profile);
+      await expect(createAssessmentSession({ ...createRequest, challengeProfile: design ? 'CODING' : 'DESIGN_CASE' })).rejects.toThrow('仅发布 ' + profile);
       await expect(createAssessmentSession({ ...createRequest, type: 'RETEST' })).rejects.toThrow('M1–M3');
       const retestRequest = { ...createRequest, masteryStage: 4, type: 'RETEST' } as const;
       await expect(createAssessmentSession(retestRequest)).rejects.toThrow('先独立通过 M3');
@@ -186,8 +187,8 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       const retest = authoredSpec.split('复测变式：')[1]!.split('。命题边界：')[0]!;
       expect(point.assessmentSpecMd).toBe(authoredSpec);
       const firstQuestions = extractFirstAssessmentQuestions(authoredSpec);
-      const retestHeading = editor ? '只启用反转排序' : vue ? '只替换筛选容器' : room ? '独立交付立即失败时间线' : '空数量复测';
-      const debugHeading = editor ? '四份独立的表单故障' : vue ? '逐个复现四种筛选故障' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
+      const retestHeading = design ? '只延迟查询确认' : editor ? '只启用反转排序' : vue ? '只替换筛选容器' : room ? '独立交付立即失败时间线' : '空数量复测';
+      const debugHeading = design ? '六个独立反例' : editor ? '四份独立的表单故障' : vue ? '逐个复现四种筛选故障' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
       const reading = point.learningActivities.find(item => item.id === 'reading')!;
       expect(reading.materialReferences.map(ref => ref.title)).toEqual(expect.arrayContaining([debugHeading, retestHeading]));
       const firstContext = buildAsyncPilotContext(code, point.studyMaterialMd, undefined, 'FIRST')!;
@@ -208,11 +209,17 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         expect(payload.materialReferences).toEqual(activity.materialReferences);
         expectOfficialLocators(payload.materialReferences);
         expect(activity.materialReferences.map(ref => ref.title)).not.toContain(retestHeading);
-        expect(payload.outputRequirements).toEqual(editor ? ['Vue 组件源码、交互录像时间码和键盘路径', '过滤与删除的节点、焦点、草稿断言和四字段逐次载荷', '四种故障各三项假设、两项反证、修复与回归'] : vue ? ['十项预测、原因与实测日志，至少 9/10', '组件源码、四步状态表、DOM 与实例 ID 和身份断言', '四个故障各三项假设、两项反证、根因、最小修复与回归'] : room ? ['时序图、同步 Hook 与实验源码', '四个候选的源码与日志，至少两项证伪，最小修复及三组回归', '挂载与卸载两种交付点的 DOM 和写入断言，八项分类及纯计算移除前后的展示'] : [
+        expect(payload.outputRequirements).toEqual(design ? ['设计取舍、Vue 工程源码和类型检查', '父子事件、日期实际提交、DOM 与键盘焦点序列', '六个反例、四个候选的证据及组合故障分步修复与回归'] : editor ? ['Vue 组件源码、交互录像时间码和键盘路径', '过滤与删除的节点、焦点、草稿断言和四字段逐次载荷', '四种故障各三项假设、两项反证、修复与回归'] : vue ? ['十项预测、原因与实测日志，至少 9/10', '组件源码、四步状态表、DOM 与实例 ID 和身份断言', '四个故障各三项假设、两项反证、根因、最小修复与回归'] : room ? ['时序图、同步 Hook 与实验源码', '四个候选的源码与日志，至少两项证伪，最小修复及三组回归', '挂载与卸载两种交付点的 DOM 和写入断言，八项分类及纯计算移除前后的展示'] : [
           '状态图与可运行的 React 表单源码', '按操作顺序记录三组 DOM 与提交载荷断言及更新记录', '题 4 的两项独立失败、三个候选的证伪和最小修复回归',
         ]);
         expect(Object.keys(payload.contextCoverage.fixtureManifest.blocks)).toEqual(firstBlocks);
         expect(payload.executionEnvironment).toContain('实际 DOM');
+        if (design) {
+          expect(activity).toMatchObject({ workspaceMode: 'TEXT', starterCode: null });
+          expect(payload.executionEnvironment).toContain('Vue 工程');
+          expect(payload.passCriteria).not.toMatch(/题 5|200 ms/);
+          expect(payload.code).toBe('');
+        }
         if (editor) {
           expect(payload.executionEnvironment).toContain('Vue 工程');
           expect(payload.passCriteria).not.toMatch(/题 5|反转/);
@@ -254,7 +261,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         expectOfficialLocators(parsed[0]!.materialReferences);
         expect(parsed.filter(q => q.contractSnapshot)).toHaveLength(1);
         expect(parsed.every(q => q.contractVersion === version && q.profile === profile)).toBe(true);
-        expect(parsed.map(q => q.artifactType)).toEqual(['explanation', 'explanation', vue && !editor ? 'debug-report' : 'code', 'debug-report', 'explanation']);
+        expect(parsed.map(q => q.artifactType)).toEqual(['explanation', 'explanation', design ? 'design-case' : vue && !editor ? 'debug-report' : 'code', 'debug-report', 'explanation']);
         expect(parsed[2]!.selfCheckEvidenceRequired).toBe(false);
         const sources = asyncGradingSources(code, detail.questions)!;
         expect(parsed[0]!.contractSnapshot.materialContext).toEqual(buildAsyncPilotContext(code, point.studyMaterialMd, undefined, type));
@@ -267,7 +274,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         if (stage === 4) {
           expect(parsed.every(q => q.question.includes(retest) && q.retestVariant === retest)).toBe(true);
           expect(parsed.every(q => q.contractSource === 'RETEST_VARIANT')).toBe(true);
-          expect(parsed[2]!.givenInput).toContain(editor ? '反转' : vue ? 'shallowRef' : room ? 't=50' : '再次实际提交');
+          expect(parsed[2]!.givenInput).toContain(design ? '200 ms' : editor ? '反转' : vue ? 'shallowRef' : room ? 't=50' : '再次实际提交');
           expect(parsed[3]!.failureFixture).toContain(variant);
           expect(sources.passCriteria).toContain('复测否决项');
           expect(sources.passCriteria).not.toMatch(/首考状态图|首考否决项/);
@@ -315,7 +322,14 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
             expect(message).toContain('3 分钟解释为何纯计算放在渲染中');
             expect(message).not.toContain('练习否决项');
           }
-          if (editor) {
+          if (design) {
+            expect(parsed[2]!.starterCode).toBeUndefined();
+            for (const q of parsed) expect(q.vetoItems.join('')).toContain(stage === 4 ? '复测否决项' : '首考否决项');
+            for (const token of ['DESIGN_CASE',version,'Vue 工程','function receive','function decide','showModal()', 'update:modelValue', '#overlays']) expect(message).toContain(token);
+            expect(message).not.toMatch(/React 工程|运行 TSX/);
+            if (stage === 4) expect(message).not.toMatch(/vue04-nested|首考否决项/);
+            else expect(message).not.toMatch(/vue04-retest|复测否决项/);
+          } else if (editor) {
             expect(parsed[2]!.starterCode).toContain('Vue 工程');
             for (const q of parsed) expect(q.vetoItems.join('')).toContain(stage === 4 ? '复测否决项' : '首考否决项');
             for (const token of ['CODING', version, 'Vue 工程', '录像', '载荷', 'https://cn.vuejs.org/guide/essentials/list#maintaining-state-with-key']) expect(message).toContain(token);
@@ -359,7 +373,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       const currentPoint = (await getKnowledgePointByCode(code))!;
       const legacy = legacyAsyncContract(code)!;
       const field = (name: string) => legacy.split(`- ${name}：`)[1]!.split('\n')[0]!;
-      expect(legacy).toContain(editor ? '自定义日期组件' : vue ? '第三方地图实例' : room ? '300ms' : '给定失败现象“价格刷新为 12，界面总额仍为 20，切换记录带出旧草稿”');
+      expect(legacy).toContain(design ? '浮层移到 body' : editor ? '自定义日期组件' : vue ? '第三方地图实例' : room ? '300ms' : '给定失败现象“价格刷新为 12，界面总额仍为 20，切换记录带出旧草稿”');
       rawDb.prepare('DELETE FROM learning_practice_attempts WHERE knowledge_point_code=?').run(code);
       rawDb.prepare('UPDATE knowledge_points SET assessment_spec_md=?,pass_criteria_md=?,study_material_md=?,source_hash=? WHERE code=?')
         .run(field('严格考核'), field('通过标准'), field('学习资料'), 'pre-release', code);
@@ -376,7 +390,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       rawDb.exec('UPDATE knowledge_points SET current_focus=0');
       rawDb.prepare('UPDATE learning_preferences SET framework_choice=?,revision=7').run(vue ? 'VUE' : 'REACT');
       rawDb.prepare("UPDATE knowledge_points SET current_focus=1,learning_state='LEARNED',mastery_level=3 WHERE code=?").run(code);
-      rawDb.prepare("UPDATE knowledge_points SET learning_state='DEFERRED',defer_reason='发布前暂缓' WHERE code=?").run(editor ? 'VUE-04' : vue ? 'VUE-03' : room ? 'REACT-05' : 'REACT-04');
+      rawDb.prepare("UPDATE knowledge_points SET learning_state='DEFERRED',defer_reason='发布前暂缓' WHERE code=?").run(design ? 'VUE-05' : editor ? 'VUE-04' : vue ? 'VUE-03' : room ? 'REACT-05' : 'REACT-04');
       rawDb.prepare(`INSERT INTO assessment_sessions (id,knowledge_point_code,assessment_type,status,duration_minutes,created_at,updated_at)
         VALUES ('old-react03',?,'FIRST','GRADED',30,'old','old')`).run(code);
       rawDb.prepare(`INSERT INTO assessment_questions (id,session_id,question_type,dimension,question_content,max_score,order_index,created_at)
@@ -439,7 +453,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
           })]);
           expect(beforeDb.pragma('quick_check', { simple: true })).toBe('ok');
           expect(afterDb.pragma('quick_check', { simple: true })).toBe('ok');
-          const pointState = states(afterDb).filter(row => [code, editor ? 'VUE-04' : vue ? 'VUE-03' : room ? 'REACT-05' : 'REACT-04'].includes((row as { code: string }).code));
+          const pointState = states(afterDb).filter(row => [code, design ? 'VUE-05' : editor ? 'VUE-04' : vue ? 'VUE-03' : room ? 'REACT-05' : 'REACT-04'].includes((row as { code: string }).code));
           const preservedRows = Object.fromEntries(Object.entries(before).map(([table, rows]) => [table, rows.length]));
           capture('compatibility.json', { firstImport, repeatedImport, preservedRows,
             pointsCompared: states(afterDb).length, pointState, readingProgress: before.material_reading_progress,

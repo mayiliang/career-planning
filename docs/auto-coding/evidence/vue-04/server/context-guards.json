@@ -1,0 +1,215 @@
+{
+  "reports": [
+    {
+      "name": "缺节",
+      "omitted": [
+        {
+          "title": "谁决定筛选结果",
+          "reason": "必需机制小节缺失"
+        },
+        {
+          "title": "vue04-html",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "vue04-filter",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "vue04-confirm",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "vue04-contract-v1",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "status": "DRAFT",
+      "validation": {
+        "passed": true,
+        "summary": "必需机制正文缺失或超出预算，已降级为结构核验；未进行语义评分。",
+        "checks": [
+          {
+            "label": "首考题 3 原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "首考题 4 受限排错原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 3：方案产出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：固定场景与约束",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：候选方案与取舍",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：预期与实际结果",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 4：异常、假设与证伪",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：验证证据",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：资料依据与定位",
+            "passed": true
+          },
+          {
+            "label": "固定输入、预期、实际和验证证据均已保留",
+            "passed": true
+          }
+        ],
+        "nextAction": "可保留为结构完整的练习证据；需要语义正确性判断时，请在可用 AI 下再次验证或参加严格考核。",
+        "mode": "RULE",
+        "validationLevel": "STRUCTURE_ONLY"
+      }
+    },
+    {
+      "name": "夹具摘要不匹配",
+      "omitted": [
+        {
+          "title": "vue04-contract-v1",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "status": "DRAFT",
+      "validation": {
+        "passed": true,
+        "summary": "必需机制正文缺失或超出预算，已降级为结构核验；未进行语义评分。",
+        "checks": [
+          {
+            "label": "首考题 3 原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "首考题 4 受限排错原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 3：方案产出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：固定场景与约束",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：候选方案与取舍",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：预期与实际结果",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 4：异常、假设与证伪",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：验证证据",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：资料依据与定位",
+            "passed": true
+          },
+          {
+            "label": "固定输入、预期、实际和验证证据均已保留",
+            "passed": true
+          }
+        ],
+        "nextAction": "可保留为结构完整的练习证据；需要语义正确性判断时，请在可用 AI 下再次验证或参加严格考核。",
+        "mode": "RULE",
+        "validationLevel": "STRUCTURE_ONLY"
+      }
+    },
+    {
+      "name": "24000 字符超预算",
+      "omitted": [
+        {
+          "title": "谁决定筛选结果",
+          "reason": "完整小节超过剩余预算，未发送片段"
+        },
+        {
+          "title": "vue04-html",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "vue04-filter",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "vue04-confirm",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "vue04-contract-v1",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "status": "DRAFT",
+      "validation": {
+        "passed": true,
+        "summary": "必需机制正文缺失或超出预算，已降级为结构核验；未进行语义评分。",
+        "checks": [
+          {
+            "label": "首考题 3 原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "首考题 4 受限排错原文已绑定到任务",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 3：方案产出",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：固定场景与约束",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：候选方案与取舍",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：预期与实际结果",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：首考题 4：异常、假设与证伪",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：验证证据",
+            "passed": true
+          },
+          {
+            "label": "已填写固定栏目：资料依据与定位",
+            "passed": true
+          },
+          {
+            "label": "固定输入、预期、实际和验证证据均已保留",
+            "passed": true
+          }
+        ],
+        "nextAction": "可保留为结构完整的练习证据；需要语义正确性判断时，请在可用 AI 下再次验证或参加严格考核。",
+        "mode": "RULE",
+        "validationLevel": "STRUCTURE_ONLY"
+      }
+    }
+  ],
+  "providerCalls": 0,
+  "sessionCount": 0
+}

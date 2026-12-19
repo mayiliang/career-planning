@@ -12,13 +12,16 @@ export function usesReactComponentEvidence(code: string) {
 }
 export const VUE02_ASSESSMENT_VERSION = 'vue02-filter-v1';
 export const VUE03_ASSESSMENT_VERSION = 'vue03-editor-v1';
+export const VUE04_ASSESSMENT_VERSION = 'vue04-contract-v1';
 export function usesComponentCode(code: string) {
   return code === 'VUE-03' || usesReactComponentEvidence(code);
 }
 export function componentProfile(code: string) {
+  if (code === 'VUE-04') return 'DESIGN_CASE';
   return code === 'VUE-02' ? 'DEBUGGING' : usesComponentCode(code) ? 'CODING' : null;
 }
 export function assessmentContractVersion(code: string) {
+  if (code === 'VUE-04') return VUE04_ASSESSMENT_VERSION;
   if (code === 'VUE-03') return VUE03_ASSESSMENT_VERSION;
   if (code === 'VUE-02') return VUE02_ASSESSMENT_VERSION;
   if (code === 'REACT-04') return REACT04_ASSESSMENT_VERSION;

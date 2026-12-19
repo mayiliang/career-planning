@@ -203,6 +203,7 @@ function serializeAttempt(row: PracticeAttemptRow) {
 }
 
 function componentEnvironment(code: string) {
+  if (code === 'VUE-04') return '在 Vue 工程运行组件，在设计答卷中附源码、类型检查、实际 DOM、父子事件、日期提交与键盘焦点序列。';
   if (code === 'VUE-03') return '在 Vue 工程运行 App.vue，核对实际 DOM、节点引用、焦点和逐次提交日志，录像由人工复核。';
   if (code.startsWith('VUE-')) return '在 Vue 工程运行，依据答卷中的组件源码、实际 DOM、状态与实例日志核对。';
   return '在 React 工程运行组件，按提交说明核对实际 DOM 和操作日志；站内脚本执行状态不参与组件验证。';

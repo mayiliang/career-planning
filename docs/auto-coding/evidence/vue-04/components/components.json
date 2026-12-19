@@ -1,0 +1,3194 @@
+{
+  "versions": {
+    "vue": "3.5.43",
+    "vue-tsc": "2.2.12",
+    "@vitejs/plugin-vue": "5.2.4",
+    "typescript": "5.7.3",
+    "vite": "6.4.4"
+  },
+  "node": "v22.14.0",
+  "browser": "158.0.8127.109",
+  "url": "http://127.0.0.1:42821/",
+  "typecheck": "\n> typecheck\n> vue-tsc --noEmit\n\n",
+  "build": "\n> build\n> vite build\n\nvite v6.4.4 building for production...\ntransforming...\n✓ 148 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/props.html                                   0.34 kB │ gzip:  0.26 kB\ndist/model.html                                   0.34 kB │ gzip:  0.26 kB\ndist/named.html                                   0.34 kB │ gzip:  0.26 kB\ndist/slots.html                                   0.34 kB │ gzip:  0.26 kB\ndist/attrs.html                                   0.34 kB │ gzip:  0.26 kB\ndist/scoped.html                                  0.34 kB │ gzip:  0.26 kB\ndist/dialog.html                                  0.34 kB │ gzip:  0.26 kB\ndist/slot.html                                    0.35 kB │ gzip:  0.27 kB\ndist/copy.html                                    0.35 kB │ gzip:  0.27 kB\ndist/both.html                                    0.35 kB │ gzip:  0.27 kB\ndist/body.html                                    0.35 kB │ gzip:  0.27 kB\ndist/modal.html                                   0.35 kB │ gzip:  0.27 kB\ndist/nested.html                                  0.35 kB │ gzip:  0.27 kB\ndist/retest.html                                  0.35 kB │ gzip:  0.27 kB\ndist/correct.html                                 0.36 kB │ gzip:  0.27 kB\ndist/payload.html                                 0.36 kB │ gzip:  0.27 kB\ndist/duplicate.html                               0.36 kB │ gzip:  0.27 kB\ndist/assets/scoped-BRbh82Wh.js                    0.79 kB │ gzip:  0.56 kB\ndist/assets/props-BCVpJAGk.js                     0.89 kB │ gzip:  0.60 kB\ndist/assets/slots-41nS9ikM.js                     0.90 kB │ gzip:  0.57 kB\ndist/assets/model-BQyTzgKb.js                     0.93 kB │ gzip:  0.59 kB\ndist/assets/named-CNSV8zfX.js                     1.07 kB │ gzip:  0.61 kB\ndist/assets/attrs-vMT9fAhG.js                     1.21 kB │ gzip:  0.75 kB\ndist/assets/dialog-BvuhNexf.js                    1.61 kB │ gzip:  0.97 kB\ndist/assets/body-M4uc1xb1.js                      5.41 kB │ gzip:  2.58 kB\ndist/assets/modal-BKJtPaMU.js                     5.41 kB │ gzip:  2.58 kB\ndist/assets/correct-DSdXZB2P.js                   5.41 kB │ gzip:  2.59 kB\ndist/assets/slot-CxxiB7GW.js                      5.41 kB │ gzip:  2.59 kB\ndist/assets/copy-CIAaT4eh.js                      5.43 kB │ gzip:  2.60 kB\ndist/assets/both-CbeUONv9.js                      5.43 kB │ gzip:  2.59 kB\ndist/assets/payload-V2tEweyv.js                   5.44 kB │ gzip:  2.59 kB\ndist/assets/nested-DpDU4_ri.js                    5.46 kB │ gzip:  2.60 kB\ndist/assets/duplicate-C-NNGUdX.js                 5.47 kB │ gzip:  2.61 kB\ndist/assets/retest-G0RXrrhG.js                    5.56 kB │ gzip:  2.64 kB\ndist/assets/runtime-dom.esm-bundler-D4VTfozI.js  74.12 kB │ gzip: 29.34 kB\n✓ built in 3.15s\n",
+  "diagnostic": {
+    "src/DateField.vue": "\n> typecheck\n> vue-tsc --noEmit\n\nsrc/DateField.vue(11,45): error TS2345: Argument of type 'number' is not assignable to parameter of type 'string'.\n",
+    "src/App.vue": "\n> typecheck\n> vue-tsc --noEmit\n\nsrc/App.vue(81,89): error TS2339: Property 'duration' does not exist on type 'Readonly<{ id: string; title: string; minutes: number; }>'.\n"
+  },
+  "tests": [
+    {
+      "name": "props",
+      "text": "选择阅读资料\nHTML 表单\n组件协作（已选择）\n\n当前 ID：component"
+    },
+    {
+      "name": "model",
+      "text": "修改资料标题\n资料标题\n从父层重置\n\n父层当前值：恢复后的标题"
+    },
+    {
+      "name": "named",
+      "text": "资料备忘\n标题备注\n\n表单 / 周五"
+    },
+    {
+      "name": "slots",
+      "text": "组合阅读面板\n组件接口\n切换完成状态\n\n已完成\n\n资料面板\n\n暂无内容。"
+    },
+    {
+      "name": "scoped",
+      "text": "按自己的方式显示资料\n1. HTML 表单 · 25 分钟\n2. 插槽 · 30 分钟"
+    },
+    {
+      "name": "attrs",
+      "text": "封装后仍能使用的表单控件\n提醒邮箱\n\n用于接收已订阅的提醒。\n\n 暂停编辑"
+    },
+    {
+      "name": "dialog",
+      "text": "阅读安排\n确认安排\n\n已取消"
+    },
+    {
+      "step": "both 日期",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 1,
+      "date": "2026-02-30",
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-02-30"
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:42821/both.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "both 背景",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "query",
+      "query": "书",
+      "page": 1,
+      "date": "2026-02-30",
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-02-30"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-02-30"
+        }
+      ]
+    },
+    {
+      "name": "both",
+      "target": 1,
+      "modal": false
+    },
+    {
+      "step": "payload 日期",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 1,
+      "date": "2026-02-30",
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-02-30"
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:42821/payload.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "payload 背景",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "取消备注确认",
+      "query": "书",
+      "page": 1,
+      "date": "2026-02-30",
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-02-30"
+        }
+      ]
+    },
+    {
+      "name": "payload",
+      "target": 1,
+      "modal": true
+    },
+    {
+      "step": "modal 日期",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:42821/modal.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "modal 背景",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "query",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "modal",
+      "target": 1,
+      "modal": false
+    },
+    {
+      "step": "body 日期",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:42821/body.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "body 背景",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "取消备注确认",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "body",
+      "target": 0,
+      "modal": true
+    },
+    {
+      "step": "correct 日期",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:42821/correct.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "correct 背景",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "取消备注确认",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "correct",
+      "target": 1,
+      "modal": true
+    },
+    {
+      "step": "retest 日期",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "url": "http://127.0.0.1:42821/retest.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "retest 背景",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "取消备注确认",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:modelValue",
+          "2026-12-19",
+          "string",
+          true
+        ],
+        [
+          "update:modelValue",
+          "2026-02-30",
+          "string",
+          false
+        ],
+        [
+          "update:modelValue",
+          null,
+          "null",
+          true
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": "2026-12-19"
+        },
+        {
+          "query": "书",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "retest",
+      "target": 1,
+      "modal": true
+    },
+    {
+      "url": "http://127.0.0.1:42821/nested.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "nested取消",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "周五"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/correct.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "correct取消",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/correct.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "correctEscape",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/correct.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "correct 保存中",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": "周五",
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "step": "correct失败",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "\n    资料筛选输入 ",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "保存失败",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/correct.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "correct 保存中",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": "周五",
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ],
+        [
+          "save",
+          "周五"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "step": "correct成功",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "\n    资料筛选输入 ",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "周五"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          true
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/correct.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "correctF8",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "周五"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          true
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/retest.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "retest取消",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/retest.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "retestEscape",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/retest.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "retest 保存中",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": "周五",
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "step": "retest失败",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "\n    资料筛选输入 ",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "保存失败",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/retest.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "retest 保存中",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": "周五",
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ],
+        [
+          "save",
+          "周五"
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "step": "retest成功",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "\n    资料筛选输入 ",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "周五"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          true
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "url": "http://127.0.0.1:42821/retest.html",
+      "key": "Enter",
+      "initialFocus": "取消"
+    },
+    {
+      "step": "retestF8",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "open",
+      "query": "书",
+      "page": 1,
+      "date": null,
+      "count": 0,
+      "pending": null,
+      "saved": {
+        "note": "周五"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "cancel"
+        ],
+        [
+          "cancel"
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          false
+        ],
+        [
+          "save",
+          "周五"
+        ],
+        [
+          "完成",
+          true
+        ]
+      ],
+      "submissions": []
+    },
+    {
+      "name": "copy",
+      "request": [
+        "图",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "copy 图",
+      "input": "图",
+      "dateInput": "",
+      "props": [
+        "图",
+        1
+      ],
+      "result": "c 地图",
+      "focus": "提交筛选",
+      "query": "图",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "图"
+        ],
+        [
+          "接受",
+          "图"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "图",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "request": [
+        "!",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "copy !",
+      "input": "!",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "!"
+        ],
+        [
+          "拒绝",
+          "!"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "request": [
+        "",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "copy ",
+      "input": "",
+      "dateInput": "",
+      "props": [
+        "",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          ""
+        ],
+        [
+          "接受",
+          ""
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "copy",
+      "request": [
+        "无",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "copy 无",
+      "input": "无",
+      "dateInput": "",
+      "props": [
+        "无",
+        1
+      ],
+      "result": "没有匹配",
+      "focus": "提交筛选",
+      "query": "无",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "无"
+        ],
+        [
+          "接受",
+          "无"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "无",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "request": [
+        "图",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "duplicate 图",
+      "input": "图",
+      "dateInput": "",
+      "props": [
+        "图",
+        1
+      ],
+      "result": "c 地图",
+      "focus": "提交筛选",
+      "query": "图",
+      "page": 1,
+      "date": null,
+      "count": 2,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "图"
+        ],
+        [
+          "接受",
+          "图"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "图",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "request": [
+        "!",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "duplicate !",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 2,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "!"
+        ],
+        [
+          "拒绝",
+          "!"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "request": [
+        "",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "duplicate ",
+      "input": "",
+      "dateInput": "",
+      "props": [
+        "",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "",
+      "page": 1,
+      "date": null,
+      "count": 2,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          ""
+        ],
+        [
+          "接受",
+          ""
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "request": [
+        "无",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "duplicate 无",
+      "input": "无",
+      "dateInput": "",
+      "props": [
+        "无",
+        1
+      ],
+      "result": "没有匹配",
+      "focus": "提交筛选",
+      "query": "无",
+      "page": 1,
+      "date": null,
+      "count": 2,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "无"
+        ],
+        [
+          "接受",
+          "无"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "无",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "slot",
+      "request": [
+        "图",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "slot 图",
+      "input": "图",
+      "dateInput": "",
+      "props": [
+        "图",
+        1
+      ],
+      "result": "c 地图",
+      "focus": "提交筛选",
+      "query": "图",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "图"
+        ],
+        [
+          "接受",
+          "图"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "图",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "slot",
+      "request": [
+        "!",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "slot !",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "!"
+        ],
+        [
+          "拒绝",
+          "!"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "slot",
+      "request": [
+        "",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "slot ",
+      "input": "",
+      "dateInput": "",
+      "props": [
+        "",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          ""
+        ],
+        [
+          "接受",
+          ""
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "slot",
+      "request": [
+        "无",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "slot 无",
+      "input": "无",
+      "dateInput": "",
+      "props": [
+        "无",
+        1
+      ],
+      "result": "没有匹配",
+      "focus": "提交筛选",
+      "query": "无",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "无"
+        ],
+        [
+          "接受",
+          "无"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "无",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "correct",
+      "request": [
+        "图",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "correct 图",
+      "input": "图",
+      "dateInput": "",
+      "props": [
+        "图",
+        1
+      ],
+      "result": "c 地图",
+      "focus": "提交筛选",
+      "query": "图",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "图"
+        ],
+        [
+          "接受",
+          "图"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "图",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "correct",
+      "request": [
+        "!",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "correct !",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "!"
+        ],
+        [
+          "拒绝",
+          "!"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "correct",
+      "request": [
+        "",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "correct ",
+      "input": "",
+      "dateInput": "",
+      "props": [
+        "",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          ""
+        ],
+        [
+          "接受",
+          ""
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "correct",
+      "request": [
+        "无",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "correct 无",
+      "input": "无",
+      "dateInput": "",
+      "props": [
+        "无",
+        1
+      ],
+      "result": "没有匹配",
+      "focus": "提交筛选",
+      "query": "无",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "无"
+        ],
+        [
+          "接受",
+          "无"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "无",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "retest",
+      "request": [
+        "图",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "待定",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": "图",
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "图"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "step": "retest 图",
+      "input": "图",
+      "dateInput": "",
+      "props": [
+        "图",
+        1
+      ],
+      "result": "c 地图",
+      "focus": "提交筛选",
+      "query": "图",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "图"
+        ],
+        [
+          "接受",
+          "图"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        },
+        {
+          "query": "图",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "retest",
+      "request": [
+        "!",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "待定",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": "!",
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "!"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "step": "retest !",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "!"
+        ],
+        [
+          "拒绝",
+          "!"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        },
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "retest",
+      "request": [
+        "",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "待定",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": "",
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          ""
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "step": "retest ",
+      "input": "",
+      "dateInput": "",
+      "props": [
+        "",
+        1
+      ],
+      "result": "a 书单",
+      "focus": "提交筛选",
+      "query": "",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          ""
+        ],
+        [
+          "接受",
+          ""
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        },
+        {
+          "query": "",
+          "page": 1,
+          "date": null
+        }
+      ]
+    },
+    {
+      "name": "retest",
+      "request": [
+        "无",
+        "[\"书\",2]",
+        "b 读书",
+        {
+          "query": "书",
+          "page": 2,
+          "date": null,
+          "count": 0,
+          "pending": null,
+          "saved": {
+            "note": "原稿"
+          },
+          "saving": null,
+          "error": "",
+          "events": [
+            [
+              "update:page",
+              2,
+              true
+            ],
+            [
+              "update:page",
+              3,
+              false
+            ]
+          ],
+          "submissions": []
+        }
+      ]
+    },
+    {
+      "step": "待定",
+      "input": "书",
+      "dateInput": "",
+      "props": [
+        "书",
+        2
+      ],
+      "result": "b 读书",
+      "focus": "提交筛选",
+      "query": "书",
+      "page": 2,
+      "date": null,
+      "count": 1,
+      "pending": "无",
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "无"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        }
+      ]
+    },
+    {
+      "step": "retest 无",
+      "input": "无",
+      "dateInput": "",
+      "props": [
+        "无",
+        1
+      ],
+      "result": "没有匹配",
+      "focus": "提交筛选",
+      "query": "无",
+      "page": 1,
+      "date": null,
+      "count": 1,
+      "pending": null,
+      "saved": {
+        "note": "原稿"
+      },
+      "saving": null,
+      "error": "",
+      "events": [
+        [
+          "update:page",
+          2,
+          true
+        ],
+        [
+          "update:page",
+          3,
+          false
+        ],
+        [
+          "update:query",
+          "无"
+        ],
+        [
+          "接受",
+          "无"
+        ]
+      ],
+      "submissions": [
+        {
+          "query": "书",
+          "page": 2,
+          "date": null
+        },
+        {
+          "query": "无",
+          "page": 1,
+          "date": null
+        }
+      ]
+    }
+  ]
+}

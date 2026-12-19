@@ -3,27 +3,36 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
-export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03') {
+export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03' | 'VUE-04') {
   test.use({ actionTimeout: 8_000 });
+  const design = code === 'VUE-04';
   const editor = code === 'VUE-03';
   const vue = code.startsWith('VUE-');
   const debugging = code === 'VUE-02';
-  const profile = debugging ? 'DEBUGGING' : 'CODING';
+  const profile = design ? 'DESIGN_CASE' : debugging ? 'DEBUGGING' : 'CODING';
   const origin = vue ? 'https://cn.vuejs.org/' : 'https://zh-hans.react.dev/';
   const room = code === 'REACT-04';
-  const guide = editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
-  const previous = editor ? 'VUE-02' : vue ? 'VUE-01' : room ? 'REACT-03' : 'REACT-02';
-  const version = editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
+  const guide = design ? 'vue-04-typed-components-slots-model-teleport.md' : editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
+  const previous = design ? 'VUE-03' : editor ? 'VUE-02' : vue ? 'VUE-01' : room ? 'REACT-03' : 'REACT-02';
+  const version = design ? 'vue04-contract-v1' : editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
   const materialPath = `/knowledge/materials/${guide}/${code.toLowerCase()}`;
   const detailPath = '/knowledge/' + code;
-  const formSection = editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
-  const diagnosisSection = editor ? '四份独立的表单故障' : vue ? '十项预测表' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
+  const formSection = design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
+  const diagnosisSection = design ? '六个独立反例' : editor ? '四份独立的表单故障' : vue ? '十项预测表' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
   const practiceId = 'strict-practice@' + version;
-  const historicalSession = (editor ? '5' : vue ? '2' : room ? '4' : '3') + '8107d0d-8a15-4f08-95ef-19a44cdd8f13';
-  const historicalQuestion = (editor ? '5' : vue ? '2' : room ? '4' : '3') + '4d48728-2190-430c-8588-20afacdf913c';
-  const historicalAnswer = (editor ? '5' : vue ? '2' : room ? '4' : '3') + '431792c-2574-4e21-8cf7-24f943c9d513';
-  const historicalResult = (editor ? '5' : vue ? '2' : room ? '4' : '3') + '5cc1f75-3242-414a-b0fb-d98982b65e13';
-  const officialSources = editor ? [
+  const historicalSession = (design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '8107d0d-8a15-4f08-95ef-19a44cdd8f13';
+  const historicalQuestion = (design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '4d48728-2190-430c-8588-20afacdf913c';
+  const historicalAnswer = (design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '431792c-2574-4e21-8cf7-24f943c9d513';
+  const historicalResult = (design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '5cc1f75-3242-414a-b0fb-d98982b65e13';
+  const officialSources = design ? [
+    { title: 'Props', path: 'guide/components/props#one-way-data-flow', heading: '单向数据流', focus: '检查嵌套写入' },
+    { title: '组件事件', path: 'guide/components/events#emitting-and-listening-to-events', heading: '触发与监听事件', focus: '确认直接监听者' },
+    { title: '组件模型', path: 'guide/components/v-model#under-the-hood', heading: '底层机制', focus: '拆开值与请求' },
+    { title: '插槽', path: 'guide/components/slots#scoped-slots', heading: '作用域插槽', focus: '核对资料和索引' },
+    { title: '透传属性', path: 'guide/components/attrs#disabling-attribute-inheritance', heading: '禁用 Attributes 继承', focus: '检查监听落点' },
+    { title: '类型化宏', path: 'api/sfc-script-setup#defineslots', heading: 'defineSlots()', focus: '检查参数类型' },
+    { title: 'Teleport', path: 'guide/built-ins/teleport#using-with-components', heading: '搭配组件使用', focus: '区分组件树和 DOM' },
+  ] : editor ? [
     { title: '模板语法', path: 'guide/essentials/template-syntax#calling-functions', heading: '调用函数', focus: '避免绑定表达式产生副作用' },
     { title: '列表渲染', path: 'guide/essentials/list#maintaining-state-with-key', heading: '通过 key 管理状态', focus: '区分节点与位置' },
     { title: '事件处理', path: 'guide/essentials/event-handling#event-modifiers', heading: '事件修饰符', focus: '区分默认行为与传播' },
@@ -160,7 +169,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         await expect(panel).toContainText('补齐基础 · WEB-01');
         await capture('choice');
       }
-      for (const code of vue ? ['WEB-01', 'VUE-01', ...(editor ? ['VUE-02'] : [])] : ['JS-01', 'JS-03', 'WEB-01', 'REACT-01', 'REACT-02', ...(room ? ['REACT-03', 'JS-04', 'JS-05'] : [])]) {
+      for (const code of vue ? ['WEB-01', 'VUE-01', ...(design ? ['VUE-02','VUE-03'] : editor ? ['VUE-02'] : [])] : ['JS-01', 'JS-03', 'WEB-01', 'REACT-01', 'REACT-02', ...(room ? ['REACT-03', 'JS-04', 'JS-05'] : [])]) {
         expect((await page.request.post(`/api/v1/learning/points/${code}/complete`)).ok()).toBe(true);
       }
       expect((await page.request.patch(`/api/v1${materialPath}/progress`, { data: { progressPercent: 31 } })).ok()).toBe(true);
@@ -204,7 +213,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         const href = await setupLink.getAttribute('href');
         expect(decodeURIComponent(href ?? '')).toMatch(/react-01-render-purity-state-snapshot\.md\/(?:react-01#)?建立可复现的练习工程$/);
       }
-      await expect(article.getByRole('heading', { name: editor ? '三份同名资料的编辑页' : vue ? '十项预测表' : room ? '一次监听对应一份清理函数' : '先列事实再决定哪些需要 state', exact: true })).toBeAttached();
+      await expect(article.getByRole('heading', { name: design ? '日期组件附件' : editor ? '三份同名资料的编辑页' : vue ? '十项预测表' : room ? '一次监听对应一份清理函数' : '先列事实再决定哪些需要 state', exact: true })).toBeAttached();
       await capture('material-form-section');
       const stateDiagram = article.locator('.mermaid-diagram[data-mermaid-state="ready"] svg');
       await expect(stateDiagram).toBeVisible();
@@ -218,7 +227,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         })).toBeGreaterThan(0);
         await capture('material-state-diagram-b');
       }
-      const tsx = article.locator(vue ? '.code-block[data-language="vue"]' : '.code-block[data-language="tsx"]').filter({ hasText: editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? 'class RoomService' : 'function Editor({ record, onSubmit }' });
+      const tsx = article.locator(vue ? '.code-block[data-language="vue"]' : '.code-block[data-language="tsx"]').filter({ hasText: design ? 'function decide(' : editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? 'class RoomService' : 'function Editor({ record, onSubmit }' });
       await expect(tsx).toBeAttached();
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
       const copy = tsx.getByRole('button', { name: '复制代码' });
@@ -244,13 +253,20 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       if (size === 'narrow') await page.getByRole('button', { name: '打开本页目录' }).click();
       const toc = page.getByLabel('本页目录');
       await expect(toc.getByText('正在查阅相关小节')).toBeVisible();
+      if (design) {
+        await toc.getByRole('button', { name: '日期组件附件', exact: true }).press('Enter');
+        await expect(article.getByRole('heading', { name: '日期组件附件', exact: true })).toBeFocused();
+        await expect(article.locator('table').nth(1).locator('tbody tr')).toHaveCount(3);
+        await capture('material-date');
+        if (size === 'narrow') await page.getByRole('button', { name: '打开本页目录' }).click();
+      }
       const diagnosisEntry = toc.getByRole('button', { name: diagnosisSection, exact: true });
       await diagnosisEntry.focus();
       await page.keyboard.press('Enter');
       await expect(article.getByRole('heading', { name: diagnosisSection, exact: true })).toBeFocused();
       expect(decodeURI(page.url())).toContain(`${materialPath}#${diagnosisSection}`);
       if (vue) {
-        await expect(article.locator('table').first().locator('tbody tr')).toHaveCount(editor ? 3 : 10);
+        await expect(article.locator('table').first().locator('tbody tr')).toHaveCount(design ? 6 : editor ? 3 : 10);
         await expect(article.getByRole('link', { name: 'VUE-01 的练习工程' })).toHaveAttribute('href', /vue-01-vite-sfc/);
       }
       await capture('material-diagnosis-section');
@@ -262,7 +278,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         await capture('prediction-reasons');
       }
       // 官方参考链接沿用阅读器对外部链接的安全属性。
-      const reference = article.locator(editor ? 'a[href="https://cn.vuejs.org/guide/essentials/list.html"]' : vue ? 'a[href="https://cn.vuejs.org/guide/essentials/computed.html"]' : room ? 'a[href="https://react.dev/reference/react/useEffect"]' : 'a[href="https://zh-hans.react.dev/learn/preserving-and-resetting-state"]');
+      const reference = article.locator(design ? 'a[href="https://cn.vuejs.org/guide/components/props.html"]' : editor ? 'a[href="https://cn.vuejs.org/guide/essentials/list.html"]' : vue ? 'a[href="https://cn.vuejs.org/guide/essentials/computed.html"]' : room ? 'a[href="https://react.dev/reference/react/useEffect"]' : 'a[href="https://zh-hans.react.dev/learn/preserving-and-resetting-state"]');
       await expect(reference.first()).toHaveAttribute('target', '_blank');
       await expect(reference.first()).toHaveAttribute('rel', /noopener/);
       await expect(page.getByText('本次查阅小节，不改变整篇阅读进度')).toBeAttached();
@@ -274,8 +290,8 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
 
       await page.getByRole('button', { name: '在系统中开始并完成 →' }).click();
       const workspace = page.locator('.practice-workspace');
-      await expect(workspace.getByLabel('具体任务题干')).toContainText(editor ? '三份同名资料的编辑页' : vue ? '十项预测表' : room ? '房间' : '表单');
-      if (!debugging) await expect(workspace.getByText(room ? '房间实验源码' : '表单源码', { exact: true })).toBeVisible();
+      await expect(workspace.getByLabel('具体任务题干')).toContainText(design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '十项预测表' : room ? '房间' : '表单');
+      if (!debugging && !design) await expect(workspace.getByText(room ? '房间实验源码' : '表单源码', { exact: true })).toBeVisible();
       await expect(workspace.getByRole('button', { name: /执行并捕获输出/ })).toHaveCount(0);
       if (editor) await expect(workspace).toContainText('在 Vue 工程运行组件');
       const practiceSources = workspace.locator('.source-contract');
@@ -287,9 +303,9 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       await expect(openedHeading).toBeFocused();
       await expect.poll(() => decodeURI(practiceReader.url())).toContain(`${materialPath}#${formSection}`);
       await practiceReader.close();
-      const draft = editor ? '# 浏览器运行记录\n隐藏 a 后检查 b 的原节点和草稿。' : vue ? '# 复现基线\n比较源数组和派生计数。' : room ? `# 浏览器运行记录\n${size}：记录 A 退订、B 建立和旧消息交付。` : `# 浏览器运行记录\n${size}：A 价格刷新为 12 后总额为 24；切换 B。\n\n提交日志将随实际实现补充。`;
-      if (!debugging) await workspace.getByLabel('练习代码', { exact: true }).fill(editor ? '// 待补 Vue 组件源码' : '// 待补完整 React 组件源码');
-      await workspace.getByLabel(debugging ? '在系统中完成练习' : '实现说明与验证记录', { exact: true }).fill(draft);
+      const draft = design ? '# 首考题 3：方案产出\n在 Vue 工程核对日期提交与焦点。' : editor ? '# 浏览器运行记录\n隐藏 a 后检查 b 的原节点和草稿。' : vue ? '# 复现基线\n比较源数组和派生计数。' : room ? `# 浏览器运行记录\n${size}：记录 A 退订、B 建立和旧消息交付。` : `# 浏览器运行记录\n${size}：A 价格刷新为 12 后总额为 24；切换 B。\n\n提交日志将随实际实现补充。`;
+      if (!debugging && !design) await workspace.getByLabel('练习代码', { exact: true }).fill(editor ? '// 待补 Vue 组件源码' : '// 待补完整 React 组件源码');
+      await workspace.getByLabel(debugging || design ? '在系统中完成练习' : '实现说明与验证记录', { exact: true }).fill(draft);
       await workspace.getByRole('button', { name: '保存草稿', exact: true }).click();
       await expect(workspace.getByText('练习草稿、代码和执行输出已经保存。')).toBeVisible();
       await capture('practice');
@@ -313,7 +329,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       }
 
       await page.getByRole('button', { name: '我的笔记', exact: true }).click();
-      await page.getByLabel('Markdown 原始笔记', { exact: true }).fill(editor ? '用业务 ID 验证焦点与提交。' : vue ? '整体替换筛选条件。' : room ? '卸载后核对旧回调的交付和写入日志。' : '价格来自记录；总额从当前值计算，编辑器按记录身份重建。');
+      await page.getByLabel('Markdown 原始笔记', { exact: true }).fill(design ? '分开验证放置与模态。' : editor ? '用业务 ID 验证焦点与提交。' : vue ? '整体替换筛选条件。' : room ? '卸载后核对旧回调的交付和写入日志。' : '价格来自记录；总额从当前值计算，编辑器按记录身份重建。');
       await page.getByRole('button', { name: '我已阅读资料并完成笔记', exact: true }).click();
       await expect(page.getByText('已学完 ✓', { exact: true })).toBeVisible();
       expect(await pointState(page)).toMatchObject({ state: 'LEARNED', mastery: 0 });
@@ -346,18 +362,19 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       await expect(page.getByText(/历史依据限制：此挑战/)).toHaveCount(0);
       const firstQuestion = page.locator('.question-card').first();
       await expect(firstQuestion).toContainText('原题任务 · 首考题 1（资料定位）');
-      await expect(firstQuestion.getByRole('heading', { level: 2 })).toContainText(editor ? '事件和表单对应的断言' : vue ? '解包、纯度和身份检查' : room ? '逐项说明对应操作与断言' : '逐项写出资料名、小节名及用途');
+      await expect(firstQuestion.getByRole('heading', { level: 2 })).toContainText(design ? '类型与两棵树的断言' : editor ? '事件和表单对应的断言' : vue ? '解包、纯度和身份检查' : room ? '逐项说明对应操作与断言' : '逐项写出资料名、小节名及用途');
       const questionSources = firstQuestion.locator('.question-materials');
       await questionSources.locator('summary').click();
       const firstQuestionOfficialSources = await verifyOfficialSources(questionSources);
       expect(firstQuestionOfficialSources).toEqual(practiceOfficialSources);
       await questionSources.screenshot({ path: join(evidence, 'challenge-question-1-official-sources.png'), animations: 'disabled' });
-      const question = debugging ? page.locator('.question-card').nth(2) : page.locator('.question-card').filter({ has: page.getByLabel(/^代码答案：第/) }).first();
-      if (debugging) await expect(question).toContainText('ReaderEngine');
+      const question = debugging || design ? page.locator('.question-card').nth(2) : page.locator('.question-card').filter({ has: page.getByLabel(/^代码答案：第/) }).first();
+      if (design) await expect(question).toContainText('在 Vue 工程实现');
+      else if (debugging) await expect(question).toContainText('ReaderEngine');
       else await expect(question.getByText(room ? '房间源码与浏览器证据' : '表单源码与浏览器证据')).toBeVisible();
       await expect(question.getByRole('button', { name: /运行本地自检/ })).toHaveCount(0);
       if (editor) await expect(question).toContainText('在 Vue 工程运行组件');
-      const answer = debugging ? question.locator('textarea') : question.getByLabel(/^代码答案：第/);
+      const answer = debugging || design ? question.locator('textarea') : question.getByLabel(/^代码答案：第/);
       await answer.fill(editor ? '暂存 Vue 源码与节点日志。' : vue ? '暂存筛选操作日志。' : '暂存的 React 组件源码与浏览器日志。');
       if (editor) {
         await answer.hover();
@@ -373,7 +390,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       await page.getByRole('dialog').getByRole('button', { name: '确认取消', exact: true }).click();
       await expect(page.getByText(/本次掌握挑战已中止/)).toBeVisible();
 
-      if (size === 'narrow') {
+      if (design || size === 'narrow') {
         const eligible = openTestDatabase();
         try {
           eligible.prepare("UPDATE knowledge_points SET mastery_level=3, mastered_at='2026-10-02' WHERE code=?").run(code);
@@ -385,8 +402,8 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         await launch.click();
         await page.getByRole('button', { name: '开始挑战', exact: true }).click();
         await expect(page.locator('.exam-meta')).toContainText('M4 复测变式');
-        await expect(page.locator('.question-card').filter({ hasText: editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? '立即失败' : '空数量' }).first()).toBeVisible();
-        await page.locator('.question-card').filter({ hasText: editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? '立即失败' : '空数量' }).first().scrollIntoViewIfNeeded();
+        await expect(page.locator('.question-card').filter({ hasText: design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? '立即失败' : '空数量' }).first()).toBeVisible();
+        await page.locator('.question-card').filter({ hasText: design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? '立即失败' : '空数量' }).first().scrollIntoViewIfNeeded();
         await capture('challenge-retest');
         await page.getByRole('button', { name: '取消本次挑战' }).click();
         await page.getByRole('dialog').getByRole('button', { name: '确认取消', exact: true }).click();

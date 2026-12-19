@@ -24,9 +24,10 @@ defineProps<{ code: string }>();
     <p>本篇基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency"
       :to="{ path: '/knowledge/' + dependency, query: { entryReturn: code } }">{{ dependency }}</RouterLink></p>
   </aside>
-  <aside v-else-if="code === 'VUE-02' || code === 'VUE-03'" class="assessment-readiness" aria-label="练习合同状态">
+  <aside v-else-if="code === 'VUE-02' || code === 'VUE-03' || code === 'VUE-04'" class="assessment-readiness" aria-label="练习合同状态">
     <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
-    <p v-if="code === 'VUE-03'">在 Vue 工程编辑三份同名资料，核对焦点、草稿和提交日志。</p>
+    <p v-if="code === 'VUE-04'">在 Vue 工程运行筛选器，设计答卷须附源码、类型检查、事件、日期提交与焦点记录。</p>
+    <p v-else-if="code === 'VUE-03'">在 Vue 工程编辑三份同名资料，核对焦点、草稿和提交日志。</p>
     <p v-else>先预测十项输出，再用筛选实验逐个排错。请在 Vue 工程运行，把源码和日志写进答卷。</p>
     <p>本篇基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency" :to="'/knowledge/' + dependency">{{ dependency }}</RouterLink></p>
   </aside>

@@ -123,7 +123,7 @@ export function buildAssessmentQuestions(
     const effectiveContract = request.masteryStage === 4
       ? buildM4VariantContract(source, retestVariant!, contract, knowledgePoint.code)
       : usesComponent && isPractice
-        ? { ...contract, verificationChecklist: [...contract.verificationChecklist, knowledgePoint.code === 'VUE-03' ? '提交 Vue 源码、录像时间码、键盘路径、节点与焦点断言、草稿和四字段逐次载荷' : knowledgePoint.code === 'VUE-02' ? '提交十项预测与原因、源码、四步状态和 DOM、实例 ID 与身份日志' : knowledgePoint.code === 'REACT-04' ? '提交连接轮次日志、DOM 与状态写入断言' : '提交三组浏览器 DOM 与提交载荷断言及逐步更新记录'] }
+        ? { ...contract, verificationChecklist: [...contract.verificationChecklist, componentEvidence(knowledgePoint.code)] }
         : contract;
     return {
       id: randomUUID(),
@@ -185,6 +185,16 @@ export function buildAssessmentQuestions(
       }),
     };
   });
+}
+
+function componentEvidence(code: string) {
+  switch (code) {
+    case 'VUE-04': return '在设计答卷附 Vue 工程源码、类型诊断、父子事件、日期实际提交和键盘焦点序列';
+    case 'VUE-03': return '提交 Vue 源码、录像时间码、键盘路径、节点与焦点断言、草稿和四字段逐次载荷';
+    case 'VUE-02': return '提交十项预测与原因、源码、四步状态和 DOM、实例 ID 与身份日志';
+    case 'REACT-04': return '提交连接轮次日志、DOM 与状态写入断言';
+    default: return '提交三组浏览器 DOM 与提交载荷断言及逐步更新记录';
+  }
 }
 
 /** 解析知识库唯一权威的“五段式首考”文本，绝不以共享模板重写题干。 */
@@ -398,6 +408,16 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'VUE-04') {
+    const outputs = ['定位查询回写、日期和模态小节，逐项对应验证动作', '解释请求、待定与父层采用的区别',
+      '提交 Vue 工程设计和源码差异、类型检查、两轮五项观察及分页、插槽、日期和键盘焦点回归',
+      '用事件与提交反证已发送即已接受，定位拒绝后输入未恢复的风险',
+      '说明延迟时哪些值可以暂存，哪些才能提交，以及如何撤销变式'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + trace, input: shared, output, format: '## 操作与证据\n## 对应断言',
+        failure: '仅验证 vue04-retest 的待定与释放，不改变其他业务规则。' };
+    }
+  }
   if (code === 'VUE-03') {
     const outputs = ['定位列表身份、焦点恢复与反转小节并对应断言', '解释反转后 c 的引用和浏览器焦点为何要分开验证',
       '提交 Vue 组件差异、录像时间码、键盘路径、c 的节点与焦点、草稿、逐次载荷和过滤删除回归',
@@ -436,6 +456,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'VUE-04' ? ['复测否决项：提前提交、拒绝后冲突、改动无关条件或缺失本题证据。']
       : code === 'VUE-03' ? ['复测否决项：只看 b、改变其他条件或缺少本题要求的键盘、录像时间码与载荷证据。']
       : code === 'VUE-02' ? ['缺少本题产物，或改变整体替换协议、数据或外部实例。']
       : code === 'REACT-04' ? ['缺少立即失败的本题证据，或 A 的旧消息仍写状态。']

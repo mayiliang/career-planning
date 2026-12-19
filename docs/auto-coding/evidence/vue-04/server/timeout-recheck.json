@@ -1,0 +1,113 @@
+{
+  "node": "v22.14.0",
+  "runs": [
+    {
+      "phase": "修订前",
+      "run": 1,
+      "passed": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "title": "浏览器实际断开后取消服务端任务",
+          "status": "passed",
+          "durationMs": 324
+        },
+        {
+          "title": "B01～B35 主讲义与原子前置短文的站内链接可以逐一打开",
+          "status": "passed",
+          "durationMs": 1589
+        }
+      ]
+    },
+    {
+      "phase": "修订前",
+      "run": 2,
+      "passed": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "title": "浏览器实际断开后取消服务端任务",
+          "status": "passed",
+          "durationMs": 190
+        },
+        {
+          "title": "B01～B35 主讲义与原子前置短文的站内链接可以逐一打开",
+          "status": "passed",
+          "durationMs": 1149
+        }
+      ]
+    },
+    {
+      "phase": "修订前",
+      "run": 3,
+      "passed": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "title": "浏览器实际断开后取消服务端任务",
+          "status": "passed",
+          "durationMs": 77
+        },
+        {
+          "title": "B01～B35 主讲义与原子前置短文的站内链接可以逐一打开",
+          "status": "passed",
+          "durationMs": 361
+        }
+      ]
+    },
+    {
+      "phase": "修订后",
+      "run": 1,
+      "passed": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "title": "浏览器实际断开后取消服务端任务",
+          "status": "passed",
+          "durationMs": 346
+        },
+        {
+          "title": "B01～B35 主讲义与原子前置短文的站内链接可以逐一打开",
+          "status": "passed",
+          "durationMs": 1277
+        }
+      ]
+    },
+    {
+      "phase": "修订后",
+      "run": 2,
+      "passed": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "title": "浏览器实际断开后取消服务端任务",
+          "status": "passed",
+          "durationMs": 291
+        },
+        {
+          "title": "B01～B35 主讲义与原子前置短文的站内链接可以逐一打开",
+          "status": "passed",
+          "durationMs": 1097
+        }
+      ]
+    },
+    {
+      "phase": "修订后",
+      "run": 3,
+      "passed": 22,
+      "failed": 0,
+      "checks": [
+        {
+          "title": "浏览器实际断开后取消服务端任务",
+          "status": "passed",
+          "durationMs": 103
+        },
+        {
+          "title": "B01～B35 主讲义与原子前置短文的站内链接可以逐一打开",
+          "status": "passed",
+          "durationMs": 399
+        }
+      ]
+    }
+  ]
+}

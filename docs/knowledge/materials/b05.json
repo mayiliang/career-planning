@@ -192,7 +192,7 @@
       "id": "VUE-04",
       "title": "Vue 组件接口与组合",
       "question": "组件怎样公开值、事件、内容位置和必要的 DOM 操作？",
-      "summary": "通过成组父子文件理解 props/emits、模型、插槽、属性透传与 Teleport。",
+      "summary": "从单个输入框到资料筛选器，核对父层决定、日期提交和弹窗焦点。",
       "outcomes": [
         "写出有明确所有者的类型化组件接口",
         "区分模型更新、普通插槽与作用域插槽",
@@ -269,6 +269,22 @@
         {
           "id": "vue-communication-choice",
           "heading": "选通信方式之前先说明责任"
+        },
+        {
+          "id": "vue-filter-owner",
+          "heading": "谁决定筛选结果"
+        },
+        {
+          "id": "vue-date-component",
+          "heading": "日期组件附件"
+        },
+        {
+          "id": "vue-component-faults",
+          "heading": "六个独立反例"
+        },
+        {
+          "id": "vue-delayed-query",
+          "heading": "只延迟查询确认"
         }
       ]
     },

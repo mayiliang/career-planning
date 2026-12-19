@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "VUE-04",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## VUE-04 类型化组件契约、Slots、`v-model` 与 Teleport\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：VUE-04 类型化组件、Slot、Model 与 Teleport](../chinese-guides/vue-04-typed-components-slots-model-teleport.md#vue-04)、[Props](https://cn.vuejs.org/guide/components/props.html)、[Component Events](https://cn.vuejs.org/guide/components/events.html)、[Slots](https://cn.vuejs.org/guide/components/slots.html)、[Component v-model](https://cn.vuejs.org/guide/components/v-model.html)、[Teleport](https://cn.vuejs.org/guide/built-ins/teleport)。覆盖范围：通过七组完整父子组件讲清类型化 props/emits、默认与具名 model、普通与作用域 slot、透传属性和 Teleport；明确 emit 与异步回调的区别、类型与运行时边界，并用原生 dialog 展示打开、确认、取消、焦点恢复和卸载。\n- 严格考核：挑战类型：DESIGN_CASE；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-04 类型化组件、Slot、Model 与 Teleport》《Props》《Component Events》《Slots》《Component v-model》《Teleport》，定位单向流、类型化宏、组合与逻辑树/DOM 放置边界；首考题 2（机制解释）：闭卷为“筛选器的 query、页码、结果项插槽和确认浮层”指定 prop、`update:*`、业务事件、slot prop 与 Teleport 焦点所有权，说明受控父组件如何拒绝非法更新，以及 Teleport 为何不改变 provide/inject 和事件归属；首考题 3（最小产出）：固定夹具为 API 需求：含 `v-model:query`、`v-model:page`、可替换 result slot、loading/error 与渲染到 `#overlays` 的确认浮层；提交 TS Props/Emits/Slots/Model 声明、父子交互测试、焦点恢复断言、6 个反例审查和最小示例；预期观察=父组件是 query/page 的唯一真相源，非法修改和不匹配载荷被类型或测试拒绝，替换 slot 仍取得完整类型，Teleport 后逻辑所有权不变且关闭回到触发按钮；验证=运行类型检查、父子交互与键盘测试，核对事件序列、DOM 目标、背景不可操作和焦点恢复；首考题 4（受限排错）：仅可改组件合同/浮层边界，固定失败为“错误载荷通过且浮层移到 body 后背景仍可操作”；仅在“prop 被直接修改”“emit/model 载荷声明不一致”“slot prop 被 `any` 绕过”“Teleport 目标/焦点合同缺失”四个候选中逐项证伪；提交事件/焦点序列、根因、最小修复和同 fixture 回归；首考题 5（掌握挑战）：解释为何该场景不应放全局 store，并评审一个把“关闭弹窗”误命名成 `update:modelValue`、把 Teleport 当隔离机制的 API。复测变式：仅将父组件确认 `query` 更新的延迟设为 200 ms；不变量=API 需求、`page`、slot、Teleport 目标、父组件所有权和原始 query 值不变；预期变化=子组件只发出 `update:query`，不持久化未确认的冲突值，浮层焦点行为不变；证据=事件序列、父子交互测试、焦点断言和状态快照。命题边界：只在所列中文资料和覆盖范围内命题。\n- 通过标准：数据单向、事件/载荷/slot/model 有 TS 契约（证据=类型与交互测试）；Teleport 后逻辑树、焦点和背景隔离符合声明（证据=DOM/键盘断言）；四类失败有同 fixture 回归（证据=事件与焦点序列）。否决项：直接修改 prop、用 `any` 绕过合同、语义模糊 emit、把 Teleport 当安全边界或仅靠截图证明受控行为，均不能通过。评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。\n- 预计耗时：资料 105 分钟；练习 165 分钟；项目 150 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "VUE-04",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "VUE-04",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定夹具为 API 需求：含 `v-model:query`、`v-model:page`、可替换 result slot、loading/error 与渲染到 `#overlays` 的确认浮层；提交 TS Props/Emits/Slots/Model 声明、父子交互测试、焦点恢复断言、6 个反例审查和最小示例；预期观察=父组件是 query/page 的唯一真相源，非法修改和不匹配载荷被类型或测试拒绝，替换 slot 仍取得完整类型，Teleport 后逻辑所有权不变且关闭回到触发按钮；验证=运行类型检查、父子交互与键盘测试，核对事件序列、DOM 目标、背景不可操作和焦点恢复；\",\"sourceBasis\":[\"数据单向、事件/载荷/slot/model 有 TS 契约（证据=类型与交互测试）；Teleport 后逻辑树、焦点和背景隔离符合声明（证据=DOM/键盘断言）；四类失败有同 fixture 回归（证据=事件与焦点序列）。否决项：直接修改 prop、用 `any` 绕过合同、语义模糊 emit、把 Teleport 当安全边界或仅靠截图证明受控行为，均不能通过。评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：DESIGN_CASE；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-04 类型化组件、Slot、Model 与 Teleport》《Props》《Component Events》《Slots》《Component v-model》《Teleport》，定位单向流、类型化宏、组合与逻辑树/DOM 放置边界；首考题 2（机制解释）：闭卷为“筛选器的 query、页码、结果项插槽和确认浮层”指定 prop、`update:*`、业务事件、slot prop 与 Teleport 焦点所有权，说明受控父组件如何拒绝非法更新，以及 Teleport 为何不改变 provide/inject 和事件归属；首考题 3（最小产出）：固定夹具为 API 需求：含 `v-model:query`、`v-model:page`、可替换 result slot、loading/error 与渲染到 `#overlays` 的确认浮层；提交 TS Props/Emits/Slots/Model 声明、父子交互测试、焦点恢复断言、6 个反例审查和最小示例；预期观察=父组件是 query/page 的唯一真相源，非法修改和不匹配载荷被类型或测试拒绝，替换 slot 仍取得完整类型，Teleport 后逻辑所有权不变且关闭回到触发按钮；验证=运行类型检查、父子交互与键盘测试，核对事件序列、DOM 目标、背景不可操作和焦点恢复；首考题 4（受限排错）：仅可改组件合同/浮层边界，固定失败为“错误载荷通过且浮层移到 body 后背景仍可操作”；仅在“prop 被直接修改”“emit/model 载荷声明不一致”“slot prop 被 `any` 绕过”“Teleport 目标/焦点合同缺失”四个候选中逐项证伪；提交事件/焦点序列、根因、最小修复和同 fixture 回归；首考题 5（掌握挑战）：解释为何该场景不应放全局 store，并评审一个把“关闭弹窗”误命名成 `update:modelValue`、把 Teleport 当隔离机制的 API。复测变式：仅将父组件确认 `query` 更新的延迟设为 200 ms；不变量=API 需求、`page`、slot、Teleport 目标、父组件所有权和原始 query 值不变；预期变化=子组件只发出 `update:query`，不持久化未确认的冲突值，浮层焦点行为不变；证据=事件序列、父子交互测试、焦点断言和状态快照。命题边界：只在所列中文资料和覆盖范围内命题。",
+    "passCriteria": "数据单向、事件/载荷/slot/model 有 TS 契约（证据=类型与交互测试）；Teleport 后逻辑树、焦点和背景隔离符合声明（证据=DOM/键盘断言）；四类失败有同 fixture 回归（证据=事件与焦点序列）。否决项：直接修改 prop、用 `any` 绕过合同、语义模糊 emit、把 Teleport 当安全边界或仅靠截图证明受控行为，均不能通过。评估边界：仅以本点资料、题目输入与上述可复核产出评分，资料外经验不能替代证据。",
+    "studyMaterial": "[中文主讲义：VUE-04 类型化组件、Slot、Model 与 Teleport](../chinese-guides/vue-04-typed-components-slots-model-teleport.md#vue-04)、[Props](https://cn.vuejs.org/guide/components/props.html)、[Component Events](https://cn.vuejs.org/guide/components/events.html)、[Slots](https://cn.vuejs.org/guide/components/slots.html)、[Component v-model](https://cn.vuejs.org/guide/components/v-model.html)、[Teleport](https://cn.vuejs.org/guide/built-ins/teleport)。覆盖范围：通过七组完整父子组件讲清类型化 props/emits、默认与具名 model、普通与作用域 slot、透传属性和 Teleport；明确 emit 与异步回调的区别、类型与运行时边界，并用原生 dialog 展示打开、确认、取消、焦点恢复和卸载。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}

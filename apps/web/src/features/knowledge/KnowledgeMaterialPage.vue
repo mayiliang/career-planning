@@ -611,10 +611,10 @@ onBeforeUnmount(() => {
     min-width: 29rem;
   }
   .material-sheet[data-material-path$="/vue-02"] :deep(.mermaid-diagram),
-  .material-sheet:is([data-material-path$="/vue-03"], [data-material-path$="/react-04"]) :deep(.mermaid-diagram) {
+  .material-sheet:is([data-material-path$="/vue-03"], [data-material-path$="/vue-04"], [data-material-path$="/react-04"]) :deep(.mermaid-diagram) {
     justify-items: start;
   }
-  .material-sheet:is([data-material-path$="/vue-03"], [data-material-path$="/react-04"]) :deep(.mermaid-diagram svg) {
+  .material-sheet:is([data-material-path$="/vue-03"], [data-material-path$="/vue-04"], [data-material-path$="/react-04"]) :deep(.mermaid-diagram svg) {
     min-width: 42rem;
   }
 }

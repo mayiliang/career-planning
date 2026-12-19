@@ -25,11 +25,14 @@ describe('SSE 连接生命周期', () => {
   });
 
   it('浏览器实际断开后取消服务端任务', async () => {
-    const app = Fastify();
+    // 只有在收到服务端取消信号后才关服，清理 fetch 连接池留下的空闲连接。
+    const app = Fastify({ forceCloseConnections: true });
+    let signal: AbortSignal | undefined;
     let resolveAborted!: () => void;
     const aborted = new Promise<void>(resolve => { resolveAborted = resolve; });
     app.get('/stream', async (_request, reply) => {
       const stream = openEventStream(reply);
+      signal = stream.signal;
       stream.send('start', {});
       await new Promise<void>(resolve => {
         stream.signal.addEventListener('abort', () => { resolveAborted(); resolve(); }, { once: true });
@@ -41,9 +44,11 @@ describe('SSE 连接生命周期', () => {
       const origin = await app.listen({ port: 0, host: '127.0.0.1' });
       const response = await fetch(`${origin}/stream`, { signal: controller.signal });
       const reader = response.body!.getReader();
-      await reader.read();
+      expect((await reader.read()).done).toBe(false);
+      expect(signal?.aborted).toBe(false);
       controller.abort();
       await aborted;
+      expect(signal?.aborted).toBe(true);
       reader.releaseLock();
     } finally {
       controller.abort();
