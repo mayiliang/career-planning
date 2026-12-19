@@ -1,0 +1,42 @@
+{
+  "checkedOn": "2026-12-19",
+  "edition": "Vue 3 中文在线文档",
+  "sections": [
+    {
+      "title": "生命周期",
+      "heading": "注册周期钩子",
+      "url": "https://cn.vuejs.org/guide/essentials/lifecycle#registering-lifecycle-hooks",
+      "matched": true
+    },
+    {
+      "title": "侦听器",
+      "heading": "副作用清理",
+      "url": "https://cn.vuejs.org/guide/essentials/watchers#side-effect-cleanup",
+      "matched": true
+    },
+    {
+      "title": "缓存",
+      "heading": "最大缓存实例数",
+      "url": "https://cn.vuejs.org/guide/built-ins/keep-alive#max-cached-instances",
+      "matched": true
+    },
+    {
+      "title": "异步组件",
+      "heading": "加载与错误状态",
+      "url": "https://cn.vuejs.org/guide/components/async#loading-and-error-states",
+      "matched": true
+    },
+    {
+      "title": "错误捕获",
+      "heading": "onErrorCaptured()",
+      "url": "https://cn.vuejs.org/api/composition-api-lifecycle#onerrorcaptured",
+      "matched": true
+    },
+    {
+      "title": "Suspense",
+      "heading": "错误处理",
+      "url": "https://cn.vuejs.org/guide/built-ins/suspense#error-handling",
+      "matched": true
+    }
+  ]
+}

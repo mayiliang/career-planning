@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usesComponentCode } from '@career-atlas/shared';
+import { FOUNDATION_HISTORY_CODES, usesComponentCode } from '@career-atlas/shared';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { AssessmentDetail } from '@/api/client';
@@ -25,7 +25,7 @@ const hasContractSnapshot = computed(() => detail.value?.questions.some(question
   try { return Boolean(JSON.parse(question.questionContent).contractSnapshot); } catch { return false; }
 }));
 const historicalBasisLimited = computed(() => Boolean(detail.value
-  && ['REACT-02', 'REACT-03', 'REACT-04', 'VUE-02', 'VUE-03', 'VUE-04'].includes(detail.value.session.knowledgePointCode)
+  && FOUNDATION_HISTORY_CODES.includes(detail.value.session.knowledgePointCode)
   && !hasContractSnapshot.value));
 const usesBrowserEvidence = computed(() => detail.value && usesComponentCode(detail.value.session.knowledgePointCode)
   && hasContractSnapshot.value);

@@ -47,7 +47,7 @@ describe('生产规划器与隔离记录兼容', () => {
     Object.keys(AUDITED_PREREQUISITES).forEach(code => visit(code, []));
     for (const batch of ['b04','b05','b06']) {
       const catalog = JSON.parse(readFileSync(resolve(projectRoot, `docs/knowledge/materials/${batch}.json`), 'utf8'));
-      for (const chapter of catalog.chapters) if (ASSESSMENT_PENDING[chapter.id]) {
+      for (const chapter of catalog.chapters) if (AUDITED_PREREQUISITES[chapter.id]) {
         expect(chapter.prerequisites.map((href: string) => href.split('#')[1]!.toUpperCase())).toEqual(AUDITED_PREREQUISITES[chapter.id]);
       }
     }
@@ -112,21 +112,26 @@ describe('生产规划器与隔离记录兼容', () => {
     expect(rawDb.prepare('SELECT * FROM knowledge_edges ORDER BY id').all()).toEqual(before);
     expect(rawDb.prepare("SELECT id FROM knowledge_edges WHERE id='manual-issue8'").get()).toBeTruthy();
   });
-  it.each(Object.keys(ASSESSMENT_PENDING))('%s 新挑战拒绝且结构草稿不调用Provider，旧练习仍可读', async code => {
+  it('临时恢复待修订状态时拒绝挑战，结构草稿不调用模型且旧练习仍可读', async () => {
+    const code = 'VUE-05';
+    expect(ASSESSMENT_PENDING).toEqual({});
     rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(code);
     const previousKey = config.DEEPSEEK_API_KEY; config.DEEPSEEK_API_KEY = 'isolated-test-placeholder';
     const network = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('不应请求网络'));
     try {
+      Object.assign(ASSESSMENT_PENDING, { [code]: '隔离回归样本' });
       await expect(createAssessmentSession({knowledgePointCode:code, type:'FIRST', masteryStage:1, challengeMode:'STANDARD', challengeProfile:'CODING', durationMinutes:30} as Parameters<typeof createAssessmentSession>[0])).rejects.toThrow('练习合同待修订');
       rawDb.prepare("INSERT INTO learning_practice_attempts (id,knowledge_point_code,activity_id,submission_md,code,execution_output,status,created_at,updated_at) VALUES (?,?,'strict-practice','原始答卷','旧代码','旧输出','COMPLETED','old','old')").run(`legacy-${code}`,code);
       const old = rawDb.prepare('SELECT * FROM learning_practice_attempts WHERE id=?').get(`legacy-${code}`);
       const point = (await getKnowledgePointByCode(code))!;
       const activity = point.learningActivities.find(a => a.deliveryMode === 'WORKSPACE')!;
+      expect(activity.id).toBe('foundation-structure-draft');
       const result = await validatePracticeAttempt(code, activity.id, {submissionMd: PRACTICE_SECTION_HEADINGS[point.challengeProfile].map(h => `# ${h}\n固定输入、预期与实际结果和逐步运行证据见提交附件。`).join('\n'), code: 'const fixedInput=0; const expected=1; const actual=1; console.assert(actual===expected);', executionOutput:'fixedInput=0 expected=1 actual=1', executionStatus:'SUCCESS'});
       expect(result.validation.checks.every((c: {passed:boolean})=>c.passed)).toBe(true);
+      expect(result).toMatchObject({ contractVersion: 'framework-foundation-draft', readOnly: false });
       expect(result.status).toBe('DRAFT'); expect(result.validation.validationLevel).toBe('STRUCTURE_ONLY');
       expect(listPracticeAttempts(code).find(a => a.activityId === 'strict-practice')).toMatchObject({readOnly:true,contractVersion:'framework-foundation-legacy',submissionMd:'原始答卷'});
       expect(rawDb.prepare('SELECT * FROM learning_practice_attempts WHERE id=?').get(`legacy-${code}`)).toEqual(old); expect(network).not.toHaveBeenCalled();
-    } finally { network.mockRestore(); config.DEEPSEEK_API_KEY = previousKey; }
+    } finally { Reflect.deleteProperty(ASSESSMENT_PENDING, code); network.mockRestore(); config.DEEPSEEK_API_KEY = previousKey; }
   });
 });

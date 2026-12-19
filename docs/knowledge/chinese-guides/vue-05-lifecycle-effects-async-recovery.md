@@ -103,7 +103,7 @@ watch 的第三个回调参数 onCleanup，或者 watchEffect 的第一个参数
 
 ### 用快慢请求观察取消与失效的不同责任
 
-这个页面和 [React 请求例子](../chinese-guides/react-04-effects-external-sync-cleanup.md#请求能否取消和结果能否提交是两个问题)使用相同场景，便于比较清理入口。
+选读对照：选读对照：这个页面和 [React 请求例子](../chinese-guides/react-04-effects-external-sync-cleanup.md#请求能否取消和结果能否提交是两个问题)使用相同场景，便于比较清理入口。
 
 ```vue example=vue05-request runtime=project file=src/App.vue
 <script setup lang="ts">
@@ -167,7 +167,7 @@ function choose(name: string) { id.value = name; attempt.value = 0; }
 
 勾选“不支持取消”，选 A 后立即选 B。B 先完成，A 后完成，页面始终保留 B 的正文。active 不只是判断“有没有更新请求”，停止 watcher 和卸载组件也会把它改成 false；只在新请求开始时递增版本，却在卸载时不失效，仍然不完整。
 
-选择故障示例会失败，重新读取后按模拟规则成功。取消分支不显示为用户错误，真正失败才进入 error。失败重试是否保留旧内容，是独立的产品决定；状态分支可以参考 [刷新与旧数据](../chinese-guides/react-03-state-model-derived-controlled.md#互斥状态用一种明确的分支表示)。
+选择故障示例会失败，重新读取后按模拟规则成功。取消分支不显示为用户错误，真正失败才进入 error。失败重试是否保留旧内容，是独立的产品决定；选读对照见 [刷新与旧数据](../chinese-guides/react-03-state-model-derived-controlled.md#互斥状态用一种明确的分支表示)。
 
 异步回调使用捕获到的 name，避免等待后重新读取 id.value，把旧响应标成新资料。渲染又核对 state 的 id，防止数据更新与 watcher 调度之间的短暂错配。取消只能通知协作方，不能撤回已经完成的服务端写入。
 
@@ -330,9 +330,365 @@ onMounted 不在服务端运行。需要 DOM 的库放到客户端挂载阶段�
 
 对于每段副作用，可以用一条完整的描述检查是否讲清楚了：观察当前资料 ID；每轮建立一个读取；ID 改变或作用域停止时让旧轮次失效；取消不显示失败；真实失败允许重新读取；若组件被缓存停用，另行决定暂停与恢复。
 
-下一篇会把这些重复的输入、状态和清理整理成 [Composable](../chinese-guides/vue-06-composables-injection-reuse.md#vue-06)。抽取函数不会自动修复生命周期，先在具体页面中理解这些变化，再决定复用什么。
+### 手动推进资料工作区
+
+先把上面的单项例子跑通。组合时只换三处输入方式。用“下一步”代替网络时钟，用本地订阅表代替连接，用 F8 放行一次组件加载。页面外层保留日志，内层删掉后还能追查谁写过状态。
+
+```mermaid
+flowchart LR
+  A[收到响应] --> B{本轮有效吗}
+  B -->|是| C[写入结果] --> D[更新 DOM]
+  B -->|否| E[只记交付]
+```
+
+沿用 [VUE-01 的练习工程](../chinese-guides/vue-01-vite-sfc-project-structure.md#建立可复现的练习工程) 的入口和配置。在 src 下保留上例 Report.vue，新增 lab.ts、Reader.vue、Draft.vue，替换 App.vue。运行 npm run typecheck、npm run build 和 npm run dev。每轮刷新页面重置模块、缓存、逻辑时钟和加载次数。协作组在地址末尾加 ?cancel=1 再刷新，其他组删除查询串。
+
+`lab.ts` 保存独立于子组件的记录。done 指向本轮处理完结果的任务。放行时先等这个任务，再等 DOM。协作组收到通知会拒绝并撤掉排队项，默认组故意继续交付。每个请求只结算一次。
+
+```ts example=vue05-lab runtime=project file=src/lab.ts
+import { nextTick, reactive, ref, watch } from 'vue';
+
+export const log = ref<string[]>([]);
+export const source = ref('A');
+export const rounds = new Map<string, { send: () => void; done: Promise<void> }>();
+export const listeners = reactive(new Set<() => void>());
+export let serial = 0;
+export function instance() { return ++serial; }
+export function record(line: string) { log.value.push(line); }
+// 仅控制首次 C 的响应。
+const failC = false;
+const cooperate = location.search === '?cancel=1';
+export function load(id: string, signal: AbortSignal, commit: (text: string) => void) {
+  let send!: () => void;
+  const result = new Promise<string>((resolve, reject) => {
+    function cancel() {
+      record('取消 ' + id);
+      if (cooperate) {
+        rounds.delete(id);
+        reject(new Error('已取消'));
+      }
+    }
+    signal.addEventListener('abort', cancel, { once: true });
+    send = () => {
+      signal.removeEventListener('abort', cancel);
+      const failed = failC && id === 'C';
+      record('交付 ' + id + (failed ? ' 失败' : ' 成功'));
+      if (failed) reject(new Error('C 读取失败'));
+      else resolve(id[0] + ' 正文');
+    };
+  });
+  const done = result.then(commit, (error: Error) => {
+    if (signal.aborted) record('协作停止 ' + id);
+    else commit(error.message);
+  });
+  rounds.set(id, { send, done });
+}
+
+export async function deliver(id: string) {
+  const job = rounds.get(id);
+  if (!job) return;
+  rounds.delete(id);
+  job.send();
+  await job.done;
+}
+
+export async function sample(deep: boolean) {
+  const rows = reactive(Array.from({ length: 5000 }, (_, id) => ({ id, nested: { value: 0 } })));
+  const target = () => rows[2499].nested.value;
+  let calls = 0, saved = target(), same = false;
+  function save(value: unknown, old: unknown) {
+    calls++;
+    saved = target();
+    same = value === old;
+  }
+  const start = performance.now();
+  const stop = deep ? watch(rows, save, { deep: true }) : watch(target, save);
+  const samples = [{ step: '建立', ms: performance.now() - start, calls, saved, same }];
+  async function measure(step: string, change: () => void) {
+    calls = 0;
+    same = false;
+    const before = performance.now();
+    change();
+    await nextTick();
+    samples.push({ step, ms: performance.now() - before, calls, saved, same });
+  }
+  await measure('目标', () => rows[2499].nested.value++);
+  await measure('无关', () => rows[0].nested.value++);
+  await measure('批量', () => { for (const row of rows) row.nested.value++; });
+  stop();
+  record(JSON.stringify({ deep, samples }));
+}
+```
+
+`Reader.vue` 每次从 source 取一个唯一轮次，C2 专用于重试。清理先收回写权限，再通知服务。所有结果赋值都经过同一处，记录紧跟赋值。默认直接展示写入值，勾选遮罩后才按当前轮次过滤显示。
+
+```vue example=vue05-reader runtime=project file=src/Reader.vue
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+import { load, record, source } from './lab';
+const emit = defineEmits<{ failed: [] }>();
+const mask = ref(false);
+const state = ref({ id: '', text: '' });
+watch(source, (id, _, cleanup) => {
+  const controller = new AbortController();
+  let active = true;
+  cleanup(() => {
+    active = false;
+    record('清理 ' + id);
+    controller.abort();
+  });
+  state.value = { id, text: '等待 ' + id[0] };
+  record('等待写入 ' + id);
+  load(id, controller.signal, text => {
+    if (!active) return;
+    state.value = { id, text };
+    if (text === 'C 读取失败') emit('failed');
+    record('结果写入 ' + id + ' ' + text);
+  });
+}, { immediate: true });
+</script>
+<template>
+  <label><input type="checkbox" v-model="mask">遮罩</label>
+  <p id="result">{{ mask && state.id !== source ? '等待当前资料' : state.text }}</p>
+</template>
+```
+
+`Draft.vue` 用业务名做缓存键，用流水号区分重建的实例。每次激活都分配新回调，所以漏掉退订会真实累积。Set 中每一个函数都是一份可调用的资源，重复清理空集合不会误删别人的监听。
+
+```vue example=vue05-draft runtime=project file=src/Draft.vue
+<script setup lang="ts">
+import { onActivated, onDeactivated, onUnmounted, ref } from 'vue';
+import { instance, listeners, record } from './lab';
+const props = defineProps<{ name: string }>();
+const key = props.name + instance();
+const text = ref(props.name + '初稿');
+const mine = new Set<() => void>();
+function stop() {
+  for (const fn of mine) listeners.delete(fn);
+  mine.clear();
+  record(key + ' 释放后剩余 ' + mine.size);
+}
+onActivated(() => {
+  const receive = () => record(key + ' 收到 ' + text.value);
+  mine.add(receive);
+  listeners.add(receive);
+  record(key + ' 激活订阅 ' + mine.size);
+});
+onDeactivated(() => { record(key + ' 停用'); stop(); });
+onUnmounted(() => { record(key + ' 卸载'); stop(); });
+</script>
+<template><label>{{ key }}<input id="draft" v-model="text"></label></template>
+```
+
+`App.vue` 负责推进和恢复。import 返回 Promise，成功后从模块的 default 取得组件。shallowRef 只跟踪组件定义的替换。这里直接等待加载函数，在最近的调用处捕获拒绝，避免让父层决定整页去留。若交给前例的异步包装器，才需要沿 Vue 的后代错误传播路径考虑 onErrorCaptured。等待文字只描述进度，不能捕获失败。
+
+```vue example=vue05-recovery-v1 runtime=project file=src/App.vue
+<script setup lang="ts">
+import { nextTick, onMounted, onUnmounted, ref, shallowRef, watchEffect, type Component } from 'vue';
+import Reader from './Reader.vue';
+import Draft from './Draft.vue';
+import { deliver, listeners, log, record, sample, source } from './lab';
+
+const failed = ref(false), reader = ref(true), cache = ref(true), tab = ref('甲'), parent = ref('周报');
+const before = ref(0), after = ref(0);
+const stop = watchEffect(async () => {
+  const first = before.value;
+  await Promise.resolve();
+  record('依赖 ' + first + '/' + after.value);
+});
+const times = [0, 10, 20, 120, 210, 300];
+const step = ref(0);
+function observe() {
+  record('DOM ' + times[step.value] + ' ' + (document.querySelector('#result')?.textContent ?? '已卸载'));
+}
+async function advance() {
+  const i = ++step.value;
+  if (i < 3) source.value = i === 1 ? 'B' : 'C';
+  else await deliver(['C', 'B', 'A'][i - 3]);
+  await nextTick();
+  observe();
+}
+async function retryData() {
+  source.value = 'C2';
+  await nextTick();
+  await deliver('C2');
+  await nextTick();
+  record('业务重试 DOM ' + document.querySelector('#result')?.textContent);
+}
+async function removeReader() {
+  reader.value = false;
+  await nextTick();
+  await deliver('A');
+  await nextTick();
+  observe();
+}
+const report = shallowRef<Component>();
+const status = ref('等待'), fatal = ref(false);
+const retry = ref<HTMLButtonElement>(), heading = ref<HTMLElement>();
+let release: (() => void) | undefined;
+let attempts = 0;
+async function loadReport() {
+  if (release || report.value) return;
+  status.value = '等待';
+  const n = ++attempts;
+  record('报表加载 ' + n);
+  try {
+    await new Promise<void>(resolve => { release = resolve; });
+    if (n === 1) throw new Error('首次加载失败');
+    report.value = (await import('./Report.vue')).default;
+    status.value = '成功';
+  } catch {
+    status.value = '失败';
+    fatal.value = false;
+  } finally {
+    release = undefined;
+  }
+  await nextTick();
+  (report.value ? heading.value : retry.value)?.focus();
+  record('报表' + status.value + ' 焦点 ' + document.activeElement?.id);
+}
+function unlock(e: KeyboardEvent) {
+  if (e.key === 'F8') { e.preventDefault(); release?.(); }
+}
+onMounted(() => {
+  observe();
+  window.addEventListener('keydown', unlock);
+  void loadReport();
+});
+onUnmounted(() => window.removeEventListener('keydown', unlock));
+async function compare() { await sample(false); await sample(true); }
+</script>
+<template>
+  <main>
+    <section v-if="!fatal">
+      <Reader v-if="reader" @failed="failed = true" />
+      <button :disabled="!reader || step === 5" @click="advance">下一步</button>
+      <button v-if="reader && step === 0" @click="removeReader">卸载并交付 A</button>
+      <button v-if="step === 5 && source === 'C' && failed" @click="retryData">重试业务</button>
+      <button @click="before++">改前项</button><button @click="after++">改后项</button>
+      <button @click="stop()">停止观察</button>
+      <button v-for="name in ['甲','乙','丙']" :key="name" @click="tab = name">{{ name }}</button>
+      <KeepAlive v-if="cache" :max="2"><Draft :key="tab" :name="tab" /></KeepAlive>
+      <button @click="listeners.forEach(fn => fn())">发消息</button>
+      <output>监听 {{ listeners.size }}</output>
+      <button @click="cache = false">卸载缓存</button>
+      <button @click="compare">采样</button>
+      <label>父稿<input id="parent" v-model="parent"></label>
+      <p v-if="status === '等待'" role="status">报表加载中，按 F8 交付</p>
+      <p v-if="status === '失败'" role="alert">报表加载失败</p>
+      <button v-if="attempts > 1 || status === '失败'" v-show="!report" id="retry" ref="retry"
+        :aria-disabled="status === '等待'" @click="loadReport">重试报表</button>
+      <h2 v-if="report" ref="heading" id="ready" tabindex="-1">报表恢复</h2>
+      <component :is="report" v-if="report" />
+      <button @click="record('继续编辑')">继续编辑</button>
+    </section>
+    <pre>{{ log.join('\n') }}</pre>
+  </main>
+</template>
+```
+
+### 沿日志核对六个时刻
+
+先不按 F8。刷新后看第一行等待写入和首次 DOM，再单击五次“下一步”，每次等新的 DOM 行出现。时刻单位为毫秒，A、B、C 从发起到交付分别相隔 300、200、100。source 连写两次可能合并，代码把两次切换分到不同点击。交付一步先等 done，避免只等 nextTick 就误读上一次结果。
+
+| 时刻 | 发起或交付 | 必须按顺序出现的记录 | 实际节点 #result |
+| --- | --- | --- | --- |
+| 0 | 发起 A | 等待写入 A | 等待 A |
+| 10 | 发起 B | 清理 A、取消 A、等待写入 B | 等待 B |
+| 20 | 发起 C | 清理 B、取消 B、等待写入 C | 等待 C |
+| 120 | C 成功 | 交付 C、结果写入 C | C 正文 |
+| 210 | B 成功 | 交付 B，无结果写入 | C 正文 |
+| 300 | A 成功 | 交付 A，无结果写入 | C 正文 |
+
+再刷新，直接点“卸载并交付 A”。清理、取消后仍有交付，结果写入为零，节点消失。最后跑协作组，A/B 有协作停止，没有旧交付。取消能省下协作方的工作，失效检查才能保护不理会通知的回调。
+
+初始依赖为 0/0。先点改后项，没有新行。再点改前项，输出 1/1，说明 await 后能读到新值，却没有订阅它。点停止观察再改前项，记录不再增加。回看单项的显式来源、宽度切换和一次加三，逐项记下数据与 DOM。
+
+### 按实例查监听和草稿
+
+刷新，甲1 从甲初稿改成甲定稿，切乙2，把乙初稿改成乙定稿。每次切换后点一次发消息，核对总数为 1，只有当前实例收到它自己的定稿。按甲、乙、甲返回，核对原编号和输入值，停用方的监听数归零。点卸载缓存，两者均卸载，总数为 0，再发消息无人收到。
+
+另刷新，按甲→乙→甲→丙→乙访问，仍按前述方式编辑甲乙。进入丙3 时最久未用的乙2 卸载，最后乙4 从乙初稿开始，甲1 也被淘汰。检查每次卸载的释放和总数。只在甲乙间来回，没有第三个实例竞争位置，无法证明淘汰。
+
+### 用键盘恢复报表
+
+刷新，把周报改为周报定稿。加载中按 F8，报表局部报错，焦点在重试报表，父稿和草稿仍可编辑。若键盘将 F8 映射到媒体功能，可用 Fn 配合。按 Enter 后保持同一按钮和焦点，aria-disabled 告知等待，函数入口的检查阻止连续 Enter 再开一次加载。再按 F8，等“报告组件已就绪”，焦点转到可编程聚焦的报表恢复标题。按 Tab 到继续编辑，再按 Enter 看日志。两次报表加载都不能引发资料请求。真实页面若用户已转到别处工作，应避免异步完成时抢走焦点。
+
+### 比较五千项的观察范围
+
+业务只保存 ID 2499 的 nested.value，数组顺序固定，故可按下标直取。点采样，两组各建 5,000 项，ID 0 到 4999，初值均为 0。建立行只量注册到返回，操作行从修改前量到 nextTick，包含调度和更新开销。每轮等两行 JSON 出齐，先预热一轮，再保留至少三轮原始毫秒读数，按组和步骤分别比较中位数。
+
+依次给目标加一、给 ID 0 加一、同步给全部各加一。两组 saved 都应为 1、1、2。字段 getter 的 calls 是 1、0、1，深度组是 1、1、1，最后一批合并触发。same 只在有回调时解读，深度组原地改动仍拿到同一数组。一次回调不能推算访问过多少属性。若要记录每行变化，单个 getter 会漏掉 ID 0，先调整业务观察范围再比较。机器负载、预热和运行顺序会影响耗时，不按一次快慢或固定阈值打分。
+
+### 逐项复现工作区故障
+
+把下面各段另存为对应名称的 .diff 文件。在工程根目录执行 git apply stale.diff，刷新后重放，执行 git apply -R stale.diff 撤销。其余同理。每次只应用一份，恢复后用相同输入复查。
+
+stale 删除提交检查。默认展示先后变成 B 正文和 A 正文。另刷新勾遮罩，只看到等待当前资料，但两条旧结果写入仍在。清理和取消都发生了，反证仅加 abort 就够了。恢复提交前的 active 判断，也要复查卸载。
+
+```diff example=vue05-stale runtime=project
+--- a/src/Reader.vue
++++ b/src/Reader.vue
+@@ -16,5 +16,5 @@
+   record('等待写入 ' + id);
+   load(id, controller.signal, text => {
+-    if (!active) return;
++    // 故障：跳过本轮资格检查
+     state.value = { id, text };
+     if (text === 'C 读取失败') emit('failed');
+```
+
+leak 只在卸载时释放。甲切乙时甲未卸载，发一次消息，两份订阅各收到一次。返回甲后共有三份，甲收到两次。停用行存在，说明缺的是停用清理。只改 max 不能让仍在缓存的实例退订。
+
+```diff example=vue05-leak runtime=project
+--- a/src/Draft.vue
++++ b/src/Draft.vue
+@@ -17,5 +17,5 @@
+   record(key + ' 激活订阅 ' + mine.size);
+ });
+-onDeactivated(() => { record(key + ' 停用'); stop(); });
++onDeactivated(() => { record(key + ' 停用'); });
+ onUnmounted(() => { record(key + ' 卸载'); stop(); });
+ </script>
+```
+
+fatal 把已捕获的错误扩大到整个工作区。编辑父稿后保持输入焦点按 F8，section 被移除，父稿节点和重试都消失，焦点落到 body。外围日志仍在，父层变量没有被清空。恢复局部分支即可重新使用已有入口。
+
+```diff example=vue05-fatal runtime=project
+--- a/src/App.vue
++++ b/src/App.vue
+@@ -55,5 +55,5 @@
+   } catch {
+     status.value = '失败';
+-    fatal.value = false;
++    fatal.value = true;
+   } finally {
+     release = undefined;
+```
+
+四个候选逐一判断。watch cleanup/代次缺失要对照清理与实际赋值，KeepAlive 生命周期策略缺失要数停用后的活监听。若只写 Suspense fallback 而无 catch 或捕获钩子，才有把等待当错误边界的嫌疑。这里根本没有 Suspense，catch 已执行，问题在处理范围。异步组件 retry/timeout 合同缺失要检查局部错误下是否有入口、是否真的再调 loader。这里入口被整个分支带走，延长超时救不回来。若错误区仍在却没有按钮，才需要补入口和重复调用保护。
+
+组合时依次应用 stale、leak、fatal。先跑六步，再切乙发消息，最后按 F8。按 stale、leak、fatal 顺序每次撤一份并刷新重放。第一轮只消除旧写入，两份监听和工作区消失仍在。第二轮只剩工作区消失，最后再验局部恢复。故障版的错误记录是定位证据，正确版和修复后才要求零旧写入。
+
+### 只改变首次交付的结果
+
+从正确版应用 retest.diff，反向恢复用 git apply -R retest.diff。只有 t=120 的 C 改为失败。t=210、300 仍要收到 B、A，唯一结果写入是 C 读取失败，DOM 保留错误。到 300 才出现业务重试入口，点一次开始 C2，等待后得到 C 正文。单独记录这轮，不能拿它替换前六行。报表仍须另按 F8、Enter、F8。重做两页、淘汰、父稿、焦点和采样对照，不改变其他输入。
+
+```diff example=vue05-retest runtime=project
+--- a/src/lab.ts
++++ b/src/lab.ts
+@@ -9,5 +9,5 @@
+ export function record(line: string) { log.value.push(line); }
+ // 仅控制首次 C 的响应。
+-const failC = false;
++const failC = true;
+ const cooperate = location.search === '?cancel=1';
+ export function load(id: string, signal: AbortSignal, commit: (text: string) => void) {
+```
 
 ### 参考与延伸阅读
+
+下一篇会把这些重复的输入、状态和清理整理成 [Composable](../chinese-guides/vue-06-composables-injection-reuse.md#vue-06)。抽取函数不会自动修复生命周期，先在具体页面中理解这些变化，再决定复用什么。
 
 - [Vue：生命周期钩子](https://cn.vuejs.org/guide/essentials/lifecycle.html)：查注册时机与组件阶段。
 - [Vue：侦听器](https://cn.vuejs.org/guide/essentials/watchers.html)：查来源、清理、flush 和自动停止。

@@ -117,7 +117,7 @@
       "id": "VUE-05",
       "title": "Vue 生命周期与恢复",
       "question": "来源变化、暂时离开和最终卸载，各要结束什么？",
-      "summary": "用 DOM 观察、请求竞态、缓存面板和加载失败说明生命周期责任。",
+      "summary": "逐步交付三次请求，检查缓存草稿、监听归属和报表重试后的焦点。",
       "outcomes": [
         "选择明确的 watch 来源并区分 DOM 更新阶段",
         "在来源变化和卸载时释放本轮资源",
@@ -173,6 +173,34 @@
         {
           "id": "vue-effects-ssr",
           "heading": "服务端执行和组件停用要写进使用约定"
+        },
+        {
+          "id": "vue-recovery-lab",
+          "heading": "手动推进资料工作区"
+        },
+        {
+          "id": "vue-delivery-log",
+          "heading": "沿日志核对六个时刻"
+        },
+        {
+          "id": "vue-draft-listeners",
+          "heading": "按实例查监听和草稿"
+        },
+        {
+          "id": "vue-report-focus",
+          "heading": "用键盘恢复报表"
+        },
+        {
+          "id": "vue-deep-sampling",
+          "heading": "比较五千项的观察范围"
+        },
+        {
+          "id": "vue-recovery-faults",
+          "heading": "逐项复现工作区故障"
+        },
+        {
+          "id": "vue-latest-error",
+          "heading": "只改变首次交付的结果"
         }
       ],
       "connections": [

@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "VUE-05",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## VUE-05 生命周期、副作用清理与异步恢复\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：VUE-05 生命周期、副作用与异步恢复](../chinese-guides/vue-05-lifecycle-effects-async-recovery.md#vue-05)、[Lifecycle Hooks](https://cn.vuejs.org/guide/essentials/lifecycle.html)、[Watchers](https://cn.vuejs.org/guide/essentials/watchers.html)、[Async Components](https://cn.vuejs.org/guide/components/async)、[KeepAlive](https://cn.vuejs.org/guide/built-ins/keep-alive)、[Suspense](https://cn.vuejs.org/guide/built-ins/suspense)。覆盖范围：通过 DOM 尺寸观察、watch 来源对照、快慢请求、flush 阶段、KeepAlive 暂停和异步组件重试讲清生命周期与失效清理；补充深度观察、错误捕获、Suspense 实验边界和 SSR，完整文件配操作与结果对照。\n- 严格考核：挑战类型：DEBUGGING；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-05 生命周期、副作用与异步恢复》《Lifecycle Hooks》《Watchers》《Async Components》《KeepAlive》《Suspense》，定位失效清理、激活/停用、异步加载、fallback 与错误捕获边界；首考题 2（机制解释）：闭卷按“旧 watch 清理→新请求→异步组件 pending/resolve/error→KeepAlive deactivate/activate→错误捕获/受控重试”解释 A→B→C 快切，并说明 Suspense 为什么不能代替 `onErrorCaptured`；首考题 3（最小产出）：固定夹具为 A/B/C 延迟 300/200/100 ms、一个 loader 首次失败的异步报表、`KeepAlive max=2` 的两个草稿标签页及深层 5,000 项对象；提交可取消同步、事件/请求时间线、激活/停用资源计数、错误恢复 DOM/焦点断言和性能记录；预期观察=仅 C 可提交，停用后外部监听归零但允许的草稿保留，异步失败进入可重试局部错误而非整页卸载；验证=重放快切、停用/激活、loader 失败/重试和卸载，核对日志、DOM、焦点、监听器与缓存计数；首考题 4（受限排错）：固定失败为“A 迟到覆盖 C，停用标签仍维持连接，loader rejection 使整页空白”；仅在“watch cleanup/代次缺失”“KeepAlive 生命周期策略缺失”“Suspense 被误当错误边界”“异步组件 retry/timeout 合同缺失”四个候选中逐项证伪；提交原始时间线、最小修复和同 fixture 回归；首考题 5（掌握挑战）：解释 computed、watch、watchEffect、异步组件、KeepAlive 与 Suspense 的选择边界，而非把生命周期机械翻译成 `useEffect`。复测变式：仅把 C 请求的 100 ms 成功响应改为 100 ms 失败响应；不变量=A/B 时序、异步组件、KeepAlive 树、监听策略和深层对象不变；预期变化=页面显示 C 的可恢复错误，A/B 旧成功不可覆盖，其他标签草稿和焦点按合同保留；证据=请求/生命周期时间线、DOM 与焦点断言。命题边界：只在所列中文资料内，实验性 Suspense 不作稳定生产承诺。\n- 通过标准：所有 I/O/监听按挂载、停用和卸载合同清理（证据=资源计数）；快切只显示当前代次，异步失败可局部重试（证据=时间线与 DOM/焦点断言）；KeepAlive 只保留声明状态，Suspense 边界表述准确（证据=缓存快照与错误回归）。否决项：忽略过期响应、以 `deep:true` 解决一切、把 Suspense 当稳定错误边界、停用后仍占用外部资源或只验证成功路径，均不能通过。评估边界：仅以本点资料、固定组件树与可复核产出评分，资料外经验不能替代证据。\n- 预计耗时：资料 105 分钟；练习 165 分钟；项目 150 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "VUE-05",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "VUE-05",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定夹具为 A/B/C 延迟 300/200/100 ms、一个 loader 首次失败的异步报表、`KeepAlive max=2` 的两个草稿标签页及深层 5,000 项对象；提交可取消同步、事件/请求时间线、激活/停用资源计数、错误恢复 DOM/焦点断言和性能记录；预期观察=仅 C 可提交，停用后外部监听归零但允许的草稿保留，异步失败进入可重试局部错误而非整页卸载；验证=重放快切、停用/激活、loader 失败/重试和卸载，核对日志、DOM、焦点、监听器与缓存计数；\",\"sourceBasis\":[\"所有 I/O/监听按挂载、停用和卸载合同清理（证据=资源计数）；快切只显示当前代次，异步失败可局部重试（证据=时间线与 DOM/焦点断言）；KeepAlive 只保留声明状态，Suspense 边界表述准确（证据=缓存快照与错误回归）。否决项：忽略过期响应、以 `deep:true` 解决一切、把 Suspense 当稳定错误边界、停用后仍占用外部资源或只验证成功路径，均不能通过。评估边界：仅以本点资料、固定组件树与可复核产出评分，资料外经验不能替代证据。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：DEBUGGING；首考题 1（资料定位）：只允许使用《中文主讲义：VUE-05 生命周期、副作用与异步恢复》《Lifecycle Hooks》《Watchers》《Async Components》《KeepAlive》《Suspense》，定位失效清理、激活/停用、异步加载、fallback 与错误捕获边界；首考题 2（机制解释）：闭卷按“旧 watch 清理→新请求→异步组件 pending/resolve/error→KeepAlive deactivate/activate→错误捕获/受控重试”解释 A→B→C 快切，并说明 Suspense 为什么不能代替 `onErrorCaptured`；首考题 3（最小产出）：固定夹具为 A/B/C 延迟 300/200/100 ms、一个 loader 首次失败的异步报表、`KeepAlive max=2` 的两个草稿标签页及深层 5,000 项对象；提交可取消同步、事件/请求时间线、激活/停用资源计数、错误恢复 DOM/焦点断言和性能记录；预期观察=仅 C 可提交，停用后外部监听归零但允许的草稿保留，异步失败进入可重试局部错误而非整页卸载；验证=重放快切、停用/激活、loader 失败/重试和卸载，核对日志、DOM、焦点、监听器与缓存计数；首考题 4（受限排错）：固定失败为“A 迟到覆盖 C，停用标签仍维持连接，loader rejection 使整页空白”；仅在“watch cleanup/代次缺失”“KeepAlive 生命周期策略缺失”“Suspense 被误当错误边界”“异步组件 retry/timeout 合同缺失”四个候选中逐项证伪；提交原始时间线、最小修复和同 fixture 回归；首考题 5（掌握挑战）：解释 computed、watch、watchEffect、异步组件、KeepAlive 与 Suspense 的选择边界，而非把生命周期机械翻译成 `useEffect`。复测变式：仅把 C 请求的 100 ms 成功响应改为 100 ms 失败响应；不变量=A/B 时序、异步组件、KeepAlive 树、监听策略和深层对象不变；预期变化=页面显示 C 的可恢复错误，A/B 旧成功不可覆盖，其他标签草稿和焦点按合同保留；证据=请求/生命周期时间线、DOM 与焦点断言。命题边界：只在所列中文资料内，实验性 Suspense 不作稳定生产承诺。",
+    "passCriteria": "所有 I/O/监听按挂载、停用和卸载合同清理（证据=资源计数）；快切只显示当前代次，异步失败可局部重试（证据=时间线与 DOM/焦点断言）；KeepAlive 只保留声明状态，Suspense 边界表述准确（证据=缓存快照与错误回归）。否决项：忽略过期响应、以 `deep:true` 解决一切、把 Suspense 当稳定错误边界、停用后仍占用外部资源或只验证成功路径，均不能通过。评估边界：仅以本点资料、固定组件树与可复核产出评分，资料外经验不能替代证据。",
+    "studyMaterial": "[中文主讲义：VUE-05 生命周期、副作用与异步恢复](../chinese-guides/vue-05-lifecycle-effects-async-recovery.md#vue-05)、[Lifecycle Hooks](https://cn.vuejs.org/guide/essentials/lifecycle.html)、[Watchers](https://cn.vuejs.org/guide/essentials/watchers.html)、[Async Components](https://cn.vuejs.org/guide/components/async)、[KeepAlive](https://cn.vuejs.org/guide/built-ins/keep-alive)、[Suspense](https://cn.vuejs.org/guide/built-ins/suspense)。覆盖范围：通过 DOM 尺寸观察、watch 来源对照、快慢请求、flush 阶段、KeepAlive 暂停和异步组件重试讲清生命周期与失效清理；补充深度观察、错误捕获、Suspense 实验边界和 SSR，完整文件配操作与结果对照。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}

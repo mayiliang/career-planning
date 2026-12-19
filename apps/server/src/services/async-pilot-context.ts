@@ -1,4 +1,4 @@
-import { VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -13,6 +13,7 @@ const mechanisms: Record<string, string[]> = {
 // 同一个阶段范围用于题面链接、模型正文和夹具摘要。
 export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
   if (!stage) return [];
+  if (code === 'VUE-05') return [stage === 'FIRST' ? '只改变首次交付的结果' : '逐项复现工作区故障'];
   if (code === 'VUE-04') return [stage === 'FIRST' ? '只延迟查询确认' : '六个独立反例'];
   if (code === 'VUE-03') return [stage === 'FIRST' ? '只启用反转排序' : '四份独立的表单故障'];
   if (code === 'VUE-02') return stage === 'FIRST' ? ['只替换筛选容器'] : ['十项预测表', '逐个复现四种筛选故障'];
@@ -21,6 +22,7 @@ export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'):
   return [];
 }
 const frameworkMechanisms: Record<string, string[]> = {
+  'VUE-05': ['生命周期说明实例阶段不是所有变化的触发器', 'DOM 观察器必须与组件一起释放', 'watch 和 watchEffect 对依赖的认识不同', '清理属于每一轮工作必须尽早登记', 'DOM 更新前后可以通过一个小例子分清', '深度观察不是自动保存旧快照', 'KeepAlive 保留实例时需要暂停仍在运行的工作', '异步组件加载失败要重新建立可恢复入口', 'Suspense 协调等待错误边界负责恢复', '手动推进资料工作区', '沿日志核对六个时刻', '按实例查监听和草稿', '用键盘恢复报表', '比较五千项的观察范围', '逐项复现工作区故障', '只改变首次交付的结果'],
   'VUE-04': ['类型能说明允许的调用不能代替运行时解析', 'emit 不会沿组件树自动冒泡也不能用来等待保存', 'Teleport 移动 DOM 不改变组件的归属', '草稿保存与弹窗开关需要各自定义', '选通信方式之前先说明责任', '谁决定筛选结果', '日期组件附件', '六个独立反例', '只延迟查询确认'],
   'VUE-03': ['文本插值与属性绑定各有入口', 'v-if 与 v-show 决定的是两种保留方式', '列表 key 让输入跟随稳定身份', '事件处理器先提取当前任务需要的值', 'prevent 和 stop 处理不同的问题', 'v-model 根据原生控件选择值与事件', '输入过程允许暂时不是合法业务值', '中文输入先完成选词再提交意图', '三份同名资料的编辑页', '先看草稿再看焦点', '逐次核对提交记录', '四份独立的表单故障', '只启用反转排序', '自定义指令只承担清楚的 DOM 操作'],
   'VUE-02': ['十项预测表', '从一份会变化的资料数量认识 ref', 'reactive 让对象属性访问经过代理', '原对象变了不代表依赖收到通知', '整体替换时要保留被订阅的入口', '解构基本类型会取走当时的值', '自动解包取决于 ref 放在哪里', 'computed 让筛选结果跟着源状态变化', '筛选实验', 'computed 的 getter 只计算结果', '可写 computed 把编辑转换回源状态', '浅层响应式要求配套的更新方式', '外部实例和对象身份需要明确保留', '数据立即变化与 DOM 稍后更新可以同时成立', '逐个复现四种筛选故障', '只替换筛选容器'],
@@ -70,6 +72,7 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
+  'VUE-05': { guide: 'vue-05-lifecycle-effects-async-recovery.md', anchor: 'vue-05' },
   'VUE-04': { guide: 'vue-04-typed-components-slots-model-teleport.md', anchor: 'vue-04' },
   'VUE-03': { guide: 'vue-03-template-directives-events-forms.md', anchor: 'vue-03' },
   'VUE-02': { guide: 'vue-02-ref-reactive-computed-boundaries.md', anchor: 'vue-02' },
@@ -79,6 +82,8 @@ const foundationGuides: Record<string, { guide: string; anchor: string }> = {
 };
 
 const verifiedFixtures: Record<string, { version: string; blocks: string[] }> = {
+  'VUE-05': { version: VUE05_ASSESSMENT_VERSION,
+    blocks: ['vue05-resize', 'vue05-watch-sources', 'vue05-flush', 'vue05-keepalive-timer', 'vue05-keepalive-app', 'vue05-async-report', 'vue05-async-app', 'vue05-lab', 'vue05-reader', 'vue05-draft', 'vue05-recovery-v1', 'vue05-stale', 'vue05-leak', 'vue05-fatal', 'vue05-retest'] },
   'VUE-04': { version: VUE04_ASSESSMENT_VERSION,
     blocks: ['vue04-html', 'vue04-filter', 'vue04-confirm', 'vue04-contract-v1', 'vue04-date', 'vue04-nested', 'vue04-payload', 'vue04-slot', 'vue04-copy', 'vue04-duplicate', 'vue04-modal', 'vue04-retest'] },
   'VUE-03': { version: VUE03_ASSESSMENT_VERSION,

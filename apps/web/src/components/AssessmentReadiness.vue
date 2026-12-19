@@ -18,9 +18,10 @@ defineProps<{ code: string }>();
     <p>在同一张表单上验证同一记录刷新、切换记录与提交。掌握挑战可选。</p>
     <p>本篇基础：<RouterLink to="/knowledge/REACT-02">REACT-02</RouterLink></p>
   </aside>
-  <aside v-else-if="code === 'REACT-04'" class="assessment-readiness" aria-label="练习合同状态">
+  <aside v-else-if="code === 'REACT-04' || code === 'VUE-05'" class="assessment-readiness" aria-label="练习合同状态">
     <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
-    <p>逐步推进房间实验，记录切换、卸载和旧消息交付。</p>
+    <p v-if="code === 'VUE-05'">在 Vue 工程逐步交付请求，记录写入、缓存监听和报表重试焦点。排错报告须附源码和采样。</p>
+    <p v-else>逐步推进房间实验，记录切换、卸载和旧消息交付。</p>
     <p>本篇基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency"
       :to="{ path: '/knowledge/' + dependency, query: { entryReturn: code } }">{{ dependency }}</RouterLink></p>
   </aside>

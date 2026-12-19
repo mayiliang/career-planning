@@ -1,0 +1,20 @@
+{
+  "version": "vue05-recovery-v1",
+  "blocks": {
+    "vue05-resize": "e4397a2fd41fe309d44827a2cc15145e839b81e301ba87539f14cb4f64e12c9e",
+    "vue05-watch-sources": "8fb330689beea2e036d0d2c9517e99a8ecfbf45d7e26dd88d3085db22c66cbec",
+    "vue05-flush": "30672a915c3b8c421b85131b8c63e5731533c8d8cc522f27ddbc1c2a94b078ca",
+    "vue05-keepalive-timer": "b89011aed0bbc5daaa58dc9adb44da939e2301c20afa1d3afeb525efc308b802",
+    "vue05-keepalive-app": "56857f1f4d83bda5c3e55511ac36410d296fcd40348ea79e0a15311866da0b4e",
+    "vue05-async-report": "7dd7e5d213310b063954fd792384ecfe87c0af2d56c9f5dd3a65a507b732a169",
+    "vue05-async-app": "4ed13513e5cc5f13e1323ec5aeacb8e90208193191fa11882b422c57448d43dd",
+    "vue05-lab": "8ca1b6d83e46ed389a1237d186e7ba4b4dc95a0bd1bf80ed8b015f756f82025c",
+    "vue05-reader": "b022dd423e9143a93f5343295361939c352c28f63cd529a8caa8f3b2efe8036f",
+    "vue05-draft": "8b9506936d09bfcfec82efa62e28851507ad46cf31e5b3090b12bac7a5ffc999",
+    "vue05-recovery-v1": "6f7b23c5874bcce69421f52da90aa3b625af9374b94accdb086eea3440319ee8",
+    "vue05-stale": "0c4ede19e55c5a1e8c23106654988a0916df6e3deae878d875bad46959c0d101",
+    "vue05-leak": "e16d4562cbd568bfb35f5561801eeed86465cf84ec45e3960f4f6f7241b7d4e2",
+    "vue05-fatal": "11b288e6a1a1c869c48f44e36204629a6caa40d6c7e79badadd0dc8e659b58ca",
+    "vue05-retest": "fd7f17572434d5273799cb3dcbce3b8e76551263639bff4f0dd7a0132f54731d"
+  }
+}

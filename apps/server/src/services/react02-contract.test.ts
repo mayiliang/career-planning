@@ -29,7 +29,7 @@ const capture = (name: string, value: unknown) => writeFileSync(resolve(evidence
 describe('REACT-02 单点发布合同', () => {
   beforeAll(async () => { await executeImport(); mkdirSync(evidence, { recursive: true }); rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(code); });
   it('REACT-02 保留完整小节及预算内已验证夹具', async () => {
-    expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual(['VUE-05']);
+    expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual([]);
     expect(ASSESSMENT_READY_CODES).toContain(code);
     const point = (await getKnowledgePointByCode(code))!;
     const context = buildAsyncPilotContext(code, point.studyMaterialMd)!;
@@ -113,18 +113,12 @@ describe('REACT-02 单点发布合同', () => {
       capture('guards.json', reports.map(r => ({ used:r.used, budget:r.budget, omitted:r.omitted })));
     } finally { network.mockRestore(); config.DEEPSEEK_API_KEY = key; }
   });
-  it('待修订点仍拒绝语义挑战并允许保存结构草稿', async () => {
-    const results = [];
-    for (const pendingCode of Object.keys(ASSESSMENT_PENDING)) {
-      rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?").run(pendingCode);
-      await expect(createAssessmentSession({ ...request, knowledgePointCode: pendingCode })).rejects.toThrow('练习合同待修订');
-      const activityId = practiceActivityId(pendingCode);
-      expect(activityId).toBe('foundation-structure-draft');
-      const saved = savePracticeAttempt(pendingCode, activityId, { submissionMd: '隔离验证：结构草稿仍可保存' });
-      expect(saved).toMatchObject({ contractVersion: 'framework-foundation-draft', readOnly: false });
-      results.push({ code: pendingCode, activityId, contractVersion: saved.contractVersion, semanticCreationRejected: true });
-    }
-    capture('pending-guarded.json', results);
+  it('名单清空不扩大已审范围，也不改变历史结构草稿身份', () => {
+    expect(ASSESSMENT_PENDING).toEqual({});
+    expect(ASSESSMENT_READY_CODES).toContain('VUE-05');
+    expect(ASSESSMENT_READY_CODES).not.toContain('VUE-06');
+    expect(practiceActivityId('VUE-06')).toBe('strict-practice');
+    expect(practiceRecordVersion('VUE-05', 'foundation-structure-draft')).toBe('framework-foundation-draft');
   });
   it('捕获练习请求、首考及复测创建快照与评分重评输入；当前正文不补写历史', async () => {
     const point = (await getKnowledgePointByCode(code))!;

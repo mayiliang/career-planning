@@ -1,0 +1,1362 @@
+{
+  "versions": {
+    "vue": "3.5.43",
+    "vue-tsc": "2.2.12",
+    "@vitejs/plugin-vue": "5.2.4",
+    "typescript": "5.7.3",
+    "vite": "6.4.4"
+  },
+  "node": "v22.14.0",
+  "browser": "158.0.8127.109",
+  "url": "http://127.0.0.1:42822/",
+  "typecheck": "\n> typecheck\n> vue-tsc --noEmit\n\n",
+  "build": "\n> build\n> vite build\n\nvite v6.4.4 building for production...\ntransforming...\n✓ 112 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/flush.html                                   0.34 kB │ gzip:  0.26 kB\ndist/watch.html                                   0.34 kB │ gzip:  0.26 kB\ndist/resize.html                                  0.34 kB │ gzip:  0.26 kB\ndist/request.html                                 0.35 kB │ gzip:  0.26 kB\ndist/keepalive.html                               0.35 kB │ gzip:  0.26 kB\ndist/all.html                                     0.43 kB │ gzip:  0.28 kB\ndist/two.html                                     0.43 kB │ gzip:  0.28 kB\ndist/leak.html                                    0.43 kB │ gzip:  0.28 kB\ndist/async.html                                   0.43 kB │ gzip:  0.28 kB\ndist/stale.html                                   0.43 kB │ gzip:  0.28 kB\ndist/fatal.html                                   0.43 kB │ gzip:  0.28 kB\ndist/retest.html                                  0.43 kB │ gzip:  0.28 kB\ndist/correct.html                                 0.43 kB │ gzip:  0.28 kB\ndist/assets/Report-CMMcwC4z.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/Report-CNibhbz_.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/Report-C-8Lk_yc.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/Report-BNDE0vUB.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/Report-BkRfFbfQ.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/Report-DIMvmSuf.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/Report-COk7tbGz.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/Report-BQMAg67V.js                    0.28 kB │ gzip:  0.26 kB\ndist/assets/flush-9HNseEa5.js                     0.66 kB │ gzip:  0.44 kB\ndist/assets/resize-UCpo2nY-.js                    0.68 kB │ gzip:  0.52 kB\ndist/assets/watch-RiJVrnNQ.js                     0.87 kB │ gzip:  0.52 kB\ndist/assets/keepalive-miiy9g3g.js                 1.02 kB │ gzip:  0.68 kB\ndist/assets/preload-helper-ckwbz45p.js            1.14 kB │ gzip:  0.66 kB\ndist/assets/async-hTDOv8LM.js                     1.22 kB │ gzip:  0.78 kB\ndist/assets/request-CwSOkfrC.js                   1.81 kB │ gzip:  1.11 kB\ndist/assets/all-cHpSdLEb.js                       6.04 kB │ gzip:  2.96 kB\ndist/assets/stale-CM7O9Cwf.js                     6.05 kB │ gzip:  2.96 kB\ndist/assets/leak-DBxVBh58.js                      6.06 kB │ gzip:  2.97 kB\ndist/assets/two-DVweke_0.js                       6.06 kB │ gzip:  2.97 kB\ndist/assets/correct-CfclwFy8.js                   6.07 kB │ gzip:  2.97 kB\ndist/assets/fatal-CqknQ-xB.js                     6.07 kB │ gzip:  2.97 kB\ndist/assets/retest-BLJarsdJ.js                    6.13 kB │ gzip:  3.00 kB\ndist/assets/runtime-dom.esm-bundler-CZ0UJeCa.js  72.99 kB │ gzip: 28.98 kB\n✓ built in 2.87s\n",
+  "tests": [
+    {
+      "originalIds": [
+        "resize",
+        "watch-sources",
+        "request",
+        "flush",
+        "keepalive-timer",
+        "keepalive-app",
+        "async-report",
+        "async-app"
+      ],
+      "widths": [
+        "内容区宽度：180",
+        "内容区宽度：320"
+      ],
+      "disconnects": 1,
+      "modeChange": [
+        "显式来源：基础 / 简要",
+        "自动收集：基础 / 详细"
+      ],
+      "topicChange": [
+        "显式来源：进阶 / 详细",
+        "自动收集：进阶 / 详细"
+      ],
+      "flush": [
+        "3",
+        "更新前：数据 3，DOM 0",
+        "更新后：数据 3，DOM 3"
+      ]
+    },
+    {
+      "unmounted": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "依赖 1/1",
+        "清理 A",
+        "取消 A",
+        "交付 A 成功",
+        "DOM 0 已卸载"
+      ]
+    },
+    {
+      "name": "correct",
+      "mask": false,
+      "cooperate": true,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "协作停止 A",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "协作停止 B",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "DOM 210 C 正文",
+        "DOM 300 C 正文"
+      ]
+    },
+    {
+      "name": "stale",
+      "mask": true,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "结果写入 B B 正文",
+        "DOM 210 等待当前资料",
+        "交付 A 成功",
+        "结果写入 A A 正文",
+        "DOM 300 等待当前资料"
+      ]
+    },
+    {
+      "name": "stale",
+      "mask": false,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "结果写入 B B 正文",
+        "DOM 210 B 正文",
+        "交付 A 成功",
+        "结果写入 A A 正文",
+        "DOM 300 A 正文"
+      ]
+    },
+    {
+      "name": "stale",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "path": [
+        "retry",
+        "retry",
+        "ready",
+        "继续编辑"
+      ],
+      "lines": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "结果写入 B B 正文",
+        "DOM 210 B 正文",
+        "交付 A 成功",
+        "结果写入 A A 正文",
+        "DOM 300 A 正文",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "报表失败 焦点 retry",
+        "报表加载 2",
+        "报表成功 焦点 ready",
+        "继续编辑",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 卸载",
+        "甲1 释放后剩余 0"
+      ]
+    },
+    {
+      "name": "leak",
+      "mask": false,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文"
+      ]
+    },
+    {
+      "name": "leak",
+      "counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "path": [
+        "retry",
+        "retry",
+        "ready",
+        "继续编辑"
+      ],
+      "lines": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "乙2 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "甲1 激活订阅 2",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "乙2 激活订阅 2",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "甲1 激活订阅 3",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "报表失败 焦点 retry",
+        "报表加载 2",
+        "报表成功 焦点 ready",
+        "继续编辑",
+        "甲1 停用",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 卸载",
+        "甲1 释放后剩余 0"
+      ]
+    },
+    {
+      "name": "all",
+      "mask": false,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "结果写入 B B 正文",
+        "DOM 210 B 正文",
+        "交付 A 成功",
+        "结果写入 A A 正文",
+        "DOM 300 A 正文"
+      ]
+    },
+    {
+      "name": "all",
+      "counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "path": [
+        "BODY"
+      ],
+      "lines": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "结果写入 B B 正文",
+        "DOM 210 B 正文",
+        "交付 A 成功",
+        "结果写入 A A 正文",
+        "DOM 300 A 正文",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "乙2 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "甲1 激活订阅 2",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "乙2 激活订阅 2",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "甲1 激活订阅 3",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "清理 C",
+        "甲1 停用",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 卸载",
+        "甲1 释放后剩余 0",
+        "报表失败 焦点 "
+      ]
+    },
+    {
+      "name": "two",
+      "mask": false,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文"
+      ]
+    },
+    {
+      "name": "two",
+      "counts": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "path": [
+        "BODY"
+      ],
+      "lines": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "乙2 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "甲1 激活订阅 2",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "乙2 激活订阅 2",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "甲1 激活订阅 3",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "乙2 收到 乙定稿",
+        "甲1 收到 甲定稿",
+        "清理 C",
+        "甲1 停用",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 卸载",
+        "甲1 释放后剩余 0",
+        "报表失败 焦点 "
+      ]
+    },
+    {
+      "name": "fatal",
+      "mask": false,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文"
+      ]
+    },
+    {
+      "name": "fatal",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "path": [
+        "BODY"
+      ],
+      "lines": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "清理 C",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 卸载",
+        "甲1 释放后剩余 0",
+        "报表失败 焦点 "
+      ]
+    },
+    {
+      "name": "correct",
+      "mask": false,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文"
+      ]
+    },
+    {
+      "name": "correct",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "path": [
+        "retry",
+        "retry",
+        "ready",
+        "继续编辑"
+      ],
+      "lines": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 成功",
+        "结果写入 C C 正文",
+        "DOM 120 C 正文",
+        "交付 B 成功",
+        "DOM 210 C 正文",
+        "交付 A 成功",
+        "DOM 300 C 正文",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "报表失败 焦点 retry",
+        "报表加载 2",
+        "报表成功 焦点 ready",
+        "继续编辑",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 卸载",
+        "甲1 释放后剩余 0"
+      ]
+    },
+    {
+      "name": "correct",
+      "eviction": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "丙3 激活订阅 1",
+        "甲1 卸载",
+        "甲1 释放后剩余 0",
+        "丙3 停用",
+        "丙3 释放后剩余 0",
+        "乙4 激活订阅 1"
+      ],
+      "samples": [
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 0.09999999403953552,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0.10000002384185791,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 17.899999976158142,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 457.90000000596046,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 400.59999999403954,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 345.2000000178814,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 395,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        },
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0.20000001788139343,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 0.09999999403953552,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 25.099999994039536,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 410.80000001192093,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 296.7999999821186,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 267,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 174.7000000178814,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        },
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0.09999999403953552,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 0.09999999403953552,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 15.400000005960464,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 273.19999998807907,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 340.30000001192093,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 282.59999999403954,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 492.40000000596046,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        },
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0.20000001788139343,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 0,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0.09999999403953552,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 19.5,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 316.19999998807907,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 393.5,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 459.80000001192093,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 407,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "retest",
+      "mask": false,
+      "cooperate": false,
+      "timeline": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 失败",
+        "结果写入 C C 读取失败",
+        "DOM 120 C 读取失败",
+        "交付 B 成功",
+        "DOM 210 C 读取失败",
+        "交付 A 成功",
+        "DOM 300 C 读取失败",
+        "清理 C",
+        "等待写入 C2",
+        "交付 C2 成功",
+        "结果写入 C2 C 正文",
+        "业务重试 DOM C 正文"
+      ]
+    },
+    {
+      "name": "retest",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "path": [
+        "retry",
+        "retry",
+        "ready",
+        "继续编辑"
+      ],
+      "lines": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "清理 A",
+        "取消 A",
+        "等待写入 B",
+        "DOM 10 等待 B",
+        "清理 B",
+        "取消 B",
+        "等待写入 C",
+        "DOM 20 等待 C",
+        "交付 C 失败",
+        "结果写入 C C 读取失败",
+        "DOM 120 C 读取失败",
+        "交付 B 成功",
+        "DOM 210 C 读取失败",
+        "交付 A 成功",
+        "DOM 300 C 读取失败",
+        "清理 C",
+        "等待写入 C2",
+        "交付 C2 成功",
+        "结果写入 C2 C 正文",
+        "业务重试 DOM C 正文",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 收到 乙定稿",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "甲1 收到 甲定稿",
+        "报表失败 焦点 retry",
+        "报表加载 2",
+        "报表成功 焦点 ready",
+        "继续编辑",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 卸载",
+        "甲1 释放后剩余 0"
+      ]
+    },
+    {
+      "name": "retest",
+      "eviction": [
+        "等待写入 A",
+        "甲1 激活订阅 1",
+        "DOM 0 等待 A",
+        "报表加载 1",
+        "依赖 0/0",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "乙2 激活订阅 1",
+        "乙2 停用",
+        "乙2 释放后剩余 0",
+        "甲1 激活订阅 1",
+        "乙2 卸载",
+        "乙2 释放后剩余 0",
+        "甲1 停用",
+        "甲1 释放后剩余 0",
+        "丙3 激活订阅 1",
+        "甲1 卸载",
+        "甲1 释放后剩余 0",
+        "丙3 停用",
+        "丙3 释放后剩余 0",
+        "乙4 激活订阅 1"
+      ],
+      "samples": [
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0.19999998807907104,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 0.20000001788139343,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0.19999998807907104,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 15.900000005960464,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 104.09999999403954,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 179.09999999403954,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 289.09999999403954,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 321.09999999403954,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        },
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0.19999998807907104,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 1.800000011920929,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0.09999999403953552,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 24,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 118.60000002384186,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 180.5,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 185.69999998807907,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 118.80000001192093,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        },
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 0,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 15.699999988079071,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 167.40000000596046,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 120.39999997615814,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 139,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 137.90000000596046,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        },
+        {
+          "deep": false,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 0.09999999403953552,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 0.09999999403953552,
+              "calls": 1,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "无关",
+              "ms": 0,
+              "calls": 0,
+              "saved": 1,
+              "same": false
+            },
+            {
+              "step": "批量",
+              "ms": 17.5,
+              "calls": 1,
+              "saved": 2,
+              "same": false
+            }
+          ]
+        },
+        {
+          "deep": true,
+          "samples": [
+            {
+              "step": "建立",
+              "ms": 101,
+              "calls": 0,
+              "saved": 0,
+              "same": false
+            },
+            {
+              "step": "目标",
+              "ms": 103,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "无关",
+              "ms": 110.2000000178814,
+              "calls": 1,
+              "saved": 1,
+              "same": true
+            },
+            {
+              "step": "批量",
+              "ms": 121.19999998807907,
+              "calls": 1,
+              "saved": 2,
+              "same": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

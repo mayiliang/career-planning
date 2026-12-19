@@ -189,6 +189,7 @@ export function buildAssessmentQuestions(
 
 function componentEvidence(code: string) {
   switch (code) {
+    case 'VUE-05': return '在 Vue 工程运行并附源码、请求写入、实例监听、DOM、焦点及性能记录';
     case 'VUE-04': return '在设计答卷附 Vue 工程源码、类型诊断、父子事件、日期实际提交和键盘焦点序列';
     case 'VUE-03': return '提交 Vue 源码、录像时间码、键盘路径、节点与焦点断言、草稿和四字段逐次载荷';
     case 'VUE-02': return '提交十项预测与原因、源码、四步状态和 DOM、实例 ID 与身份日志';
@@ -408,6 +409,16 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'VUE-05') {
+    const outputs = ['定位《清理属于每一轮工作必须尽早登记》和《只改变首次交付的结果》，分别说明操作与断言', '解释 C 失败为何不会恢复 A/B 的提交资格',
+      '提交 Vue 源码差异、六步写入和 DOM、业务重试、报表焦点、草稿、实例监听与两组采样回归',
+      '用交付、实际赋值与显示记录证伪旧成功可兜底，分别定位两个重试入口及触发时刻',
+      '向维护者说明失败后允许提交的轮次、恢复步骤和如何撤销变式'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + '。\n' + trace, input: shared, output, format: '## 操作与证据\n## 对应断言',
+        failure: '仅验证 vue05-retest 的 C 失败和独立重试，不注入其他故障。' };
+    }
+  }
   if (code === 'VUE-04') {
     const outputs = ['定位查询回写、日期和模态小节，逐项对应验证动作', '解释请求、待定与父层采用的区别',
       '提交 Vue 工程设计和源码差异、类型检查、两轮五项观察及分页、插槽、日期和键盘焦点回归',
@@ -456,6 +467,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'VUE-05' ? ['复测否决项：改变无关条件、旧成功写入、提前重试、混淆两种重试或缺少本题证据。']
       : code === 'VUE-04' ? ['复测否决项：将未确认的 query 写入提交载荷、在确认前改变父层权威值或筛选结果、拒绝后冲突、改动无关条件或缺失本题证据。']
       : code === 'VUE-03' ? ['复测否决项：只看 b、改变其他条件或缺少本题要求的键盘、录像时间码与载荷证据。']
       : code === 'VUE-02' ? ['缺少本题产物，或改变整体替换协议、数据或外部实例。']
