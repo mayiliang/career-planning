@@ -117,7 +117,7 @@ export function buildAssessmentQuestions(
     const contract = buildQuestionContract({
       source, context, stageContract, materialReferences, passCriteria, coding: browserWorker,
     });
-    if (usesComponent && knowledgePoint.code.startsWith('VUE-') && firstStage) {
+    if (usesComponent && (knowledgePoint.code === 'WEB-01' || knowledgePoint.code.startsWith('VUE-')) && firstStage) {
       const stageVeto = passCriteria.match(/首考否决项：[^。]+。/)?.[0];
       if (!stageVeto) throw new Error(knowledgePoint.code + ' 缺少首考否决项。');
       contract.vetoItems.push(stageVeto);
@@ -179,8 +179,9 @@ export function buildAssessmentQuestions(
         deterministicRequired: browserWorker,
         selfCheckEvidenceRequired: browserWorker,
         executionEvidenceKind: browserWorker ? 'BROWSER_SELF_CHECK' : undefined,
-        language: coding ? 'typescript' : undefined,
-        starterCode: browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : usesComponent && coding
+        language: coding ? knowledgePoint.code === 'WEB-01' ? 'html' : 'typescript' : undefined,
+        // 录入框会把 starterCode 当作答案。HTML 的操作指引留在题面，避免空答卷被计为已答。
+        starterCode: browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : usesComponent && coding && knowledgePoint.code !== 'WEB-01'
           ? knowledgePoint.code === 'VUE-03' ? '// 在 Vue 工程运行 App.vue，提交源码、DOM 断言和逐次载荷日志。' : '// 在实际 React 工程运行 TSX，提交组件源码，并在注释中附上题目要求的 DOM 和提交日志断言。'
           : undefined,
         testCases: browserWorker ? effectiveContract.testCases : undefined,
@@ -192,6 +193,7 @@ export function buildAssessmentQuestions(
 
 function componentEvidence(code: string) {
   switch (code) {
+    case 'WEB-01': return '原生 HTML、键盘与焦点记录、树快照和文字摘录、实际 DOM 与 guest 提交值';
     case 'VUE-05': return '在 Vue 工程运行并附源码、请求写入、实例监听、DOM、焦点及性能记录';
     case 'VUE-04': return '在设计答卷附 Vue 工程源码、类型诊断、父子事件、日期实际提交和键盘焦点序列';
     case 'VUE-03': return '提交 Vue 源码、录像时间码、键盘路径、节点与焦点断言、草稿和四字段逐次载荷';
@@ -412,6 +414,17 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'WEB-01') {
+    const outputs = ['定位《只把首次提示提前到失焦》和《留下别人能复核的记录》，说明如何分别验证焦点与描述',
+      '解释 blur 不主动聚焦、无效提交仍定位姓名的原因，以及一轮错误的起止',
+      '提交原生 HTML 与单行差异，附各路径的键盘步骤、DOM、树快照与摘录、计数、焦点及 guest 结果',
+      '用重复提交和修正再失效的逐步记录，反证每次聚焦都会再次写入提醒，区分描述、通知与实际播报',
+      '说明恢复原触发时机的方法和保持不变的弹窗、提交及键盘规则'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + '。\n' + trace, input: shared, output, format: '## 操作与证据\n## 对应断言',
+        failure: '只核对 web01-retest 的失焦与提交路径，不注入其他故障。' };
+    }
+  }
   if (code === 'VUE-05') {
     const outputs = ['定位《清理属于每一轮工作必须尽早登记》和《只改变首次交付的结果》，分别说明操作与断言', '解释 C 失败为何不会恢复 A/B 的提交资格',
       '提交 Vue 源码差异、六步写入和 DOM、业务重试、报表焦点、草稿、实例监听与两组采样回归',
@@ -470,6 +483,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'WEB-01' ? ['复测否决项：改变其他协议、抢焦点、重复通知、无效提交成功或缺少本题证据。']
       : code === 'VUE-05' ? ['复测否决项：改变无关条件、旧成功写入、提前重试、混淆两种重试或缺少本题证据。']
       : code === 'VUE-04' ? ['复测否决项：将未确认的 query 写入提交载荷、在确认前改变父层权威值或筛选结果、拒绝后冲突、改动无关条件或缺失本题证据。']
       : code === 'VUE-03' ? ['复测否决项：只看 b、改变其他条件或缺少本题要求的键盘、录像时间码与载荷证据。']

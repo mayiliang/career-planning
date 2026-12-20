@@ -1,0 +1,15 @@
+{
+  "version": "web01-name-v1",
+  "blocks": {
+    "web01-landmarks": "6a9f9315ae964a14a0f791a9724ec5ac480071fc4492d3bcb3c67f985ead2ac0",
+    "web01-native-form": "36069a9129ae81b08fba59d2bf109f81f2a72014d456d1450dac1fb63fd8374a",
+    "web01-form-data": "69878512e9c7afe4113cb151a3c55531b5660f3fca21f40e1b973c3c2b592e17",
+    "web01-custom-validation": "f41b6ecba8b6f6e07bf9c5c06934d045f7178e2aa4c736d0485e849f67e911cc",
+    "web01-dialog": "d69a93491add9d6b7b7989b91cf1429e2abf0a6c93c70ce7689bd77dcb8188ae",
+    "web01-name-v1": "47799a945aa2d43e496e8b98fc87f01d094e4b39cb1f33374feb3b27caba49a7",
+    "web01-button": "db4f19f65e53ea832e739576f81fe403b64746a220930891221d78f0055a5718",
+    "web01-focus": "d24ef5ab9f81ab453d805c324a5c7ae3cefa0939b4fecffd1d27666c8bbf6a28",
+    "web01-description": "048162290ad92225c892208f7b308e2e0704816c27755de99a1ff32de876ca65",
+    "web01-retest": "fd1b51e047e9adcf62e330c7f9dfe8c0e598f95144bddf9f27954292234c869c"
+  }
+}

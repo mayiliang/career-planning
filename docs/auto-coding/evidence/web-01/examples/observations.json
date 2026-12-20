@@ -1,0 +1,3653 @@
+{
+  "browser": "159.0.8154.108",
+  "playwright": "1.63.0",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "originalExamples": [
+    "landmarks",
+    "native-form",
+    "form-data",
+    "custom-validation",
+    "dialog",
+    "table"
+  ],
+  "formData": [
+    "表单",
+    "false",
+    "html,css",
+    "title,topic,topic"
+  ],
+  "errors": [],
+  "samples": [
+    {
+      "step": "correct-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "correct-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "correct-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "correct-again",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "correct-fixed",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "correct-success",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "correct-open-cancel",
+      "dom": {
+        "focus": "dense",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "correct-closed-cancel",
+      "dom": {
+        "focus": "settings",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "correct-open-save",
+      "dom": {
+        "focus": "dense",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "correct-closed-save",
+      "dom": {
+        "focus": "settings",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "correct-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "true"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "correct-closed-escape",
+      "dom": {
+        "focus": "settings",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "correct-open-reopen",
+      "dom": {
+        "focus": "dense",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "true"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "correct-closed-reopen",
+      "dom": {
+        "focus": "settings",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "button-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "button-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "button-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "button-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "button-closed-escape",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "focus-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "focus-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "focus-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "focus-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "focus-closed-escape",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "焦点 person",
+        "关闭后 person"
+      ]
+    },
+    {
+      "step": "description-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "description-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "description-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "description-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "description-closed-escape",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "untitled-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "untitled-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "untitled-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "untitled-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "untitled-closed-escape",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "all-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "all-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "all-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "all-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "all-closed-escape",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "焦点 person",
+        "关闭后 person"
+      ]
+    },
+    {
+      "step": "afterButton-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "afterButton-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "afterButton-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "afterButton-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "afterButton-closed-escape",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "焦点 person",
+        "关闭后 person"
+      ]
+    },
+    {
+      "step": "afterFocus-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "afterFocus-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "afterFocus-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "afterFocus-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "afterFocus-closed-escape",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "repaired-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "repaired-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "repaired-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "repaired-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "repaired-closed-escape",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "焦点 submitName",
+        "主动错误通知: 1",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "retest-initial",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "retest-tab",
+      "dom": {
+        "focus": "submitName",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "retest-empty",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "retest-again",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "retest-fixed",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "retest-cleared",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "retest-new-round",
+      "dom": {
+        "focus": "submitName",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false",
+          "focused": true
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "主动错误通知: 2",
+        "焦点 submitName"
+      ]
+    },
+    {
+      "step": "retest-success",
+      "dom": {
+        "focus": "person",
+        "message": "",
+        "hidden": true,
+        "invalid": null,
+        "describedBy": "help problem",
+        "result": "本地结果：guest=林小禾",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。",
+          "登记未完成，请检查姓名。",
+          "本地结果：guest=林小禾"
+        ],
+        "payload": [
+          [
+            [
+              "guest",
+              "林小禾"
+            ]
+          ]
+        ]
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。",
+          "value": "林小禾",
+          "invalid": "false",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 person",
+        "焦点 submitName",
+        "焦点 person",
+        "主动错误通知: 2",
+        "焦点 submitName",
+        "焦点 person"
+      ]
+    },
+    {
+      "step": "direct-enter",
+      "dom": {
+        "focus": "person",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false"
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "focused": true,
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1"
+      ]
+    },
+    {
+      "step": "retest-open-cancel",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "retest-closed-cancel",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "retest-open-save",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "舒适间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "false"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "retest-closed-save",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "retest-open-escape",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "true"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "retest-closed-escape",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    },
+    {
+      "step": "retest-open-reopen",
+      "dom": {
+        "focus": "dense",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "dialog",
+          "name": "阅读设置",
+          "modal": true
+        },
+        {
+          "role": "checkbox",
+          "name": "紧凑间距",
+          "invalid": "false",
+          "focused": true,
+          "checked": "true"
+        },
+        {
+          "role": "button",
+          "name": "取消",
+          "invalid": "false"
+        },
+        {
+          "role": "button",
+          "name": "保存设置",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense"
+      ]
+    },
+    {
+      "step": "retest-closed-reopen",
+      "dom": {
+        "focus": "settings",
+        "message": "请填写姓名。",
+        "hidden": false,
+        "invalid": "true",
+        "describedBy": "help problem",
+        "result": "登记未完成，请检查姓名。",
+        "spacing": "紧凑间距",
+        "writes": [
+          "登记未完成，请检查姓名。"
+        ],
+        "payload": []
+      },
+      "tree": [
+        {
+          "role": "status",
+          "name": ""
+        },
+        {
+          "role": "button",
+          "id": "settings",
+          "name": "调整间距",
+          "invalid": "false",
+          "focused": true
+        },
+        {
+          "role": "textbox",
+          "name": "姓名",
+          "description": "必填，请用虚构姓名。 请填写姓名。",
+          "invalid": "true",
+          "required": true
+        },
+        {
+          "role": "button",
+          "name": "提交姓名",
+          "invalid": "false"
+        }
+      ],
+      "logs": [
+        "焦点 person",
+        "主动错误通知: 1",
+        "焦点 submitName",
+        "焦点 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 dense",
+        "焦点 cancel",
+        "焦点 save",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings",
+        "焦点 dense",
+        "焦点 settings",
+        "关闭后 settings"
+      ]
+    }
+  ]
+}

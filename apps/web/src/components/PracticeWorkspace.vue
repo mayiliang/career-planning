@@ -135,9 +135,11 @@ async function validate() {
       validationController.signal,
       (_delta, accumulated) => { validationThinking.value = accumulated; },
     );
-    if (attempt.value.validation?.passed) {
+    if (attempt.value.status === 'COMPLETED' && attempt.value.validation?.passed) {
       message.value = '练习已通过系统验证并保存为完成证据。';
       emit('completed', props.activity.id);
+    } else if (attempt.value.validation?.passed) {
+      message.value = '仅通过结构检查，已保存草稿，未记为完成。';
     }
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : '练习验证失败';
@@ -193,7 +195,7 @@ onBeforeUnmount(() => validationController?.abort());
       </details>
 
       <section v-if="activity.workspaceMode === 'CODE'" class="code-lab">
-        <header v-if="usesBrowserEvidence"><div><span>{{ pointCode === 'REACT-04' ? '房间实验源码' : '表单源码' }}</span><small>在 {{ pointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，再把操作结果和提交日志填入下方验证记录。</small></div></header>
+        <header v-if="usesBrowserEvidence"><div><span>{{ pointCode === 'REACT-04' ? '房间实验源码' : '表单源码' }}</span><small v-if="pointCode === 'WEB-01'">在浏览器打开原生 HTML，附键盘步骤、焦点和树快照摘录。</small><small v-else>在 {{ pointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，再把操作结果和提交日志填入下方验证记录。</small></div></header>
         <header v-else><div><span>隔离脚本运行区</span><small>{{ activity.language }} · 无 DOM · 3 秒超时</small></div><button type="button" :disabled="running" @click="runCode">{{ running ? '正在执行…' : '▶ 执行并捕获输出' }}</button></header>
         <textarea v-model="code" spellcheck="false" aria-label="练习代码" />
         <div v-if="!usesBrowserEvidence" class="execution-output" :data-status="executionStatus"><span>执行结果 · {{ executionStatus }}</span><pre>{{ executionOutput || '尚未执行。请让脚本打印固定输入、预期输出和实际输出。' }}</pre></div>

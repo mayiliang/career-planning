@@ -232,7 +232,7 @@ describe('自主学习、笔记版本与打卡', () => {
         const headings = PRACTICE_SECTION_HEADINGS[detail.challengeProfile];
         if (!headings.every((heading) => activity.submissionTemplate?.includes(`# ${heading}`))) problems.push(`${item.code}:未使用${detail.challengeProfile}的固定提交栏目`);
         if (detail.challengeProfile === 'CODING') {
-          const starterToken = item.code === 'VUE-03' ? 'Vue 工程' : ['REACT-03', 'REACT-04'].includes(item.code) ? 'React 工程' : 'fixedInput';
+          const starterToken = item.code === 'WEB-01' ? '原生 HTML' : item.code === 'VUE-03' ? 'Vue 工程' : ['REACT-03', 'REACT-04'].includes(item.code) ? 'React 工程' : 'fixedInput';
           if (!activity.starterCode?.includes(starterToken) || activity.starterCode.includes("'PASS'")) {
             problems.push(`${item.code}:编码合同缺少执行指引或含通用状态模板`);
           }
@@ -313,8 +313,9 @@ describe('自主学习、笔记版本与打卡', () => {
   it('重复开始掌握挑战会恢复既有会话而不是抛出英文错误', async () => {
     markPointLearned(code);
     rawDb.prepare('DELETE FROM assessment_sessions WHERE knowledge_point_code = ?').run(code);
-    const request = { knowledgePointCode: code, type: 'FIRST' as const, durationMinutes: 35, masteryStage: 1, challengeMode: 'THEORY' as const, challengeProfile: 'EXAMPLE_DRIVEN' as const };
+    const request = { knowledgePointCode: code, type: 'FIRST' as const, durationMinutes: 35, masteryStage: 1, challengeMode: 'MIXED' as const, challengeProfile: 'AUTO' as const };
     const first = await createAssessmentSession(request);
+    expect(first.session.challengeProfile).toBe('CODING');
     const detail = await getAssessmentSession(first.session.id);
     const firstQuestion = JSON.parse(detail.questions[0]!.questionContent) as Record<string, unknown>;
     expect(firstQuestion.knowledgeTags).toBeInstanceOf(Array);

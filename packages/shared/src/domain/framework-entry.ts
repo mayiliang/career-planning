@@ -14,14 +14,16 @@ export const VUE02_ASSESSMENT_VERSION = 'vue02-filter-v1';
 export const VUE03_ASSESSMENT_VERSION = 'vue03-editor-v1';
 export const VUE04_ASSESSMENT_VERSION = 'vue04-contract-v1';
 export const VUE05_ASSESSMENT_VERSION = 'vue05-recovery-v1';
+export const WEB01_ASSESSMENT_VERSION = 'web01-name-v1';
 export function usesComponentCode(code: string) {
-  return code === 'VUE-03' || usesReactComponentEvidence(code);
+  return code === 'WEB-01' || code === 'VUE-03' || usesReactComponentEvidence(code);
 }
 export function componentProfile(code: string) {
   if (code === 'VUE-04') return 'DESIGN_CASE';
   return code === 'VUE-02' || code === 'VUE-05' ? 'DEBUGGING' : usesComponentCode(code) ? 'CODING' : null;
 }
 export function assessmentContractVersion(code: string) {
+  if (code === 'WEB-01') return WEB01_ASSESSMENT_VERSION;
   if (code === 'VUE-05') return VUE05_ASSESSMENT_VERSION;
   if (code === 'VUE-04') return VUE04_ASSESSMENT_VERSION;
   if (code === 'VUE-03') return VUE03_ASSESSMENT_VERSION;
@@ -38,8 +40,8 @@ export const FRAMEWORK_PREREQUISITE_REASONS: Readonly<Record<string, string>> = 
   'WEB-01': 'HTML、按钮和挂载容器：读懂最终页面与用户事件。',
 };
 
-/** 曾使用结构草稿的节点是历史事实，不随发布名单变化。 */
-export const FOUNDATION_HISTORY_CODES = ['REACT-02', 'REACT-03', 'REACT-04', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05'];
+/** 曾使用未版本化练习的基础节点是历史事实，不随发布名单变化。 */
+export const FOUNDATION_HISTORY_CODES = ['WEB-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05'];
 export function practiceRecordVersion(code: string, activityId: string): string | null {
   if (activityId === 'foundation-structure-draft') return 'framework-foundation-draft';
   if (activityId.startsWith('strict-practice@')) return activityId.slice('strict-practice@'.length);

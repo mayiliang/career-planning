@@ -9,7 +9,7 @@ export interface QuestionContent {
   level?: string;
   sourceHint?: string;
   starterCode?: string;
-  language?: 'javascript' | 'typescript';
+  language?: 'javascript' | 'typescript' | 'html';
   knowledgeTags?: string[];
   givenInput?: string;
   expectedOutput?: string;

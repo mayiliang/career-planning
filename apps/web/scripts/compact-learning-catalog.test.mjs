@@ -32,6 +32,7 @@ test('custom guide paths and anchors survive alongside conventional names', asyn
   await mkdir(root, { recursive: true });
   const catalog = JSON.parse(await readFile(new URL('../../../docs/knowledge/materials/b05.json', import.meta.url), 'utf8'));
   catalog.chapters[0].guide = '-custom-guide.md';
+  catalog.chapters[0].concepts[0].heading = '名称 | 描述';
   catalog.chapters[0].anchor = 'custom-anchor';
   const path = root + '/b05.json';
   await writeFile(path, JSON.stringify(catalog));

@@ -68,7 +68,7 @@ export async function createAssessmentSession(
   const profile = componentProfile(knowledgePoint.code);
   if (profile) {
     if (request.challengeProfile !== 'AUTO' && request.challengeProfile !== profile) {
-      throw new Error(`${knowledgePoint.code} 仅发布 ${profile} 组件验证合同。`);
+      throw new Error(`${knowledgePoint.code} 仅发布 ${profile} ${knowledgePoint.code === 'WEB-01' ? '原生 HTML' : '组件'}验证合同。`);
     }
     if (request.type !== (request.masteryStage === 4 ? 'RETEST' : 'FIRST')) {
       throw new Error(`${knowledgePoint.code} 的 M1–M3 使用首考，M4 使用延迟复测。`);

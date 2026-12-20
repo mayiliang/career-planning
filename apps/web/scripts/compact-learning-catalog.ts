@@ -35,7 +35,9 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
       for (const row of rows) {
         while (!(row[0] as string).startsWith(prefix)) prefix = prefix.slice(0, -1);
       }
-      return [prefix, rows.flatMap(([id, heading]) => [(id as string).slice(prefix.length), heading])];
+      const pairs = rows.flatMap(([id, heading]) => [(id as string).slice(prefix.length), heading]);
+      // 以单个分隔符替代反复出现的引号和逗号。含分隔符的标题保留原数组。
+      return [prefix, pairs.length && pairs.every(item => typeof item === 'string' && !item.includes('|')) ? pairs.join('|') : pairs];
     }
     return childLevel === undefined ? value[key]
       : (value[key] as Record<string, unknown>[]).map(child => pack(child, childLevel));
@@ -46,6 +48,7 @@ export const catalogDecoderSource = `
 const fields = ${JSON.stringify(fields)};
 const children = ${JSON.stringify(children)};
 function unpackConcepts([prefix, pairs]) {
+  if (typeof pairs === 'string') pairs = pairs.split('|');
   const concepts = [];
   for (let i = 0; i < pairs.length; i += 2) concepts.push({ id: prefix + pairs[i], heading: pairs[i + 1] });
   return concepts;

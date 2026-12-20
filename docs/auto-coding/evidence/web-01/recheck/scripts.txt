@@ -1,0 +1,39 @@
+TAP version 13
+# (node:58415) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: production modules preserve every catalog field, concept and relationship
+ok 1 - production modules preserve every catalog field, concept and relationship
+  ---
+  duration_ms: 205.045208
+  ...
+# Subtest: custom guide paths and anchors survive alongside conventional names
+ok 2 - custom guide paths and anchors survive alongside conventional names
+  ---
+  duration_ms: 15.730917
+  ...
+# (node:58416) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 系统时间前跳不会跳过第二次就绪探测
+ok 3 - 系统时间前跳不会跳过第二次就绪探测
+  ---
+  duration_ms: 175.253667
+  ...
+# Subtest: 单调计时满 60 秒仍超时，保留最后状态与服务日志
+ok 4 - 单调计时满 60 秒仍超时，保留最后状态与服务日志
+  ---
+  duration_ms: 104.568125
+  ...
+# Subtest: 子进程被信号终止时立即失败
+ok 5 - 子进程被信号终止时立即失败
+  ---
+  duration_ms: 1.432583
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 498.55425

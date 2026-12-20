@@ -208,7 +208,7 @@ console.log([...data.keys()].join(',')); // => title,topic,topic
 
 依次尝试空提交、输入 `reader`、输入 `reader@example.com`。第一种显示必填错误并聚焦字段；第二种显示格式说明；最后错误消失，页面报告已接受。修改一个先前通过的值时，旧成功提示会清空，避免显示过时结论。
 
-这个例子在首次提交之前不不断纠正用户；提交失败之后，再随输入修正现有错误。错误说明通过描述关系连接到字段，`aria-invalid` 表示当前无效。它没有把每次敲键都设置成强制播报。
+这个例子在首次提交之前不会不断纠正用户；提交失败之后，再随输入修正现有错误。错误说明通过描述关系连接到字段，`aria-invalid` 表示当前无效。它没有把每次敲键都设置成强制播报。
 
 对于多个字段，可以在顶部提供错误摘要和跳转链接，或聚焦第一个错误。选择哪种方式取决于表单长度和任务，不应同时让摘要、字段错误与弹窗反复宣布同一件事。客户端检查提升填写体验，服务端仍需检查数据与操作权限。
 
@@ -282,6 +282,183 @@ console.log([...data.keys()].join(',')); // => title,topic,topic
 `aria-live="assertive"` 会尝试打断当前播报，应留给需要立即注意的情况。一个字符变化产生多个强制通知，会让本来能填写的表单变得难用。也不要为了播报普通状态就把焦点抢到提示上：用户仍可能正在输入。
 
 如果一个按钮展开帮助，按钮上的 `aria-expanded` 要随展开状态更新，`aria-controls` 可指向内容区域。简单的说明折叠也可以直接使用 `details` 与 `summary`，由原生元素处理开关行为。ARIA 表达的是已经实现的状态，不能只加属性而没有实际操作。
+
+### 在同一页填写姓名和调整设置
+
+把下面的完整页面保存为 `name.html`，直接打开。只用虚构姓名“林小禾”。重新打开文件即可从空表单和舒适间距开始。先试着只用键盘完成一次登记，再回头读脚本。
+
+```html example=web01-name-v1
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>读书会登记</title>
+<style>
+  :focus-visible { outline: 3px solid #2355bc; outline-offset: 3px }
+  #problem { color: #991b1b }
+</style>
+<h1>读书会登记</h1>
+<form id="join" novalidate>
+  <label for="person">姓名</label>
+  <input id="person" name="guest" required aria-describedby="help problem">
+  <p id="help">必填，请用虚构姓名。</p>
+  <p id="problem" hidden></p>
+  <button id="submitName" type="submit">提交姓名</button>
+</form>
+<p id="notice" role="status"></p>
+<button id="settings" type="button">调整间距</button>
+<p id="spacing">舒适间距</p>
+<dialog id="panel" aria-labelledby="title">
+  <form method="dialog">
+    <h2 id="title">阅读设置</h2>
+    <label><input id="dense" type="checkbox" autofocus>紧凑间距</label>
+    <button id="cancel" value="cancel">取消</button>
+    <button id="save" value="save">保存设置</button>
+  </form>
+</dialog>
+<script>
+  const find = id => document.getElementById(id);
+  const form = find('join');
+  const field = find('person');
+  const problem = find('problem');
+  const notice = find('notice');
+  const trigger = find('settings');
+  const panel = find('panel');
+  const dense = find('dense');
+  let saved = false;
+  const onLeave = false;
+
+  function showError() {
+    if (!problem.hidden) return;
+    problem.textContent = '请填写姓名。';
+    problem.hidden = false;
+    field.setAttribute('aria-invalid', 'true');
+    notice.textContent = '登记未完成，请检查姓名。';
+    console.count('主动错误通知');
+  }
+  field.addEventListener('input', () => {
+    if (problem.hidden) notice.textContent = '';
+    else if (!field.validity.valueMissing) {
+      problem.hidden = true;
+      problem.textContent = '';
+      field.removeAttribute('aria-invalid');
+      notice.textContent = '';
+    }
+  });
+  field.addEventListener('blur', () => {
+    if (onLeave && field.validity.valueMissing) showError();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (field.validity.valueMissing) {
+      showError();
+      field.focus();
+      return;
+    }
+    notice.textContent = '本地结果：guest=' + new FormData(form).get('guest');
+  });
+  trigger.addEventListener('click', () => {
+    dense.checked = saved;
+    panel.returnValue = '';
+    panel.showModal();
+  });
+  panel.addEventListener('close', () => {
+    if (panel.returnValue === 'save') saved = dense.checked;
+    find('spacing').textContent = saved ? '紧凑间距' : '舒适间距';
+    trigger.focus();
+    console.log('关闭后', document.activeElement.id);
+  });
+  document.addEventListener('focusin', event => console.log('焦点', event.target.id));
+</script>
+</html>
+```
+
+第一步，按 Tab 到姓名。点击“姓名”文字也能到达这里，因为标签的 `for` 和输入框的 `id` 都是 person。标签给出名称，help 解释怎么填。problem 此时没有文字。提交用的键另叫 guest，改动标签文字不会改变这个键。
+
+第二步，留空再按 Tab 到提交姓名，此时还没有错误。按 Enter 后，红字告诉你怎么改，焦点回到姓名。试着找到脚本里这条路径。开头的 `find` 是一个简写函数，把传入的标识交给 `getElementById` 查找元素。`const` 给找到的对象起一个固定名字，`let` 保存之后还要改的值。`addEventListener` 登记事件发生时才运行的函数，箭头后面是要做的事。
+
+表单上的 `novalidate` 让这次提交能进入自己的处理函数。`preventDefault()` 阻止默认导航。原生 `required` 仍让空字符串的 `valueMissing` 为真，`if` 就走进错误分支。这里只判空，不额外过滤空格。`showError()` 用 `textContent` 写入文字，取消隐藏，标明无效，并向早已存在的状态区写一次提醒。字段的描述现在同时包含帮助和错误。提交处理器再调用 `focus()` 定位，`return` 结束处理，所以没有成功结果。
+
+第三步，输入林小禾。每次编辑触发 input，第一笔使字段不再为空时就清掉错误文字、无效标记和旧提醒。再次按 Enter，看到一行“本地结果：guest=林小禾”。表单只收集一个 guest，脚本替换同一个段落，继续编辑也会清掉旧结果。
+
+第四步，从姓名按两次 Tab 到调整间距，按 Enter。焦点从 settings 到 dense。按空格切换草稿，Tab 到取消，Enter 后回到 settings，仍是舒适间距。再打开，复选框应未选中。空格后按两次 Tab 到保存设置，Enter 后变成紧凑间距。第三次打开，取消勾选后按 Escape，焦点仍回 settings。第四次打开应仍勾选。试用 Tab 和 Shift+Tab 往返，模态期间不能操作背景表单。打开时复制 saved，关闭时只有 save 才改写它，所以取消与 Escape 都能放弃草稿。观察的是设置文字和勾选值，示例没有改变全页样式。
+
+### 留下别人能复核的记录
+
+先打开浏览器开发者工具，清空控制台，重新打开页面，再回到网页按键。看每条“焦点”记录和最后一条“关闭后”，后者读取 `document.activeElement`。浏览器可能先自动归焦，等关闭处理完成再判断。不要只记最后一帧。
+
+在 Chrome 开发者工具的“元素”面板选中输入框，展开“无障碍”（Accessibility），查看计算属性和树中的节点。分别在初始、空提交、修正后保存截图或抄录属性。用同样的方法检查按钮和打开的弹窗。可见的标题和树里弹窗自己的名称要分开读。为避免检查工具干扰焦点，键盘记录和树检查可以重跑两遍。
+
+| 操作 | 树中角色与名称 | 描述与状态 | 页面和焦点 |
+| --- | --- | --- | --- |
+| 首次 Tab | textbox 姓名 | 必填，请用虚构姓名。required 为真 | person，暂无错误 |
+| 空提交 | textbox 姓名 | 帮助后多了“请填写姓名。”，invalid 为真 | 红字可见，person |
+| 输入林小禾 | textbox 姓名 | 只剩帮助，检查无效标记已清除 | person，提醒清空 |
+| 打开前与打开后 | button 调整间距，dialog 阅读设置 | 弹窗是模态，复选框有独立名称 | settings → dense |
+
+这张表给出预期。自己交一份树快照和文字摘录，每行写“浏览器版本、按键、角色、名称、描述、required、invalid、活动元素、页面文字、预期与实际差异”。没显示的属性记为未显示。再附键盘步骤或录像时间码、源码、提交键值和修复前后记录。文字评分只依据实际提交的文本，不得声称看过未传入的录像或树快照。树能说明浏览器提供了什么信息，不能证明某个读屏软件说了什么。
+
+### 分别破坏名称归焦和描述
+
+以下每块都是对原文件的一行替换。找到减号后的原行，换成加号后的新行，不复制行首符号。先分别改、保存、重新打开，验证后反向替换。候选只限标签与 ARIA 名称、弹窗调用与返回焦点、字段描述关联。
+
+```diff example=web01-button
+-<button id="settings" type="button">调整间距</button>
++<button id="settings" type="button"><span aria-hidden="true">调整间距</span></button>
+```
+
+按钮仍可见、可激活，树中 button 名称却为空。姓名仍叫姓名，弹窗仍叫阅读设置，可以排除字段标签和弹窗标题。恢复按钮文字的可访问性。另做一次独立对照，只从 dialog 删除 `aria-labelledby="title"`，可见标题还在，丢名的是 dialog，按钮不受影响。补回后再往下走。
+
+```diff example=web01-focus
+-    trigger.focus();
++    field.focus();
+```
+
+从 settings 打开，dense 上按 Escape，关闭日志的最终落点是 person。弹窗能进入、能退出，改按钮名称也不会修正这次主动跳转。只把返回目标改回 trigger。旧报告中的 body 也是错误落点，但单删归焦语句时浏览器可能已经恢复焦点，不能靠删除来复现。
+
+```diff example=web01-description
+-  <input id="person" name="guest" required aria-describedby="help problem">
++  <input id="person" name="guest" required aria-describedby="help">
+```
+
+空提交后红字和 invalid 都还在，说明校验已经工作。树中姓名也还在，但描述只剩帮助。只把 problem 放回描述列表，再试空提交和修正。
+
+最后同时应用三块，独立的无名弹窗对照不要混进来。每轮从空提交开始，再打开并按 Escape。按下表逐项撤销，每次都测三处，记录源码行、预期、实际、排除依据、最小修复和回归。
+
+| 已恢复 | 调整间距按钮名称 | 最终焦点 | 姓名描述含错误 |
+| --- | --- | --- | --- |
+| 无 | 空 | person | 否 |
+| 按钮文字 | 调整间距 | person | 否 |
+| 再恢复归焦 | 调整间距 | settings | 否 |
+| 再恢复描述 | 调整间距 | settings | 是 |
+
+### 只把首次提示提前到失焦
+
+在正确文件上只换这一行。反向换回 false 即可还原。字段、必填规则、弹窗和提交处理器都不改。
+
+```diff example=web01-retest
+-  const onLeave = false;
++  const onLeave = true;
+```
+
+blur 在字段失去焦点时发生，直接监听输入框。现在离开也会检查空值。若在这里再调用 `field.focus()`，本来要去提交或打开设置的人就可能被拉回来。明确提交时仍应定位错误，两个动作分开处理。
+
+```mermaid
+flowchart TD
+  A[空姓名] --> B[Tab 离开]
+  B --> C[提示一次，焦点到提交]
+  C --> D[Enter 提交]
+  A --> E[直接按 Enter]
+  E --> F[提示一次]
+  F --> G[阻止提交，定位姓名]
+  D --> G
+  G --> H[填入姓名，清掉错误]
+```
+
+1. 空姓名按 Tab，检查 submitName 获得焦点，描述包含错误，控制台“主动错误通知”累计 1。按 Enter 仍然阻止提交，焦点回 person，计数仍为 1。再 Tab、Enter 也一样。错误已显示时 `!problem.hidden` 为真，函数直接返回，不再写状态区。
+2. 输入林小禾，错误消失。删空时暂不报错，Tab 离开才开始下一轮，累计 2。修正后提交仍只得到一行 guest 结果。
+3. 重新打开，从空姓名直接按 Enter。即使没有先失焦，提交也会显示错误并保持在 person，只记一次。从这里按两次 Tab、Enter，进入阅读设置，Escape 返回 settings。同轮计数不增加，再走一遍取消和保存。
+
+一轮从首次显示错误开始，到有效输入清除它为止。只把向 notice 写入非空错误提醒算作主动通知。写入字段描述、清空状态、成功结果、移动焦点都另记。对照控制台计数和状态文字，再取一组树快照。读屏软件还可能在重新聚焦时读出描述。若要报告实际播报，另记系统、浏览器、读屏软件版本与设置，按上述步骤逐次听写；没听测就写未验证。
 
 ### 数据表格先交代行列之间的关系
 

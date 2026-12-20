@@ -51,21 +51,35 @@ async function removeTestDataDir(dataDir: string) {
   await rm(dataDir, { recursive: true, force: true });
 }
 
-async function waitForUrl(url: string, processInfo: { child: ChildProcess; output: string[] }) {
-  const deadline = Date.now() + 60_000;
-  while (Date.now() < deadline) {
-    if (processInfo.child.exitCode !== null) {
-      throw new Error(`端到端测试服务提前退出：${processInfo.output.join('').trim()}`);
+export async function waitForUrl(url: string, processInfo: { child: ChildProcess; output: string[] }) {
+  // 以单调时钟计算启动预算，避免系统时间跳变直接耗尽下一次探测机会。
+  const started = performance.now();
+  const wallStart = Date.now();
+  const deadline = started + 60_000;
+  let attempts = 0;
+  const timing = () => `探测 ${attempts} 次，计时 ${Math.round(performance.now() - started)} ms，系统时间差 ${Date.now() - wallStart} ms`;
+  let lastProbe = '尚未请求';
+  while (performance.now() < deadline) {
+    const { exitCode, signalCode } = processInfo.child;
+    if (exitCode !== null || signalCode !== null) {
+      throw new Error(`端到端测试服务提前退出：${url} (${exitCode ?? signalCode})\n${processInfo.output.join('').trim()}`);
     }
     try {
-      const response = await fetch(url);
-      if (response.ok) return;
-    } catch {
-      // 服务启动期间连接失败是预期状态，继续轮询。
+      attempts++;
+      const remaining = Math.max(1, Math.ceil(deadline - performance.now()));
+      const response = await fetch(url, { signal: AbortSignal.timeout(remaining) });
+      lastProbe = `HTTP ${response.status}`;
+      await response.body?.cancel();
+      if (response.ok) {
+        processInfo.output.push(`\n就绪 ${url}，${timing()}\n`);
+        return;
+      }
+    } catch (error) {
+      lastProbe = error instanceof Error ? String(error.cause ?? error.message) : String(error);
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`端到端测试服务启动超时：${url}\n${processInfo.output.join('').trim()}`);
+  throw new Error(`端到端测试服务启动超时：${url}，${timing()}，最后结果 ${lastProbe}\n${processInfo.output.join('').trim()}`);
 }
 
 async function stopProcess(child: ChildProcess) {

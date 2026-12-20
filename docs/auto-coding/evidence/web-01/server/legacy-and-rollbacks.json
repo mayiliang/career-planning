@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "WEB-01",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## WEB-01 HTML 语义、表单与可访问性基础\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：WEB-01 HTML 语义、表单与无障碍基础](../chinese-guides/web-01-html-semantics-forms-accessibility.md#web-01)、[中文｜MDN ARIA](https://developer.mozilla.org/zh-CN/docs/Web/Accessibility/ARIA)、[中文｜MDN dialog 元素](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/dialog)。覆盖范围：从页面结构、完整检索表单、原生及自定义校验、可取消的设置弹窗出发，讲清名称/描述/状态、id 与 name、FormData 同名字段、提交 API、键盘与焦点、动态反馈、表格语义和文本信任边界；提供具体操作与结果，作为无站内前置的 HTML 入口。\n- 严格考核：挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：WEB-01 HTML 语义、表单与无障碍基础》《中文｜MDN ARIA》《中文｜MDN dialog 元素》，定位 label、错误关联、dialog 焦点和 ARIA 边界；首考题 2（机制解释）：给定 div 表单和无名称 dialog，解释原生语义、可访问名称、焦点归还和错误描述链；首考题 3（最小产出）：固定 fixture 为必填姓名、空提交错误、打开/关闭 dialog 的触发按钮；改写为 `<form><label><input>` 与原生 `<dialog>`，用键盘执行 Tab/Enter/Escape，交付 HTML、操作录像/步骤、无障碍树快照和焦点前后断言；首考题 4（受限排错）：给定日志“读屏只读 button，Escape 关闭后焦点落到 body，错误未关联输入”；仅在 label/aria 名称、dialog 调用/返回焦点、`aria-describedby` 三项中排查，逐项证伪、修复和键盘回归；首考题 5（学习复述）：用 3 分钟说明 ARIA 何时有害，并回答错误如何关联输入。复测变式：仅把错误触发从提交改为 blur，保持字段/弹窗不变，提交一次通知、名称和焦点不变的新树快照。命题边界：只评估 HTML 语义、表单与 dialog。\n- 通过标准：HTML、树快照、键盘步骤与焦点断言可复核；标签、错误关联和关闭归焦正确。否决项：用 ARIA 伪装可用原生元素、只做鼠标测试或无树快照。评估边界：不评估完整 WCAG 治理。\n- 预计耗时：资料 90 分钟；练习 150 分钟；项目 135 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "WEB-01",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "WEB-01",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定 fixture 为必填姓名、空提交错误、打开/关闭 dialog 的触发按钮；改写为 `<form><label><input>` 与原生 `<dialog>`，用键盘执行 Tab/Enter/Escape，交付 HTML、操作录像/步骤、无障碍树快照和焦点前后断言；\",\"sourceBasis\":[\"HTML、树快照、键盘步骤与焦点断言可复核；标签、错误关联和关闭归焦正确。否决项：用 ARIA 伪装可用原生元素、只做鼠标测试或无树快照。评估边界：不评估完整 WCAG 治理。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：WEB-01 HTML 语义、表单与无障碍基础》《中文｜MDN ARIA》《中文｜MDN dialog 元素》，定位 label、错误关联、dialog 焦点和 ARIA 边界；首考题 2（机制解释）：给定 div 表单和无名称 dialog，解释原生语义、可访问名称、焦点归还和错误描述链；首考题 3（最小产出）：固定 fixture 为必填姓名、空提交错误、打开/关闭 dialog 的触发按钮；改写为 `<form><label><input>` 与原生 `<dialog>`，用键盘执行 Tab/Enter/Escape，交付 HTML、操作录像/步骤、无障碍树快照和焦点前后断言；首考题 4（受限排错）：给定日志“读屏只读 button，Escape 关闭后焦点落到 body，错误未关联输入”；仅在 label/aria 名称、dialog 调用/返回焦点、`aria-describedby` 三项中排查，逐项证伪、修复和键盘回归；首考题 5（学习复述）：用 3 分钟说明 ARIA 何时有害，并回答错误如何关联输入。复测变式：仅把错误触发从提交改为 blur，保持字段/弹窗不变，提交一次通知、名称和焦点不变的新树快照。命题边界：只评估 HTML 语义、表单与 dialog。",
+    "passCriteria": "HTML、树快照、键盘步骤与焦点断言可复核；标签、错误关联和关闭归焦正确。否决项：用 ARIA 伪装可用原生元素、只做鼠标测试或无树快照。评估边界：不评估完整 WCAG 治理。",
+    "studyMaterial": "[中文主讲义：WEB-01 HTML 语义、表单与无障碍基础](../chinese-guides/web-01-html-semantics-forms-accessibility.md#web-01)、[中文｜MDN ARIA](https://developer.mozilla.org/zh-CN/docs/Web/Accessibility/ARIA)、[中文｜MDN dialog 元素](https://developer.mozilla.org/zh-CN/docs/Web/HTML/Reference/Elements/dialog)。覆盖范围：从页面结构、完整检索表单、原生及自定义校验、可取消的设置弹窗出发，讲清名称/描述/状态、id 与 name、FormData 同名字段、提交 API、键盘与焦点、动态反馈、表格语义和文本信任边界；提供具体操作与结果，作为无站内前置的 HTML 入口。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}
