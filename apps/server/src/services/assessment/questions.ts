@@ -108,6 +108,8 @@ export function buildAssessmentQuestions(
   const stageContract = buildStageContract(request.masteryStage, retestVariant);
   return firstQuestions.map((source, index) => {
     const sourceQuestion = `首考题 ${source.number}（${source.label}）`;
+    // 第 2 题先解释再查证，不能沿用要求先摘录资料的通用推导步骤。
+    const explainFirst = knowledgePoint.code === 'VUE-05' && firstStage && source.number === 2;
     const isPractice = source.number === 3;
     const artifact = artifactForQuestion(source.number, profile);
     const coding = isPractice && artifact === 'code';
@@ -165,8 +167,9 @@ export function buildAssessmentQuestions(
         answerRequirements: effectiveContract.answerRequirements,
         answerFormat: effectiveContract.answerFormat,
         materialReferences,
-        derivationGuide: source.number === 1 || request.masteryStage <= 2 ? directGuide : buildDerivationGuide(knowledgePoint.title, materialReferences, true),
-        sourceHint: effectiveContract.sourceHint,
+        derivationGuide: explainFirst ? undefined
+          : source.number === 1 || request.masteryStage <= 2 ? directGuide : buildDerivationGuide(knowledgePoint.title, materialReferences, true),
+        sourceHint: explainFirst ? '先独立解释，再查阅本题资料并标注依据。' : effectiveContract.sourceHint,
         sourceBasis: [hasStageRubric && !firstStage ? effectiveContract.question : source.body, passCriteria, studySource, ...(pilotContext ? [] : localMaterialContext)],
         referenceAnswer: effectiveContract.referenceDirection,
         referenceDirection: effectiveContract.referenceDirection,

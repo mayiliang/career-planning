@@ -334,8 +334,23 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
               expect(q.vetoItems.join('')).toContain(stage === 4 ? '复测否决项' : '首考否决项');
             }
             for (const token of ['DEBUGGING', version, 'Vue 工程', '允许收到旧响应', '结果写入', 'listeners.delete', 'function loadReport', 'performance.now()']) expect(message).toContain(token);
-            expect(message).not.toMatch(/React 工程|运行 TSX/);
+            expect(message).not.toMatch(/React 工程|运行 TSX|闭卷/);
+            const rule = stage === 1 ? '最多可请求“提纲”' : stage === 2 ? '最多可请求“提示”' : '不提供题目帮助';
+            for (const q of parsed) expect(q.stageContract).toContain(rule);
+            expect(message).toContain(rule);
+            if (stage !== 4) {
+              expect(parsed[1].question).toMatch(/先独立解释.*再核对本题资料，标注支持判断的具体小节/);
+              expect(parsed[1].derivationGuide).toBeUndefined();
+              expect(parsed[1].sourceHint).toBe('先独立解释，再查阅本题资料并标注依据。');
+              expect(message).toContain('先独立解释同步注册');
+              expect(message).toContain('再核对本题资料，标注支持判断的具体小节');
+            }
             if (stage === 4) {
+              const title = '清理属于每一轮工作必须尽早登记';
+              const url = '/knowledge/materials/vue-05-lifecycle-effects-async-recovery.md/' + encodeURIComponent(title);
+              expect(parsed[0].question).toContain('《' + title + '》');
+              expect(parsed[0].materialReferences).toContainEqual(expect.objectContaining({ title, url }));
+              expect(message).toContain(url);
               expect(message).not.toMatch(/vue05-stale|vue05-leak|vue05-fatal|首考否决项/);
               for (const q of parsed) expect(q.question).toContain(retest + '。\n原题能力追溯');
             } else expect(message).not.toMatch(/vue05-retest|复测否决项/);

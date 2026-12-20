@@ -1,5 +1,5 @@
 {
-  "time": "2026-12-19T15:29:48.434Z",
+  "time": "2026-12-19T16:56:13.462Z",
   "browser": "159.0.8154.108",
   "viewport": {
     "width": 1440,
@@ -17,13 +17,16 @@
     "practice": "http://127.0.0.1:42731/knowledge/VUE-05",
     "practice-history": "http://127.0.0.1:42731/knowledge/VUE-05",
     "challenge-preflight": "http://127.0.0.1:42731/knowledge/VUE-05",
-    "challenge": "http://127.0.0.1:42731/assessment/1fbf8862-9256-47b8-b460-7ede68daa01f",
-    "challenge-retest": "http://127.0.0.1:42731/assessment/05df38b9-ffa2-41fa-b1b0-bc3dcfb33fcc",
+    "challenge": "http://127.0.0.1:42731/assessment/8aa10db0-bf7c-4089-80ef-4895fcc3064e",
+    "challenge-m2": "http://127.0.0.1:42731/assessment/3ad095eb-481a-4d7d-998f-e9ec0631c2ee",
+    "challenge-m3": "http://127.0.0.1:42731/assessment/3f32556b-fa28-4e2c-b446-9069fd8155e5",
+    "challenge-retest": "http://127.0.0.1:42731/assessment/fa5fc211-7d2a-44a8-b5ca-57b5580c7d5b",
+    "retest-cleanup": "http://127.0.0.1:42731/knowledge/materials/vue-05-lifecycle-effects-async-recovery.md/vue-05#%E6%B8%85%E7%90%86%E5%B1%9E%E4%BA%8E%E6%AF%8F%E4%B8%80%E8%BD%AE%E5%B7%A5%E4%BD%9C%E5%BF%85%E9%A1%BB%E5%B0%BD%E6%97%A9%E7%99%BB%E8%AE%B0",
     "challenge-history": "http://127.0.0.1:42731/assessment/78107d0d-8a15-4f08-95ef-19a44cdd8f13"
   },
   "initial": {
     "code": "VUE-05",
-    "id": "e8f815e0-62d4-4568-a6cd-2dc3a924c3a2",
+    "id": "a35847f0-dd52-4dd8-bdfd-6096539d0bce",
     "profile": "DEBUGGING",
     "state": "NOT_STARTED",
     "focus": false,
@@ -31,7 +34,7 @@
   },
   "stateAfterPractice": {
     "code": "VUE-05",
-    "id": "e8f815e0-62d4-4568-a6cd-2dc3a924c3a2",
+    "id": "a35847f0-dd52-4dd8-bdfd-6096539d0bce",
     "profile": "DEBUGGING",
     "state": "NOT_STARTED",
     "focus": false,
@@ -291,7 +294,7 @@
   },
   "afterChallenge": {
     "code": "VUE-05",
-    "id": "e8f815e0-62d4-4568-a6cd-2dc3a924c3a2",
+    "id": "a35847f0-dd52-4dd8-bdfd-6096539d0bce",
     "profile": "DEBUGGING",
     "state": "LEARNED",
     "focus": false,
@@ -303,7 +306,7 @@
     "progressPercent": 31,
     "completed": false,
     "completedAt": null,
-    "updatedAt": "2026-12-19T15:29:19.597Z"
+    "updatedAt": "2026-12-19T16:55:35.180Z"
   },
   "readingAfter": {
     "guide": "vue-05-lifecycle-effects-async-recovery.md",
@@ -311,7 +314,7 @@
     "progressPercent": 31,
     "completed": false,
     "completedAt": null,
-    "updatedAt": "2026-12-19T15:29:19.597Z"
+    "updatedAt": "2026-12-19T16:55:35.180Z"
   },
   "blockOverflow": {
     "overflow": 120,
@@ -325,6 +328,21 @@
     "challengeMode": "PRACTICE",
     "challengeProfile": "DEBUGGING"
   },
+  "stageOptions": {
+    "1": [
+      "解释题意",
+      "给一个提示",
+      "拆解步骤",
+      "给回答提纲"
+    ],
+    "2": [
+      "解释题意",
+      "给一个提示"
+    ],
+    "3": [],
+    "4": []
+  },
+  "hintRequests": [],
   "officialSources": {
     "practice": [
       {

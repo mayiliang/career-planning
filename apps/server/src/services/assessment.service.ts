@@ -1,4 +1,4 @@
-import { componentProfile } from '@career-atlas/shared';
+import { componentProfile, hintLevels, maxHintLevel } from '@career-atlas/shared';
 import { asyncGradingSources } from './async-pilot-contract.js';
 import { ASSESSMENT_PENDING } from '@career-atlas/shared';
 /**
@@ -128,11 +128,6 @@ function resumeSession(session: AssessmentSessionRecord) {
   };
 }
 
-const hintLevels = {
-  EXPLAIN: 1, HINT: 2, DECOMPOSE: 3, OUTLINE: 4,
-  STARTER: 5, SIMILAR_EXAMPLE: 6, FULL_ANSWER: 7,
-} as const;
-
 export type HintKind = keyof typeof hintLevels;
 
 /** 渐进帮助不会扣分，但会成为“独立完成度”证据，决定本次最高可认证等级。 */
@@ -194,12 +189,6 @@ export async function revealAssessmentHintStream(
       ? '你仍可完成并获得反馈；由于使用了高阶帮助，本次证据最高记为 M2。之后独立完成一个变式即可升级。'
       : '提示不扣分；系统会记录帮助程度，并据此判断独立性。',
   };
-}
-
-function maxHintLevel(stage: number) {
-  if (stage === 1) return 4;
-  if (stage === 2) return 2;
-  return 0;
 }
 
 function hintKindForLevel(level: number) {

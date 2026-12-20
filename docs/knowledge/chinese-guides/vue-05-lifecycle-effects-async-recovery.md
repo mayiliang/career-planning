@@ -103,7 +103,7 @@ watch 的第三个回调参数 onCleanup，或者 watchEffect 的第一个参数
 
 ### 用快慢请求观察取消与失效的不同责任
 
-选读对照：选读对照：这个页面和 [React 请求例子](../chinese-guides/react-04-effects-external-sync-cleanup.md#请求能否取消和结果能否提交是两个问题)使用相同场景，便于比较清理入口。
+选读对照：这个页面和 [React 请求例子](../chinese-guides/react-04-effects-external-sync-cleanup.md#请求能否取消和结果能否提交是两个问题)使用相同场景，便于比较清理入口。
 
 ```vue example=vue05-request runtime=project file=src/App.vue
 <script setup lang="ts">

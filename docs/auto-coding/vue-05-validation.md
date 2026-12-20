@@ -58,3 +58,30 @@
 ## 未覆盖范围
 
 窄屏为桌面 Chrome 缩小视口。长题面滚动时底部固定提交栏和右侧助手会遮住局部文字，需上下滚动查看，未调整全站导航和悬浮工具。未测真机软键盘、其他浏览器、远端分块故障或真实网络。模型输入来自隔离模拟，未调用付费模型，未验证真实语义评分质量或学习效果。
+
+## 2026-12-20 返工复验
+
+基线 9a9f7583。使用工作副本 tmp/issue22/rework-data、测试专用临时 SQLite 和 tmp/e2e，禁用环境文件和自动备份。保留前次组件、性能及故障实验记录，本轮未重新测量。讲义仅去掉重复的“选读对照”。
+
+- 重新导入并运行 VUE-05 合同测试，5 项通过。更新上文练习和 M1 至 M4 请求证据。首考第 2 题的题干、作答指引与模拟评分输入先要求独立解释，再核对资料并标注小节，移除会要求先摘录资料的通用推导步骤。M1 最高提纲，M2 最高提示，M3、M4 不提供题目帮助。四次重评请求分别与首评一致。
+- [M4 快照与模拟请求](evidence/vue-05/server/M4-assessments.json)的首题资料和评分输入均含清理小节直链，复测继续排除故障小节和三个错误补丁。全量、首考和复测分别使用 22,546、21,892 和 20,795 字符，上限保持 24,000。
+- 新增小节链接后，首次内容检查发现批次报告缺少对应行。补入映射后 `pnpm content:check` 和 `pnpm content:links` 通过。本地 1,603 条无失效，远程 943 条中 3 条网信办链接未确认，均不属本题。生产构建及目录往返两项通过，首屏 JS 273.6 KiB、CSS 30.0 KiB，全部 JS 8,388,455 字节，距原上限 153 字节。保留既有分块提示。
+- `pnpm lint` 和 `pnpm test` 通过，共 378 项单测。移除第 2 题通用推导步骤后重新构建服务端，并复跑合同、静态检查和全量单测。没有调用真实模型。
+- Playwright 运行 VUE-05 双视口、会话恢复与允许的提示请求、M4 变式共 4 项通过。首次截图发现弹出页使用默认视口，增加同步视口和标题可见断言后，单独复跑 `pnpm test:e2e vue05-contract.spec.ts` 两项通过。Chrome 159.0.8154.108 的[桌面记录](evidence/vue-05/pages/desktop-pages.json)和[窄屏记录](evidence/vue-05/pages/narrow-pages.json)包含四阶段选项、请求及跳转地址。每阶段核对全部五题，M1 至 M4 每题分别有 4、2、0、0 个帮助按钮。VUE-05 流程未点击允许的帮助，也未发起任何帮助请求。另由会话恢复用例验证允许的提示仍能发起请求。
+- 核对 [M2](evidence/vue-05/pages/desktop-challenge-m2.png)、[M3](evidence/vue-05/pages/narrow-challenge-m3.png) 和 [M4](evidence/vue-05/pages/narrow-challenge-retest.png)。从复测首题展开资料，点击清理小节后，[1440×1000](evidence/vue-05/pages/desktop-retest-cleanup.png) 与 [390×844](evidence/vue-05/pages/narrow-retest-cleanup.png) 的标题均获得焦点且在视口内。窄屏长题面的固定提交栏仍需滚动避开。与返工无关的路线、图示等截图沿用前次记录。
+
+### 调度器超时复核
+
+调度器第二次交付检查中，包构建、内容、链接、静态检查、单测及生产构建通过。该次链接检查有 10 个远程地址暂未确认。端到端测试 90 项通过，异步链第 4 项超时，第 5 项因串行依赖未执行。VUE-05 两个视口当时均通过。
+
+从失败 trace 的 test.trace 与 1-trace.trace 提取[关键事件，时间单位为毫秒](evidence/vue-05/pages/async-pilot-timeout.json)。点击“接着读”时，call@968 的稳定性等待从 132611.099 到 1066446.590，相隔约 934 秒。测试已开始收尾，随后仍完成 JS-05 地址、标题、阅读器、批次和正文检查。报错指向下一次点击“返回详情与练习”，该操作只持续约 193 毫秒。记录无法确定长时间停顿的系统原因。
+
+本地 pnpm 启动器切换版本失败，直接调用工作副本的 Playwright。首次使用 caffeinate -i 复跑时，异步链第 2 项和两个 VUE-05 用例分别耗时 16.1、15.9 和 16.1 分钟后超时。随后在 apps/web 执行 `caffeinate -is node node_modules/@playwright/test/cli.js test async-pilot.spec.ts vue05-contract.spec.ts`，沿用隔离服务、原超时与全部断言。[7 项全部通过](evidence/vue-05/pages/async-pilot-recheck.txt)，原失败路径耗时 7.7 秒，后续暂缓与恢复检查耗时 3.1 秒。未改动异步链产品逻辑、测试时限或调度器。本次仅复跑这两个文件。
+
+### 2026-12-20 恢复后全量复验
+
+在 auto_coding 的 9a9f7583 上核对恢复结果，已跟踪文件与保存快照 b14140cf 一致，另逐份比对快照中的 8 份新增证据。第三轮调度器记录为 55 项通过、8 项超时、29 项未执行。复跑前在工作副本 tmp/vue05-recovery/prior-results 备份了 8 份 trace 和上轮运行清单。
+
+首次在沙箱内执行时 Chrome 启动即以 SIGABRT 退出，中止该次运行。改在允许启动 Chrome 的环境使用调度器目录的 pnpm 12.10.1，执行 `caffeinate -is pnpm test:e2e`。运行中用 `pmset -g assertions` 确认 pnpm 进程持有防睡眠断言。沿用单 worker、原时限和全部断言，未筛选用例。测试服务使用工作副本临时数据库、42730 和 42731 端口，禁用真实配置和自动备份，未调用付费模型。结束后确认本次数据目录已清理。
+
+[完整运行结果、服务记录与 37 项对应清单](evidence/vue-05/pages/full-recheck.txt)显示 92 项全部通过，耗时 12.8 分钟，退出码 0。VUE-05 桌面与窄屏分别为 36.2 秒、37.6 秒。上轮未通过的 37 个 ID 均在本次清单中，每个完整标题均匹配唯一成功行。对本次构建产物运行 `node scripts/check-bundle-budget.mjs` 通过，首屏 JS 273.6 KiB、CSS 30.0 KiB，全部 JS 8.00 MiB。此次仅补开发复验证据，调度器交付验证与提交另行记录。

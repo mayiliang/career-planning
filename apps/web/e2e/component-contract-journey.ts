@@ -357,6 +357,30 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
           meta: { requestId: 'react03-e2e-preflight' },
         },
       }));
+      const hintRequests: string[] = [];
+      const stageOptions: Record<number, string[]> = {};
+      if (recovery) page.on('request', request => {
+        if (/\/questions\/[^/]+\/hints(?:\/|$)/.test(new URL(request.url()).pathname)) hintRequests.push(request.url());
+      });
+      async function verifyHelp(stage: number) {
+        const cards = page.locator('.question-card');
+        await expect(cards).toHaveCount(5);
+        const options = ['解释题意', '给一个提示', '拆解步骤', '给回答提纲'].slice(0, stage === 1 ? 4 : stage === 2 ? 2 : 0);
+        const buttons = cards.locator('.assistance-ladder button');
+        await expect(buttons).toHaveText(Array(5).fill(options).flat());
+        stageOptions[stage] = await cards.first().locator('.assistance-ladder button').allTextContents();
+        if (stage < 4) {
+          await expect(cards.nth(1).locator('h2')).toContainText(/先独立解释.*再核对本题资料，标注支持判断的具体小节/);
+          await expect(cards.nth(1)).not.toContainText('闭卷');
+          await expect(cards.nth(1).locator('.derivation-guide')).toHaveCount(0);
+        }
+        if (stage >= 3) {
+          await expect(cards.locator('.assistance-ladder')).toHaveCount(0);
+          await expect(page.getByText(/卡住时再按需展开帮助/)).toHaveCount(0);
+          await expect(cards.first().locator('.question-scope')).toContainText('不提供题目帮助');
+          await expect(cards.first().locator('.question-materials summary')).toBeVisible();
+        }
+      }
       const creationResponse = page.waitForResponse(response =>
         new URL(response.url()).pathname === '/api/v1/assessments' && response.request().method() === 'POST',
       );
@@ -368,6 +392,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       await page.getByRole('button', { name: '开始挑战', exact: true }).click();
       await expect(page.locator('.question-card')).toHaveCount(5);
       await expect(page.getByText(/历史依据限制：此挑战/)).toHaveCount(0);
+      if (recovery) await verifyHelp(1);
       const firstQuestion = page.locator('.question-card').first();
       await expect(firstQuestion).toContainText('原题任务 · 首考题 1（资料定位）');
       await expect(firstQuestion.getByRole('heading', { level: 2 })).toContainText(recovery ? '清理、淘汰和错误传播的断言' : design ? '类型与两棵树的断言' : editor ? '事件和表单对应的断言' : vue ? '解包、纯度和身份检查' : room ? '逐项说明对应操作与断言' : '逐项写出资料名、小节名及用途');
@@ -398,6 +423,20 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       await page.getByRole('dialog').getByRole('button', { name: '确认取消', exact: true }).click();
       await expect(page.getByText(/本次掌握挑战已中止/)).toBeVisible();
 
+      if (recovery) {
+        for (const stage of [2, 3]) {
+          await page.goto(`${detailPath}?tab=mastery`);
+          await page.getByRole('button', { name: new RegExp(`^M${stage} `) }).click();
+          await launch.click();
+          await expect(page.locator('.briefing')).toContainText(stage === 2 ? '给一个提示' : '不提供题目帮助');
+          await page.getByRole('button', { name: '开始挑战', exact: true }).click();
+          await verifyHelp(stage);
+          await capture(`challenge-m${stage}`);
+          await page.getByRole('button', { name: '取消本次挑战' }).click();
+          await page.getByRole('dialog').getByRole('button', { name: '确认取消', exact: true }).click();
+          await expect(page.getByText(/本次掌握挑战已中止/)).toBeVisible();
+        }
+      }
       if (design || recovery || size === 'narrow') {
         const eligible = openTestDatabase();
         try {
@@ -408,18 +447,37 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         await page.goto(`${detailPath}?tab=mastery`);
         await page.getByRole('button', { name: /^M4 稳定掌握/ }).click();
         await launch.click();
+        if (recovery) await expect(page.locator('.briefing')).toContainText('不提供题目帮助');
         await page.getByRole('button', { name: '开始挑战', exact: true }).click();
         await expect(page.locator('.exam-meta')).toContainText('M4 复测变式');
         const variant = recovery ? 'vue05-retest' : design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? '立即失败' : '空数量';
         const retestCard = page.locator('.question-card').filter({ hasText: variant }).first();
         await expect(retestCard).toBeVisible();
         if (recovery) {
+          await verifyHelp(4);
           const prompt = retestCard.getByRole('heading', { level: 2 });
           await expect(prompt).toContainText('《清理属于每一轮工作必须尽早登记》');
           await expect(prompt).toContainText(/性能。\s*原题能力追溯/);
         }
         await retestCard.scrollIntoViewIfNeeded();
         await capture('challenge-retest');
+        if (recovery) {
+          const title = '清理属于每一轮工作必须尽早登记';
+          const refs = retestCard.locator('.question-materials');
+          await refs.locator('summary').click();
+          await expect(refs).not.toContainText('逐项复现工作区故障');
+          const link = refs.getByRole('link', { name: new RegExp('^' + title) });
+          const [reader] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+          await reader.setViewportSize(viewport);
+          const heading = reader.locator('.reader-content').getByRole('heading', { name: title, exact: true });
+          await expect(heading).toBeFocused();
+          await expect(heading).toBeInViewport();
+          await expect.poll(() => decodeURI(reader.url())).toContain(`${materialPath}#${title}`);
+          pages['retest-cleanup'] = reader.url();
+          await reader.screenshot({ path: join(evidence, 'retest-cleanup.png'), animations: 'disabled' });
+          await reader.close();
+          expect(hintRequests).toEqual([]);
+        }
         await page.getByRole('button', { name: '取消本次挑战' }).click();
         await page.getByRole('dialog').getByRole('button', { name: '确认取消', exact: true }).click();
         await expect(page.getByText(/本次掌握挑战已中止/)).toBeVisible();
@@ -445,6 +503,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         time: new Date().toISOString(), browser: browser.version(), viewport, pages,
         initial, stateAfterPractice, routeAfterCompletion, afterChallenge: await pointState(page),
         readingBefore, readingAfter: await readingState(page), blockOverflow, challengeRequest,
+        ...(recovery ? { stageOptions, hintRequests } : {}),
         officialSources: { practice: practiceOfficialSources, firstQuestion: firstQuestionOfficialSources },
         preflight: '首先检查真实未配置预检，随后仅替换浏览器的连通状态响应；挑战、草稿及题目使用真实隔离工作台 API，不触发评分。',
       }, null, 2));

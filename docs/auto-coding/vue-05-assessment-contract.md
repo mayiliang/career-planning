@@ -19,6 +19,8 @@
 
 AUTO 解析为 DEBUGGING。练习活动 `strict-practice@vue05-recovery-v1` 用文本提交题 3、4，附源码与浏览器记录，不执行站内脚本。挑战五题均为 ESSAY。题 3、4 为 debug-report，其余为 explanation。
 
+首考第 2 题先独立解释，再核对本题资料，标注支持判断的小节。M1 可请求解释题意、提示、拆解步骤和回答提纲，M2 仅可请求解释题意和提示。M3、M4 独立作答，不提供题目帮助。四个阶段均可按题目要求查阅列出的资料。复测第 1 题从题下资料直接打开[清理属于每一轮工作必须尽早登记](../knowledge/chinese-guides/vue-05-lifecycle-effects-async-recovery.md#清理属于每一轮工作必须尽早登记)和[只改变首次交付的结果](../knowledge/chinese-guides/vue-05-lifecycle-effects-async-recovery.md#只改变首次交付的结果)，分别说明旧轮何时失效、C 失败后如何验证旧成功没有写入。
+
 | 题 | M1 至 M3 | M4 独立交付 |
 | --- | --- | --- |
 | 1 | 对应中文小节和官方机制，不能只列链接 | 定位失效清理和响应变式，说明断言 |

@@ -39,7 +39,7 @@
   "pointsCompared": 223,
   "pointState": [
     {
-      "id": "55d1005d-9d90-4f2f-b124-4e8aecb2935a",
+      "id": "547700bf-645a-4c3b-bbdc-00915b27802f",
       "code": "VUE-05",
       "secondary_topic": "组件、副作用与逻辑复用",
       "topic_order": 1,
@@ -54,7 +54,7 @@
       "defer_reason": null
     },
     {
-      "id": "0197e705-77ba-42c5-9801-ab807e8eedfa",
+      "id": "1d790068-92db-49d9-979a-53a5113c1d15",
       "code": "VUE-06",
       "secondary_topic": "组件、副作用与逻辑复用",
       "topic_order": 1,
@@ -71,14 +71,14 @@
   ],
   "readingProgress": [
     {
-      "id": "b393d3d7-a521-4516-9716-70c3bd4bef03",
+      "id": "dc53e200-490e-4726-b060-68179a3e4ba7",
       "guide": "vue-05-lifecycle-effects-async-recovery.md",
       "anchor": "vue-05",
       "progress_percent": 42,
       "completed": 0,
       "completed_at": null,
-      "created_at": "2026-12-19T15:26:52.281Z",
-      "updated_at": "2026-12-19T15:26:52.281Z"
+      "created_at": "2026-12-19T16:51:59.984Z",
+      "updated_at": "2026-12-19T16:51:59.984Z"
     }
   ],
   "preference": [
@@ -86,7 +86,7 @@
       "id": "local",
       "framework_choice": "VUE",
       "revision": 7,
-      "updated_at": "2026-12-19T15:26:51.207Z"
+      "updated_at": "2026-12-19T16:51:58.181Z"
     }
   ],
   "quickCheck": "ok",

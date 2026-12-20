@@ -384,3 +384,14 @@ export function calculateVerdict(
 
   return 'FAIL';
 }
+
+export const hintLevels = {
+  EXPLAIN: 1, HINT: 2, DECOMPOSE: 3, OUTLINE: 4,
+  STARTER: 5, SIMILAR_EXAMPLE: 6, FULL_ANSWER: 7,
+} as const;
+
+export function maxHintLevel(stage: number) {
+  if (stage === 1) return 4;
+  if (stage === 2) return 2;
+  return 0;
+}

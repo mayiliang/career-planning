@@ -1,0 +1,157 @@
+[
+  {
+    "callId": "pw:api@52",
+    "type": "before",
+    "title": "Click",
+    "params": {
+      "locator": "locator('[aria-label=\"异步链连续阅读\"]').getByRole('link', { name: /接着读/ })"
+    },
+    "startTime": 132597.565
+  },
+  {
+    "type": "log",
+    "callId": "call@968",
+    "time": 132604.139,
+    "message": "waiting for locator('[aria-label=\"异步链连续阅读\"]').getByRole('link', { name: /接着读/ })"
+  },
+  {
+    "type": "log",
+    "callId": "call@968",
+    "time": 132609.816,
+    "message": "  locator resolved to <a class=\"\" data-v-e2ff78cb=\"\" href=\"/knowledge/materials/js-05-promise-errors-async-control-flow.md/js-05\">接着读 → 异步错误与控制流</a>"
+  },
+  {
+    "type": "log",
+    "callId": "call@968",
+    "time": 132611.026,
+    "message": "attempting click action"
+  },
+  {
+    "type": "log",
+    "callId": "call@968",
+    "time": 132611.099,
+    "message": "  waiting for element to be visible, enabled and stable"
+  },
+  {
+    "type": "log",
+    "callId": "call@968",
+    "time": 1066446.59,
+    "message": "  element is visible, enabled and stable"
+  },
+  {
+    "type": "log",
+    "callId": "call@968",
+    "time": 1066446.618,
+    "message": "  scrolling into view if needed"
+  },
+  {
+    "callId": "hook@53",
+    "type": "before",
+    "title": "After Hooks",
+    "params": {},
+    "startTime": 1066448.019
+  },
+  {
+    "type": "log",
+    "callId": "call@968",
+    "time": 1066496.673,
+    "message": "  done scrolling"
+  },
+  {
+    "callId": "pw:api@52",
+    "type": "after",
+    "endTime": 1067302.78
+  },
+  {
+    "callId": "expect@56",
+    "type": "before",
+    "title": "Expect \"toHaveURL\"",
+    "params": {
+      "expected": "/knowledge/materials/js-05-promise-errors-async-control-flow.md/js-05"
+    },
+    "startTime": 1067303.567
+  },
+  {
+    "callId": "expect@56",
+    "type": "after",
+    "endTime": 1067415.207
+  },
+  {
+    "callId": "expect@57",
+    "type": "before",
+    "title": "Expect \"toContainText\"",
+    "params": {
+      "locator": "locator('.material-hero')",
+      "expected": "JS-05"
+    },
+    "startTime": 1067416.628
+  },
+  {
+    "callId": "expect@57",
+    "type": "after",
+    "endTime": 1068874.467
+  },
+  {
+    "callId": "expect@58",
+    "type": "before",
+    "title": "Expect \"toBeVisible\"",
+    "params": {
+      "locator": "locator('[data-reader-ready=\"true\"]')"
+    },
+    "startTime": 1068876.599
+  },
+  {
+    "callId": "expect@58",
+    "type": "after",
+    "endTime": 1068923.934
+  },
+  {
+    "callId": "expect@59",
+    "type": "before",
+    "title": "Expect \"toContainText\"",
+    "params": {
+      "locator": "locator('.batch-path')",
+      "expected": "B03"
+    },
+    "startTime": 1068924.33
+  },
+  {
+    "callId": "expect@59",
+    "type": "after",
+    "endTime": 1068932.632
+  },
+  {
+    "callId": "expect@60",
+    "type": "before",
+    "title": "Expect \"toContainText\"",
+    "params": {
+      "locator": "locator('.markdown-body')",
+      "expected": "把领取取消和结果槽位放进同一个协议"
+    },
+    "startTime": 1068933.096
+  },
+  {
+    "callId": "expect@60",
+    "type": "after",
+    "endTime": 1068942.816
+  },
+  {
+    "callId": "pw:api@61",
+    "type": "before",
+    "title": "Click",
+    "params": {
+      "locator": "locator('[aria-label=\"异步链连续阅读\"]').getByRole('link', { name: '返回详情与练习 →' })"
+    },
+    "startTime": 1068943.396
+  },
+  {
+    "callId": "pw:api@61",
+    "type": "after",
+    "endTime": 1069136.522
+  },
+  {
+    "callId": "hook@53",
+    "type": "after",
+    "endTime": 1069166.723
+  }
+]

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FOUNDATION_HISTORY_CODES, usesComponentCode } from '@career-atlas/shared';
+import { FOUNDATION_HISTORY_CODES, hintLevels, maxHintLevel, usesComponentCode } from '@career-atlas/shared';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { AssessmentDetail } from '@/api/client';
@@ -18,6 +18,8 @@ const {
   codeExecutions, runningQuestionId, questions, load, start, save, runQuestionCode,
   revealHint, confirmPendingAction,
 } = session;
+const allowedHints = computed(() => hintOptions.filter(([kind]) =>
+  hintLevels[kind] <= maxHintLevel(detail.value?.session.masteryStage ?? 0)));
 const resumedMessage = computed(() => route.query.resumed === '1'
   ? String(route.query.message || '已继续打开上次未完成的掌握挑战，原题目和答案均已保留。')
   : '');
@@ -162,8 +164,10 @@ onBeforeUnmount(() => {
       <section v-if="detail.session.status === 'DRAFT'" class="briefing">
         <p class="briefing-number">01</p>
         <div>
-          <h2>先尝试，再按需要逐步获得帮助</h2>
-          <p>本卷会保留本知识点的原题合同；M{{ detail.session.masteryStage }} {{ detail.session.assessmentType === 'RETEST' ? '使用复测变式验证迁移' : '从资料定位、最小产出到受限排错渐进展开' }}。帮助不会扣分，但系统会如实记录独立程度；失败或中止不会撤销“已学完”。</p>
+          <h2>M{{ detail.session.masteryStage }} · {{ detail.session.assessmentType === 'RETEST' ? '复测变式' : '首次挑战' }}</h2>
+          <p v-if="allowedHints.length">先独立尝试，最多可请求“{{ allowedHints.at(-1)?.[1] }}”。使用帮助会记录独立程度，不扣分。</p>
+          <p v-else>独立作答，不提供题目帮助。请按题目要求查阅资料。</p>
+          <p>失败或中止不会撤销“已学完”。</p>
           <button class="primary-action" :disabled="busy" @click="start">{{ busy ? '准备中...' : '开始挑战' }}</button>
         </div>
       </section>
@@ -242,7 +246,7 @@ onBeforeUnmount(() => {
             <div v-if="question.content.knowledgeTags?.length" class="knowledge-tags"><span>相关知识点</span><b v-for="tag in question.content.knowledgeTags" :key="tag">{{ tag }}</b></div>
             <div v-if="question.content.level || question.content.sourceHint" class="question-scope">
               <span v-if="question.content.level">{{ question.content.level }}</span>
-              <p>先独立尝试；卡住时再按需展开帮助。</p>
+              <p>{{ allowedHints.length ? '先独立尝试，卡住时再按需展开帮助。' : '独立作答，可按题目要求查阅资料，不提供题目帮助。' }}</p>
             </div>
             <p class="source-question-label">原题任务 · {{ question.content.sourceQuestion ?? '本题合同' }}</p>
             <h2>{{ sourceQuestion(question) }}</h2>
@@ -272,9 +276,9 @@ onBeforeUnmount(() => {
               <p>{{ question.content.derivationGuide.basis }}</p>
               <ol><li v-for="step in question.content.derivationGuide.steps" :key="step">{{ step }}</li></ol>
             </details>
-            <div class="assistance-ladder">
+            <div v-if="allowedHints.length" class="assistance-ladder">
               <span>卡住了？选择恰好够用的帮助</span>
-              <div><button v-for="option in hintOptions" :key="option[0]" :disabled="busy || Boolean(hintBusy) || detail.session.status !== 'IN_PROGRESS'" @click="revealHint(question.id, option[0])">{{ option[1] }}</button></div>
+              <div><button v-for="option in allowedHints" :key="option[0]" :disabled="busy || Boolean(hintBusy) || detail.session.status !== 'IN_PROGRESS'" @click="revealHint(question.id, option[0])">{{ option[1] }}</button></div>
               <article v-if="streamingHints[question.id]" class="streaming-hint" aria-live="polite"><header><strong>{{ hintOptions.find(item => item[0] === streamingHints[question.id]?.kind)?.[1] }}</strong><em>AI 正在针对本题生成</em></header><MarkdownRenderer :source="streamingHints[question.id]?.text || '正在读取题目与对应资料…'" :thinking="streamingHints[question.id]?.thinking" :streaming="true" :thinking-open="false" aria-label="正在生成的题目提示" /></article>
               <article v-for="hint in revealedHints[question.id] ?? []" :key="`${hint.kind}-${hint.level}`"><header><strong>{{ hintOptions.find(item => item[0] === hint.kind)?.[1] }}</strong><em>{{ hint.source === 'AI' ? 'AI 针对本题生成' : '题目规则提示' }}</em></header><MarkdownRenderer :source="hint.text" :thinking="hint.thinking" :thinking-open="false" aria-label="题目提示" /><small>{{ hint.independenceImpact }}</small></article>
             </div>
