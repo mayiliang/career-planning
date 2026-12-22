@@ -1,4 +1,4 @@
-import { componentProfile, assessmentContractVersion, FOUNDATION_HISTORY_CODES, frameworkEntry } from '@career-atlas/shared';
+import { publishedAssessmentProfile, assessmentContractVersion, FOUNDATION_HISTORY_CODES, frameworkEntry } from '@career-atlas/shared';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { projectRoot } from '../config/index.js';
@@ -6,13 +6,14 @@ import type { buildAsyncPilotContext } from './async-pilot-context.js';
 
 /** M1–M3 使用首考标准，保留复测句之后的否决项和评估边界。 */
 export function firstAssessmentPassCriteria(code: string, passCriteria: string): string {
-  if (componentProfile(code)) {
+  if (publishedAssessmentProfile(code)) {
     return passCriteria.replace(/复测[：:][^。]*。/, '').replace(/复测否决项[：:][^。]*。/, '');
   }
   return code === 'REACT-02' ? passCriteria.replace(/；复测[^。]*。/, '。') : passCriteria;
 }
 
 export function practicePassCriteria(code: string, passCriteria: string): string {
+  if (code === 'JS-01') return '只评题 3、4。核对站内 JavaScript 三次交付、原版 [3,3,3] 与保留 var 的参数修复 [0,1,2]、作用域图、逐步读数与通知、撤销和取消后的派发。三项反证及组合回归可复核。练习否决项：只改声明、未解释捕获、全局泄漏、缺原始观察或修复与清理证据。客户端输出只供核对。';
   if (code === 'WEB-01') return '只评题 3、4。核对原生 HTML、键盘步骤或录像的文字记录、实际 DOM、树快照摘录、提交键值、焦点与草稿。三项故障分别证伪，组合版逐步回归。练习否决项：只有鼠标操作、缺树证据、正确版或修复后名称、描述或归焦错误。不得声称看过未传入的录像或树快照。';
   if (code === 'VUE-05') return '只评题 3、4。核对六步写入和 DOM、协作与卸载、停用及淘汰、报表局部恢复和键盘焦点、两组采样及业务结果。三个故障与四候选须有原始证据、最小修改和组合回归。允许收到旧响应和故障版错写，耗时不设阈值。练习否决项：正确版或修复后旧结果写入、资源泄漏、丢稿、无法局部重试或缺实测。';
   if (code === 'VUE-04') return '只评题 3、4。对照设计与 Vue 源码、类型诊断、同步更新和拒绝、插槽替换、监听次数、备注保存与取消、日期三路提交及模态焦点。六例分别修复，四候选有证据，组合故障分步复验。练习否决项：正确版改写 prop、用 any 绕过检查、事件含混、把传送当安全隔离、仅凭截图或缺实际载荷与焦点。';

@@ -1,4 +1,4 @@
-import { componentProfile, hintLevels, maxHintLevel } from '@career-atlas/shared';
+import { publishedAssessmentProfile, hintLevels, maxHintLevel } from '@career-atlas/shared';
 import { asyncGradingSources } from './async-pilot-contract.js';
 import { ASSESSMENT_PENDING } from '@career-atlas/shared';
 /**
@@ -65,10 +65,10 @@ export async function createAssessmentSession(
   
   if (ASSESSMENT_PENDING[request.knowledgePointCode]) throw new Error(`练习合同待修订：${ASSESSMENT_PENDING[request.knowledgePointCode]} 暂不创建新的语义挑战，历史记录仍可查看。`);
 
-  const profile = componentProfile(knowledgePoint.code);
+  const profile = publishedAssessmentProfile(knowledgePoint.code);
   if (profile) {
     if (request.challengeProfile !== 'AUTO' && request.challengeProfile !== profile) {
-      throw new Error(`${knowledgePoint.code} 仅发布 ${profile} ${knowledgePoint.code === 'WEB-01' ? '原生 HTML' : '组件'}验证合同。`);
+      throw new Error(`${knowledgePoint.code} 仅发布 ${profile} ${knowledgePoint.code === 'JS-01' ? '站内 JavaScript' : knowledgePoint.code === 'WEB-01' ? '原生 HTML' : '组件'}验证合同。`);
     }
     if (request.type !== (request.masteryStage === 4 ? 'RETEST' : 'FIRST')) {
       throw new Error(`${knowledgePoint.code} 的 M1–M3 使用首考，M4 使用延迟复测。`);
@@ -95,7 +95,7 @@ export async function createAssessmentSession(
   
   // 校验题目合同、读取本地讲义都在事务前完成；失败不会留下可被误恢复的空会话。
   const questions = buildAssessmentQuestions(session.id, request, knowledgePoint, now);
-  if ((knowledgePoint.code === 'REACT-02' || componentProfile(knowledgePoint.code)) && request.challengeProfile === 'AUTO') {
+  if ((knowledgePoint.code === 'REACT-02' || publishedAssessmentProfile(knowledgePoint.code)) && request.challengeProfile === 'AUTO') {
     session.challengeProfile = JSON.parse(questions[0]!.questionContent).profile;
   }
   return rawDb.transaction(() => {
@@ -158,7 +158,7 @@ export async function revealAssessmentHintStream(
   const point = await db.query.knowledgePoints.findFirst({ where: eq(knowledgePoints.code, session.knowledgePointCode) });
   if (!point) throw new Error('知识点不存在');
   const existingAnswer = await db.query.assessmentAnswers.findFirst({ where: and(eq(assessmentAnswers.sessionId, sessionId), eq(assessmentAnswers.questionId, questionId)) });
-  const criteria = componentProfile(point.code)
+  const criteria = publishedAssessmentProfile(point.code)
     ? asyncGradingSources(point.code, db.select().from(assessmentQuestions).where(eq(assessmentQuestions.sessionId, sessionId)).all())!.passCriteria
     : point.passCriteriaMd;
   const localHint = buildQuestionAwareHint(kind, content, point.title);

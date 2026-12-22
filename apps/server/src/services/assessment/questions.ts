@@ -1,4 +1,4 @@
-import { componentProfile } from '@career-atlas/shared';
+import { publishedAssessmentProfile } from '@career-atlas/shared';
 import { firstAssessmentPassCriteria, componentRetestPassCriteria } from '../async-pilot-contract.js';
 import { buildAsyncPilotContext, excludedStageHeadings } from '../async-pilot-context.js';
 /** 按知识点合同构建题目；读取本地资料上下文，不写入数据库。 */
@@ -76,13 +76,13 @@ export function buildAssessmentQuestions(
 
   const context = `${knowledgePoint.code} ${knowledgePoint.title}`;
   const firstStage = request.masteryStage < 4;
-  const publishedProfile = componentProfile(knowledgePoint.code);
-  const usesComponent = Boolean(publishedProfile);
-  const hasStageRubric = knowledgePoint.code === 'REACT-02' || usesComponent;
+  const publishedProfile = publishedAssessmentProfile(knowledgePoint.code);
+  const fixedProfile = Boolean(publishedProfile);
+  const hasStageRubric = knowledgePoint.code === 'REACT-02' || fixedProfile;
   let stagePassCriteria = knowledgePoint.passCriteriaMd;
   if (firstStage) {
     stagePassCriteria = firstAssessmentPassCriteria(knowledgePoint.code, stagePassCriteria);
-  } else if (usesComponent) {
+  } else if (fixedProfile) {
     stagePassCriteria = componentRetestPassCriteria(stagePassCriteria);
   } else if (knowledgePoint.code === 'REACT-02') {
     stagePassCriteria = '组件树与 props 流向明确；A 关闭、B 草稿保留、旧 A 入口拒绝、B 载荷准确、清空不重开 A、显式重开保留草稿均有实际证据；第 4 题只诊断已教回归并反证两个判断，不要求制造新故障。';
@@ -93,11 +93,11 @@ export function buildAssessmentQuestions(
   const excluded = excludedStageHeadings(knowledgePoint.code, stage);
   const materialReferences = extractLearningMaterialReferences(knowledgePoint.studyMaterialMd, knowledgePoint.title)
     .filter(item => !excluded.includes(item.title));
-  const studySource = usesComponent
+  const studySource = fixedProfile
     ? materialReferences.map(item => `《${item.title}》 ${item.locator}`).join('；')
     : compactMarkdown(knowledgePoint.studyMaterialMd, 1600);
   const pilotContext = buildAsyncPilotContext(knowledgePoint.code, knowledgePoint.studyMaterialMd, undefined, stage);
-  if ((usesComponent || pilotContext) && !pilotContext?.complete) throw new Error('当前合同必需机制正文不足，暂不能创建语义挑战；可继续阅读或保存练习草稿。');
+  if ((fixedProfile || pilotContext) && !pilotContext?.complete) throw new Error('当前合同必需机制正文不足，暂不能创建语义挑战；可继续阅读或保存练习草稿。');
   const localMaterialContext = (pilotContext?.sections ?? extractLocalMaterialContext(knowledgePoint.studyMaterialMd))
     .map((item) => `【${item.title}｜${item.source}】\n${item.content}`);
   const directGuide = buildDerivationGuide(knowledgePoint.title, materialReferences, false);
@@ -113,18 +113,18 @@ export function buildAssessmentQuestions(
     const isPractice = source.number === 3;
     const artifact = artifactForQuestion(source.number, profile);
     const coding = isPractice && artifact === 'code';
-    const browserWorker = coding && !usesComponent;
+    const browserWorker = coding && (!fixedProfile || knowledgePoint.code === 'JS-01');
     const contract = buildQuestionContract({
       source, context, stageContract, materialReferences, passCriteria, coding: browserWorker,
     });
-    if (usesComponent && (knowledgePoint.code === 'WEB-01' || knowledgePoint.code.startsWith('VUE-')) && firstStage) {
+    if (fixedProfile && (knowledgePoint.code === 'JS-01' || knowledgePoint.code === 'WEB-01' || knowledgePoint.code.startsWith('VUE-')) && firstStage) {
       const stageVeto = passCriteria.match(/首考否决项：[^。]+。/)?.[0];
       if (!stageVeto) throw new Error(knowledgePoint.code + ' 缺少首考否决项。');
       contract.vetoItems.push(stageVeto);
     }
     const effectiveContract = request.masteryStage === 4
       ? buildM4VariantContract(source, retestVariant!, contract, knowledgePoint.code)
-      : usesComponent && isPractice
+      : fixedProfile && isPractice
         ? { ...contract, verificationChecklist: [...contract.verificationChecklist, componentEvidence(knowledgePoint.code)] }
         : contract;
     return {
@@ -140,11 +140,11 @@ export function buildAssessmentQuestions(
           gradingSpecMd: hasStageRubric
             ? firstStage
               ? firstQuestions.map(q => `首考题 ${q.number}（${q.label}）：${q.body}`).join('\n')
-                + (usesComponent ? `\n${knowledgePoint.assessmentSpecMd.match(/命题边界[：:].*$/m)?.[0] ?? ''}` : '')
+                + (fixedProfile ? `\n${knowledgePoint.assessmentSpecMd.match(/命题边界[：:].*$/m)?.[0] ?? ''}` : '')
               : `M4 仅按保存的五题交付要求评分。复测变式：${retestVariant}`
             : undefined,
           gradingPassCriteriaMd: hasStageRubric ? stagePassCriteria : undefined,
-          studyMaterialMd: knowledgePoint.studyMaterialMd, gradingStudyMaterialMd: usesComponent ? studySource : undefined, materialContext: pilotContext } : undefined,
+          studyMaterialMd: knowledgePoint.studyMaterialMd, gradingStudyMaterialMd: fixedProfile ? studySource : undefined, materialContext: pilotContext } : undefined,
         contractVersion: pilotContext?.contractVersion,
         contextCoverage: pilotContext ? { ...pilotContext, sections: undefined } : undefined,
         level: source.label,
@@ -179,9 +179,9 @@ export function buildAssessmentQuestions(
         deterministicRequired: browserWorker,
         selfCheckEvidenceRequired: browserWorker,
         executionEvidenceKind: browserWorker ? 'BROWSER_SELF_CHECK' : undefined,
-        language: coding ? knowledgePoint.code === 'WEB-01' ? 'html' : 'typescript' : undefined,
+        language: coding ? knowledgePoint.code === 'JS-01' ? 'javascript' : knowledgePoint.code === 'WEB-01' ? 'html' : 'typescript' : undefined,
         // 录入框会把 starterCode 当作答案。HTML 的操作指引留在题面，避免空答卷被计为已答。
-        starterCode: browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : usesComponent && coding && knowledgePoint.code !== 'WEB-01'
+        starterCode: knowledgePoint.code === 'JS-01' ? undefined : browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : fixedProfile && coding && knowledgePoint.code !== 'WEB-01'
           ? knowledgePoint.code === 'VUE-03' ? '// 在 Vue 工程运行 App.vue，提交源码、DOM 断言和逐次载荷日志。' : '// 在实际 React 工程运行 TSX，提交组件源码，并在注释中附上题目要求的 DOM 和提交日志断言。'
           : undefined,
         testCases: browserWorker ? effectiveContract.testCases : undefined,
@@ -193,6 +193,7 @@ export function buildAssessmentQuestions(
 
 function componentEvidence(code: string) {
   switch (code) {
+    case 'JS-01': return '站内 JavaScript 收齐三个回调，附原版与参数修复输出、作用域图、逐行计数和取消派发记录';
     case 'WEB-01': return '原生 HTML、键盘与焦点记录、树快照和文字摘录、实际 DOM 与 guest 提交值';
     case 'VUE-05': return '在 Vue 工程运行并附源码、请求写入、实例监听、DOM、焦点及性能记录';
     case 'VUE-04': return '在设计答卷附 Vue 工程源码、类型诊断、父子事件、日期实际提交和键盘焦点序列';
@@ -414,6 +415,16 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'JS-01') {
+    const outputs = ['定位原版与单行补丁，说明哪一步才读取 i', '画出三轮绑定，解释为何登记时间不决定读数',
+      '提交站内 JavaScript、单行差异、固定输入和边界输入的实际读数、通知和断言',
+      '反向恢复原声明，核对循环回到三个 3，计数与取消记录不变', '用三分钟解释逐轮绑定与清理后的引用边界'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + '。\n' + trace, input: '固定输入：' + shared,
+        boundary: '边界输入：空撤销、重复取消、取消后派发及新实例', output, format: '## 变式操作\n## 实际证据与解释',
+        failure: 'M4 变式故障夹具：反向撤销 js01-retest 后重新收齐三次交付。' };
+    }
+  }
   if (code === 'WEB-01') {
     const outputs = ['定位《只把首次提示提前到失焦》和《留下别人能复核的记录》，说明如何分别验证焦点与描述',
       '解释 blur 不主动聚焦、无效提交仍定位姓名的原因，以及一轮错误的起止',
@@ -483,6 +494,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'JS-01' ? ['复测否决项：叠加参数修复、改变其他协议或缺单行差异。']
       : code === 'WEB-01' ? ['复测否决项：改变其他协议、抢焦点、重复通知、无效提交成功或缺少本题证据。']
       : code === 'VUE-05' ? ['复测否决项：改变无关条件、旧成功写入、提前重试、混淆两种重试或缺少本题证据。']
       : code === 'VUE-04' ? ['复测否决项：将未确认的 query 写入提交载荷、在确认前改变父层权威值或筛选结果、拒绝后冲突、改动无关条件或缺失本题证据。']
@@ -495,7 +507,7 @@ function buildM4VariantContract(
     verificationChecklist: [
       ...(code === 'REACT-02' && source.number === 4
         ? ['逐步记录固定回归的预期与实际', '两个判断均有源码与操作反证']
-        : componentProfile(code) ? [role.output] : base.verificationChecklist),
+        : publishedAssessmentProfile(code) ? [role.output] : base.verificationChecklist),
       '实际输出必须针对本题变式，且能与首考题干区分',
     ],
     testCases,

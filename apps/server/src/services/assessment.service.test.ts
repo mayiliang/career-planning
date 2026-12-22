@@ -159,7 +159,7 @@ describe('逐点首考合同掌握挑战', () => {
   it('M4 将变式拆成五道不同任务，保留 sourceQuestion 追溯但不要求复写首考题', async () => {
     rawDb.prepare("DELETE FROM assessment_sessions WHERE knowledge_point_code = 'JS-01'").run();
     rawDb.prepare("UPDATE knowledge_points SET mastery_level = 3, mastered_at = ? WHERE code = 'JS-01'").run(new Date(Date.now() - 8 * 86400_000).toISOString());
-    const created = await createAssessmentSession(requestFor('JS-01', 4));
+    const created = await createAssessmentSession({ ...requestFor('JS-01', 4), type: 'RETEST' });
     const detail = await getAssessmentSession(created.session.id);
     const contents = detail.questions.map((question) => JSON.parse(question.questionContent) as { question: string; sourceQuestion: string; givenInput: string; expectedOutput: string; failureFixture?: string });
     expect(contents).toHaveLength(5);

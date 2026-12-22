@@ -1,0 +1,115 @@
+{
+  "firstImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 1,
+    "skippedPoints": 222,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "repeatedImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 0,
+    "skippedPoints": 223,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "preservedRows": {
+    "knowledge_notes": 1,
+    "knowledge_note_versions": 2,
+    "material_reading_progress": 3,
+    "learning_practice_attempts": 2,
+    "learning_route_choices": 1,
+    "learning_checkins": 1,
+    "learning_checkin_points": 1,
+    "assessment_sessions": 5,
+    "assessment_questions": 21,
+    "assessment_answers": 21,
+    "assessment_results": 5,
+    "assessment_hint_events": 0,
+    "mastery_events": 9,
+    "checkins": 0,
+    "learning_preferences": 1
+  },
+  "pointsCompared": 223,
+  "pointState": [
+    {
+      "id": "1e0333ac-cdf2-4216-8f32-b8d0a0f87835",
+      "code": "JS-01",
+      "secondary_topic": "JavaScript 语言模型",
+      "topic_order": 0,
+      "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+      "status": "NOT_STARTED",
+      "learning_state": "LEARNED",
+      "current_focus": 1,
+      "mastery_level": 3,
+      "learned_at": null,
+      "mastered_at": "2026-01-01",
+      "deferred_at": null,
+      "defer_reason": null
+    },
+    {
+      "id": "cf6c3612-eb7a-4042-8b86-66a0d626ebed",
+      "code": "REACT-04",
+      "secondary_topic": "状态、副作用与逻辑复用",
+      "topic_order": 1,
+      "source_path": "docs/knowledge/knowledge-base/03-react.md",
+      "status": "NOT_STARTED",
+      "learning_state": "DEFERRED",
+      "current_focus": 0,
+      "mastery_level": 0,
+      "learned_at": null,
+      "mastered_at": null,
+      "deferred_at": null,
+      "defer_reason": "发布前暂缓"
+    }
+  ],
+  "readingProgress": [
+    {
+      "id": "1cb39665-795e-4531-bf32-633d4b568f4a",
+      "guide": "js-01-execution-context-scope-closure.md",
+      "anchor": "js-01",
+      "progress_percent": 42,
+      "completed": 0,
+      "completed_at": null,
+      "created_at": "2026-12-21T17:00:20.387Z",
+      "updated_at": "2026-12-21T17:00:20.387Z"
+    },
+    {
+      "id": "ce44b69e-59fc-4ad4-a1e9-71dc026de34c",
+      "guide": "javascript-functions-and-callbacks.md",
+      "anchor": "prejs-02",
+      "progress_percent": 100,
+      "completed": 1,
+      "completed_at": "2026-12-21T17:00:20.388Z",
+      "created_at": "2026-12-21T17:00:20.388Z",
+      "updated_at": "2026-12-21T17:00:20.388Z"
+    },
+    {
+      "id": "339be428-fecb-4aca-8364-69d2ad8ed0a8",
+      "guide": "javascript-scheduled-callbacks.md",
+      "anchor": "prejs-04",
+      "progress_percent": 37,
+      "completed": 0,
+      "completed_at": null,
+      "created_at": "2026-12-21T17:00:20.389Z",
+      "updated_at": "2026-12-21T17:00:20.389Z"
+    }
+  ],
+  "preference": [
+    {
+      "id": "local",
+      "framework_choice": "REACT",
+      "revision": 7,
+      "updated_at": "2026-12-21T17:00:16.907Z"
+    }
+  ],
+  "quickCheck": "ok",
+  "importFailureRolledBack": true,
+  "updatedBeforeFailure": true
+}

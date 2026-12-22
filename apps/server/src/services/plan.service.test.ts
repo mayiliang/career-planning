@@ -51,8 +51,9 @@ describe('Plan Service', () => {
     expect(brief?.tasks[0]?.text).toContain('阅读本点列出的资料');
     expect(brief?.tasks[0]?.text).toContain('执行上下文');
     expect(brief?.tasks[1]?.text).toContain('在站内练习区完成并提交此固定任务');
-    expect(brief?.tasks[1]?.text).toContain('固定 fixture');
-    expect(brief?.tasks[1]?.text).toContain('两个独立计数器');
+    expect(brief?.tasks[1]?.text).toContain('固定输入为《等三个回调到齐再核对》的 js01-binding-v1');
+    expect(brief?.tasks[1]?.text).toContain('B 加一次到 (2,1) 发 B=1');
+    expect(brief?.tasks[1]?.text).toContain('取消 B 两次后 B 加到 (1,2) 无通知');
     expect(JSON.stringify(brief)).not.toMatch(/建立心智模型|项目锚点|独立 Demo|周闸门/);
     expect(brief?.effort.estimatedTotalMinutes).toBe(75);
     expect(brief?.effort.overloaded).toBe(false);

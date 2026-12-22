@@ -84,13 +84,22 @@ function payload() {
   };
 }
 
+function invalidateClosureRun() {
+  if (props.pointCode !== 'JS-01') return;
+  executionStatus.value = 'NOT_RUN';
+  executionOutput.value = '';
+  message.value = '';
+}
+
 async function runCode() {
   if (!props.activity.language || !code.value.trim()) return;
   running.value = true;
   error.value = '';
   message.value = '';
   try {
-    const result = await runBrowserCode(code.value, props.activity.language);
+    const source = code.value;
+    const result = await runBrowserCode(source, props.activity.language);
+    if (props.pointCode === 'JS-01' && code.value !== source) return;
     executionStatus.value = result.status;
     executionOutput.value = `${result.output}\n\n[运行耗时 ${result.durationMs}ms]`;
     message.value = result.status === 'SUCCESS' ? '脚本已在本地 Worker 自检区执行完成；该记录不是安全沙箱或服务端证明。' : '执行没有通过，请根据输出修正后重试。';
@@ -197,7 +206,7 @@ onBeforeUnmount(() => validationController?.abort());
       <section v-if="activity.workspaceMode === 'CODE'" class="code-lab">
         <header v-if="usesBrowserEvidence"><div><span>{{ pointCode === 'REACT-04' ? '房间实验源码' : '表单源码' }}</span><small v-if="pointCode === 'WEB-01'">在浏览器打开原生 HTML，附键盘步骤、焦点和树快照摘录。</small><small v-else>在 {{ pointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，再把操作结果和提交日志填入下方验证记录。</small></div></header>
         <header v-else><div><span>隔离脚本运行区</span><small>{{ activity.language }} · 无 DOM · 3 秒超时</small></div><button type="button" :disabled="running" @click="runCode">{{ running ? '正在执行…' : '▶ 执行并捕获输出' }}</button></header>
-        <textarea v-model="code" spellcheck="false" aria-label="练习代码" />
+        <textarea v-model="code" @input="invalidateClosureRun" spellcheck="false" aria-label="练习代码" />
         <div v-if="!usesBrowserEvidence" class="execution-output" :data-status="executionStatus"><span>执行结果 · {{ executionStatus }}</span><pre>{{ executionOutput || '尚未执行。请让脚本打印固定输入、预期输出和实际输出。' }}</pre></div>
       </section>
 

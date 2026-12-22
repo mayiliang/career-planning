@@ -1,3 +1,4 @@
+import { JS01_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { asyncGradingSources } from './async-pilot-contract.js';
 /** 评分流程编排：模型请求、逐题归一化、服务端重算和原子提交。 */
 import { prepareGrading, commitGrading, failGrading } from './grading/persistence.js';
@@ -91,9 +92,13 @@ async function executeGrading(
         .filter(a => a.deterministicResult)
         .map(a => {
           const parsed = parseUntrustedLocalSelfCheck(a.deterministicResult!);
+          const question = questions.find(q => q.id === a.questionId);
+          const includeOutput = session.knowledgePointCode === 'JS-01' && question?.questionType === 'CODE_WRITE'
+            && JSON.parse(question.questionContent).contractVersion === JS01_ASSESSMENT_VERSION;
           return {
             questionId: a.questionId,
             passed: parsed?.passed ?? false,
+            includeOutput,
             output: parsed?.output ?? '无有效本地自检记录',
             error: parsed?.error,
           };

@@ -21,7 +21,11 @@
         { "id": "live-binding", "heading": "闭包保存的是变量还是快照" },
         { "id": "closure-isolation", "heading": "两次创建会得到两份独立状态" },
         { "id": "loop-binding", "heading": "循环中的回调为什么会读到同一个数" },
-        { "id": "callback-lifetime", "heading": "回调结束使用后要解除谁的引用" }
+        { "id": "callback-lifetime", "heading": "回调结束使用后要解除谁的引用" },
+        { "id": "closure-timers", "heading": "等三个回调到齐再核对" },
+        { "id": "closure-diagram", "heading": "画出回调找到的变量" },
+        { "id": "closure-debug", "heading": "分开修复三处故障" },
+        { "id": "closure-retest", "heading": "从原版只改循环声明" }
       ],
       "connections": [
         { "concept": "method-this", "reason": "普通变量与 this 的查找方式不同。" },

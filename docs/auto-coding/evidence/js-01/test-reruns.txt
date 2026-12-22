@@ -1,0 +1,82 @@
+调度器 check-4.log
+Test Files  2 passed (2)
+Tests  18 passed (18)
+Start at  04:41:13
+Duration  916.21s (transform 369ms, setup 52ms, collect 396ms, tests 2.17s, environment 5ms, prepare 1826.20s)
+Test Files  2 passed (2)
+Tests  10 passed (10)
+Start at  04:56:31
+Duration  1.18s (transform 200ms, setup 67ms, collect 275ms, tests 24ms, environment 1ms, prepare 362ms)
+❯ src/services/react02-contract.test.ts (10 tests | 1 failed) 1016754ms
+❯ src/http/routes/assessment.test.ts (0 test)
+❯ src/http/sse.test.ts (2 tests | 1 failed) 255544ms
+❯ src/services/react03-contract.test.ts (5 tests | 1 failed) 2089571ms
+❯ src/services/react04-contract.test.ts (5 tests | 1 failed) 2089606ms
+❯ src/services/vue04-contract.test.ts (5 tests | 1 failed) 2089828ms
+❯ src/services/vue05-contract.test.ts (5 tests | 1 failed) 2089861ms
+❯ src/services/vue02-contract.test.ts (5 tests | 1 failed) 2090113ms
+❯ src/services/vue03-contract.test.ts (5 tests | 1 failed) 2089865ms
+✓ src/services/js01-contract.test.ts (5 tests) 2059ms
+Test Files  10 failed | 33 passed (44)
+Tests  8 failed | 289 passed (298)
+Errors  3 errors
+Start at  05:12:23
+Duration  7300.95s (transform 5394.42s, setup 16183.62s, collect 13676.73s, tests 23124.69s, environment 68ms, prepare 4307.56s)
+
+全量复跑 1
+Test Files  2 passed (2)
+Tests  18 passed (18)
+Start at  07:45:48
+Duration  2.57s (transform 237ms, setup 53ms, collect 393ms, tests 1.62s, environment 1ms, prepare 273ms)
+Test Files  2 passed (2)
+Tests  10 passed (10)
+Start at  07:45:52
+Duration  827ms (transform 140ms, setup 53ms, collect 187ms, tests 13ms, environment 0ms, prepare 281ms)
+✓ src/services/react02-contract.test.ts (10 tests) 2362ms
+✓ src/http/routes/assessment.test.ts (3 tests) 1562ms
+✓ src/http/routes/jobs.test.ts (2 tests) 668ms
+✓ src/http/sse.test.ts (2 tests) 598ms
+✓ src/services/react03-contract.test.ts (5 tests) 2890ms
+✓ src/services/react04-contract.test.ts (5 tests) 2838ms
+✓ src/services/vue02-contract.test.ts (5 tests) 2974ms
+✓ src/services/vue03-contract.test.ts (5 tests) 2932ms
+✓ src/services/vue04-contract.test.ts (5 tests) 2274ms
+✓ src/services/vue05-contract.test.ts (5 tests) 2166ms
+✓ src/services/js01-contract.test.ts (5 tests) 1734ms
+Test Files  45 passed (45)
+Tests  309 passed (309)
+Start at  07:45:53
+Duration  25.80s (transform 5.84s, setup 82.08s, collect 35.75s, tests 61.52s, environment 53ms, prepare 18.54s)
+Test Files  9 passed (9)
+Tests  51 passed (51)
+Start at  07:46:22
+Duration  2.44s (transform 2.35s, setup 0ms, collect 5.81s, tests 530ms, environment 2ms, prepare 3.27s)
+
+全量复跑 2
+Test Files  2 passed (2)
+Tests  18 passed (18)
+Start at  07:46:29
+Duration  2.51s (transform 241ms, setup 43ms, collect 392ms, tests 1.62s, environment 1ms, prepare 283ms)
+Test Files  2 passed (2)
+Tests  10 passed (10)
+Start at  07:46:32
+Duration  809ms (transform 147ms, setup 36ms, collect 206ms, tests 12ms, environment 1ms, prepare 308ms)
+✓ src/services/react02-contract.test.ts (10 tests) 2490ms
+✓ src/http/routes/assessment.test.ts (3 tests) 1670ms
+✓ src/http/routes/jobs.test.ts (2 tests) 383ms
+✓ src/http/sse.test.ts (2 tests) 611ms
+✓ src/services/react04-contract.test.ts (5 tests) 3062ms
+✓ src/services/react03-contract.test.ts (5 tests) 3001ms
+✓ src/services/vue02-contract.test.ts (5 tests) 3158ms
+✓ src/services/vue03-contract.test.ts (5 tests) 3203ms
+✓ src/services/vue04-contract.test.ts (5 tests) 2540ms
+✓ src/services/vue05-contract.test.ts (5 tests) 2344ms
+✓ src/services/js01-contract.test.ts (5 tests) 1657ms
+Test Files  45 passed (45)
+Tests  309 passed (309)
+Start at  07:46:34
+Duration  25.27s (transform 5.60s, setup 79.26s, collect 34.42s, tests 61.18s, environment 33ms, prepare 17.81s)
+Test Files  9 passed (9)
+Tests  51 passed (51)
+Start at  07:47:02
+Duration  2.41s (transform 2.40s, setup 0ms, collect 5.48s, tests 601ms, environment 7ms, prepare 3.46s)

@@ -10,7 +10,7 @@
 
 - 直接前置：[函数、参数、返回值与回调](../chinese-guides/javascript-functions-and-callbacks.md#prejs-02)。只需能读懂函数定义、调用和返回函数；变量基础在这篇前置短文中另有入口。
 
-本文示例可分别复制到现代浏览器控制台运行。每个代码块都自带所需定义，`// =>` 后面是应看到的输出。先运行，再改一个值观察变化，比一开始记术语更容易建立直觉。
+前十一段示例可分别复制到现代浏览器控制台运行。每个代码块都自带所需定义，`// =>` 后面是应看到的输出。先运行，再改一个值观察变化，比一开始记术语更容易建立直觉。
 
 ### 从一次函数调用看起
 
@@ -259,6 +259,198 @@ events.dispatchEvent(new Event('change'));
 ::: tip 把清理责任写在创建处
 凡是把函数交给一个比当前操作活得更久的系统，都顺手确认撤销入口。完整的“正常结束、提前退出、发生异常”清理模型，见 [JS-07：让资源的打开和关闭待在一起](../chinese-guides/js-07-iteration-metaprogramming-resources.md#让资源的打开和关闭待在一起)。
 :::
+
+### 等三个回调到齐再核对
+
+给三个包裹依次贴上 0、1、2 号标签。登记打印任务时，循环还在走。等打印机真的读编号时，循环已经结束。先预测三个标签，再到站内练习区选择 JavaScript，用下面整段替换起始代码。保存一份原版，每次点击运行都会重新创建全部变量。原版故意保留循环故障，先看日志，再读最后的断言错误。
+
+先只看 `collect` 的用法。传入一个登记函数，它会收到一个叫 `out` 的函数。每个定时回调交给 `out` 一个读数。数组长度到 3 才交出整组结果，`await` 让实验等到这一步再往下走。零延时只负责安排稍后调用。少一次交付就会等到站内超时，删掉等待则可能只拿到尚未完成的任务。直接沿用这段工具即可，Promise 的写法留到 JS-04。
+
+再看两个独立的计数器。每次加一前把旧值压入自己的历史，撤销时取回最后一个值。成功改变计数才通知，空历史返回 false。取消只删除监听，不动数值或历史。表中每一行只列这一步新增的消息。
+
+| 操作 | A | B | 新增通知 |
+| --- | --- | --- | --- |
+| 分别订阅，试撤销 A | 0 | 0 | 无 |
+| A 加一，再加一 | 2 | 0 | A=1、A=2 |
+| B 加一 | 2 | 1 | B=1 |
+| A 撤销 | 1 | 1 | A=1 |
+| 取消 B 两次 | 1 | 1 | 无 |
+| B 再加一 | 1 | 2 | 无 |
+| A 再加一 | 2 | 2 | A=2 |
+| 取消 A 后再加一 | 3 | 2 | 无 |
+
+```js example=js01-binding-v1 runtime=project
+async function experiment() {
+  function collect(register) {
+    return new Promise(resolve => {
+      const values = [];
+      register(value => {
+        values.push(value);
+        if (values.length === 3) resolve(values);
+      });
+    });
+  }
+
+  const loop = await collect(out => {
+    for (var i = 0; i < 3; i++) {
+      setTimeout(() => out(i), 0);
+    }
+  });
+
+  function createCounter() {
+    let count = 0;
+    const history = [];
+    const listeners = new Set();
+    function notify() {
+      listeners.forEach(fn => fn(count));
+    }
+    return {
+      read() { return count; },
+      increment() {
+        history.push(count);
+        count++;
+        notify();
+      },
+      undo() {
+        if (!history.length) return false;
+        count = history.pop();
+        notify();
+        return true;
+      },
+      subscribe(fn) {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      }
+    };
+  }
+
+  const A = createCounter();
+  const B = createCounter();
+  const messages = [];
+  const stopA = A.subscribe(n => messages.push('A=' + n));
+  const reportB = n => messages.push('B=' + n);
+  const stopB = B.subscribe(reportB);
+  const fixedInput = [];
+  const rows = [];
+  function record(action) {
+    fixedInput.push(action);
+    rows.push([A.read(), B.read(), messages.splice(0)]);
+  }
+  record('订阅');
+  const empty = A.undo();
+  record('空撤销');
+  A.increment(); record('A+');
+  A.increment(); record('A+');
+  B.increment(); record('B+');
+  const undone = A.undo();
+  record('撤销 A');
+  stopB(); record('取消 B');
+  stopB(); record('再取消 B');
+  B.increment(); record('B+');
+  A.increment(); record('A+');
+  stopA(); record('取消 A');
+  A.increment(); record('A+');
+  const fresh = createCounter().read();
+
+  const expected = {
+    loop: [0, 1, 2], empty: false, undone: true, fresh: 0,
+    rows: [
+      [0,0,[]], [0,0,[]], [1,0,['A=1']], [2,0,['A=2']],
+      [2,1,['B=1']], [1,1,['A=1']], [1,1,[]], [1,1,[]],
+      [1,2,[]], [2,2,['A=2']], [2,2,[]], [3,2,[]]
+    ]
+  };
+  const actual = { loop, empty, undone, fresh, rows };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const checks = {
+    loop: same(loop, expected.loop),
+    counts: rows.every(([a,b], k) =>
+      a === expected.rows[k][0] && b === expected.rows[k][1]),
+    delivery: rows.every((row, k) =>
+      same(row[2].map(s => s[0]), expected.rows[k][2].map(s => s[0]))),
+    history: !empty && undone && fresh === 0
+  };
+  console.log(JSON.stringify({ fixedInput, expected, actual, checks }));
+  console.assert(same(actual, expected), 'contract-normal');
+  console.assert(checks.history && checks.delivery, 'contract-boundary');
+}
+await experiment();
+```
+
+`record` 每次都读取两边，`splice(0)` 取走本轮消息并清空收件箱。按相同下标对照操作和两组 rows。先用 delivery 只查发送方与次数，再用整表断言查消息里的数字，免得把错值误诊成多发。原版实际循环为 `[3,3,3]`，其余各行与表相符。站内遇到首个失败断言会停止，所以先打印全部检查。
+
+### 画出回调找到的变量
+
+从箭头左端开始读。三个定时器各自保存函数，函数沿定义处向外找变量。登记时传给定时器的是函数，直到执行函数才算出传给 out 的数字。
+
+```text
+原版（同一次登记调用的 i）
+回调 0、1、2 → 同一个 i → 3
+
+传参（每次调用各有一个参数）
+回调 0 → 参数 value → 0
+回调 1 → 参数 value → 1
+回调 2 → 参数 value → 2
+
+实例（读、加、撤销共用状态）
+A 的方法 → count A、history A
+B 的方法 → count B、history B
+```
+
+把 `listeners` 看成每个实例自己的通讯录。`add` 登记函数，`delete` 按原函数身份删除，再删一次只会返回 false。上面的 EventTarget 还要对上事件类型和捕获标志，本例两处都省略 `capture`。
+
+即使事件源已删掉回调，stopB 仍可能通过闭包引用它，外部若保存 stopB 或回调也会延长引用链。这里的日志只留字符串，做完实验让局部记录一起退出使用。若监听函数引用了已移走的 DOM 节点，长期保存它也可能留住节点。取消后无通知只能证明这条派发路径已停止，一张内存快照也不能证明对象何时被回收。
+
+### 分开修复三处故障
+
+下面每块都按减号找原行，替换为加号行，反向操作即可还原。先在原版只改循环并保存通过版，随后两种故障各从通过版出发。每次重跑同一张表，留下预期、实际、猜想、排除依据和修复后的完整输出。
+
+**循环。** 目标是逐轮输出，原版却全是 3。先看同步数组也复现了相同结果，排除定时器把数字改成 3 的猜想。保留 var，在登记时就读 i 并传给普通函数。三次调用各有自己的 value，打印时才读取各自的参数。改后循环为 `[0,1,2]`，两实例记录不变。
+
+```diff example=js01-parameter
+-    for (var i = 0; i < 3; i++) {
+-      setTimeout(() => out(i), 0);
++    function schedule(value) {
++      setTimeout(() => out(value), 0);
++    }
++    for (var i = 0; i < 3; i++) {
++      schedule(i);
+```
+
+**捕获变量。** 把 count 提到实验内部、工厂外面。B 第一次加一前后本应是 (2,0) → (2,1)，实测却是 (2,2) → (3,3)。此步只收到 B=3，没有 A 的消息，且直接读 A 已变化，排除日志贴错标签。把 count 放回每次创建内部，确认 A 保持 2，撤销 A 后 B 保持 1，新实例为 0。
+
+```diff example=js01-shared
+-  function createCounter() {
+-    let count = 0;
++  let count = 0;
++  function createCounter() {
+```
+
+**订阅清理。** 删除一个新函数，只破坏 B 的取消。取消前有 B=1，取消两次再加一应无消息，却收到 B=2。此时读数仍为 (1,2)，下一步 A=2 照常到达，排除状态串用和整个派发系统停止。恢复对原函数的删除，复验 B 仍增长、A 仍通知、取消 A 后也安静。
+
+```diff example=js01-wrong
+-        return () => listeners.delete(fn);
++        return () => listeners.delete(fn === reportB ? n => fn(n) : fn);
+```
+
+组合版从原版同时应用后两块。先看到循环全 3、A 随 B 变、取消后多一条 B 消息。只应用第一块，循环恢复，另两项仍错。反向应用第二块，读数恢复，仍多出 B=2。最后反向应用第三块，整表及边界断言都应通过。提交修复版运行结果，保留 `contract-normal` 和 `contract-boundary` 两个断言名称。练习把图和各步失败日志放入验证记录，挑战第 3 题可用代码注释附上图和原版读数。用三分钟沿图说明谁还保留变量、何时能断开引用，以及长期保存 DOM 的代价。
+
+### 从原版只改循环声明
+
+取回保存的原版，确认回调直接读取 i。只应用下面这一行，不保留首考的函数包装。收集方法、计数器和操作表全部照旧。
+
+```diff example=js01-retest
+-    for (var i = 0; i < 3; i++) {
++    for (let i = 0; i < 3; i++) {
+```
+
+```text
+回调 0 → 第 0 轮的 i → 0
+回调 1 → 第 1 轮的 i → 1
+回调 2 → 第 2 轮的 i → 2
+```
+
+循环头的 let 为每轮建立独立绑定。下一轮更新自己的 i，先前回调仍找到各自那一轮的变量。核对新输出 `[0,1,2]` 和整张表，尤其是 B 取消后加到 2 却不通知、A 继续通知。把加号行换回减号行应再次得到三个 3，其余记录不变。
 
 ### 用一条线把概念连起来
 

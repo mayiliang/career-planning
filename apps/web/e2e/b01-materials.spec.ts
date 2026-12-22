@@ -13,16 +13,46 @@ test('B01 正文全部示例在浏览器中的实际输出与讲义一致', asyn
     const results = [];
     for (const item of items) {
       const output: string[] = [];
+      const assertions: { id: string; ok: boolean }[] = [];
       try {
-        await new AsyncFunction('console', `"use strict";\n${item.code}`)({ log: (...args: unknown[]) => output.push(args.map(String).join(' ')) });
-        results.push({ id: item.id, output, error: '' });
+        await new AsyncFunction('console', `"use strict";\n${item.code}`)({
+          log: (...args: unknown[]) => output.push(args.map(String).join(' ')),
+          assert: (ok: boolean, id: string) => assertions.push({ id, ok }),
+        });
+        results.push({ id: item.id, output, assertions, error: '' });
       } catch (error) {
-        results.push({ id: item.id, output, error: String(error) });
+        results.push({ id: item.id, output, assertions, error: String(error) });
       }
     }
     return results;
   }, examples);
-  expect(results).toEqual(examples.map((item: { id: string; expected: string[] }) => ({ id: item.id, output: item.expected, error: '' })));
+  // 原始 var 实验有意违反逐轮输出目标，浏览器探针保留两次断言，另由站内 Worker 验证中止行为。
+  const baselineId = 'js01-binding-v1';
+  expect(results.map(result => result.id)).toContain(baselineId);
+  const state = {
+    empty: false, undone: true, fresh: 0,
+    rows: [
+      [0, 0, []], [0, 0, []], [1, 0, ['A=1']], [2, 0, ['A=2']],
+      [2, 1, ['B=1']], [1, 1, ['A=1']], [1, 1, []], [1, 1, []],
+      [1, 2, []], [2, 2, ['A=2']], [2, 2, []], [3, 2, []],
+    ],
+  };
+  const baseline = {
+    fixedInput: ['订阅', '空撤销', 'A+', 'A+', 'B+', '撤销 A', '取消 B', '再取消 B', 'B+', 'A+', '取消 A', 'A+'],
+    expected: { ...state, loop: [0, 1, 2] },
+    actual: { ...state, loop: [3, 3, 3] },
+    checks: { loop: false, counts: true, delivery: true, history: true },
+  };
+  expect(results.map(result => result.id === baselineId
+    ? { ...result, output: result.output.map(line => JSON.parse(line)) }
+    : result)).toEqual(examples.map(({ id, expected }: { id: string; expected: string[] }) => ({
+    id,
+    output: id === baselineId ? [baseline] : expected,
+    assertions: id === baselineId
+      ? [{ id: 'contract-normal', ok: false }, { id: 'contract-boundary', ok: true }]
+      : [],
+    error: '',
+  })));
 });
 
 test('B01 小节交叉引用保留完整正文，后退恢复原来的阅读位置', async ({ page }) => {

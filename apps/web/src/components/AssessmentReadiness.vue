@@ -8,6 +8,10 @@ defineProps<{ code: string }>();
     <p>本篇可正常阅读、自主标记学完和查看历史记录。新练习仅作结构检查并保存草稿，暂不创建新的语义挑战。</p>
     <p>本篇学习基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency" :to="{ path: `/knowledge/${dependency}`, query: { entryReturn: code } }">{{ dependency }} </RouterLink>。这与“我的下一步”分别说明本篇基础和个人推荐。</p>
   </aside>
+  <aside v-else-if="code === 'JS-01'" class="assessment-readiness" aria-label="练习合同状态">
+    <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
+    <p>无需站内前置。先看同步回调，再到练习区核对三个定时读数、两个计数器和取消通知。掌握挑战可选。</p>
+  </aside>
   <aside v-else-if="code === 'WEB-01'" class="assessment-readiness" aria-label="练习合同状态">
     <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
     <p>无需站内前置。用键盘填写姓名、调整间距，核对错误描述与关闭后的焦点。掌握挑战可选。</p>

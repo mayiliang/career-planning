@@ -371,19 +371,21 @@ function buildLearningActivities(
   const vueOutputs = ['十项预测、原因与实测日志，至少 9/10', '组件源码、四步状态表、DOM 与实例 ID 和身份断言', '四个故障各三项假设、两项反证、根因、最小修复与回归'];
   const roomOutputs = ['时序图、同步 Hook 与实验源码', '四个候选的源码与日志，至少两项证伪，最小修复及三组回归', '挂载与卸载两种交付点的 DOM 和写入断言，八项分类及纯计算移除前后的展示'];
   const componentOutputs: Record<string, string[]> = {
+    'JS-01': ['站内 JavaScript、作用域图与三次交付记录', '逐步读数、撤销、通知与清理断言', '三项反证、最小修复和组合回归'],
     'WEB-01': ['可运行的原生 HTML、键盘步骤或录像及文字记录', '实际 DOM、树快照与摘录、焦点序列和 guest 键值', '三项反证、最小修复和组合回归'],
     'VUE-05': ['Vue 源码、六步交付与写入、DOM、协作取消和卸载日志', '实例与监听计数、草稿、报表重试焦点及两组性能原始记录', '三个故障、四个候选的反证、最小修复与组合回归'],
     'VUE-04': ['设计取舍、Vue 工程源码和类型检查', '父子事件、日期实际提交、DOM 与键盘焦点序列', '六个反例、四个候选的证据及组合故障分步修复与回归'],
     'VUE-02': vueOutputs, 'VUE-03': editorOutputs, 'REACT-04': roomOutputs,
   };
   const componentVeto: Record<string, string[]> = {
+    'JS-01': ['漏等回调、只改声明、全局泄漏、缺实例或取消后派发证据'],
     'WEB-01': ['仅鼠标操作、缺树快照或修复后名称、描述、归焦错误'],
     'VUE-05': ['正确版或修复后写入旧结果、停用泄漏、失败丢稿、无法局部重试或缺少操作证据'],
     'VUE-04': ['正确版改写 prop、用 any 绕过检查、事件含混、把传送当安全隔离、缺少载荷或焦点实测'],
     'VUE-03': ['正确版使用索引 key、模板求值有副作用、缺少键盘、录像时间码或实际载荷'],
     'VUE-02': ['只交截图、仅靠试错、用 watch 同步副本或缺少故障证据'],
   };
-  const practiceReferences = runsComponent
+  const practiceReferences = runsComponent || point.code === 'JS-01'
     ? references.filter(item => !excludedStageHeadings(point.code, 'FIRST').includes(item.title))
     : references;
   const practiceSourceNames = practiceReferences.map(item => `《${item.title}》`).join('、');
@@ -419,7 +421,7 @@ function buildLearningActivities(
       : componentOutputs[point.code] ?? outputByProfile[practiceProfile],
     completionCriteria: verificationChecklist,
     deliveryMode: 'WORKSPACE', workspaceMode: isCode ? 'CODE' : 'TEXT', language: point.code === 'WEB-01' ? null : isCode ? (runsComponent || point.code.startsWith('TS-') ? 'typescript' : 'javascript') : null,
-    starterCode: point.code === 'WEB-01' ? '<!-- 粘贴可独立运行的原生 HTML，另附键盘与树快照记录。 -->' : point.code === 'VUE-03' ? '// 在 Vue 工程运行 App.vue，粘贴源码并在验证记录附上键盘、焦点与提交日志。' : runsReactForm
+    starterCode: point.code === 'JS-01' ? '// 用《等三个回调到齐再核对》的完整 JavaScript 替换此行，保留 await experiment()、fixedInput、expected、actual 和 contract-normal、contract-boundary 两条断言。' : point.code === 'WEB-01' ? '<!-- 粘贴可独立运行的原生 HTML，另附键盘与树快照记录。 -->' : point.code === 'VUE-03' ? '// 在 Vue 工程运行 App.vue，粘贴源码并在验证记录附上键盘、焦点与提交日志。' : runsReactForm
       ? '// 在真实 React 工程运行 TSX；在这里粘贴组件源码，并在练习说明中记录题 3 的 DOM、载荷断言和题 4 的独立故障证据。'
       : point.code === 'REACT-04' ? '// 在 React 工程运行房间实验，将源码和逐轮日志附到答卷。' : isCode ? strictPracticeStarterCode(point, strictTasks.minimumOutput, strictTasks.constrainedDebugging) : null,
     submissionTemplate: practiceSubmissionTemplate(practiceProfile), materialReferences: practiceReferences,

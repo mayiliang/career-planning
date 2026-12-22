@@ -1,0 +1,8 @@
+Running 6 tests using 1 worker
+  ✓  1 [desktop-chrome] › e2e/b01-materials.spec.ts:8:1 › B01 正文全部示例在浏览器中的实际输出与讲义一致 (1.3s)
+  ✓  2 [desktop-chrome] › e2e/b01-materials.spec.ts:58:1 › B01 小节交叉引用保留完整正文，后退恢复原来的阅读位置 (3.8s)
+  ✓  3 [desktop-chrome] › e2e/b01-materials.spec.ts:91:1 › B01 旧小节入口和刷新都保留完整讲义与准确定位 (2.9s)
+  ✓  4 [desktop-chrome] › e2e/b01-materials.spec.ts:114:1 › B01 桌面与手机阅读、目录和代码复制可用 (3.3s)
+  ✓  5 [desktop-chrome] › e2e/component-contract-journey.ts:167:5 › JS-01 在 desktop 承接 共同基础入口，按小节阅读并查看练习、挑战与历史 (35.3s)
+  ✓  6 [desktop-chrome] › e2e/component-contract-journey.ts:167:5 › JS-01 在 narrow 承接 共同基础入口，按小节阅读并查看练习、挑战与历史 (35.9s)
+  6 passed (1.5m)

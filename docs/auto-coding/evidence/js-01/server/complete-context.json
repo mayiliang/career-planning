@@ -1,0 +1,104 @@
+{
+  "fixtureManifest": {
+    "version": "js01-binding-v1",
+    "blocks": {
+      "js01-call": "327ec1b2fff9d37aefc2c841fefe3b3699144727eb9fedc4f7ef283cf73a3055",
+      "js01-stack": "470f3ee77eaf29764f6511ccb8207057a5988d98bffffc13b0d8ad9718ec3175",
+      "js01-scope": "18c888449dff21c58f062266cfe6a103bd6aed86343781af3bea6c6fa812e246",
+      "js01-shadow": "571c6cb5a434967f286221a70c1568435a2eb860914649da08a016c3806a59d7",
+      "js01-initialization": "6d1a8b11a4e23a20799c342ed8c07fa6e09ab28f3b220d438a9b11ebf0538578",
+      "js01-tdz-shadow": "918efbd48248f97a0d1be571dc95f1b42db7292b263eb20e9727fdbf979fe137",
+      "js01-counter": "bb9b3cf9e9ade20f349d21d3f8ac3def344291ef02d98ce55b8b79e992d1727b",
+      "js01-live-binding": "2588c93e9c1c3d2226b5dff94b0b1c4988cb46aa57804aa542e18a1464125af8",
+      "js01-independent": "595b90b9974dc65c72ee00758bd15f7101ea76e643a408f32400b4b002cd13b0",
+      "js01-loop": "a22b523dedf9d97cf1e5781acee9051804e11fb8c599d89c612424f53ee86089",
+      "js01-cleanup": "16dff40740832b630055701ed63a8407d808cfa1f7f82ba6f7155677e380f229",
+      "js01-binding-v1": "ab150258d7a4fd7a46a797f771273fde8336ea96a89946f6d55a1aad20a4b814",
+      "js01-parameter": "38bc758eb7621ab66a0fb29880fb4c9cfcc492969b805aebceaca03fc1919589",
+      "js01-shared": "d232732c9b2021321535075587b5f20d6050e17479fa4bfd19eff1fde77ecb67",
+      "js01-wrong": "bb086b123c53fe9e5ad06ef9c125e6a86e3efe8c5f8ebad3abffc4e6040d58b2",
+      "js01-retest": "958cae1b4499cf4f38bcf12bf0d6f94743dde01a1d47a9190bf427bbb2eaa6a7"
+    }
+  },
+  "contentDigest": "8d099d97cb3414b5becf4bff6194d9474cc521b6ce1a4c70dd7a885d93e6746a",
+  "contractVersion": "js01-binding-v1",
+  "budget": 24000,
+  "used": 13998,
+  "sections": [
+    {
+      "title": "从一次函数调用看起",
+      "source": "js-01-execution-context-scope-closure.md#从一次函数调用看起",
+      "content": "### 从一次函数调用看起\n\n先看一个最普通的价格计算：\n\n```js example=js01-call\nfunction calculatePrice(unitPrice, quantity) {\n  const subtotal = unitPrice * quantity;\n  return subtotal;\n}\n\nconsole.log(calculatePrice(12, 2)); // => 24\nconsole.log(calculatePrice(12, 5)); // => 60\n```\n\n两次调用用的是同一段函数代码，却各自有一组参数和局部变量。第一次的 `quantity` 是 `2`，第二次是 `5`。它们并不是让同一个局部变量来回换值，而是两次调用分别建立了自己的执行环境。\n\n可以把**执行上下文（execution context）**理解为：为了执行当前这段代码，JavaScript 需要保存的一组信息。例如正在执行哪个函数、局部变量在哪里，以及代码执行到了哪里。它是解释运行过程的模型，不是要求你猜测引擎把每个变量放在内存的哪个位置。\n\n当一个函数调用另一个函数时，当前函数暂时等着，被调用的函数先执行；返回以后，再从原来的位置继续。这种“后来调用的先返回”的顺序，由**调用栈（call stack）**描述。\n\n```js example=js01-stack\nfunction formatPrice(value) {\n  console.log('进入 formatPrice');\n  return `¥${value}`;\n}\n\nfunction showPrice() {\n  console.log('进入 showPrice');\n  const text = formatPrice(24);\n  console.log(text);\n}\n\nshowPrice();\n// => 进入 showPrice\n// => 进入 formatPrice\n// => ¥24\n```\n\n调用栈回答的是“现在轮到谁执行”。它不直接回答“函数中的某个名字应该去哪里找”。后一个问题需要作用域。把这两个问题拆开，闭包就不必依赖“函数退出了，栈怎么还没消失”这样的猜想来解释。",
+      "truncated": false
+    },
+    {
+      "title": "名字沿源码的位置查找",
+      "source": "js-01-execution-context-scope-closure.md#名字沿源码的位置查找",
+      "content": "### 名字沿源码的位置查找\n\n**作用域（scope）**决定一个名字能在哪些位置被访问。JavaScript 主要采用**词法作用域（lexical scope）**：查找外层变量的方向，由函数在源码中定义的位置决定，而不是由调用位置决定。\n\n```js example=js01-scope\nconst city = '杭州';\n\nfunction showCity() {\n  return city;\n}\n\nfunction visit() {\n  const city = '成都';\n  return showCity();\n}\n\nconsole.log(visit()); // => 杭州\n```\n\n`showCity` 自己没有声明 `city`，于是向它定义处的外层查找，找到 `'杭州'`。虽然这次调用发生在 `visit` 里面，但 `visit` 的局部变量不在 `showCity` 的外层作用域中，因此不会参与这次查找。\n\n读这种代码时，可以先圈出函数的定义，再沿源码中的嵌套关系向外看。不要从调用处反向寻找“最近执行过的同名变量”。前者是作用域关系，后者只是执行顺序，两者不能混用。\n\n如果内层也声明了同名变量，内层变量会**遮蔽（shadowing）**外层变量。遮蔽只是名字查找会先停在内层，并不意味着外层的值被改了。\n\n```js example=js01-shadow\nconst label = '全站设置';\n{\n  const label = '当前页面';\n  console.log(label); // => 当前页面\n}\nconsole.log(label); // => 全站设置\n```\n\n作用域也不等于花括号的数量。`if`、`for` 和独立代码块会为 `let`、`const` 建立块级作用域；`var` 通常受所在函数约束，不会因为普通的 `if` 块就产生独立作用域。对象字面量的花括号则是在描述属性，不是创建一层供变量查找的词法作用域。",
+      "truncated": false
+    },
+    {
+      "title": "声明之前为什么有时能读有时会报错",
+      "source": "js-01-execution-context-scope-closure.md#声明之前为什么有时能读有时会报错",
+      "content": "### 声明之前为什么有时能读有时会报错\n\n“声明提升”这个说法容易让人以为引擎把源码搬到了文件顶部。更准确的读法是：进入作用域时，某些名字已经被登记，但不同声明的初始化规则不同。\n\n```js example=js01-initialization\nfunction inspectDeclarations() {\n  console.log(total); // => undefined\n  var total = 3;\n\n  try {\n    console.log(count);\n  } catch (error) {\n    console.log(error.name); // => ReferenceError\n  }\n  let count = 4;\n  console.log(count); // => 4\n}\ninspectDeclarations();\n```\n\n`var total` 在函数开始执行时已经初始化为 `undefined`，运行到赋值处才变成 `3`。`let count` 的绑定虽然已经属于这个作用域，但直到执行声明时才完成初始化。此前这段时间叫**暂时性死区（temporal dead zone）**，简称 TDZ。\n\nTDZ 中的变量不是“先去外层找找看”。只要当前作用域声明了这个名字，就会先找到当前绑定；它尚未初始化，读取便报错，即使外层恰好也有同名变量。\n\n```js example=js01-tdz-shadow\nconst theme = '浅色';\n{\n  try {\n    console.log(theme);\n  } catch (error) {\n    console.log(error.name); // => ReferenceError\n  }\n  const theme = '深色';\n  console.log(theme); // => 深色\n}\n```\n\n普通函数声明在所在函数或模块的作用域初始化时就可供调用。赋给 `const` 的函数表达式则要等到那条声明执行完成。不要把“函数能提前调用”推广成所有写法都一样；阅读旧式脚本时，块内函数声明还有历史兼容规则，现代代码尽量在模块或明确的函数作用域中定义它们。\n\n还有一个有用的区别：`typeof` 一个完全未声明的名字通常返回 `'undefined'`，但 `typeof` 一个处于 TDZ 的绑定仍会报错。`typeof` 不是绕过初始化规则的通行证。`const` 声明后的约束则是不能重新赋值，和 TDZ 是两个阶段的规则；它也不会自动冻结对象，见 [JS-03 中的共享对象](../chinese-guides/js-03-types-equality-copy-immutability.md#赋值之后谁和谁共用对象)。\n\n脚本与模块的顶层也要区分。在浏览器传统脚本中，顶层 `var` 通常会成为全局对象的属性，顶层 `let`、`const` 则不会；ES Module 的顶层声明属于模块自己的作用域，不会自动成为 `window` 的属性。因此，“能直接读到一个名字”和“能从 `window` 读到同名属性”不能画等号。控制台还有自己的输入处理方式，判断工程代码时应以它实际作为脚本还是模块加载为准。",
+      "truncated": false
+    },
+    {
+      "title": "闭包让函数继续访问创建处的变量",
+      "source": "js-01-execution-context-scope-closure.md#闭包让函数继续访问创建处的变量",
+      "content": "### 闭包让函数继续访问创建处的变量\n\n现在把函数当作返回值，让它在外层函数结束后再执行：\n\n```js example=js01-counter\nfunction createCounter() {\n  let count = 0;\n  return function next() {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = createCounter();\nconsole.log(next()); // => 1\nconsole.log(next()); // => 2\n```\n\n`createCounter()` 结束后，我们拿到了 `next` 这个函数。稍后调用 `next()`，它仍然可以找到创建时所在作用域中的 `count`，并继续修改它。\n\n**闭包（closure）**指的就是函数以及它能够访问的词法环境这一组合。函数创建时就确定了向外查找变量的关系。把函数返回，只是让这种关系在外层调用结束以后表现得特别明显；事件回调、数组回调里的函数，同样可以形成闭包。\n\n这里有两个动作不要混在一起：调用 `createCounter()` 建立这一份 `count`；调用返回的 `next()` 使用这一份 `count`。第二次执行 `next()` 不会重新执行外层的 `let count = 0`，所以输出会接着增长。\n\n这也解释了为什么“调用结束”不等于“所有局部状态立刻消失”。调用栈上的执行过程可以结束，而仍被函数引用的环境继续存在。引擎可以对存储方式做优化；理解语义时，只需关心这些变量是否仍然能被访问，不必假设整个栈帧原封不动地保存着。",
+      "truncated": false
+    },
+    {
+      "title": "闭包保存的是变量还是快照",
+      "source": "js-01-execution-context-scope-closure.md#闭包保存的是变量还是快照",
+      "content": "### 闭包保存的是变量还是快照\n\n闭包不是在创建函数时，把外层所有值拍一张照片。它会在执行时读取相应的绑定，所以能看到后来发生的重新赋值。\n\n```js example=js01-live-binding\nlet currentName = '未登录';\nconst readName = () => currentName;\nconst savedName = currentName;\nconst readSavedName = () => savedName;\n\ncurrentName = '小林';\nconsole.log(readName()); // => 小林\nconsole.log(readSavedName()); // => 未登录\n```\n\n两个函数都用到了闭包。差别在于 `readName` 读取会变化的 `currentName`，而 `readSavedName` 读取另外建立的 `savedName`。后者保存的是当时的字符串值，之后没有被重新赋值。\n\n如果把字符串换成对象，`const saved = currentObject` 只会保存同一个对象的引用，不会复制对象内容。闭包没有替你完成深拷贝。遇到“为什么保存了旧状态却仍然变了”，应同时检查变量绑定和对象是否共享，接着看 [JS-03：浅拷贝只复制一层](../chinese-guides/js-03-types-equality-copy-immutability.md#浅拷贝只复制一层)。\n\n反过来，闭包也不会自动跟随所有“最新状态”。如果某次调用先算出一个字符串，再让回调读取这个字符串，回调读取的就是那次计算结果。决定它是新是旧的，不是“用了闭包”四个字，而是它实际捕获哪个绑定、该绑定以后是否更新。",
+      "truncated": false
+    },
+    {
+      "title": "两次创建会得到两份独立状态",
+      "source": "js-01-execution-context-scope-closure.md#两次创建会得到两份独立状态",
+      "content": "### 两次创建会得到两份独立状态\n\n同一次外层调用中创建的多个函数，可以共同使用同一组局部变量。再次调用外层函数，则会建立另一份。\n\n```js example=js01-independent\nfunction createCounter() {\n  let count = 0;\n  return {\n    increment() { count += 1; },\n    read() { return count; },\n  };\n}\n\nconst first = createCounter();\nconst second = createCounter();\nfirst.increment();\nfirst.increment();\nconsole.log(first.read()); // => 2\nconsole.log(second.read()); // => 0\n```\n\n`first.increment` 和 `first.read` 是两个函数，但它们读取同一份 `count`。`second` 的两个方法来自第二次外层调用，使用另一份 `count`。这是一种简单的封装方式：外部只能通过提供的方法访问状态，不能直接用 `first.count` 修改局部变量。\n\n这种封装并不保证所有返回的数据都安全。如果 `read()` 返回一个内部可变对象，外部拿到它仍可能改动内部状态；“变量名不可直接访问”和“对象不可修改”是两回事。也不要在外层模块只创建一次实例，再误以为每个使用者拿到的都是新状态。需要隔离时，应明确在哪里调用创建函数。\n\n此处的方法没有用到 `this`，把 `first.read` 取出来单独调用也能工作。它读取的是词法环境里的 `count`。如果方法写成 `return this.count`，决定结果的就变成了调用方式；这个区别在 [JS-02：先找到函数再看怎样调用](../chinese-guides/js-02-prototype-object-model-this.md#先找到函数再看怎样调用)中展开。",
+      "truncated": false
+    },
+    {
+      "title": "循环中的回调为什么会读到同一个数",
+      "source": "js-01-execution-context-scope-closure.md#循环中的回调为什么会读到同一个数",
+      "content": "### 循环中的回调为什么会读到同一个数\n\n闭包问题不一定要等待定时器才出现。先把函数放进数组，再在循环结束后调用，就能把变量问题单独看清楚。\n\n```js example=js01-loop\nconst shared = [];\nfor (var index = 0; index < 3; index += 1) {\n  shared.push(() => index);\n}\nconsole.log(shared.map((read) => read()).join(',')); // => 3,3,3\n\nconst separate = [];\nfor (let index = 0; index < 3; index += 1) {\n  separate.push(() => index);\n}\nconsole.log(separate.map((read) => read()).join(',')); // => 0,1,2\n```\n\n第一轮循环使用 `var`。所有回调共享同一个 `index`；等我们真正调用它们时，循环已经结束，这个变量的值是 `3`。\n\n第二轮在 `for` 头部使用 `let`。JavaScript 为迭代建立各自的绑定，因此每个回调关联自己那一轮的 `index`。这不是因为箭头函数能自动记住当前数字，两组代码都用了箭头函数；变化的是绑定的创建规则。\n\n如果必须处理使用 `var` 的旧代码，可以在每一轮调用一个普通函数，把当前值作为参数传进去，让这次调用建立单独的参数绑定。原理和 `createCounter` 完全一致，不需要再背一套神秘口诀。若问题来自定时器，把“何时执行”交给[稍后执行的回调](../chinese-guides/javascript-scheduled-callbacks.md#prejs-04)，把“届时读哪个变量”留给作用域分析，两条线各自推清就够了。",
+      "truncated": false
+    },
+    {
+      "title": "回调结束使用后要解除谁的引用",
+      "source": "js-01-execution-context-scope-closure.md#回调结束使用后要解除谁的引用",
+      "content": "### 回调结束使用后要解除谁的引用\n\n闭包本身不是内存泄漏。一个计数器刻意保存 `count`，就是它正常工作的方式。真正值得留意的是：业务已经不再需要回调，但事件系统、定时器或长期存在的集合仍然保存着它。\n\n下面使用标准 `EventTarget` 模拟一个通知来源，不需要页面上预先存在按钮。订阅函数返回清理函数，让登记和撤销写在一起。\n\n```js example=js01-cleanup\nconst events = new EventTarget();\n\nfunction subscribeLabel(label) {\n  function onChange() {\n    console.log(label); // => 草稿已保存\n  }\n  events.addEventListener('change', onChange);\n  return () => events.removeEventListener('change', onChange);\n}\n\nconst stop = subscribeLabel('草稿已保存');\nevents.dispatchEvent(new Event('change'));\nstop();\nevents.dispatchEvent(new Event('change'));\n```\n\n第一次派发事件，监听器读取闭包中的 `label`。调用 `stop()` 后，事件源不再保存这条监听，第二次派发不会输出。清理时使用的是原来的 `onChange` 函数；重新写一个内容相同的函数，会得到另一个函数对象，无法替代它。\n\n还要继续问一层：我们是否仍把 `stop` 放在一个长期存在的数组中？清理函数自身也可能引用 `onChange`。移除监听会断开事件源这一条引用，但其他引用若仍存在，对应对象仍可能保持可达。因此，清理完成后也应让过期订阅记录退出自己的集合。垃圾回收取决于对象是否仍然可达，而且不会承诺在某一行代码后立即执行。\n\n::: tip 把清理责任写在创建处\n凡是把函数交给一个比当前操作活得更久的系统，都顺手确认撤销入口。完整的“正常结束、提前退出、发生异常”清理模型，见 [JS-07：让资源的打开和关闭待在一起](../chinese-guides/js-07-iteration-metaprogramming-resources.md#让资源的打开和关闭待在一起)。\n:::",
+      "truncated": false
+    },
+    {
+      "title": "等三个回调到齐再核对",
+      "source": "js-01-execution-context-scope-closure.md#等三个回调到齐再核对",
+      "content": "### 等三个回调到齐再核对\n\n给三个包裹依次贴上 0、1、2 号标签。登记打印任务时，循环还在走。等打印机真的读编号时，循环已经结束。先预测三个标签，再到站内练习区选择 JavaScript，用下面整段替换起始代码。保存一份原版，每次点击运行都会重新创建全部变量。原版故意保留循环故障，先看日志，再读最后的断言错误。\n\n先只看 `collect` 的用法。传入一个登记函数，它会收到一个叫 `out` 的函数。每个定时回调交给 `out` 一个读数。数组长度到 3 才交出整组结果，`await` 让实验等到这一步再往下走。零延时只负责安排稍后调用。少一次交付就会等到站内超时，删掉等待则可能只拿到尚未完成的任务。直接沿用这段工具即可，Promise 的写法留到 JS-04。\n\n再看两个独立的计数器。每次加一前把旧值压入自己的历史，撤销时取回最后一个值。成功改变计数才通知，空历史返回 false。取消只删除监听，不动数值或历史。表中每一行只列这一步新增的消息。\n\n| 操作 | A | B | 新增通知 |\n| --- | --- | --- | --- |\n| 分别订阅，试撤销 A | 0 | 0 | 无 |\n| A 加一，再加一 | 2 | 0 | A=1、A=2 |\n| B 加一 | 2 | 1 | B=1 |\n| A 撤销 | 1 | 1 | A=1 |\n| 取消 B 两次 | 1 | 1 | 无 |\n| B 再加一 | 1 | 2 | 无 |\n| A 再加一 | 2 | 2 | A=2 |\n| 取消 A 后再加一 | 3 | 2 | 无 |\n\n```js example=js01-binding-v1 runtime=project\nasync function experiment() {\n  function collect(register) {\n    return new Promise(resolve => {\n      const values = [];\n      register(value => {\n        values.push(value);\n        if (values.length === 3) resolve(values);\n      });\n    });\n  }\n\n  const loop = await collect(out => {\n    for (var i = 0; i < 3; i++) {\n      setTimeout(() => out(i), 0);\n    }\n  });\n\n  function createCounter() {\n    let count = 0;\n    const history = [];\n    const listeners = new Set();\n    function notify() {\n      listeners.forEach(fn => fn(count));\n    }\n    return {\n      read() { return count; },\n      increment() {\n        history.push(count);\n        count++;\n        notify();\n      },\n      undo() {\n        if (!history.length) return false;\n        count = history.pop();\n        notify();\n        return true;\n      },\n      subscribe(fn) {\n        listeners.add(fn);\n        return () => listeners.delete(fn);\n      }\n    };\n  }\n\n  const A = createCounter();\n  const B = createCounter();\n  const messages = [];\n  const stopA = A.subscribe(n => messages.push('A=' + n));\n  const reportB = n => messages.push('B=' + n);\n  const stopB = B.subscribe(reportB);\n  const fixedInput = [];\n  const rows = [];\n  function record(action) {\n    fixedInput.push(action);\n    rows.push([A.read(), B.read(), messages.splice(0)]);\n  }\n  record('订阅');\n  const empty = A.undo();\n  record('空撤销');\n  A.increment(); record('A+');\n  A.increment(); record('A+');\n  B.increment(); record('B+');\n  const undone = A.undo();\n  record('撤销 A');\n  stopB(); record('取消 B');\n  stopB(); record('再取消 B');\n  B.increment(); record('B+');\n  A.increment(); record('A+');\n  stopA(); record('取消 A');\n  A.increment(); record('A+');\n  const fresh = createCounter().read();\n\n  const expected = {\n    loop: [0, 1, 2], empty: false, undone: true, fresh: 0,\n    rows: [\n      [0,0,[]], [0,0,[]], [1,0,['A=1']], [2,0,['A=2']],\n      [2,1,['B=1']], [1,1,['A=1']], [1,1,[]], [1,1,[]],\n      [1,2,[]], [2,2,['A=2']], [2,2,[]], [3,2,[]]\n    ]\n  };\n  const actual = { loop, empty, undone, fresh, rows };\n  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);\n  const checks = {\n    loop: same(loop, expected.loop),\n    counts: rows.every(([a,b], k) =>\n      a === expected.rows[k][0] && b === expected.rows[k][1]),\n    delivery: rows.every((row, k) =>\n      same(row[2].map(s => s[0]), expected.rows[k][2].map(s => s[0]))),\n    history: !empty && undone && fresh === 0\n  };\n  console.log(JSON.stringify({ fixedInput, expected, actual, checks }));\n  console.assert(same(actual, expected), 'contract-normal');\n  console.assert(checks.history && checks.delivery, 'contract-boundary');\n}\nawait experiment();\n```\n\n`record` 每次都读取两边，`splice(0)` 取走本轮消息并清空收件箱。按相同下标对照操作和两组 rows。先用 delivery 只查发送方与次数，再用整表断言查消息里的数字，免得把错值误诊成多发。原版实际循环为 `[3,3,3]`，其余各行与表相符。站内遇到首个失败断言会停止，所以先打印全部检查。",
+      "truncated": false
+    },
+    {
+      "title": "画出回调找到的变量",
+      "source": "js-01-execution-context-scope-closure.md#画出回调找到的变量",
+      "content": "### 画出回调找到的变量\n\n从箭头左端开始读。三个定时器各自保存函数，函数沿定义处向外找变量。登记时传给定时器的是函数，直到执行函数才算出传给 out 的数字。\n\n```text\n原版（同一次登记调用的 i）\n回调 0、1、2 → 同一个 i → 3\n\n传参（每次调用各有一个参数）\n回调 0 → 参数 value → 0\n回调 1 → 参数 value → 1\n回调 2 → 参数 value → 2\n\n实例（读、加、撤销共用状态）\nA 的方法 → count A、history A\nB 的方法 → count B、history B\n```\n\n把 `listeners` 看成每个实例自己的通讯录。`add` 登记函数，`delete` 按原函数身份删除，再删一次只会返回 false。上面的 EventTarget 还要对上事件类型和捕获标志，本例两处都省略 `capture`。\n\n即使事件源已删掉回调，stopB 仍可能通过闭包引用它，外部若保存 stopB 或回调也会延长引用链。这里的日志只留字符串，做完实验让局部记录一起退出使用。若监听函数引用了已移走的 DOM 节点，长期保存它也可能留住节点。取消后无通知只能证明这条派发路径已停止，一张内存快照也不能证明对象何时被回收。",
+      "truncated": false
+    },
+    {
+      "title": "分开修复三处故障",
+      "source": "js-01-execution-context-scope-closure.md#分开修复三处故障",
+      "content": "### 分开修复三处故障\n\n下面每块都按减号找原行，替换为加号行，反向操作即可还原。先在原版只改循环并保存通过版，随后两种故障各从通过版出发。每次重跑同一张表，留下预期、实际、猜想、排除依据和修复后的完整输出。\n\n**循环。** 目标是逐轮输出，原版却全是 3。先看同步数组也复现了相同结果，排除定时器把数字改成 3 的猜想。保留 var，在登记时就读 i 并传给普通函数。三次调用各有自己的 value，打印时才读取各自的参数。改后循环为 `[0,1,2]`，两实例记录不变。\n\n```diff example=js01-parameter\n-    for (var i = 0; i < 3; i++) {\n-      setTimeout(() => out(i), 0);\n+    function schedule(value) {\n+      setTimeout(() => out(value), 0);\n+    }\n+    for (var i = 0; i < 3; i++) {\n+      schedule(i);\n```\n\n**捕获变量。** 把 count 提到实验内部、工厂外面。B 第一次加一前后本应是 (2,0) → (2,1)，实测却是 (2,2) → (3,3)。此步只收到 B=3，没有 A 的消息，且直接读 A 已变化，排除日志贴错标签。把 count 放回每次创建内部，确认 A 保持 2，撤销 A 后 B 保持 1，新实例为 0。\n\n```diff example=js01-shared\n-  function createCounter() {\n-    let count = 0;\n+  let count = 0;\n+  function createCounter() {\n```\n\n**订阅清理。** 删除一个新函数，只破坏 B 的取消。取消前有 B=1，取消两次再加一应无消息，却收到 B=2。此时读数仍为 (1,2)，下一步 A=2 照常到达，排除状态串用和整个派发系统停止。恢复对原函数的删除，复验 B 仍增长、A 仍通知、取消 A 后也安静。\n\n```diff example=js01-wrong\n-        return () => listeners.delete(fn);\n+        return () => listeners.delete(fn === reportB ? n => fn(n) : fn);\n```\n\n组合版从原版同时应用后两块。先看到循环全 3、A 随 B 变、取消后多一条 B 消息。只应用第一块，循环恢复，另两项仍错。反向应用第二块，读数恢复，仍多出 B=2。最后反向应用第三块，整表及边界断言都应通过。提交修复版运行结果，保留 `contract-normal` 和 `contract-boundary` 两个断言名称。练习把图和各步失败日志放入验证记录，挑战第 3 题可用代码注释附上图和原版读数。用三分钟沿图说明谁还保留变量、何时能断开引用，以及长期保存 DOM 的代价。",
+      "truncated": false
+    },
+    {
+      "title": "从原版只改循环声明",
+      "source": "js-01-execution-context-scope-closure.md#从原版只改循环声明",
+      "content": "### 从原版只改循环声明\n\n取回保存的原版，确认回调直接读取 i。只应用下面这一行，不保留首考的函数包装。收集方法、计数器和操作表全部照旧。\n\n```diff example=js01-retest\n-    for (var i = 0; i < 3; i++) {\n+    for (let i = 0; i < 3; i++) {\n```\n\n```text\n回调 0 → 第 0 轮的 i → 0\n回调 1 → 第 1 轮的 i → 1\n回调 2 → 第 2 轮的 i → 2\n```\n\n循环头的 let 为每轮建立独立绑定。下一轮更新自己的 i，先前回调仍找到各自那一轮的变量。核对新输出 `[0,1,2]` 和整张表，尤其是 B 取消后加到 2 却不通知、A 继续通知。把加号行换回减号行应再次得到三个 3，其余记录不变。",
+      "truncated": false
+    }
+  ],
+  "omitted": [],
+  "complete": true,
+  "scope": "仅覆盖当前版本已审读的任务机制；外链为参考元数据，未作为已发送正文。"
+}
