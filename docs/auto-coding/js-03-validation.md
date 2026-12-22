@@ -36,3 +36,19 @@ Chrome 159.0.8154.113，Playwright 1.63.0。沙箱内 Chrome 启动收到 SIGABR
 - 真实站内执行[原版](evidence/js-03/pages/desktop-worker-baseline.png)和[复测](evidence/js-03/pages/narrow-worker-retest.png)，两条断言通过。让 [Map 指回原根](evidence/js-03/pages/narrow-worker-wrong-root.png)时 map 为假而 self 仍为真，自检失败。编辑后旧结果变为 NOT_RUN。[窄屏故障日志](evidence/js-03/pages/faults.json)使用从实际阅读器提取的补丁，验证旧数组被改、组合异常、撤销 JSON 后仍串改、全部撤销后通过。
 - 保存[练习和旧记录](evidence/js-03/pages/desktop-practice-history.png)，临时移除隔离库讲义链接，提交并核对[结构草稿](evidence/js-03/pages/narrow-structure-draft.png)后恢复。到此学习状态仍为未开始，焦点与掌握等级不变。主动完成后检查未配置预检，只替换浏览器连通状态，真实创建[首考](evidence/js-03/pages/desktop-challenge.png)和[复测](evidence/js-03/pages/narrow-challenge-retest.png)，均从 0/5 开始。首考运行第 3 题自检并保存，取消两场挑战后还原模拟的 M3 等级，核对[旧答案、评分与依据限制](evidence/js-03/pages/narrow-challenge-history.png)。
 - 窄屏为桌面 Chrome 缩小视口。表格与长代码需在块内滚动，浮动助手及底栏可能暂时遮挡局部正文。未覆盖其他浏览器、真机或软键盘。页面未进行真实模型评分，模拟请求不能证明真实评分质量或学习效果。
+
+## 2026-12-22 返工复验 · 练习结论与提交版本
+
+基线 9dd2aac。练习记录继续沿用原 ID。旧实现等待模型后仅按 ID 写回，导致另一标签页保存的未执行代码也可能得到旧版通过结论。[迁移 0017](../../apps/server/drizzle/0017_practice_revision.sql) 为已有记录补充版本 0。[保存与验证](../../apps/server/src/services/practice.service.ts) 在同一条 SQL 中写草稿并取回递增版本。写回要求 ID、版本同时匹配，直接返回被更新的行。匹配失败时向请求方报告结论已丢弃，既不覆盖当前记录，也不把别人的新结论当作本次结果返回。
+
+- [延迟模拟模型](../../apps/server/test/react-component-contract-suite.ts) 用真实导入、讲义代码输出和隔离 SQLite，控制两个响应的释放顺序。A 验证期间另存 B，再放行 A 的通过结果，B 仍为 DRAFT、NOT_RUN，输出为空，验证字段为空。新版先通过、旧版后失败时，新版完整记录保持不变。相同内容重提也通过此检查。
+- [旧库迁移](../../apps/server/src/db/framework-route-migration.test.ts) 在登记 0017 时注入失败，确认新增列和数据一起回滚。重试及重复迁移后逐字段比较旧样本，练习只多出版本 0。原有导入、保存失败和历史活动测试继续通过。
+- 页面编辑只使本地结果失效，未保存的编辑不会改写服务端已保存的版本。改说明保留当前代码的 Worker 输出，改代码同时清空自检。重新执行、保存、验证时清除旧结论。仅当前版本可以显示语义通过并通知详情页。
+- [页面回归](../../apps/web/e2e/js03-contract.spec.ts) 在真实 Chrome 中仅对验证流模拟取消未生效，延后首个通过响应到编辑说明之后。旧响应到达后没有完成提示。随后两次未编辑的提交均正常点亮通过，分别编辑说明、代码后立即撤下通过状态及详情提示。[页面记录](evidence/js-03/review/review.json)与[编辑后截图](evidence/js-03/review/edited-draft.png)显示三个验证阶段均未点亮。截图下方“已学完”来自同一隔离库中先前的阅读与笔记流程，与练习验证分开记录。
+- 使用项目调度环境的 pnpm 12.10.1。执行 `pnpm lint`、`pnpm test`（397 项）、`pnpm build`、`pnpm test:e2e js03-contract.spec.ts`（4 项）及 `git diff --check` 均通过。首次沿用 NODE_ENV=test 构建时全部 JS 为 8.07 MiB，清除该覆盖后生产构建为 8,385,089 字节，距原预算 3,519 字节。首次沙箱内 Chrome 启动失败，获准后在沙箱外使用原隔离配置重跑通过。服务端和浏览器均模拟语义结果，未调用真实模型，未验证评分质量与学习效果。
+
+### 2026-12-23 调度器超时复查
+
+第二次交付的 `check-3.log` 显示服务端运行 7,164.80 秒，六项测试超过 5 秒，另有三次 Vitest 的 `onTaskUpdate` 通信超时。JS-03、REACT-03、REACT-04、VUE-02 的历史导入用例各耗时约 1,078 秒，讲义读取和 REACT-02 的历史导入也超时。日志未显示断言不符，无法据此确定进程为何长时间停顿。
+
+保留原超时设置、并发配置和全部断言，在工作副本隔离库运行 `pnpm test`，397 项通过，服务端 46 个文件共 318 项耗时 26.48 秒。再单独运行六个超时文件、路线合同和旧库迁移，78 项全部通过，耗时 6.39 秒。JS-03 历史导入用例耗时 654 毫秒，三种延迟验证场景均通过，两轮均无通信错误。见[命令和结果摘录](evidence/js-03/review/retry.txt)。本次复查未改动上次浏览器验证后的产品代码。

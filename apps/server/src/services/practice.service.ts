@@ -42,11 +42,11 @@ type PracticeAttemptRow = {
   updatedAt: string;
 };
 
-const selectAttempt = `SELECT id, knowledge_point_code AS knowledgePointCode,
+const attemptColumns = `id, knowledge_point_code AS knowledgePointCode,
   activity_id AS activityId, submission_md AS submissionMd, code, language,
   execution_output AS executionOutput, execution_status AS executionStatus,
-  validation_json AS validationJson, status, created_at AS createdAt, updated_at AS updatedAt
-  FROM learning_practice_attempts`;
+  validation_json AS validationJson, status, created_at AS createdAt, updated_at AS updatedAt`;
+const selectAttempt = `SELECT ${attemptColumns} FROM learning_practice_attempts`;
 
 export function listPracticeAttempts(code: string) {
   return (rawDb.prepare(`${selectAttempt} WHERE knowledge_point_code = ? ORDER BY created_at`).all(code) as PracticeAttemptRow[])
@@ -54,32 +54,27 @@ export function listPracticeAttempts(code: string) {
 }
 
 export function savePracticeAttempt(code: string, activityId: string, input: PracticeAttemptInput) {
+  const { revision: _revision, ...row } = writeDraft(code, activityId, input);
+  return serializeAttempt(row);
+}
+
+function writeDraft(code: string, activityId: string, input: PracticeAttemptInput) {
   assertStrictPracticeId(code, activityId);
   const now = new Date().toISOString();
-  const existing = rawDb.prepare(`${selectAttempt} WHERE knowledge_point_code = ? AND activity_id = ? LIMIT 1`)
-    .get(code, activityId) as PracticeAttemptRow | undefined;
-  if (existing) {
-    rawDb.prepare(`UPDATE learning_practice_attempts SET submission_md = ?, code = ?, language = ?,
-      execution_output = ?, execution_status = ?, validation_json = NULL, status = 'DRAFT', updated_at = ?
-      WHERE id = ?`).run(
-        input.submissionMd,
-        input.code ?? '',
-        input.language ?? null,
-        input.executionOutput ?? '',
-        input.executionStatus ?? 'NOT_RUN',
-        now,
-        existing.id,
-      );
-  } else {
-    rawDb.prepare(`INSERT INTO learning_practice_attempts
-      (id, knowledge_point_code, activity_id, submission_md, code, language, execution_output,
-       execution_status, status, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?)`).run(
-        randomUUID(), code, activityId, input.submissionMd, input.code ?? '', input.language ?? null,
-        input.executionOutput ?? '', input.executionStatus ?? 'NOT_RUN', now, now,
-      );
-  }
-  return getPracticeAttempt(code, activityId);
+  // 保存和取回版本必须是同一条语句。同毫秒或相同内容的重提也会替代上一次验证。
+  return rawDb.prepare(`INSERT INTO learning_practice_attempts
+    (id, knowledge_point_code, activity_id, submission_md, code, language, execution_output,
+     execution_status, status, created_at, updated_at, submission_revision)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'DRAFT', ?, ?, 1)
+    ON CONFLICT(knowledge_point_code, activity_id) DO UPDATE SET
+      submission_md = excluded.submission_md, code = excluded.code, language = excluded.language,
+      execution_output = excluded.execution_output, execution_status = excluded.execution_status,
+      validation_json = NULL, status = 'DRAFT', updated_at = excluded.updated_at,
+      submission_revision = submission_revision + 1
+    RETURNING ${attemptColumns}, submission_revision AS revision`).get(
+      randomUUID(), code, activityId, input.submissionMd, input.code ?? '', input.language ?? null,
+      input.executionOutput ?? '', input.executionStatus ?? 'NOT_RUN', now, now,
+    ) as PracticeAttemptRow & { revision: number };
 }
 
 export async function validatePracticeAttempt(
@@ -95,7 +90,7 @@ export async function validatePracticeAttempt(
   const activity = point.learningActivities.find((item) => item.id === activityId && item.deliveryMode === 'WORKSPACE');
   if (!activity) throw new Error('练习任务不存在或不需要提交');
   const coverage = buildAsyncPilotContext(code, point.studyMaterialMd, undefined, 'FIRST');
-  const saved = savePracticeAttempt(code, activityId, input);
+  const saved = writeDraft(code, activityId, input);
   const localChecks = buildLocalContractChecks(activity, input, point.challengeProfile as PracticeProfile, code);
   const locallyReady = localChecks.every((item) => item.passed);
   onProgress(ASSESSMENT_PENDING[code] ? '练习合同待修订，仅进行结构检查与草稿保存' : locallyReady ? '本地必备项已通过，正在依据学习资料进行 AI 核对' : '本地必备项尚未齐全，正在生成明确的补充要求');
@@ -121,10 +116,12 @@ export async function validatePracticeAttempt(
   };
   const now = new Date().toISOString();
   const completed = merged.passed && (code !== 'JS-03' || review.mode === 'AI') && !ASSESSMENT_PENDING[code] && (!publishedAssessmentProfile(code) || coverage?.complete);
-  rawDb.prepare(`UPDATE learning_practice_attempts SET validation_json = ?, status = ?, updated_at = ? WHERE id = ?`)
-    .run(JSON.stringify(merged), completed ? 'COMPLETED' : 'DRAFT', now, saved.id);
+  const result = rawDb.prepare(`UPDATE learning_practice_attempts SET validation_json = ?, status = ?, updated_at = ?
+    WHERE id = ? AND submission_revision = ? RETURNING ${attemptColumns}`)
+    .get(JSON.stringify(merged), completed ? 'COMPLETED' : 'DRAFT', now, saved.id, saved.revision) as PracticeAttemptRow | undefined;
+  if (!result) throw new Error('练习已另行保存，本次验证结果已丢弃。请重新打开练习查看最新提交。');
   onProgress('验证结论已完成并保存');
-  return getPracticeAttempt(code, activityId);
+  return serializeAttempt(result);
 }
 
 function assertStrictPracticeId(code: string, activityId: string) {
@@ -195,13 +192,6 @@ export function mergePracticeChecks(
   for (const check of localChecks) merged.set(check.label, check);
   for (const check of reviewChecks) if (!merged.has(check.label)) merged.set(check.label, check);
   return [...merged.values()];
-}
-
-function getPracticeAttempt(code: string, activityId: string) {
-  const row = rawDb.prepare(`${selectAttempt} WHERE knowledge_point_code = ? AND activity_id = ? LIMIT 1`)
-    .get(code, activityId) as PracticeAttemptRow | undefined;
-  if (!row) throw new Error('练习记录保存失败');
-  return serializeAttempt(row);
 }
 
 function serializeAttempt(row: PracticeAttemptRow) {

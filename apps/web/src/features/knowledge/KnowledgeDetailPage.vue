@@ -29,6 +29,7 @@ const branches = ref<LearningBranch[]>([]);
 const routeRefreshRevision = ref(0);
 const loading = ref(true);
 const message = ref('');
+const practiceCompletedMessage = '练习已验证并保存，不会影响“已学完”或掌握等级。';
 const error = ref('');
 const activeTab = ref<'materials' | 'notes' | 'mastery'>('materials');
 const selectedStage = ref(1);
@@ -332,7 +333,7 @@ onBeforeUnmount(() => {
               <p>{{ activity.task }}</p><small>建议 {{ activity.minutes }} 分钟，可按实际情况调整</small>
               <button v-if="activity.deliveryMode === 'WORKSPACE'" class="practice-entry" @click="togglePractice(activity.id)">{{ activePracticeId === activity.id ? '收起练习区' : '在系统中开始并完成 →' }}</button>
             </div>
-            <PracticeWorkspace v-if="activePracticeId === activity.id" class="activity-workspace" :point-code="point.code" :point-title="point.title" :activity="activity" @completed="message = '练习已验证并保存，不会影响“已学完”或掌握等级。'" />
+            <PracticeWorkspace v-if="activePracticeId === activity.id" class="activity-workspace" :point-code="point.code" :point-title="point.title" :activity="activity" @completed="message = practiceCompletedMessage" @invalidated="message === practiceCompletedMessage && (message = '')" />
           </article>
         </aside>
       </main>

@@ -1,0 +1,27 @@
+pnpm test
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Duration  2.49s (transform 244ms, setup 51ms, collect 400ms, tests 1.60s, environment 1ms, prepare 279ms)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  802ms (transform 160ms, setup 54ms, collect 218ms, tests 19ms, environment 0ms, prepare 332ms)
+ Test Files  46 passed (46)
+      Tests  318 passed (318)
+   Duration  26.48s (transform 5.43s, setup 79.94s, collect 36.68s, tests 64.22s, environment 33ms, prepare 18.61s)
+ Test Files  9 passed (9)
+      Tests  51 passed (51)
+   Duration  2.55s (transform 2.46s, setup 0ms, collect 6.07s, tests 518ms, environment 4ms, prepare 3.88s)
+pnpm --filter @career-atlas/server exec vitest run --reporter=verbose js03-contract.test.ts knowledge-material.service.test.ts react02-contract.test.ts react03-contract.test.ts react04-contract.test.ts vue02-contract.test.ts route-contract.test.ts framework-route-migration.test.ts
+ ✓ src/db/framework-route-migration.test.ts > 真实旧 SQLite 迁移 > 旧字段逐表不变、重复迁移不重置偏好，删边后失败连同schema一起回滚
+ ✓ src/services/knowledge-material.service.test.ts > 站内中文学习资料 > 知识库列出的每一个站内讲义链接都能由系统读取
+ ✓ src/services/js03-contract.test.ts > JS-03 发布合同 > 延迟验证不能覆盖新版本：另存未执行草稿
+ ✓ src/services/js03-contract.test.ts > JS-03 发布合同 > 延迟验证不能覆盖新版本：新版先返回
+ ✓ src/services/react02-contract.test.ts > REACT-02 单点发布合同 > 真实SQLite历史样本重导入不变，旧活动版本固定，新活动独立保存，写入失败回滚 822ms
+ ✓ src/services/js03-contract.test.ts > JS-03 发布合同 > 延迟验证不能覆盖新版本：相同内容重提
+ ✓ src/services/react04-contract.test.ts > REACT-04 发布合同 > 旧题、原进度和两类历史练习在重复导入后保持原样，验证导入及题目写入回滚 858ms
+ ✓ src/services/react03-contract.test.ts > REACT-03 发布合同 > 旧题、原进度和两类历史练习在重复导入后保持原样，验证导入及题目写入回滚 866ms
+ ✓ src/services/vue02-contract.test.ts > VUE-02 发布合同 > 旧题、原进度和两类历史练习在重复导入后保持原样，验证导入及题目写入回滚 916ms
+ ✓ src/services/js03-contract.test.ts > JS-03 发布合同 > 旧题、原进度和两类历史练习在重复导入后保持原样，验证导入及题目写入回滚 654ms
+ Test Files  8 passed (8)
+      Tests  78 passed (78)
+   Duration  6.39s (transform 2.40s, setup 11.21s, collect 10.18s, tests 14.19s, environment 11ms, prepare 2.97s)

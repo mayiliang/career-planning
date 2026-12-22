@@ -116,6 +116,38 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       rmSync(config.DATA_DIR, { recursive: true, force: true });
     });
 
+    if (graph) {
+      it.each(['另存未执行草稿', '新版先返回', '相同内容重提'] as const)('延迟验证不能覆盖新版本：%s', async scenario => {
+        const id = practiceActivityId(code);
+        const replies: Array<(response: Response) => void> = [];
+        const network = vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+          new Promise<Response>(resolve => replies.push(resolve)));
+        const review = (summary: string, passed: boolean) => completion({ summary, passed, checks: [], nextAction: '模拟复核' });
+        const current = () => listPracticeAttempts(code).find(item => item.activityId === id);
+        try {
+          const first = validatePracticeAttempt(code, id, practiceSubmission);
+          await vi.waitFor(() => expect(replies).toHaveLength(1));
+          const originalId = current()!.id;
+          if (scenario === '另存未执行草稿') {
+            savePracticeAttempt(code, id, { submissionMd: '新版说明', code: '未执行的 B' });
+            expect(current()).toMatchObject({ id: originalId, status: 'DRAFT', code: '未执行的 B',
+              executionStatus: 'NOT_RUN', executionOutput: '', validation: null, validationJson: null });
+          } else {
+            const second = validatePracticeAttempt(code, id, scenario === '相同内容重提' ? practiceSubmission
+              : { ...practiceSubmission, submissionMd: practiceSubmission.submissionMd + '\n新版说明' });
+            await vi.waitFor(() => expect(replies).toHaveLength(2));
+            replies[1]!(review('新结论', true));
+            expect(await second).toMatchObject({ id: originalId, status: 'COMPLETED',
+              validation: { passed: true, validationLevel: 'SEMANTIC', summary: '新结论' } });
+          }
+          const latest = current();
+          replies[0]!(review('迟到的旧结论', scenario === '另存未执行草稿'));
+          await expect(first).rejects.toThrow('本次验证结果已丢弃');
+          expect(current()).toEqual(latest);
+        } finally { network.mockRestore(); }
+      });
+    }
+
     it('单点就绪，完整选节和已校验的夹具在 24000 字符内', async () => {
       expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-01', 'JS-03', 'JS-04', 'JS-05', 'REACT-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'WEB-01']);
       expect(AUDITED_PREREQUISITES[code]).toEqual(web || js ? [] : recovery ? ['VUE-04', 'JS-05'] : design ? ['VUE-03'] : editor ? ['VUE-02'] : vue ? ['VUE-01'] : room ? ['REACT-03', 'JS-05'] : ['REACT-02']);

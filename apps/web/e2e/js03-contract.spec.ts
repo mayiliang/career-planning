@@ -60,3 +60,72 @@ test('JS-03 窄屏可查看预测末列，组合故障能逐个撤销', async ({
     browser: browser.version(), viewport: page.viewportSize(), reader, scroll, workspace: page.url(), runs,
   }, null, 2));
 });
+
+test('JS-03 编辑即撤下通过状态，迟到的语义通过不会触发完成通知', async ({ page, browser }, testInfo) => {
+  // 模拟取消已来不及的传输，确保旧 done 真正到达页面，不能只靠断开请求。
+  await page.addInitScript(() => {
+    const validationSignals = new WeakSet<AbortSignal>();
+    const originalFetch = window.fetch;
+    window.fetch = (url, options) => {
+      if (String(url).endsWith('/validate/stream') && options?.signal) validationSignals.add(options.signal);
+      return originalFetch(url, options);
+    };
+    const abort = AbortController.prototype.abort;
+    AbortController.prototype.abort = function(reason) {
+      if (!validationSignals.has(this.signal)) abort.call(this, reason);
+    };
+  });
+  let release!: () => void;
+  const delayed = new Promise<void>(resolve => { release = resolve; });
+  let count = 0;
+  await page.route('**/JS-03/practice-attempts/*/validate/stream', async route => {
+    const request = route.request();
+    const index = ++count;
+    if (index === 1) await delayed;
+    const validation = { mode: 'AI', validationLevel: 'SEMANTIC', passed: true,
+      summary: '模拟通过 ' + index, checks: [], nextAction: '核对当前版本' };
+    const attempt = { id: 'sample', knowledgePointCode: 'JS-03',
+      activityId: decodeURIComponent(request.url().split('/').at(-3)!), ...request.postDataJSON(),
+      status: 'COMPLETED', createdAt: 'sample', updatedAt: 'sample', validation, validationJson: JSON.stringify(validation) };
+    await route.fulfill({ contentType: 'text/event-stream', body: 'event: done\ndata: ' + JSON.stringify({ attempt }) + '\n\n' });
+  });
+  await page.goto('/knowledge/JS-03');
+  await page.getByRole('button', { name: '在系统中开始并完成 →' }).click();
+  const workspace = page.locator('.practice-workspace');
+  const code = workspace.getByLabel('练习代码', { exact: true });
+  const explanation = workspace.locator('.submission-editor textarea');
+  const submit = workspace.getByRole('button', { name: '提交并验证' });
+  const notice = page.locator('.notice').filter({ hasText: '练习已验证并保存' });
+  const badge = workspace.locator('.workspace-header > span');
+  async function expectDraft() {
+    await expect(badge).toHaveAttribute('data-status', 'DRAFT');
+    await expect(workspace.locator('.validation-rail .done, .validation-result, .error')).toHaveCount(0);
+    await expect(notice).toHaveCount(0);
+  }
+  await code.fill('console.log(1)');
+  await workspace.getByRole('button', { name: /执行并捕获输出/ }).click();
+  await expect(workspace.locator('.execution-output')).toHaveAttribute('data-status', 'SUCCESS');
+  await submit.click();
+  await expect.poll(() => count).toBe(1);
+  await explanation.fill('更新说明，不改变已执行代码');
+  const response = page.waitForResponse(r => r.url().endsWith('/validate/stream'));
+  release();
+  expect(await (await response).finished()).toBeNull();
+  await expectDraft();
+  await expect(workspace.locator('.execution-output')).toHaveAttribute('data-status', 'SUCCESS');
+  for (const editor of [explanation, code]) {
+    await submit.click();
+    await expect(badge).toHaveText('完全通过');
+    await expect(notice).toBeVisible();
+    await expect(workspace.locator('.validation-result')).toContainText('模拟通过 ' + count);
+    await editor.fill((await editor.inputValue()) + '\n// 修改');
+    await expectDraft();
+  }
+  await expect(workspace.locator('.execution-output')).toHaveAttribute('data-status', 'NOT_RUN');
+  await workspace.locator('.validation-rail').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: testInfo.outputPath('edited-draft.png') });
+  await writeFile(testInfo.outputPath('review.json'), JSON.stringify({
+    browser: browser.version(), viewport: page.viewportSize(), url: page.url(), responses: count,
+    status: await badge.getAttribute('data-status'), completedSteps: await workspace.locator('.validation-rail .done').count(),
+  }, null, 2));
+});

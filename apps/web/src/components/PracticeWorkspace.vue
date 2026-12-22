@@ -6,7 +6,7 @@ import { runBrowserCode, type BrowserExecutionStatus } from '@/utils/browser-cod
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue';
 
 const props = defineProps<{ pointCode: string; pointTitle: string; activity: LearningActivity }>();
-const emit = defineEmits<{ completed: [activityId: string] }>();
+const emit = defineEmits<{ completed: [activityId: string]; invalidated: [] }>();
 
 const submissionMd = ref('');
 const code = ref('');
@@ -25,6 +25,7 @@ const error = ref('');
 const validationProgress = ref('');
 const validationReceivedChars = ref(0);
 const validationThinking = ref('');
+let editVersion = 0;
 let validationController: AbortController | null = null;
 
 const verificationChecklist = computed(() => props.activity.verificationChecklist.length
@@ -84,15 +85,28 @@ function payload() {
   };
 }
 
+function invalidateReview() {
+  editVersion++;
+  attempt.value = null;
+  message.value = '';
+  error.value = '';
+  validationThinking.value = '';
+  validationController?.abort();
+  validationController = null;
+  validating.value = false;
+  emit('invalidated');
+}
+
 function invalidateWorkerRun() {
+  invalidateReview();
   if (!usesPublishedWorker(props.pointCode)) return;
   executionStatus.value = 'NOT_RUN';
   executionOutput.value = '';
-  message.value = '';
 }
 
 async function runCode() {
   if (!props.activity.language || !code.value.trim()) return;
+  invalidateReview();
   running.value = true;
   error.value = '';
   message.value = '';
@@ -112,19 +126,25 @@ async function runCode() {
 }
 
 async function saveDraft() {
+  invalidateReview();
+  const version = editVersion;
   saving.value = true;
   error.value = '';
   try {
-    attempt.value = await apiClient.savePracticeAttempt(props.pointCode, props.activity.id, payload());
+    const saved = await apiClient.savePracticeAttempt(props.pointCode, props.activity.id, payload());
+    if (version !== editVersion) return;
+    attempt.value = saved;
     message.value = '练习草稿、代码和执行输出已经保存。';
   } catch (reason) {
-    error.value = reason instanceof Error ? reason.message : '练习保存失败';
+    if (version === editVersion) error.value = reason instanceof Error ? reason.message : '练习保存失败';
   } finally {
     saving.value = false;
   }
 }
 
 async function validate() {
+  invalidateReview();
+  const version = editVersion;
   validating.value = true;
   error.value = '';
   message.value = '';
@@ -133,17 +153,20 @@ async function validate() {
   validationThinking.value = '';
   validationController = new AbortController();
   try {
-    attempt.value = await apiClient.validatePracticeAttemptStream(
+    const result = await apiClient.validatePracticeAttemptStream(
       props.pointCode,
       props.activity.id,
       payload(),
       (progress, receivedChars) => {
+        if (version !== editVersion) return;
         validationProgress.value = progress;
         validationReceivedChars.value = receivedChars ?? validationReceivedChars.value;
       },
       validationController.signal,
-      (_delta, accumulated) => { validationThinking.value = accumulated; },
+      (_delta, accumulated) => { if (version === editVersion) validationThinking.value = accumulated; },
     );
+    if (version !== editVersion) return;
+    attempt.value = result;
     if (attempt.value.status === 'COMPLETED' && attempt.value.validation?.passed) {
       message.value = '练习已通过系统验证并保存为完成证据。';
       emit('completed', props.activity.id);
@@ -151,14 +174,16 @@ async function validate() {
       message.value = '仅通过结构检查，已保存草稿，未记为完成。';
     }
   } catch (reason) {
-    error.value = reason instanceof Error ? reason.message : '练习验证失败';
+    if (version === editVersion) error.value = reason instanceof Error ? reason.message : '练习验证失败';
   } finally {
-    validating.value = false;
-    validationController = null;
+    if (version === editVersion) {
+      validating.value = false;
+      validationController = null;
+    }
   }
 }
 
-onBeforeUnmount(() => validationController?.abort());
+onBeforeUnmount(() => { editVersion++; validationController?.abort(); });
 </script>
 
 <template>
@@ -205,14 +230,14 @@ onBeforeUnmount(() => validationController?.abort());
 
       <section v-if="activity.workspaceMode === 'CODE'" class="code-lab">
         <header v-if="usesBrowserEvidence"><div><span>{{ pointCode === 'REACT-04' ? '房间实验源码' : '表单源码' }}</span><small v-if="pointCode === 'WEB-01'">在浏览器打开原生 HTML，附键盘步骤、焦点和树快照摘录。</small><small v-else>在 {{ pointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，再把操作结果和提交日志填入下方验证记录。</small></div></header>
-        <header v-else><div><span>隔离脚本运行区</span><small>{{ activity.language }} · 无 DOM · 3 秒超时</small></div><button type="button" :disabled="running" @click="runCode">{{ running ? '正在执行…' : '▶ 执行并捕获输出' }}</button></header>
+        <header v-else><div><span>隔离脚本运行区</span><small>{{ activity.language }} · 无 DOM · 3 秒超时</small></div><button type="button" :disabled="running || saving || validating" @click="runCode">{{ running ? '正在执行…' : '▶ 执行并捕获输出' }}</button></header>
         <textarea v-model="code" @input="invalidateWorkerRun" spellcheck="false" aria-label="练习代码" />
         <div v-if="!usesBrowserEvidence" class="execution-output" :data-status="executionStatus"><span>执行结果 · {{ executionStatus }}</span><pre>{{ executionOutput || '尚未执行。请让脚本打印固定输入、预期输出和实际输出。' }}</pre></div>
       </section>
 
       <label class="submission-editor">
         <span>{{ activity.workspaceMode === 'CODE' ? '实现说明与验证记录' : '在系统中完成练习' }}</span>
-        <textarea v-model="submissionMd" rows="16" placeholder="请按模板逐项填写；系统将据此验证输入、输出、资料依据和边界。" />
+        <textarea v-model="submissionMd" @input="invalidateReview" rows="16" placeholder="请按模板逐项填写；系统将据此验证输入、输出、资料依据和边界。" />
       </label>
 
       <p v-if="error" class="workspace-message error" role="alert">{{ error }}</p>
@@ -237,8 +262,8 @@ onBeforeUnmount(() => validationController?.abort());
       </article>
 
       <footer class="workspace-actions">
-        <button type="button" :disabled="saving || validating" @click="saveDraft">{{ saving ? '保存中…' : '保存草稿' }}</button>
-        <button type="button" class="primary" :disabled="saving || validating" @click="validate">{{ validating ? '正在按资料验证…' : '提交并验证' }}</button>
+        <button type="button" :disabled="running || saving || validating" @click="saveDraft">{{ saving ? '保存中…' : '保存草稿' }}</button>
+        <button type="button" class="primary" :disabled="running || saving || validating" @click="validate">{{ validating ? '正在按资料验证…' : '提交并验证' }}</button>
       </footer>
     </template>
   </section>

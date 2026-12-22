@@ -53,10 +53,20 @@ describe('真实旧 SQLite 迁移', () => {
     expect(sqlite.prepare("SELECT id FROM knowledge_edges WHERE id='auto-old'").get()).toBeTruthy();
     expect(sqlite.prepare("SELECT name FROM sqlite_master WHERE name='learning_preferences'").get()).toBeUndefined();
     expect(snapshot()).toEqual(before); sqlite.exec('DROP TRIGGER reject_new_edge');
-    migrate(drizzle(sqlite),{migrationsFolder:migrations}); expect(snapshot()).toEqual(before);
+    // 新列已添加、登记迁移版本时失败，旧库仍应可以原样重试。
+    sqlite.exec(`CREATE TRIGGER reject_revision BEFORE INSERT ON __drizzle_migrations
+      WHEN NEW.created_at = ${journal.entries[17].when} BEGIN SELECT RAISE(ABORT,'revision fault'); END`);
+    let revisionFailure: unknown;
+    try { migrate(drizzle(sqlite), { migrationsFolder: migrations }); } catch (error) { revisionFailure = error; }
+    expect((revisionFailure as { cause?: Error })?.cause?.message).toContain('revision fault');
+    expect(snapshot()).toEqual(before);
+    sqlite.exec('DROP TRIGGER reject_revision');
+    const upgraded = { ...before, learning_practice_attempts: (before.learning_practice_attempts as object[])
+      .map(row => ({ ...row, submission_revision: 0 })) };
+    migrate(drizzle(sqlite),{migrationsFolder:migrations}); expect(snapshot()).toEqual(upgraded);
     expect(sqlite.prepare('SELECT framework_choice,revision FROM learning_preferences').get()).toEqual({framework_choice:'UNDECIDED',revision:0});
     sqlite.exec("UPDATE learning_preferences SET framework_choice='VUE',revision=1");
-    migrate(drizzle(sqlite),{migrationsFolder:migrations}); expect(snapshot()).toEqual(before);
+    migrate(drizzle(sqlite),{migrationsFolder:migrations}); expect(snapshot()).toEqual(upgraded);
     expect(sqlite.prepare('SELECT revision FROM learning_preferences').get()).toEqual({revision:1});
     expect(sqlite.prepare("SELECT id, origin FROM knowledge_edges WHERE id='manual'").get()).toEqual({id:'manual',origin:'UNKNOWN'});
     expect(readFileSync(setting,'utf8')).toBe('{"personalSetting":"原值"}');
