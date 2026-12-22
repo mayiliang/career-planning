@@ -1,0 +1,701 @@
+{
+  "node": "v22.14.0",
+  "outputs": {
+    "primitives": [
+      "已发布",
+      "草稿",
+      "HELLO"
+    ],
+    "alias": [
+      "小周",
+      "小陈",
+      "小周"
+    ],
+    "parameter": [
+      "1",
+      "99"
+    ],
+    "equality": [
+      "false",
+      "true",
+      "false",
+      "true"
+    ],
+    "samevalue": [
+      "false",
+      "true",
+      "false",
+      "true",
+      "-1",
+      "2"
+    ],
+    "typeof": [
+      "object",
+      "object",
+      "function",
+      "true",
+      "false",
+      "true"
+    ],
+    "default": [
+      "10",
+      "0",
+      "true",
+      "true"
+    ],
+    "conversion": [
+      "123",
+      "15",
+      "0",
+      "NaN",
+      "12"
+    ],
+    "shallow": [
+      "false",
+      "true",
+      "小林",
+      "成都"
+    ],
+    "getter-copy": [
+      "1",
+      "20",
+      "1",
+      "undefined"
+    ],
+    "clone": [
+      "true",
+      "true",
+      "true",
+      "true",
+      "true"
+    ],
+    "clone-error": [
+      "DataCloneError"
+    ],
+    "json": [
+      "false",
+      "null",
+      "string"
+    ],
+    "update": [
+      "杭州",
+      "成都",
+      "true",
+      "true",
+      "true"
+    ],
+    "freeze": [
+      "TypeError",
+      "2"
+    ],
+    "predict": [
+      "false true true false false true true false true true true true true false false"
+    ],
+    "json-control": [
+      "1970-01-01T00:00:00.000Z",
+      "false 0",
+      "false 0"
+    ]
+  },
+  "expressions": [
+    "7 === '7'",
+    "7 == '7'",
+    "null == undefined",
+    "null === undefined",
+    "NaN === NaN",
+    "Object.is(NaN, NaN)",
+    "0 === -0",
+    "Object.is(0, -0)",
+    "[NaN].includes(NaN)",
+    "[NaN].indexOf(NaN) === -1",
+    "new Set([0, -0]).size === 1",
+    "new Map([[NaN, 1]]).has(NaN)",
+    "first === alias",
+    "first === second",
+    "Object.is(first, second)"
+  ],
+  "observations": {
+    "original": {
+      "fixedInput": {
+        "x": 1,
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": 1,
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": true,
+          "date": true,
+          "map": true,
+          "set": true,
+          "child": true,
+          "self": true
+        },
+        "alias": true,
+        "error": "",
+        "rejected": "DataCloneError",
+        "time": 0,
+        "shared": true,
+        "x": 1,
+        "afterA": [
+          1,
+          1,
+          1
+        ],
+        "a": 2,
+        "path": true,
+        "beforeB": [
+          1,
+          1,
+          1
+        ],
+        "afterB": [
+          1,
+          1,
+          1
+        ],
+        "b": 2,
+        "same": false,
+        "isolated": true,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          1,
+          4
+        ],
+        "array": true
+      },
+      "assertions": {
+        "contract-normal": true,
+        "contract-boundary": true
+      }
+    },
+    "shallow": {
+      "fixedInput": {
+        "x": 1,
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": 1,
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": true,
+          "date": true,
+          "map": true,
+          "set": true,
+          "child": true,
+          "self": true
+        },
+        "alias": true,
+        "error": "",
+        "rejected": "DataCloneError",
+        "time": 0,
+        "shared": true,
+        "x": 1,
+        "afterA": [
+          1,
+          1,
+          1
+        ],
+        "a": 2,
+        "path": true,
+        "beforeB": [
+          1,
+          1,
+          1
+        ],
+        "afterB": [
+          2,
+          2,
+          2
+        ],
+        "b": 2,
+        "same": true,
+        "isolated": false,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          1,
+          4
+        ],
+        "array": true
+      },
+      "assertions": {
+        "contract-normal": true,
+        "contract-boundary": false
+      }
+    },
+    "json": {
+      "fixedInput": {
+        "x": 1,
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": 1,
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": false,
+          "date": false,
+          "map": false,
+          "set": false,
+          "child": false,
+          "self": false
+        },
+        "alias": true,
+        "error": "TypeError",
+        "rejected": "DataCloneError",
+        "shared": true,
+        "x": "missing",
+        "afterA": [
+          1,
+          1,
+          1
+        ],
+        "a": 2,
+        "path": true,
+        "beforeB": [
+          1,
+          1,
+          1
+        ],
+        "afterB": [
+          1,
+          1,
+          1
+        ],
+        "b": 2,
+        "same": false,
+        "isolated": true,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          1,
+          4
+        ],
+        "array": true
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": true
+      }
+    },
+    "combined": {
+      "fixedInput": {
+        "x": 1,
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": 1,
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": false,
+          "date": false,
+          "map": false,
+          "set": false,
+          "child": false,
+          "self": false
+        },
+        "alias": true,
+        "error": "TypeError",
+        "rejected": "DataCloneError",
+        "shared": true,
+        "x": "missing",
+        "afterA": [
+          1,
+          1,
+          1
+        ],
+        "a": 2,
+        "path": true,
+        "beforeB": [
+          1,
+          1,
+          1
+        ],
+        "afterB": [
+          2,
+          2,
+          2
+        ],
+        "b": 2,
+        "same": true,
+        "isolated": false,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          1,
+          4
+        ],
+        "array": true
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": false
+      }
+    },
+    "array": {
+      "fixedInput": {
+        "x": 1,
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": 1,
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": true,
+          "date": true,
+          "map": true,
+          "set": true,
+          "child": true,
+          "self": true
+        },
+        "alias": true,
+        "error": "",
+        "rejected": "DataCloneError",
+        "time": 0,
+        "shared": true,
+        "x": 1,
+        "afterA": [
+          1,
+          1,
+          1
+        ],
+        "a": 2,
+        "path": true,
+        "beforeB": [
+          1,
+          1,
+          1
+        ],
+        "afterB": [
+          1,
+          1,
+          1
+        ],
+        "b": 2,
+        "same": false,
+        "isolated": true,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          2,
+          4
+        ],
+        "array": false
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": true
+      }
+    },
+    "retest": {
+      "fixedInput": {
+        "x": "fixture",
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": "clone",
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": true,
+          "date": true,
+          "map": true,
+          "set": true,
+          "child": true,
+          "self": true
+        },
+        "alias": true,
+        "error": "",
+        "rejected": "DataCloneError",
+        "time": 0,
+        "shared": true,
+        "x": "clone",
+        "afterA": [
+          1,
+          1,
+          1
+        ],
+        "a": 2,
+        "path": true,
+        "beforeB": [
+          1,
+          1,
+          1
+        ],
+        "afterB": [
+          1,
+          1,
+          1
+        ],
+        "b": 2,
+        "same": false,
+        "isolated": true,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          1,
+          4
+        ],
+        "array": true
+      },
+      "assertions": {
+        "contract-normal": true,
+        "contract-boundary": true
+      }
+    },
+    "wrong": {
+      "fixedInput": {
+        "x": "fixture",
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": "clone",
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": true,
+          "date": true,
+          "map": false,
+          "set": true,
+          "child": true,
+          "self": true
+        },
+        "alias": true,
+        "error": "",
+        "rejected": "DataCloneError",
+        "time": 0,
+        "shared": true,
+        "x": "fixture",
+        "afterA": [
+          1,
+          1,
+          1
+        ],
+        "a": 2,
+        "path": true,
+        "beforeB": [
+          1,
+          1,
+          1
+        ],
+        "afterB": [
+          1,
+          1,
+          1
+        ],
+        "b": 2,
+        "same": false,
+        "isolated": true,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          1,
+          4
+        ],
+        "array": true
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": true
+      }
+    },
+    "aLeak": {
+      "fixedInput": {
+        "x": 1,
+        "n": 1,
+        "ids": [
+          7,
+          8
+        ]
+      },
+      "expected": {
+        "x": 1,
+        "old": [
+          1,
+          1,
+          1
+        ],
+        "next": 2,
+        "rows": [
+          2,
+          4
+        ],
+        "error": "DataCloneError"
+      },
+      "actual": {
+        "graph": {
+          "root": true,
+          "date": true,
+          "map": true,
+          "set": true,
+          "child": true,
+          "self": true
+        },
+        "alias": true,
+        "error": "",
+        "rejected": "DataCloneError",
+        "time": 0,
+        "shared": true,
+        "x": 1,
+        "afterA": [
+          2,
+          2,
+          2
+        ],
+        "a": 2,
+        "path": false,
+        "beforeB": [
+          2,
+          2,
+          2
+        ],
+        "afterB": [
+          2,
+          2,
+          2
+        ],
+        "b": 2,
+        "same": false,
+        "isolated": false,
+        "rows": [
+          2,
+          4
+        ],
+        "original": [
+          1,
+          4
+        ],
+        "array": true
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": false
+      }
+    }
+  }
+}

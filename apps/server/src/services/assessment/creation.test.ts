@@ -39,11 +39,11 @@ describe('掌握挑战创建的一致性', () => {
     { reason: 'M4 缺少复测变式', spec: [1, 2, 3, 4, 5].map(n => `首考题 ${n}：解释机制与边界。`).join('\n'), masteryStage: 4, message: '复测变式' },
   ])('$reason 时不遗留空会话，修复合同后可以正常重试', async ({ spec, masteryStage, message }) => {
     rawDb.prepare('UPDATE knowledge_points SET assessment_spec_md = ? WHERE code = ?').run(spec, request.knowledgePointCode);
-    await expect(createAssessmentSession({ ...request, masteryStage })).rejects.toThrow(message);
+    await expect(createAssessmentSession({ ...request, masteryStage, type: masteryStage === 4 ? 'RETEST' : 'FIRST' })).rejects.toThrow(message);
     expect(sessionCount()).toBe(0);
 
     rawDb.prepare('UPDATE knowledge_points SET assessment_spec_md = ? WHERE code = ?').run(originalSpec, request.knowledgePointCode);
-    const created = await createAssessmentSession({ ...request, masteryStage });
+    const created = await createAssessmentSession({ ...request, masteryStage, type: masteryStage === 4 ? 'RETEST' : 'FIRST' });
     expect(created.resumedExisting).toBe(false);
     expect((await getAssessmentSession(created.session.id)).questions).toHaveLength(5);
   });

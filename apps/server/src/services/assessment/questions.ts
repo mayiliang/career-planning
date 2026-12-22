@@ -1,4 +1,4 @@
-import { publishedAssessmentProfile } from '@career-atlas/shared';
+import { usesPublishedWorker, publishedAssessmentProfile } from '@career-atlas/shared';
 import { firstAssessmentPassCriteria, componentRetestPassCriteria } from '../async-pilot-contract.js';
 import { buildAsyncPilotContext, excludedStageHeadings } from '../async-pilot-context.js';
 /** 按知识点合同构建题目；读取本地资料上下文，不写入数据库。 */
@@ -113,11 +113,11 @@ export function buildAssessmentQuestions(
     const isPractice = source.number === 3;
     const artifact = artifactForQuestion(source.number, profile);
     const coding = isPractice && artifact === 'code';
-    const browserWorker = coding && (!fixedProfile || knowledgePoint.code === 'JS-01');
+    const browserWorker = coding && (!fixedProfile || usesPublishedWorker(knowledgePoint.code));
     const contract = buildQuestionContract({
       source, context, stageContract, materialReferences, passCriteria, coding: browserWorker,
     });
-    if (fixedProfile && (knowledgePoint.code === 'JS-01' || knowledgePoint.code === 'WEB-01' || knowledgePoint.code.startsWith('VUE-')) && firstStage) {
+    if (fixedProfile && (usesPublishedWorker(knowledgePoint.code) || knowledgePoint.code === 'WEB-01' || knowledgePoint.code.startsWith('VUE-')) && firstStage) {
       const stageVeto = passCriteria.match(/首考否决项：[^。]+。/)?.[0];
       if (!stageVeto) throw new Error(knowledgePoint.code + ' 缺少首考否决项。');
       contract.vetoItems.push(stageVeto);
@@ -179,9 +179,9 @@ export function buildAssessmentQuestions(
         deterministicRequired: browserWorker,
         selfCheckEvidenceRequired: browserWorker,
         executionEvidenceKind: browserWorker ? 'BROWSER_SELF_CHECK' : undefined,
-        language: coding ? knowledgePoint.code === 'JS-01' ? 'javascript' : knowledgePoint.code === 'WEB-01' ? 'html' : 'typescript' : undefined,
+        language: coding ? usesPublishedWorker(knowledgePoint.code) ? 'javascript' : knowledgePoint.code === 'WEB-01' ? 'html' : 'typescript' : undefined,
         // 录入框会把 starterCode 当作答案。HTML 的操作指引留在题面，避免空答卷被计为已答。
-        starterCode: knowledgePoint.code === 'JS-01' ? undefined : browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : fixedProfile && coding && knowledgePoint.code !== 'WEB-01'
+        starterCode: usesPublishedWorker(knowledgePoint.code) ? undefined : browserWorker ? buildBrowserAssertionStarter(effectiveContract.testCases) : fixedProfile && coding && knowledgePoint.code !== 'WEB-01'
           ? knowledgePoint.code === 'VUE-03' ? '// 在 Vue 工程运行 App.vue，提交源码、DOM 断言和逐次载荷日志。' : '// 在实际 React 工程运行 TSX，提交组件源码，并在注释中附上题目要求的 DOM 和提交日志断言。'
           : undefined,
         testCases: browserWorker ? effectiveContract.testCases : undefined,
@@ -193,6 +193,7 @@ export function buildAssessmentQuestions(
 
 function componentEvidence(code: string) {
   switch (code) {
+    case 'JS-03': return '站内 JavaScript，原始预测至少 13/15，独立提交克隆、A/B 与数组身份及旧值断言';
     case 'JS-01': return '站内 JavaScript 收齐三个回调，附原版与参数修复输出、作用域图、逐行计数和取消派发记录';
     case 'WEB-01': return '原生 HTML、键盘与焦点记录、树快照和文字摘录、实际 DOM 与 guest 提交值';
     case 'VUE-05': return '在 Vue 工程运行并附源码、请求写入、实例监听、DOM、焦点及性能记录';
@@ -415,6 +416,16 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'JS-03') {
+    const outputs = ['定位比较表和单行补丁，说明各自验证什么', '画出两条回指，解释为何副本内部保留共享',
+      '提交站内 JavaScript、15 项原始预测及错项解释、克隆和状态与数组回归断言',
+      '用身份反证 Map 指回原根，撤销补丁并核对 x 恢复为 1', '用三分钟解释快照与路径更新为何保留不同的引用'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + '。\n' + trace, input: '固定输入：' + shared,
+        boundary: '边界输入：函数属性被拒绝，Map 误指原根必须检出', output, format: '## 变式操作\n## 实际证据与解释',
+        failure: '撤销 js03-retest，并与 Map 误指原根的反例区分。' };
+    }
+  }
   if (code === 'JS-01') {
     const outputs = ['定位原版与单行补丁，说明哪一步才读取 i', '画出三轮绑定，解释为何登记时间不决定读数',
       '提交站内 JavaScript、单行差异、固定输入和边界输入的实际读数、通知和断言',
@@ -494,6 +505,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'JS-03' ? ['复测否决项：改变其他输入、双回指错误或缺少恢复记录。', '原始预测不足 13/15、JSON 通用深拷贝、缺 A/B 或数组回归。']
       : code === 'JS-01' ? ['复测否决项：叠加参数修复、改变其他协议或缺单行差异。']
       : code === 'WEB-01' ? ['复测否决项：改变其他协议、抢焦点、重复通知、无效提交成功或缺少本题证据。']
       : code === 'VUE-05' ? ['复测否决项：改变无关条件、旧成功写入、提前重试、混淆两种重试或缺少本题证据。']

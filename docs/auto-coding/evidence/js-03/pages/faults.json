@@ -1,0 +1,28 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "reader": "http://127.0.0.1:42761/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03#%E5%85%88%E9%A2%84%E6%B5%8B%E5%8D%81%E4%BA%94%E6%AC%A1%E6%AF%94%E8%BE%83",
+  "scroll": 350,
+  "workspace": "http://127.0.0.1:42761/knowledge/JS-03",
+  "runs": [
+    {
+      "name": "array",
+      "log": "{\"fixedInput\":{\"x\":1,\"n\":1,\"ids\":[7,8]},\"expected\":{\"x\":1,\"old\":[1,1,1],\"next\":2,\"rows\":[2,4],\"error\":\"DataCloneError\"},\"actual\":{\"graph\":{\"root\":true,\"date\":true,\"map\":true,\"set\":true,\"child\":true,\"self\":true},\"alias\":true,\"error\":\"\",\"rejected\":\"DataCloneError\",\"time\":0,\"shared\":true,\"x\":1,\"afterA\":[1,1,1],\"a\":2,\"path\":true,\"beforeB\":[1,1,1],\"afterB\":[1,1,1],\"b\":2,\"same\":false,\"isolated\":true,\"rows\":[2,4],\"original\":[2,4],\"array\":false}}\nError: Assertion failed: contract-normal\n    at consoleProxy.assert (blob:http://127.0.0.1:42761/dbebe5bf-802c-4d74-9ca8-5e7c9f320762:27:31)\n    at experiment (eval at self.onmessage (blob:http://127.0.0.1:42761/dbebe5bf-802c-4d74-9ca8-5e7c9f320762:32:25), <anonymous>:60:11)\n    at eval (eval at self.onmessage (blob:http://127.0.0.1:42761/dbebe5bf-802c-4d74-9ca8-5e7c9f320762:32:25), <anonymous>:63:1)\n    at self.onmessage (blob:http://127.0.0.1:42761/dbebe5bf-802c-4d74-9ca8-5e7c9f320762:33:35)\n\n[运行耗时 25ms]"
+    },
+    {
+      "name": "combined",
+      "log": "{\"fixedInput\":{\"x\":1,\"n\":1,\"ids\":[7,8]},\"expected\":{\"x\":1,\"old\":[1,1,1],\"next\":2,\"rows\":[2,4],\"error\":\"DataCloneError\"},\"actual\":{\"graph\":{\"root\":false,\"date\":false,\"map\":false,\"set\":false,\"child\":false,\"self\":false},\"alias\":true,\"error\":\"TypeError\",\"rejected\":\"DataCloneError\",\"shared\":true,\"x\":\"missing\",\"afterA\":[1,1,1],\"a\":2,\"path\":true,\"beforeB\":[1,1,1],\"afterB\":[2,2,2],\"b\":2,\"same\":true,\"isolated\":false,\"rows\":[2,4],\"original\":[1,4],\"array\":true}}\nError: Assertion failed: contract-normal\n    at consoleProxy.assert (blob:http://127.0.0.1:42761/7846b731-738b-4f66-87f2-072ee9e97da5:27:31)\n    at experiment (eval at self.onmessage (blob:http://127.0.0.1:42761/7846b731-738b-4f66-87f2-072ee9e97da5:32:25), <anonymous>:60:11)\n    at eval (eval at self.onmessage (blob:http://127.0.0.1:42761/7846b731-738b-4f66-87f2-072ee9e97da5:32:25), <anonymous>:63:1)\n    at self.onmessage (blob:http://127.0.0.1:42761/7846b731-738b-4f66-87f2-072ee9e97da5:33:35)\n\n[运行耗时 72ms]"
+    },
+    {
+      "name": "remaining",
+      "log": "{\"fixedInput\":{\"x\":1,\"n\":1,\"ids\":[7,8]},\"expected\":{\"x\":1,\"old\":[1,1,1],\"next\":2,\"rows\":[2,4],\"error\":\"DataCloneError\"},\"actual\":{\"graph\":{\"root\":true,\"date\":true,\"map\":true,\"set\":true,\"child\":true,\"self\":true},\"alias\":true,\"error\":\"\",\"rejected\":\"DataCloneError\",\"time\":0,\"shared\":true,\"x\":1,\"afterA\":[1,1,1],\"a\":2,\"path\":true,\"beforeB\":[1,1,1],\"afterB\":[2,2,2],\"b\":2,\"same\":true,\"isolated\":false,\"rows\":[2,4],\"original\":[1,4],\"array\":true}}\n[ASSERT PASS] contract-normal\nError: Assertion failed: contract-boundary\n    at consoleProxy.assert (blob:http://127.0.0.1:42761/88262fca-660a-4d80-9fcc-1d393e42fb9f:27:31)\n    at experiment (eval at self.onmessage (blob:http://127.0.0.1:42761/88262fca-660a-4d80-9fcc-1d393e42fb9f:32:25), <anonymous>:61:11)\n    at eval (eval at self.onmessage (blob:http://127.0.0.1:42761/88262fca-660a-4d80-9fcc-1d393e42fb9f:32:25), <anonymous>:63:1)\n    at self.onmessage (blob:http://127.0.0.1:42761/88262fca-660a-4d80-9fcc-1d393e42fb9f:33:35)\n\n[运行耗时 73ms]"
+    },
+    {
+      "name": "restored",
+      "log": "{\"fixedInput\":{\"x\":1,\"n\":1,\"ids\":[7,8]},\"expected\":{\"x\":1,\"old\":[1,1,1],\"next\":2,\"rows\":[2,4],\"error\":\"DataCloneError\"},\"actual\":{\"graph\":{\"root\":true,\"date\":true,\"map\":true,\"set\":true,\"child\":true,\"self\":true},\"alias\":true,\"error\":\"\",\"rejected\":\"DataCloneError\",\"time\":0,\"shared\":true,\"x\":1,\"afterA\":[1,1,1],\"a\":2,\"path\":true,\"beforeB\":[1,1,1],\"afterB\":[1,1,1],\"b\":2,\"same\":false,\"isolated\":true,\"rows\":[2,4],\"original\":[1,4],\"array\":true}}\n[ASSERT PASS] contract-normal\n[ASSERT PASS] contract-boundary\n\n[运行耗时 103ms]"
+    }
+  ]
+}

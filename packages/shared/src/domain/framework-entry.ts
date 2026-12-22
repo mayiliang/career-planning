@@ -22,12 +22,17 @@ export function componentProfile(code: string) {
   if (code === 'VUE-04') return 'DESIGN_CASE';
   return code === 'VUE-02' || code === 'VUE-05' ? 'DEBUGGING' : usesComponentCode(code) ? 'CODING' : null;
 }
+export const JS03_ASSESSMENT_VERSION = 'js03-graph-v1';
+export function usesPublishedWorker(code: string) {
+  return code === 'JS-01' || code === 'JS-03';
+}
 export const JS01_ASSESSMENT_VERSION = 'js01-binding-v1';
 // 固定题型和分阶段评分也用于站内 JavaScript，不决定执行环境。
 export function publishedAssessmentProfile(code: string) {
-  return code === 'JS-01' ? 'CODING' : componentProfile(code);
+  return usesPublishedWorker(code) ? 'CODING' : componentProfile(code);
 }
 export function assessmentContractVersion(code: string) {
+  if (code === 'JS-03') return JS03_ASSESSMENT_VERSION;
   if (code === 'JS-01') return JS01_ASSESSMENT_VERSION;
   if (code === 'WEB-01') return WEB01_ASSESSMENT_VERSION;
   if (code === 'VUE-05') return VUE05_ASSESSMENT_VERSION;
@@ -47,7 +52,7 @@ export const FRAMEWORK_PREREQUISITE_REASONS: Readonly<Record<string, string>> = 
 };
 
 /** 曾使用未版本化练习的基础节点是历史事实，不随发布名单变化。 */
-export const FOUNDATION_HISTORY_CODES = ['JS-01', 'WEB-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05'];
+export const FOUNDATION_HISTORY_CODES = ['JS-01', 'JS-03', 'WEB-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05'];
 export function practiceRecordVersion(code: string, activityId: string): string | null {
   if (activityId === 'foundation-structure-draft') return 'framework-foundation-draft';
   if (activityId.startsWith('strict-practice@')) return activityId.slice('strict-practice@'.length);

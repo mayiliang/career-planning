@@ -1,4 +1,5 @@
-import { JS01_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { scoreGraphPrediction } from './assessment/graph-prediction.js';
+import { usesPublishedWorker, assessmentContractVersion, JS03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { asyncGradingSources } from './async-pilot-contract.js';
 /** 评分流程编排：模型请求、逐题归一化、服务端重算和原子提交。 */
 import { prepareGrading, commitGrading, failGrading } from './grading/persistence.js';
@@ -93,8 +94,8 @@ async function executeGrading(
         .map(a => {
           const parsed = parseUntrustedLocalSelfCheck(a.deterministicResult!);
           const question = questions.find(q => q.id === a.questionId);
-          const includeOutput = session.knowledgePointCode === 'JS-01' && question?.questionType === 'CODE_WRITE'
-            && JSON.parse(question.questionContent).contractVersion === JS01_ASSESSMENT_VERSION;
+          const includeOutput = usesPublishedWorker(session.knowledgePointCode) && question?.questionType === 'CODE_WRITE'
+            && JSON.parse(question.questionContent).contractVersion === assessmentContractVersion(session.knowledgePointCode);
           return {
             questionId: a.questionId,
             passed: parsed?.passed ?? false,
@@ -154,6 +155,17 @@ async function executeGrading(
           nextAction: '重新调用 DeepSeek 判题；若仍失败，按题目参考依据人工复核。',
       })),
       };
+    }
+
+    // 只计第 3 题显式提交的预测，不从执行日志或当前讲义推断旧答卷。
+    const graphQuestion = questions.find(q => q.questionType === 'CODE_WRITE' &&
+      session.knowledgePointCode === 'JS-03' && JSON.parse(q.questionContent).contractVersion === JS03_ASSESSMENT_VERSION);
+    if (graphQuestion) {
+      const score = scoreGraphPrediction(answers.find(a => a.questionId === graphQuestion.id)?.answerContent ?? '');
+      if (score === null || score < 13) criticalFailures.push({
+        code: 'JS03_PREDICTION', evidence: score === null ? '没有唯一的 15 项原始预测' : score + '/15',
+        reason: '第 3 题需要单独写 // 原始预测：后接 15 个大写 T/F，至少答对 13 项。',
+      });
     }
 
     // 当前架构没有服务端执行回执。浏览器 Worker 不是安全沙箱，HTTP 也可被伪造，

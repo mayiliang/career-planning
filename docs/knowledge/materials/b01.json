@@ -67,17 +67,22 @@
       "question": "一次修改为什么会影响另一份数据？",
       "summary": "从值与对象身份出发，选择恰当的比较、复制和更新方式，让旧状态保持完整。",
       "outcomes": ["区分对象身份相同与业务内容相同", "判断浅拷贝和结构化克隆能保留什么", "沿修改路径创建新状态并保留未变分支"],
-      "prerequisites": ["js-02-prototype-object-model-this.md#js-02"],
+      "prerequisites": ["javascript-objects-properties-methods.md#prejs-03"],
       "concepts": [
         { "id": "primitive-value", "heading": "先区分原始值和对象" },
         { "id": "object-identity", "heading": "赋值之后谁和谁共用对象" },
+        { "id": "identity-0", "heading": "先预测十五次比较" },
+        { "id": "identity-1", "heading": "核对十五次比较" },
         { "id": "equality", "heading": "相等比较先决定你想比较什么" },
         { "id": "type-detection", "heading": "typeof 和真假判断各自能告诉你什么" },
         { "id": "coercion", "heading": "转换类型时把意图写出来" },
         { "id": "shallow-copy", "heading": "浅拷贝只复制一层" },
         { "id": "structured-clone", "heading": "structuredClone 能解决什么不能解决什么" },
         { "id": "immutable-update", "heading": "不可变更新沿修改路径创建新对象" },
-        { "id": "freeze", "heading": "freeze 是保护措施不是更新策略" }
+        { "id": "freeze", "heading": "freeze 是保护措施不是更新策略" },
+        { "id": "graph-0", "heading": "从共享对象到独立快照" },
+        { "id": "graph-1", "heading": "分开排查串改和克隆异常" },
+        { "id": "graph-2", "heading": "只改已有键的值" }
       ],
       "connections": [
         { "concept": "live-binding", "reason": "闭包读取的绑定与绑定指向的对象需要分开判断。" },

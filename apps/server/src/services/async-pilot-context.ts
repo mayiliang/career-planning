@@ -1,4 +1,4 @@
-import { JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { JS03_ASSESSMENT_VERSION, JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -7,6 +7,7 @@ import { extractMaterialHeadings } from './knowledge-material.service.js';
 
 // 按已审读的任务—机制关系选择整个三级小节，不按词频猜测，不切开示例。
 const mechanisms: Record<string, string[]> = {
+  'JS-03': ['学习前先确认', '先区分原始值和对象', '赋值之后谁和谁共用对象', '先预测十五次比较', '核对十五次比较', '相等比较先决定你想比较什么', 'typeof 和真假判断各自能告诉你什么', '转换类型时把意图写出来', '浅拷贝只复制一层', 'structuredClone 能解决什么不能解决什么', '不可变更新沿修改路径创建新对象', 'freeze 是保护措施不是更新策略', '从共享对象到独立快照', '分开排查串改和克隆异常', '只改已有键的值'],
   'JS-01': ['从一次函数调用看起', '名字沿源码的位置查找', '声明之前为什么有时能读有时会报错', '闭包让函数继续访问创建处的变量', '闭包保存的是变量还是快照', '两次创建会得到两份独立状态', '循环中的回调为什么会读到同一个数', '回调结束使用后要解除谁的引用', '等三个回调到齐再核对', '画出回调找到的变量', '分开修复三处故障', '从原版只改循环声明'],
   'JS-04': ['先区分现在调用和以后回调', 'Promise 的执行器现在就会运行', '状态已决定和结果已到手不是同一件事', '链上的返回值决定下一步收到什么', '用调用栈任务和微任务推演顺序', 'await 暂停的是当前异步函数', '微任务执行完不等于浏览器已经绘制', '并发从启动动作开始', '组合 Promise 不会自动取消工作', '限制并发需要推迟启动'],
   'JS-05': ['调用方等待的究竟是哪一件事', 'return 和 return await 的区别出现在错误边界内', 'catch 的位置决定它能处理哪些失败', '错误要保留原因也要补上当前语境', 'HTTP 失败和 Promise 拒绝需要分别判断', '两种 finally 的返回值不要混在一起', '一组工作需要先约定怎样算完成', '可取消的等待需要处理开始前和结束后的情况', '把领取取消和结果槽位放进同一个协议', '取消之后仍要判断结果是否过期', '新请求开始后旧请求的清理也可能过期', '区分取消与需要告知用户的失败', '重试前先问上一次可能已经做成了吗', '超时结束等待并不代表远端撤销'],
@@ -14,6 +15,7 @@ const mechanisms: Record<string, string[]> = {
 // 同一个阶段范围用于题面链接、模型正文和夹具摘要。
 export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
   if (!stage) return [];
+  if (code === 'JS-03') return [stage === 'FIRST' ? '只改已有键的值' : '分开排查串改和克隆异常'];
   if (code === 'JS-01') return [stage === 'FIRST' ? '从原版只改循环声明' : '分开修复三处故障'];
   if (code === 'WEB-01') return [stage === 'FIRST' ? '只把首次提示提前到失焦' : '分别破坏名称归焦和描述'];
   if (code === 'VUE-05') return [stage === 'FIRST' ? '只改变首次交付的结果' : '逐项复现工作区故障'];
@@ -76,6 +78,7 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
+  'JS-03': { guide: 'js-03-types-equality-copy-immutability.md', anchor: 'js-03' },
   'WEB-01': { guide: 'web-01-html-semantics-forms-accessibility.md', anchor: 'web-01' },
   'VUE-05': { guide: 'vue-05-lifecycle-effects-async-recovery.md', anchor: 'vue-05' },
   'VUE-04': { guide: 'vue-04-typed-components-slots-model-teleport.md', anchor: 'vue-04' },
@@ -87,6 +90,7 @@ const foundationGuides: Record<string, { guide: string; anchor: string }> = {
 };
 
 const verifiedFixtures: Record<string, { version: string; blocks: string[] }> = {
+  'JS-03': { version: JS03_ASSESSMENT_VERSION, blocks: ['js03-primitives', 'js03-alias', 'js03-parameter', 'js03-predict', 'js03-equality', 'js03-samevalue', 'js03-typeof', 'js03-default', 'js03-conversion', 'js03-shallow', 'js03-getter-copy', 'js03-clone', 'js03-clone-error', 'js03-json', 'js03-update', 'js03-freeze', 'js03-graph-v1', 'js03-array', 'js03-shallow-b', 'js03-json-cycle', 'js03-json-control', 'js03-retest'] },
   'JS-01': { version: JS01_ASSESSMENT_VERSION, blocks: ['js01-call', 'js01-stack', 'js01-scope', 'js01-shadow', 'js01-initialization', 'js01-tdz-shadow', 'js01-counter', 'js01-live-binding', 'js01-independent', 'js01-loop', 'js01-cleanup', 'js01-binding-v1', 'js01-parameter', 'js01-shared', 'js01-wrong', 'js01-retest'] },
   'WEB-01': { version: WEB01_ASSESSMENT_VERSION, blocks: ['web01-landmarks', 'web01-native-form', 'web01-form-data', 'web01-custom-validation', 'web01-dialog', 'web01-name-v1', 'web01-button', 'web01-focus', 'web01-description', 'web01-retest'] },
   'VUE-05': { version: VUE05_ASSESSMENT_VERSION,

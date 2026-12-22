@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "JS-03",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## JS-03 类型、相等、拷贝与不可变更新\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：JS-03 类型、相等、拷贝与不可变更新](../chinese-guides/js-03-types-equality-copy-immutability.md#js-03)、[中文｜MDN 数据类型](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Data_structures)、[中文｜MDN 相等比较](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness)、[中文｜structuredClone](https://developer.mozilla.org/zh-CN/docs/Web/API/Window/structuredClone)。覆盖范围：从原始值和对象身份出发，讲解参数传值、四类相等规则、类型判断、真假值、显式转换、浅拷贝、getter、结构化克隆、循环与共享引用、JSON 边界、路径复制和浅层冻结。每种方法都说明适用需求与限制，并连接闭包、访问器和代理身份。\n- 严格考核：挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：JS-03 类型、相等、拷贝与不可变更新》《中文｜MDN 数据类型》《中文｜MDN 相等比较》《中文｜structuredClone》，定位值/身份相等、浅拷贝路径、结构化克隆和循环引用边界；首考题 2（机制解释）：给定 `NaN`、`-0`、共享嵌套对象和循环图，比较 `===`、`Object.is` 与克隆行为；首考题 3（最小产出）：固定 fixture 为 `{date:new Date(0),map:new Map([['x',1]]),set:new Set([1]),child:{n:1}}`、`fixture.self=fixture` 和两个共享 `child` 的状态 A/B；交付 15 个相等判断答案、克隆策略/明确拒绝说明、A 更新 B 不变的测试和 Date/Map/Set/循环快照；首考题 4（受限排错）：给定异常“更新 B 的 `child.n` 后 A 也变，循环对象克隆抛错”；只在引用路径、浅拷贝层级、循环处理三项中排查，提交快照证伪、根因修复与回归；首考题 5（学习复述）：用 3 分钟说明深拷贝为何不是默认方案，并回答何时用结构共享。复测变式：仅将既有 `Map` 键 `x` 的值从 `1` 改为既有循环根对象 `fixture`，保持 `fixture.self=fixture`、Date/Set、共享 `child` 与状态 A/B 的不可变更新机制不变；预期克隆后 `clone.map.get('x')===clone` 且 `clone.self===clone`，A/B 仍引用隔离；提交新的 Map—根对象身份断言、循环快照和 A/B 回归作为新证据。命题边界：只评估相等、拷贝和不可变更新。\n- 通过标准：15 题至少 13 题正确，快照、策略与测试可复核；Date、Map、Set、数组和循环引用均有明确结论。否决项：把 JSON 序列化当作通用深拷贝，或未验证 A/B 引用隔离。评估边界：不评估持久化数据结构库。\n- 预计耗时：资料 90 分钟；练习 150 分钟；项目 135 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "JS-03",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "JS-03",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定 fixture 为 `{date:new Date(0),map:new Map([['x',1]]),set:new Set([1]),child:{n:1}}`、`fixture.self=fixture` 和两个共享 `child` 的状态 A/B；交付 15 个相等判断答案、克隆策略/明确拒绝说明、A 更新 B 不变的测试和 Date/Map/Set/循环快照；\",\"sourceBasis\":[\"15 题至少 13 题正确，快照、策略与测试可复核；Date、Map、Set、数组和循环引用均有明确结论。否决项：把 JSON 序列化当作通用深拷贝，或未验证 A/B 引用隔离。评估边界：不评估持久化数据结构库。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：JS-03 类型、相等、拷贝与不可变更新》《中文｜MDN 数据类型》《中文｜MDN 相等比较》《中文｜structuredClone》，定位值/身份相等、浅拷贝路径、结构化克隆和循环引用边界；首考题 2（机制解释）：给定 `NaN`、`-0`、共享嵌套对象和循环图，比较 `===`、`Object.is` 与克隆行为；首考题 3（最小产出）：固定 fixture 为 `{date:new Date(0),map:new Map([['x',1]]),set:new Set([1]),child:{n:1}}`、`fixture.self=fixture` 和两个共享 `child` 的状态 A/B；交付 15 个相等判断答案、克隆策略/明确拒绝说明、A 更新 B 不变的测试和 Date/Map/Set/循环快照；首考题 4（受限排错）：给定异常“更新 B 的 `child.n` 后 A 也变，循环对象克隆抛错”；只在引用路径、浅拷贝层级、循环处理三项中排查，提交快照证伪、根因修复与回归；首考题 5（学习复述）：用 3 分钟说明深拷贝为何不是默认方案，并回答何时用结构共享。复测变式：仅将既有 `Map` 键 `x` 的值从 `1` 改为既有循环根对象 `fixture`，保持 `fixture.self=fixture`、Date/Set、共享 `child` 与状态 A/B 的不可变更新机制不变；预期克隆后 `clone.map.get('x')===clone` 且 `clone.self===clone`，A/B 仍引用隔离；提交新的 Map—根对象身份断言、循环快照和 A/B 回归作为新证据。命题边界：只评估相等、拷贝和不可变更新。",
+    "passCriteria": "15 题至少 13 题正确，快照、策略与测试可复核；Date、Map、Set、数组和循环引用均有明确结论。否决项：把 JSON 序列化当作通用深拷贝，或未验证 A/B 引用隔离。评估边界：不评估持久化数据结构库。",
+    "studyMaterial": "[中文主讲义：JS-03 类型、相等、拷贝与不可变更新](../chinese-guides/js-03-types-equality-copy-immutability.md#js-03)、[中文｜MDN 数据类型](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Data_structures)、[中文｜MDN 相等比较](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness)、[中文｜structuredClone](https://developer.mozilla.org/zh-CN/docs/Web/API/Window/structuredClone)。覆盖范围：从原始值和对象身份出发，讲解参数传值、四类相等规则、类型判断、真假值、显式转换、浅拷贝、getter、结构化克隆、循环与共享引用、JSON 边界、路径复制和浅层冻结。每种方法都说明适用需求与限制，并连接闭包、访问器和代理身份。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}

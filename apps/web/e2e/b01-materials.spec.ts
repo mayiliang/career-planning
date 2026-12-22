@@ -43,9 +43,23 @@ test('B01 正文全部示例在浏览器中的实际输出与讲义一致', asyn
     actual: { ...state, loop: [3, 3, 3] },
     checks: { loop: false, counts: true, delivery: true, history: true },
   };
-  expect(results.map(result => result.id === baselineId
+  const graph = results.find(result => result.id === 'js03-graph-v1')!;
+  expect(graph.error).toBe('');
+  expect(graph.output).toHaveLength(1);
+  expect(JSON.parse(graph.output[0]!)).toEqual({
+    fixedInput: { x: 1, n: 1, ids: [7,8] },
+    expected: { x: 1, old: [1,1,1], next: 2, rows: [2,4], error: 'DataCloneError' },
+    actual: {
+      graph: { root: true, date: true, map: true, set: true, child: true, self: true },
+      alias: true, error: '', rejected: 'DataCloneError', time: 0, shared: true, x: 1,
+      afterA: [1,1,1], a: 2, path: true, beforeB: [1,1,1], afterB: [1,1,1],
+      b: 2, same: false, isolated: true, rows: [2,4], original: [1,4], array: true,
+    },
+  });
+  expect(graph.assertions).toEqual([{ id: 'contract-normal', ok: true }, { id: 'contract-boundary', ok: true }]);
+  expect(results.filter(result => result !== graph).map(result => result.id === baselineId
     ? { ...result, output: result.output.map(line => JSON.parse(line)) }
-    : result)).toEqual(examples.map(({ id, expected }: { id: string; expected: string[] }) => ({
+    : result)).toEqual(examples.filter(({ id }: { id: string }) => id !== graph.id).map(({ id, expected }: { id: string; expected: string[] }) => ({
     id,
     output: id === baselineId ? [baseline] : expected,
     assertions: id === baselineId

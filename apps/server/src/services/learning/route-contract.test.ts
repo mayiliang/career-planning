@@ -45,6 +45,20 @@ describe('生产规划器与隔离记录兼容', () => {
       }
     };
     Object.keys(AUDITED_PREREQUISITES).forEach(code => visit(code, []));
+    const b01 = JSON.parse(readFileSync(resolve(projectRoot, 'docs/knowledge/materials/b01.json'), 'utf8'));
+    expect(b01.chapters.find((c: { id: string }) => c.id === 'JS-03').prerequisites)
+      .toEqual(['javascript-objects-properties-methods.md#prejs-03']);
+    syncKnowledgeRelations();
+    const incoming = rawDb.prepare(`SELECT s.code, e.type FROM knowledge_edges e
+      JOIN knowledge_points s ON s.id=e.source_point_id JOIN knowledge_points t ON t.id=e.target_point_id
+      WHERE t.code='JS-03'`).all() as {code: string; type: string}[];
+    expect(incoming).toContainEqual({ code: 'JS-02', type: 'RELATED' });
+    expect(incoming.filter(e => e.type === 'PREREQUISITE')).toEqual([]);
+    expect(AUDITED_PREREQUISITES['REACT-01']).toContain('JS-03');
+    expect(AUDITED_PREREQUISITES['VUE-02']).not.toContain('JS-03');
+    const { reviewScope } = getLearningRoute();
+    expect([...reviewScope.assessmentReadyCodes].sort()).toEqual([...reviewScope.auditedCodes].sort());
+    expect(reviewScope.unreviewedCodes).toEqual(expect.arrayContaining(['JS-02', 'JS-07']));
     for (const batch of ['b04','b05','b06']) {
       const catalog = JSON.parse(readFileSync(resolve(projectRoot, `docs/knowledge/materials/${batch}.json`), 'utf8'));
       for (const chapter of catalog.chapters) if (AUDITED_PREREQUISITES[chapter.id]) {

@@ -52,6 +52,7 @@ onBeforeUnmount(() => generation++);
       <details :open="expanded"><summary>本次已审范围：共同基础与一个可选框架方向</summary>
         <p>共同基础：<RouterLink v-for="code in FOUNDATION_CODES" :key="code" :to="`/knowledge/${code}`">{{ code }} </RouterLink></p>
         <p v-for="(codes, track) in FRAMEWORK_CHAINS" :key="track">{{ track }}：<RouterLink v-for="code in codes" :key="code" :to="`/knowledge/${code}`">{{ code }} </RouterLink></p>
+        <p>已审 {{ route.reviewScope.auditedCodes.length }} 项，其中 {{ route.reviewScope.assessmentReadyCodes.length }} 项已发布考核。另有 {{ route.reviewScope.unreviewedCodes.length }} 项尚未纳入推荐。</p>
         <p>两条框架链可独立选择。已审链完成后不会自动进入另一框架或后续未审内容。学习完成与考核掌握分别记录。</p>
       </details>
     </template>
