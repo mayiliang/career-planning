@@ -40,3 +40,15 @@ test('custom guide paths and anchors survive alongside conventional names', asyn
   assert.deepEqual(actual.default, catalog);
   assert.deepEqual(actual.chapters, catalog.chapters);
 });
+
+test('发音清单按编号复用路径，保留独立组号、顺序及无知识点编号的短文', async () => {
+  const root = new URL('../../../docs/knowledge/materials/', import.meta.url);
+  const catalogs = await Promise.all((await readdir(root)).filter(name => /^b\d{2}\.json$/.test(name))
+    .map(async name => JSON.parse(await readFile(new URL(name, root), 'utf8'))));
+  const path = fileURLToPath(new URL('pronunciation-batches.json', import.meta.url));
+  const expected = JSON.parse(await readFile(path, 'utf8'));
+  const result = await compactLearningCatalogs().transform('', path);
+  const source = result.code.replace("import { learningMaterialCatalogs } from '@/content/learning-material-catalog';",
+    `const learningMaterialCatalogs = ${JSON.stringify(catalogs.reverse())};`);
+  assert.deepEqual((await import(moduleUrl(source))).default, expected);
+});

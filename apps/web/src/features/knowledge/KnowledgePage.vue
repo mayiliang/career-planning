@@ -107,7 +107,7 @@ const clearFilters = () => {
       <div class="hero-copy">
         <p class="eyebrow">LEARNING INVENTORY · 2026</p>
         <h1>知识清单</h1>
-        <p>不是收藏夹，而是一条可验证的掌握路线。按前置关系学习，用首考与复测把理解固化为证据。</p>
+        <p>按领域或主题查找资料，打开知识点查看讲义、练习与考核。</p>
       </div>
       <div class="hero-progress" :class="{ pending: statsLoading }" :style="{ '--progress': `${progress * 3.6}deg` }">
         <div><strong>{{ statsLoading ? '—' : `${progress}%` }}</strong><span>严格掌握</span></div>
@@ -168,7 +168,7 @@ const clearFilters = () => {
         <span class="card-copy">
           <span class="card-kicker"><code>{{ point.code }}</code><small>{{ point.domainCode }}</small><small>{{ point.secondaryTopic }}</small><small>{{ layerLabels[point.capabilityLayer] }}</small><small>{{ requirementLabels[point.requirementLevel] }}</small><em v-if="point.code === currentCode">推荐下一站</em></span>
           <strong>{{ point.title }}</strong>
-          <span class="card-meta">{{ point.planWeek ? `核心批次 B${String(point.planWeek).padStart(2, '0')}` : '专项路线' }} · {{ maturityLabels[point.maturity] }} · {{ portabilityLabels[point.portability] }}<template v-if="point.aiRelation !== 'NONE'"> · {{ aiRelationLabels[point.aiRelation] }}</template><template v-if="point.trackIds.length"> · 路线 {{ point.trackIds.join(' / ') }}</template><template v-if="point.topicTags.length"> · 主题 {{ point.topicTags.join(' / ') }}</template> · {{ point.difficulty }} · 预计 {{ formatMinutes(point.estimatedTotalMinutes) }}</span>
+          <span class="card-meta">{{ point.planWeek ? `旧分组 B${String(point.planWeek).padStart(2, '0')} ·` : '' }} {{ maturityLabels[point.maturity] }} · {{ portabilityLabels[point.portability] }}<template v-if="point.aiRelation !== 'NONE'"> · {{ aiRelationLabels[point.aiRelation] }}</template><template v-if="point.trackIds.length"> · 路线 {{ point.trackIds.join(' / ') }}</template><template v-if="point.topicTags.length"> · 主题 {{ point.topicTags.join(' / ') }}</template> · {{ point.difficulty }} · 预计 {{ formatMinutes(point.estimatedTotalMinutes) }}</span>
         </span>
         <span class="card-state">{{ formatStatus(point.status) }}<b>→</b></span>
       </button>

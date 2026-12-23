@@ -1,0 +1,34 @@
+知识文档：226 个
+本地链接：1632 个，失效 0 个
+远程唯一链接：951 个
+可访问：925 个
+站点限流/鉴权但地址存在：0 个
+明确失效（404/410）：0 个
+网络环境下暂无法确认：26 个
+校验模式：常规（只阻断明确失效）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview（fetch failed）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/search/vector-search-filters（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm（fetch failed）
+[暂无法确认] https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf（This operation was aborted）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/well-architected/architect-role/fundamentals（fetch failed）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record（fetch failed）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig（fetch failed）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/architecture/patterns/anti-corruption-layer（fetch failed）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/architecture/microservices/model/domain-analysis（fetch failed）
+[暂无法确认] https://learn.microsoft.com/zh-cn/azure/architecture/microservices/model/tactical-domain-driven-design（fetch failed）
+[暂无法确认] https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply（fetch failed）
+[暂无法确认] https://www.gnu.org/software/tar/manual/html_section/Security.html（This operation was aborted）
+[暂无法确认] https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html（This operation was aborted）
+[暂无法确认] https://www.gnu.org/s/bash/manual/bash.html（This operation was aborted）
+[暂无法确认] https://www.gnu.org/s/bash/manual/html_node/The-Set-Builtin.html（This operation was aborted）
+[暂无法确认] https://www.cac.gov.cn/2025-10/17/c_1762449728720008.htm（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2026-07/24/c_1786638883119336.htm（fetch failed）
+[暂无法确认] https://devblogs.microsoft.com/typescript/announcing-typescript-6-0/（fetch failed）
+[暂无法确认] https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/（fetch failed）
+[暂无法确认] https://learn.microsoft.com/zh-cn/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/microservice-domain-model（fetch failed）
+[暂无法确认] https://pnpm.node.org.cn/package_json（fetch failed）
+[暂无法确认] https://eslint.org.cn/docs/latest/use/configure/（fetch failed）
+[暂无法确认] https://testing-library.node.org.cn/docs/queries/about/（fetch failed）
+[暂无法确认] https://testing-library.node.org.cn/docs/user-event/intro/（fetch failed）
+[暂无法确认] https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/（This operation was aborted）
+[暂无法确认] https://qiankun.umijs.org/zh/guide/getting-started/（This operation was aborted）

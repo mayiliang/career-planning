@@ -1,0 +1,759 @@
+{
+  "baseline": "e303e9a",
+  "legacyCount": 149,
+  "catalogCount": 149,
+  "differences": [],
+  "onlyInCatalog": [],
+  "injected": {
+    "code": "VUE-02",
+    "planWeek": 31,
+    "batch": "B04"
+  },
+  "rows": [
+    {
+      "code": "JS-01",
+      "planWeek": 1,
+      "batch": "B01"
+    },
+    {
+      "code": "JS-02",
+      "planWeek": 1,
+      "batch": "B01"
+    },
+    {
+      "code": "JS-03",
+      "planWeek": 1,
+      "batch": "B01"
+    },
+    {
+      "code": "JS-07",
+      "planWeek": 1,
+      "batch": "B01"
+    },
+    {
+      "code": "CS-01",
+      "planWeek": 2,
+      "batch": "B02"
+    },
+    {
+      "code": "CS-02",
+      "planWeek": 2,
+      "batch": "B02"
+    },
+    {
+      "code": "CS-03",
+      "planWeek": 2,
+      "batch": "B02"
+    },
+    {
+      "code": "JS-04",
+      "planWeek": 2,
+      "batch": "B02"
+    },
+    {
+      "code": "JS-05",
+      "planWeek": 3,
+      "batch": "B03"
+    },
+    {
+      "code": "JS-06",
+      "planWeek": 3,
+      "batch": "B03"
+    },
+    {
+      "code": "TS-01",
+      "planWeek": 3,
+      "batch": "B03"
+    },
+    {
+      "code": "TS-02",
+      "planWeek": 3,
+      "batch": "B03"
+    },
+    {
+      "code": "TS-03",
+      "planWeek": 4,
+      "batch": "B04"
+    },
+    {
+      "code": "WEB-01",
+      "planWeek": 4,
+      "batch": "B04"
+    },
+    {
+      "code": "REACT-01",
+      "planWeek": 4,
+      "batch": "B04"
+    },
+    {
+      "code": "VUE-01",
+      "planWeek": 4,
+      "batch": "B04"
+    },
+    {
+      "code": "VUE-02",
+      "planWeek": 4,
+      "batch": "B04"
+    },
+    {
+      "code": "REACT-02",
+      "planWeek": 5,
+      "batch": "B05"
+    },
+    {
+      "code": "VUE-03",
+      "planWeek": 5,
+      "batch": "B05"
+    },
+    {
+      "code": "VUE-04",
+      "planWeek": 5,
+      "batch": "B05"
+    },
+    {
+      "code": "REACT-03",
+      "planWeek": 5,
+      "batch": "B05"
+    },
+    {
+      "code": "REACT-04",
+      "planWeek": 6,
+      "batch": "B06"
+    },
+    {
+      "code": "VUE-05",
+      "planWeek": 6,
+      "batch": "B06"
+    },
+    {
+      "code": "REACT-05",
+      "planWeek": 6,
+      "batch": "B06"
+    },
+    {
+      "code": "VUE-06",
+      "planWeek": 6,
+      "batch": "B06"
+    },
+    {
+      "code": "REACT-06",
+      "planWeek": 7,
+      "batch": "B07"
+    },
+    {
+      "code": "VUE-08",
+      "planWeek": 7,
+      "batch": "B07"
+    },
+    {
+      "code": "REACT-08",
+      "planWeek": 7,
+      "batch": "B07"
+    },
+    {
+      "code": "REACT-10",
+      "planWeek": 7,
+      "batch": "B07"
+    },
+    {
+      "code": "VUE-07",
+      "planWeek": 8,
+      "batch": "B08"
+    },
+    {
+      "code": "REACT-07",
+      "planWeek": 8,
+      "batch": "B08"
+    },
+    {
+      "code": "VUE-10",
+      "planWeek": 8,
+      "batch": "B08"
+    },
+    {
+      "code": "REACT-09",
+      "planWeek": 8,
+      "batch": "B08"
+    },
+    {
+      "code": "VUE-11",
+      "planWeek": 8,
+      "batch": "B08"
+    },
+    {
+      "code": "GIT-01",
+      "planWeek": 9,
+      "batch": "B09"
+    },
+    {
+      "code": "GIT-02",
+      "planWeek": 9,
+      "batch": "B09"
+    },
+    {
+      "code": "GIT-03",
+      "planWeek": 9,
+      "batch": "B09"
+    },
+    {
+      "code": "DEBUG-01",
+      "planWeek": 9,
+      "batch": "B09"
+    },
+    {
+      "code": "ENG-01",
+      "planWeek": 10,
+      "batch": "B10"
+    },
+    {
+      "code": "ENG-02",
+      "planWeek": 10,
+      "batch": "B10"
+    },
+    {
+      "code": "ENG-03",
+      "planWeek": 10,
+      "batch": "B10"
+    },
+    {
+      "code": "ENG-05",
+      "planWeek": 10,
+      "batch": "B10"
+    },
+    {
+      "code": "TEST-01",
+      "planWeek": 11,
+      "batch": "B11"
+    },
+    {
+      "code": "TEST-02",
+      "planWeek": 11,
+      "batch": "B11"
+    },
+    {
+      "code": "TEST-03",
+      "planWeek": 11,
+      "batch": "B11"
+    },
+    {
+      "code": "CAREER-01",
+      "planWeek": 11,
+      "batch": "B11"
+    },
+    {
+      "code": "CAREER-02",
+      "planWeek": 12,
+      "batch": "B12"
+    },
+    {
+      "code": "CAREER-04",
+      "planWeek": 12,
+      "batch": "B12"
+    },
+    {
+      "code": "CAREER-05",
+      "planWeek": 12,
+      "batch": "B12"
+    },
+    {
+      "code": "WEB-02",
+      "planWeek": 12,
+      "batch": "B12"
+    },
+    {
+      "code": "WEB-03",
+      "planWeek": 12,
+      "batch": "B12"
+    },
+    {
+      "code": "A11Y-01",
+      "planWeek": 13,
+      "batch": "B13"
+    },
+    {
+      "code": "BROWSER-01",
+      "planWeek": 13,
+      "batch": "B13"
+    },
+    {
+      "code": "BROWSER-02",
+      "planWeek": 13,
+      "batch": "B13"
+    },
+    {
+      "code": "WEB-04",
+      "planWeek": 13,
+      "batch": "B13"
+    },
+    {
+      "code": "WEB-05",
+      "planWeek": 14,
+      "batch": "B14"
+    },
+    {
+      "code": "NET-01",
+      "planWeek": 14,
+      "batch": "B14"
+    },
+    {
+      "code": "SEC-01",
+      "planWeek": 14,
+      "batch": "B14"
+    },
+    {
+      "code": "SEC-02",
+      "planWeek": 14,
+      "batch": "B14"
+    },
+    {
+      "code": "SEC-04",
+      "planWeek": 15,
+      "batch": "B15"
+    },
+    {
+      "code": "SEC-03",
+      "planWeek": 15,
+      "batch": "B15"
+    },
+    {
+      "code": "SEC-05",
+      "planWeek": 15,
+      "batch": "B15"
+    },
+    {
+      "code": "TS-04",
+      "planWeek": 15,
+      "batch": "B15"
+    },
+    {
+      "code": "TS-05",
+      "planWeek": 16,
+      "batch": "B16"
+    },
+    {
+      "code": "TS-06",
+      "planWeek": 16,
+      "batch": "B16"
+    },
+    {
+      "code": "TS-07",
+      "planWeek": 16,
+      "batch": "B16"
+    },
+    {
+      "code": "TS-08",
+      "planWeek": 16,
+      "batch": "B16"
+    },
+    {
+      "code": "TS-09",
+      "planWeek": 16,
+      "batch": "B16"
+    },
+    {
+      "code": "IDENTITY-01",
+      "planWeek": 17,
+      "batch": "B17"
+    },
+    {
+      "code": "IDENTITY-02",
+      "planWeek": 17,
+      "batch": "B17"
+    },
+    {
+      "code": "PRIVACY-01",
+      "planWeek": 17,
+      "batch": "B17"
+    },
+    {
+      "code": "PRIVACY-02",
+      "planWeek": 17,
+      "batch": "B17"
+    },
+    {
+      "code": "NODE-01",
+      "planWeek": 18,
+      "batch": "B18"
+    },
+    {
+      "code": "NODE-02",
+      "planWeek": 18,
+      "batch": "B18"
+    },
+    {
+      "code": "NODE-04",
+      "planWeek": 18,
+      "batch": "B18"
+    },
+    {
+      "code": "AIDEV-01",
+      "planWeek": 18,
+      "batch": "B18"
+    },
+    {
+      "code": "AIDEV-02",
+      "planWeek": 19,
+      "batch": "B19"
+    },
+    {
+      "code": "AIDEV-03",
+      "planWeek": 19,
+      "batch": "B19"
+    },
+    {
+      "code": "BIZ-01",
+      "planWeek": 19,
+      "batch": "B19"
+    },
+    {
+      "code": "BIZ-02",
+      "planWeek": 19,
+      "batch": "B19"
+    },
+    {
+      "code": "BIZ-03",
+      "planWeek": 20,
+      "batch": "B20"
+    },
+    {
+      "code": "BIZ-04",
+      "planWeek": 20,
+      "batch": "B20"
+    },
+    {
+      "code": "BIZ-05",
+      "planWeek": 20,
+      "batch": "B20"
+    },
+    {
+      "code": "BIZ-06",
+      "planWeek": 20,
+      "batch": "B20"
+    },
+    {
+      "code": "BIZ-07",
+      "planWeek": 20,
+      "batch": "B20"
+    },
+    {
+      "code": "BIZ-08",
+      "planWeek": 21,
+      "batch": "B21"
+    },
+    {
+      "code": "TEST-04",
+      "planWeek": 21,
+      "batch": "B21"
+    },
+    {
+      "code": "RENDER-01",
+      "planWeek": 21,
+      "batch": "B21"
+    },
+    {
+      "code": "RENDER-02",
+      "planWeek": 21,
+      "batch": "B21"
+    },
+    {
+      "code": "DATA-01",
+      "planWeek": 22,
+      "batch": "B22"
+    },
+    {
+      "code": "DATA-02",
+      "planWeek": 22,
+      "batch": "B22"
+    },
+    {
+      "code": "REALTIME-01",
+      "planWeek": 22,
+      "batch": "B22"
+    },
+    {
+      "code": "COMP-01",
+      "planWeek": 22,
+      "batch": "B22"
+    },
+    {
+      "code": "COMP-02",
+      "planWeek": 23,
+      "batch": "B23"
+    },
+    {
+      "code": "UX-01",
+      "planWeek": 23,
+      "batch": "B23"
+    },
+    {
+      "code": "ENG-08",
+      "planWeek": 23,
+      "batch": "B23"
+    },
+    {
+      "code": "LINUX-01",
+      "planWeek": 23,
+      "batch": "B23"
+    },
+    {
+      "code": "LINUX-02",
+      "planWeek": 24,
+      "batch": "B24"
+    },
+    {
+      "code": "LINUX-03",
+      "planWeek": 24,
+      "batch": "B24"
+    },
+    {
+      "code": "LINUX-04",
+      "planWeek": 24,
+      "batch": "B24"
+    },
+    {
+      "code": "DOCKER-01",
+      "planWeek": 24,
+      "batch": "B24"
+    },
+    {
+      "code": "DOCKER-02",
+      "planWeek": 24,
+      "batch": "B24"
+    },
+    {
+      "code": "ENG-06",
+      "planWeek": 25,
+      "batch": "B25"
+    },
+    {
+      "code": "DEPLOY-01",
+      "planWeek": 25,
+      "batch": "B25"
+    },
+    {
+      "code": "OBS-01",
+      "planWeek": 25,
+      "batch": "B25"
+    },
+    {
+      "code": "PERF-01",
+      "planWeek": 25,
+      "batch": "B25"
+    },
+    {
+      "code": "PERF-02",
+      "planWeek": 26,
+      "batch": "B26"
+    },
+    {
+      "code": "PERF-03",
+      "planWeek": 26,
+      "batch": "B26"
+    },
+    {
+      "code": "PERF-04",
+      "planWeek": 26,
+      "batch": "B26"
+    },
+    {
+      "code": "H5-01",
+      "planWeek": 26,
+      "batch": "B26"
+    },
+    {
+      "code": "H5-02",
+      "planWeek": 27,
+      "batch": "B27"
+    },
+    {
+      "code": "MCP-01",
+      "planWeek": 27,
+      "batch": "B27"
+    },
+    {
+      "code": "AIPROD-01",
+      "planWeek": 27,
+      "batch": "B27"
+    },
+    {
+      "code": "AIPROD-02",
+      "planWeek": 27,
+      "batch": "B27"
+    },
+    {
+      "code": "AISAFE-01",
+      "planWeek": 28,
+      "batch": "B28"
+    },
+    {
+      "code": "AISAFE-02",
+      "planWeek": 28,
+      "batch": "B28"
+    },
+    {
+      "code": "AIGOV-01",
+      "planWeek": 28,
+      "batch": "B28"
+    },
+    {
+      "code": "AIAPP-01",
+      "planWeek": 28,
+      "batch": "B28"
+    },
+    {
+      "code": "AIAPP-02",
+      "planWeek": 28,
+      "batch": "B28"
+    },
+    {
+      "code": "AIAPP-03",
+      "planWeek": 29,
+      "batch": "B29"
+    },
+    {
+      "code": "AIAPP-04",
+      "planWeek": 29,
+      "batch": "B29"
+    },
+    {
+      "code": "AIAPP-05",
+      "planWeek": 29,
+      "batch": "B29"
+    },
+    {
+      "code": "AIUI-01",
+      "planWeek": 29,
+      "batch": "B29"
+    },
+    {
+      "code": "AIAPP-06",
+      "planWeek": 30,
+      "batch": "B30"
+    },
+    {
+      "code": "AIAPP-07",
+      "planWeek": 30,
+      "batch": "B30"
+    },
+    {
+      "code": "AIAPP-08",
+      "planWeek": 30,
+      "batch": "B30"
+    },
+    {
+      "code": "AIAPP-09",
+      "planWeek": 30,
+      "batch": "B30"
+    },
+    {
+      "code": "AIAPP-10",
+      "planWeek": 31,
+      "batch": "B31"
+    },
+    {
+      "code": "AIAPP-12",
+      "planWeek": 31,
+      "batch": "B31"
+    },
+    {
+      "code": "AIAPP-13",
+      "planWeek": 31,
+      "batch": "B31"
+    },
+    {
+      "code": "AGENT-01",
+      "planWeek": 31,
+      "batch": "B31"
+    },
+    {
+      "code": "AGENT-03",
+      "planWeek": 32,
+      "batch": "B32"
+    },
+    {
+      "code": "AGENT-04",
+      "planWeek": 32,
+      "batch": "B32"
+    },
+    {
+      "code": "AGENT-05",
+      "planWeek": 32,
+      "batch": "B32"
+    },
+    {
+      "code": "AGENT-06",
+      "planWeek": 32,
+      "batch": "B32"
+    },
+    {
+      "code": "AGENT-07",
+      "planWeek": 32,
+      "batch": "B32"
+    },
+    {
+      "code": "AGENT-08",
+      "planWeek": 33,
+      "batch": "B33"
+    },
+    {
+      "code": "AGENT-09",
+      "planWeek": 33,
+      "batch": "B33"
+    },
+    {
+      "code": "AGENT-10",
+      "planWeek": 33,
+      "batch": "B33"
+    },
+    {
+      "code": "AIDEV-04",
+      "planWeek": 33,
+      "batch": "B33"
+    },
+    {
+      "code": "AIDEV-07",
+      "planWeek": 34,
+      "batch": "B34"
+    },
+    {
+      "code": "AIDEV-10",
+      "planWeek": 34,
+      "batch": "B34"
+    },
+    {
+      "code": "COMPAT-01",
+      "planWeek": 34,
+      "batch": "B34"
+    },
+    {
+      "code": "ARCH-01",
+      "planWeek": 34,
+      "batch": "B34"
+    },
+    {
+      "code": "ARCH-02",
+      "planWeek": 35,
+      "batch": "B35"
+    },
+    {
+      "code": "ARCH-03",
+      "planWeek": 35,
+      "batch": "B35"
+    },
+    {
+      "code": "ARCH-04",
+      "planWeek": 35,
+      "batch": "B35"
+    },
+    {
+      "code": "ARCH-05",
+      "planWeek": 35,
+      "batch": "B35"
+    },
+    {
+      "code": "LEAD-01",
+      "planWeek": 35,
+      "batch": "B35"
+    }
+  ]
+}

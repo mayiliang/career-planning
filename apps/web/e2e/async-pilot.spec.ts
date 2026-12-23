@@ -120,11 +120,11 @@ test('小节直达不记录整篇完成，正常读到末尾只完成阅读', as
 test('路线、详情、补基础返回与跨批次练习形成连续路径', async ({ page, browser }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('/plan');
-  const chain = page.getByRole('region', { name: '我的下一步', exact: true });
+  const chain = page.getByRole('region', { name: '核心能力结构', exact: true });
   await expect(chain).toBeVisible();
   await expect(chain).toContainText('共同基础');
   await page.screenshot({ path: fileURLToPath(new URL('plan-desktop.png', evidence)) });
-  await chain.getByRole('link', { name: 'JS-04', exact: true }).click();
+  await chain.locator('[data-capability=JS-04] h4 a').click();
   await expect(page).toHaveURL('/knowledge/JS-04');
   await expect(page.getByRole('region', { name: '异步学习链试点' })).toBeVisible();
   await page.locator(`.material-reader a[href="${js04}"]`).click();

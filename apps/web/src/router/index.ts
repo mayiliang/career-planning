@@ -117,7 +117,7 @@ const router = createRouter({
       return { left: 0, top: 0 };
     }
     if (savedPosition) {
-      if (to.name === 'KnowledgeDetail' && from.name === 'KnowledgeMaterial') await waitForLearningContentReady(to.path);
+      if (to.name === 'Plan' || (to.name === 'KnowledgeDetail' && from.name === 'KnowledgeMaterial')) await waitForLearningContentReady(to.path);
       return savedPosition;
     }
     if (to.hash) return { el: to.hash, behavior: 'smooth' };

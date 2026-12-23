@@ -20,9 +20,9 @@ for (const entry of entries) {
     await page.request.post('/api/v1/learning/points/WEB-01/defer', { data: { reason: '入口隔离测试' } });
     const before = await point(page, entry.code);
     await page.goto('/plan');
-    const route = page.getByRole('region', { name: '框架入口基础' });
+    const route = page.getByRole('region', { name: '核心能力结构' });
     await expect(route).toContainText('无需先学另一个框架');
-    await route.locator(`a[href="/knowledge/${entry.code}"]`).click();
+    await route.locator(`h4 a[href="/knowledge/${entry.code}"]`).click();
     await expect(page.locator('.point-hero h1 code')).toHaveText(entry.code);
     const panel = page.getByRole('region', { name: '框架入口基础' });
     await expect(panel).toContainText('学习中');
@@ -103,6 +103,6 @@ test('入口明确区分未学与已学基础，查阅后当前点保持不变',
   expect((await point(page, 'VUE-01')).currentFocus).toBe(true);
   expect((await point(page, 'WEB-01')).learningState).toBe('LEARNED');
   await page.goto('/plan');
-  await expect(page.getByRole('region', { name: '框架入口基础' })).toBeVisible();
+  await expect(page.locator('[data-capability=VUE-01] summary')).toContainText('WEB-01');
   await page.screenshot({ animations: 'disabled', path: fileURLToPath(new URL('framework-plan.png', evidence)) });
 });

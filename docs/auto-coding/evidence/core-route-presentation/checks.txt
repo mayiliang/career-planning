@@ -1,0 +1,27 @@
+B01～B35 学习资料结构检查通过：160 份资料，211 条直接前置，无环且无传递性重复。
+TypeScript 5.7.3：122 个正文示例的严格类型检查通过，预期错误注释有效。
+B01–B35 资料检查通过：149 篇主讲义，1663 个唯一概念入口，559 条知识连接，869 个正文内部引用，390 个通用示例输出一致（v22.14.0）；另登记 25 个浏览器示例、339 个页面、项目或终端片段，需按正文场景另行核对。
+JS-01 原十一例及十组实验通过
+JS-03 原十五例、比较表、无环对照和八组实验通过
+模块边界检查通过：145 个源文件，无循环依赖或分层越界。
+packages/shared lint: Done
+packages/content-parser lint: Done
+apps/web lint: Done
+apps/server lint: Done
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+ ✓ src/services/learning/route-contract.test.ts (23 tests) 4633ms
+ Test Files  46 passed (46)
+      Tests  318 passed (318)
+ ✓ src/features/calendar/capabilities.test.ts (1 test) 24ms
+ Test Files  10 passed (10)
+      Tests  52 passed (52)
+✓ built in 57.92s
+体积预算通过：首屏 JS 273.6 KiB，首屏 CSS 30.0 KiB，全部 JS 8.00 MiB。
+ok 1 - production modules preserve every catalog field, concept and relationship
+ok 2 - custom guide paths and anchors survive alongside conventional names
+ok 3 - 发音清单按编号复用路径，保留独立组号、顺序及无知识点编号的短文
+# pass 3
+# fail 0

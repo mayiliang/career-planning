@@ -1,0 +1,79 @@
+{
+  "samples": [
+    {
+      "choice": "UNDECIDED",
+      "outcome": "CHOOSE_FRAMEWORK",
+      "blockers": []
+    },
+    {
+      "choice": "NONE",
+      "outcome": "STEP",
+      "code": "JS-01",
+      "blockers": []
+    },
+    {
+      "choice": "NONE",
+      "outcome": "STEP",
+      "code": "JS-03",
+      "blockers": []
+    },
+    {
+      "choice": "REACT",
+      "outcome": "STEP",
+      "code": "JS-03",
+      "blockers": []
+    },
+    {
+      "choice": "VUE",
+      "outcome": "STEP",
+      "code": "WEB-01",
+      "blockers": []
+    },
+    {
+      "choice": "VUE",
+      "outcome": "STEP",
+      "code": "REACT-03",
+      "current": "REACT-03",
+      "blockers": [
+        "JS-03"
+      ]
+    },
+    {
+      "choice": "VUE",
+      "outcome": "PAUSED_PREREQUISITE",
+      "current": "REACT-03",
+      "blockers": [
+        "WEB-01"
+      ]
+    },
+    {
+      "choice": "VUE",
+      "outcome": "DATA_GAP",
+      "current": "REACT-03",
+      "blockers": [
+        "WEB-01"
+      ]
+    },
+    {
+      "choice": "VUE",
+      "outcome": "AUDITED_CHAIN_COMPLETE",
+      "current": "REACT-03",
+      "blockers": []
+    }
+  ],
+  "reusedReadingProgress": true,
+  "comparedRows": {
+    "knowledge_points": 223,
+    "learning_route_choices": 1,
+    "knowledge_notes": 1,
+    "knowledge_note_versions": 1,
+    "learning_practice_attempts": 1,
+    "assessment_sessions": 1,
+    "mastery_events": 1,
+    "learning_checkins": 1,
+    "learning_checkin_points": 1,
+    "material_reading_progress": 2
+  },
+  "unchangedAfterBrowse": true,
+  "onlyPreferenceChangedAfterSave": true
+}

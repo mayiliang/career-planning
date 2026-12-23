@@ -233,7 +233,7 @@ async function copyAssistantDiagnosticFile() {
     <header class="page-header">
       <p class="eyebrow">LOCAL CONTROL ROOM</p>
       <h1>系统与数据</h1>
-      <p>首次启动会自动迁移、同步知识并创建数据快照；35 个核心批次只编排真实知识点，不会生成泛化每日任务。这里不会回显任何 API Key。</p>
+      <p>首次启动会自动迁移、同步知识并创建数据快照。旧分组仅供查阅，个人建议依据学习状态和方向生成。这里不会回显任何 API Key。</p>
     </header>
 
     <p v-if="notice" class="notice" :class="`notice-${noticeTone}`" role="status">{{ notice }}</p>

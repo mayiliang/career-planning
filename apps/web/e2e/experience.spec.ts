@@ -739,10 +739,12 @@ test.describe.serial('核心使用体验', () => {
 
   test('兼容批次保留真实知识点，路线明确按能力与基础编排', async ({ page }) => {
     await page.goto('/plan');
-    await expect(page.getByRole('heading', { name: '按能力与基础安排学习' })).toBeVisible();
-    await expect(page.getByText(/暂保留旧分组供查阅/)).toBeVisible();
-    await expect(page.getByText(/框架不享有提前或交错特权/)).toBeVisible();
-    await expect(page.locator('.week-list article')).toHaveCount(35);
+    await expect(page.getByRole('heading', { name: '核心学习路线' })).toBeVisible();
+    await expect(page.getByText(/原编号仅供查找，不决定下一步/)).toBeVisible();
+    await expect(page.getByText(/两个框架可以独立学习/)).toBeVisible();
+    const catalog = (await (await page.request.get('/api/v1/knowledge/points')).json()).data.items;
+    const groups = new Set(catalog.map((item: {planWeek: number | null}) => item.planWeek).filter(Boolean));
+    await expect(page.locator('.week-list article')).toHaveCount(groups.size);
     const pairedHeights = await page.locator('.week-list article:not(.open)').evaluateAll((items) => items.slice(0, 2).map((item) => item.getBoundingClientRect().height));
     expect(Math.abs((pairedHeights[0] ?? 0) - (pairedHeights[1] ?? 0))).toBeLessThanOrEqual(1);
     const firstWeek = page.locator('.week-list article').first();
@@ -935,7 +937,8 @@ test.describe.serial('核心使用体验', () => {
     });
     await page.goto('/settings');
     await expect(page.getByRole('heading', { name: '系统与数据' })).toBeVisible();
-    await expect(page.getByText(/35 个核心批次只编排真实知识点/)).toBeVisible();
+    await expect(page.getByText(/旧分组仅供查阅，个人建议依据学习状态和方向生成/)).toBeVisible();
+    await expect(page.locator('#main-content')).not.toContainText(/核心批次|求职优先|先 React\/Vue/);
     await expect(page.getByText('223 个知识点')).toBeVisible();
     await expect(page.getByText('20 个领域已入库')).toBeVisible();
     await expect(page.getByText(/每天自动创建一次一致性快照/)).toBeVisible();
@@ -1059,7 +1062,7 @@ test.describe.serial('核心使用体验', () => {
     await expect(page).toHaveURL(/\/knowledge\/map$/);
 
     await page.goto('/plan');
-    await expect(page.getByRole('heading', { name: '按能力与基础安排学习' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '核心学习路线' })).toBeVisible();
     await page.locator('.week-list article').last().scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     await page.getByRole('link', { name: /学习台/ }).click();

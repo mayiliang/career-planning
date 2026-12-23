@@ -1,0 +1,18 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "paths": [
+    "http://127.0.0.1:42731/plan",
+    "http://127.0.0.1:42731/plan",
+    "http://127.0.0.1:42731/knowledge/VUE-02",
+    "http://127.0.0.1:42731/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02#逐个复现四种筛选故障",
+    "http://127.0.0.1:42731/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02#逐个复现四种筛选故障",
+    "http://127.0.0.1:42731/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02#逐个复现四种筛选故障",
+    "http://127.0.0.1:42731/plan",
+    "http://127.0.0.1:42731/knowledge/JS-01",
+    "http://127.0.0.1:42731/knowledge/VUE-11"
+  ]
+}

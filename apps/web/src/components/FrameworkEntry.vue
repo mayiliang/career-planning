@@ -18,7 +18,9 @@ watch(() => [props.code, props.refreshKey], async () => {
 }, { immediate: true });
 onBeforeUnmount(() => generation++);
 function label(code: string) {
-  return ({ LEARNED: '已学完', LEARNING: '学习中', DEFERRED: '已暂缓，依赖仍需补齐', NOT_STARTED: '未开始，可按需补学' })[states.value.get(code) ?? 'NOT_STARTED'];
+  const state = states.value.get(code);
+  if (!state || error.value) return '状态未知';
+  return ({ LEARNED: '已学完', LEARNING: '学习中', DEFERRED: '已暂缓，依赖仍需补齐', NOT_STARTED: '未开始，可按需补学' })[state];
 }
 </script>
 <template>

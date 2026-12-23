@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import type { Plugin } from 'vite';
 
 // JSON remains the editable source. Production omits repeated keys and concept ID prefixes.
@@ -68,6 +68,17 @@ export function unpack(row, level = 0) {
   ]));
 }`;
 
+// 发音分组仍来自独立清单。只复用已打包的讲义路径，不按目录批次推断发音批次。
+export function packPronunciations(batches: Record<string, string[]>, chapters: { id: string; guide: string }[]) {
+  const ids = new Map(chapters.map(chapter => [chapter.guide, chapter.id]));
+  const packed = Object.entries(batches).map(([batch, guides]) =>
+    [batch, guides.map(guide => ids.get(guide) ?? [guide])]);
+  return `import { learningMaterialCatalogs } from '@/content/learning-material-catalog';
+const paths = new Map(learningMaterialCatalogs.flatMap(batch => batch.chapters.map(c => [c.id, c.guide])));
+export default Object.fromEntries(${JSON.stringify(packed)}.map(([batch, ids]) =>
+  [batch, ids.map(id => Array.isArray(id) ? id[0] : paths.get(id))]));`;
+}
+
 export function compactLearningCatalogs(): Plugin {
   return {
     name: 'compact-learning-catalogs',
@@ -76,6 +87,13 @@ export function compactLearningCatalogs(): Plugin {
     resolveId(id) { if (id === decoderId) return resolvedDecoderId; },
     load(id) { if (id === resolvedDecoderId) return catalogDecoderSource; },
     async transform(_code, id) {
+      if (id.replaceAll('\\', '/').endsWith('/apps/web/scripts/pronunciation-batches.json')) {
+        const root = new URL('../../../docs/knowledge/materials/', import.meta.url);
+        const files = (await readdir(root)).filter(name => /^b\d{2}\.json$/.test(name));
+        const catalogs = await Promise.all(files.map(async name => JSON.parse(await readFile(new URL(name, root), 'utf8'))));
+        const batches = JSON.parse(await readFile(id, 'utf8'));
+        return { code: packPronunciations(batches, catalogs.flatMap(catalog => catalog.chapters)), map: null };
+      }
       if (!/\/docs\/knowledge\/materials\/b\d{2}\.json$/.test(id.replaceAll('\\', '/'))) return;
       const data = JSON.parse(await readFile(id, 'utf8')) as Record<string, unknown>;
       return {
