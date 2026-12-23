@@ -6,6 +6,7 @@
  * - 获取图谱节点和边
  * - 支持领域折叠和状态同步
  */
+import { graphRelations } from './graph-relations.js';
 import { db, rawDb } from '../db/index.js';
 import { knowledgeDomains, knowledgePoints, knowledgeEdges } from '../db/schema.js';
 import { inArray } from 'drizzle-orm';
@@ -53,7 +54,7 @@ export interface GraphEdge {
 }
 
 // 图谱数据结构
-export interface GraphData {
+export interface GraphData extends ReturnType<typeof graphRelations> {
   nodes: GraphNode[];
   edges: GraphEdge[];
 }
@@ -78,14 +79,6 @@ export interface DomainStats {
   learningCount: number;
   notStartedCount: number;
 }
-
-const domainLearningPath: Array<[string, string]> = [
-  ['01', '02'], ['01', '07'], ['01', '19'], ['02', '03'], ['02', '11'],
-  ['03', '04'], ['03', '17'], ['11', '17'], ['04', '05'], ['05', '06'],
-  ['06', '08'], ['06', '15'], ['06', '16'], ['16', '20'], ['17', '18'],
-  ['09', '12'], ['19', '12'], ['12', '13'], ['12', '14'], ['13', '15'],
-  ['18', '10'], ['20', '10'],
-];
 
 function gridPosition(index: number, columns: number, xGap: number, yGap: number, offsetX = 0, offsetY = 0) {
   return {
@@ -139,7 +132,7 @@ export async function getDomainStats(): Promise<DomainStats[]> {
       stats.masteredCount++;
     } else if (['LEARNING', 'SELF_MASTERED', 'FIRST_PASS_PENDING_RETEST'].includes(point.status)) {
       stats.learningCount++;
-    } else {
+    } else if (point.status === 'NOT_STARTED') {
       stats.notStartedCount++;
     }
     
@@ -310,34 +303,17 @@ export async function getGraphData(options?: {
   }
 
   const visibleIds = new Set(nodes.map((node) => node.id));
-  const storedEdges = await db.select().from(knowledgeEdges);
-  const graphEdges: GraphEdge[] = storedEdges
-    .filter((edge) => visibleIds.has(edge.sourcePointId) && visibleIds.has(edge.targetPointId))
-    .map((edge) => ({
-      id: edge.id,
-      source: edge.sourcePointId,
-      target: edge.targetPointId,
-      type: 'smoothstep',
-      animated: edge.type === 'PREREQUISITE',
-      data: { edgeType: edge.type, weight: edge.weight },
+  const context = graphRelations(points.map(({ id, code, title, domainId }) => ({
+    id, code, title, domainCode: domainMap.get(domainId)!.code,
+  })), expandDomainCode ? await db.select().from(knowledgeEdges) : [], visibleIds);
+  const graphEdges: GraphEdge[] = context.relations
+    .filter(edge => visibleIds.has(edge.source.id) && visibleIds.has(edge.target.id))
+    .map(edge => ({
+      id: edge.id, source: edge.source.id, target: edge.target.id, type: 'smoothstep',
+      data: { edgeType: edge.kind, weight: edge.records[0]?.weight ?? 1 },
     }));
-
-  if (!expandDomainCode) {
-    for (const [source, target] of domainLearningPath) {
-      const sourceId = `domain-${source}`;
-      const targetId = `domain-${target}`;
-      if (visibleIds.has(sourceId) && visibleIds.has(targetId)) {
-        graphEdges.push({
-          id: `domain-path-${source}-${target}`,
-          source: sourceId,
-          target: targetId,
-          type: 'smoothstep',
-          data: { edgeType: 'DOMAIN_PATH', weight: 1 },
-        });
-      }
-    }
-  } else {
-    const domain = domains.find((item) => item.code === expandDomainCode);
+  if (expandDomainCode) {
+    const domain = domains.find(item => item.code === expandDomainCode);
     const domainPoints = domain ? pointsByDomain.get(domain.id) || [] : [];
     const domainNodeId = `domain-${expandDomainCode}`;
     for (const point of domainPoints) {
@@ -351,25 +327,8 @@ export async function getGraphData(options?: {
         });
       }
     }
-    // 真实前置边存在时直接使用；仅为空库保留顺序降级，避免双重连线。
-    if (!graphEdges.some((edge) => edge.data.edgeType === 'PREREQUISITE')) {
-      for (let index = 0; index < domainPoints.length - 1; index++) {
-        const source = domainPoints[index];
-        const target = domainPoints[index + 1];
-        if (source && target && visibleIds.has(source.id) && visibleIds.has(target.id)) {
-          graphEdges.push({
-            id: `learning-path-${source.id}-${target.id}`,
-            source: source.id,
-            target: target.id,
-            type: 'smoothstep',
-            data: { edgeType: 'LEARNING_PATH', weight: 0.75 },
-          });
-        }
-      }
-    }
   }
-  
-  return { nodes, edges: graphEdges };
+  return { nodes, edges: graphEdges, ...context };
 }
 
 /**

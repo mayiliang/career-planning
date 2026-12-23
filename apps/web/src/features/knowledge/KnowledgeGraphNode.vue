@@ -12,9 +12,9 @@ const statusMeta = computed(() => ({
   SELF_MASTERED: { label: '自评掌握', color: '#3268c7' },
   NEEDS_RELEARNING: { label: '需重学', color: '#c45052' },
   NOT_STARTED: { label: '未开始', color: '#8995a4' },
-}[props.data.status ?? 'NOT_STARTED'] ?? { label: '未开始', color: '#8995a4' }));
+}[props.data.status ?? ''] ?? { label: '状态未知', color: '#8995a4' }));
 
-const difficulty = computed(() => ({ intermediate: '中级', senior: '高级', advanced: '进阶' }[props.data.difficulty ?? ''] ?? '中级'));
+const difficulty = computed(() => ({ intermediate: '中级', senior: '高级', advanced: '进阶' }[props.data.difficulty ?? ''] ?? '未知'));
 </script>
 
 <template>
@@ -23,7 +23,7 @@ const difficulty = computed(() => ({ intermediate: '中级', senior: '高级', a
     <div class="mastery-orbit" :data-status="data.status"><i></i></div>
     <div class="node-copy">
       <div class="node-kicker"><code>{{ data.code }}</code><small>{{ difficulty }}</small></div>
-      <strong>{{ data.title }}</strong>
+      <strong>{{ data.title.replaceAll('`', '') }}</strong>
       <span>{{ data.domainCode }} · {{ data.domainTitle }}</span>
     </div>
     <footer><span class="state-dot"></span>{{ statusMeta.label }}<i></i><small>双击打开</small></footer>

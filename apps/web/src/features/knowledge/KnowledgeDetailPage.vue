@@ -437,7 +437,7 @@ onBeforeUnmount(() => {
 </style>
 
 <style scoped>
-.knowledge-detail{width:100%;max-width:1580px;padding:0;gap:16px}
+.knowledge-detail{width:100%;max-width:1580px;padding:0;gap:16px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}.knowledge-detail>*{min-width:0}
 .point-hero,.learning-guide,.content-card,.completion-card,.branches-section{border-color:#dfe5ed;box-shadow:0 9px 30px rgba(26,48,79,.065)}
 .point-hero{position:relative;overflow:hidden;align-items:center;padding:16px 20px;background:linear-gradient(135deg,#fff 0%,#f7faff 72%,#edf5ff 100%)}
 .point-hero::after{position:absolute;right:-90px;bottom:-120px;width:280px;height:280px;content:'';background:radial-gradient(circle,rgba(61,116,211,.12),transparent 68%);pointer-events:none}

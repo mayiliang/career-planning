@@ -10,7 +10,7 @@ const progress = computed(() => props.data.pointCount ? Math.round((props.data.m
 <template>
   <article class="domain-node" :class="{ selected, expanded }">
     <Handle type="target" :position="Position.Left" />
-    <header><code>{{ data.code }}</code><span>{{ expanded ? 'LOCAL ROUTE' : 'DOMAIN' }}</span></header>
+    <header><code>{{ data.code }}</code><span>{{ expanded ? '当前领域' : 'DOMAIN' }}</span></header>
     <h2>{{ data.title }}</h2>
     <div class="progress-line"><i :style="{ width: `${progress}%` }"></i></div>
     <footer><span><strong>{{ data.masteredCount ?? 0 }}</strong>/{{ data.pointCount ?? 0 }} 掌握</span><b>{{ expanded ? '当前领域' : '点击下钻 →' }}</b></footer>

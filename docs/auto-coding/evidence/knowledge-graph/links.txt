@@ -1,0 +1,12 @@
+本地链接：1632 个，失效 0 个
+远程唯一链接：951 个
+可访问：946 个
+站点限流/鉴权但地址存在：1 个
+明确失效（404/410）：0 个
+网络环境下暂无法确认：5 个
+校验模式：常规（只阻断明确失效）
+[暂无法确认] https://www.rfc-editor.org/rfc/rfc9700（This operation was aborted）
+[暂无法确认] https://www.gnu.org/software/tar/manual/html_section/Security.html（This operation was aborted）
+[暂无法确认] https://www.gnu.org/software/coreutils/manual/html_node/File-permissions.html（This operation was aborted）
+[暂无法确认] https://www.gnu.org/s/bash/manual/bash.html（This operation was aborted）
+[暂无法确认] https://www.gnu.org/s/bash/manual/html_node/The-Set-Builtin.html（This operation was aborted）

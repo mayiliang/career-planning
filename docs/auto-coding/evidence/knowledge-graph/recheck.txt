@@ -1,0 +1,39 @@
+2026-12-23 Asia/Shanghai · 调度器首次验证 check-3.log 摘录
+   × 站内中文学习资料 > 知识库列出的每一个站内讲义链接都能由系统读取 961212ms
+     → Test timed out in 5000ms.
+   ✓ Atlas AI 助手服务 > 解释模式禁用深度推理、限制输出预算，并在站内强匹配时不发起联网搜索 960126ms
+   ✓ 异步试点的合同与兼容 > 上下文使用完整机制小节，预算不足明确报告，未读取的外链不是正文 959966ms
+   ✓ 自主学习、笔记版本与打卡 > AI 整理稿与采用动作都不覆盖原始笔记 959828ms
+   × 笔记候选稿、阅读版本与并发写入 > 旧页面采用旧候选稿时返回 409，不能误采用其他页面新生成的内容 184880ms
+     → Test timed out in 5000ms.
+Error: Test timed out in 5000ms.
+   Duration  2209.99s (transform 7235.50s, setup 3786.55s, collect 8679.22s, tests 7354.31s, environment 36ms, prepare 21.81s)
+Node 22.14.0 · pnpm 12.10.1 · 保留 Vitest 原超时与并发配置
+pnpm --filter @career-atlas/server exec vitest run src/services/knowledge-material.service.test.ts src/services/notes/persistence.test.ts --reporter=verbose
+ ✓ src/services/knowledge-material.service.test.ts > 站内中文学习资料 > 知识库列出的每一个站内讲义链接都能由系统读取
+ ✓ src/services/notes/persistence.test.ts > 笔记候选稿、阅读版本与并发写入 > 旧页面采用旧候选稿时返回 409，不能误采用其他页面新生成的内容
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+   Start at  22:23:24
+   Duration  2.77s (transform 640ms, setup 1.33s, collect 1.09s, tests 1.14s, environment 0ms, prepare 312ms)
+pnpm test
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Start at  22:23:28
+   Duration  2.46s (transform 206ms, setup 39ms, collect 339ms, tests 1.61s, environment 1ms, prepare 280ms)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  22:23:31
+   Duration  776ms (transform 145ms, setup 46ms, collect 199ms, tests 16ms, environment 0ms, prepare 270ms)
+ ✓ src/services/knowledge-material.service.test.ts (20 tests) 2018ms
+   ✓ 站内中文学习资料 > 知识库列出的每一个站内讲义链接都能由系统读取 966ms
+ ✓ src/services/notes/persistence.test.ts (12 tests) 1682ms
+ ✓ src/services/graph.service.test.ts (2 tests) 1735ms
+ Test Files  47 passed (47)
+      Tests  320 passed (320)
+   Start at  22:23:33
+   Duration  26.80s (transform 5.54s, setup 80.98s, collect 36.35s, tests 64.49s, environment 25ms, prepare 18.74s)
+ Test Files  10 passed (10)
+      Tests  52 passed (52)
+   Start at  22:24:02
+   Duration  2.59s (transform 2.80s, setup 0ms, collect 6.89s, tests 528ms, environment 12ms, prepare 3.66s)

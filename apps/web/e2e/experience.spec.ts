@@ -918,14 +918,22 @@ test.describe.serial('核心使用体验', () => {
   test('关系图可浏览路径、搜索知识点并进入局部关系', async ({ page }) => {
     await page.goto('/knowledge/graph');
     await expect(page.getByRole('heading', { name: '沿着关系理解知识' })).toBeVisible();
-    await expect(page.locator('.domain-node')).toHaveCount(20);
+    const domains = (await (await page.request.get('/api/v1/knowledge/domains')).json()).data;
+    const points = (await (await page.request.get('/api/v1/knowledge/points')).json()).data.items;
+    const domain = points.find((p: {code:string}) => p.code === 'AIAPP-03').domainCode;
+    await expect(page.locator('.domain-node')).toHaveCount(domains.length);
+    await expect(page.locator('.vue-flow__edge')).toHaveCount(0);
+    await page.locator('.domain-node').filter({ hasText: domains.find((d: {code:string}) => d.code === domain).title }).click();
+    await expect(page.locator('.knowledge-node')).toHaveCount(points.filter((p: {domainCode:string}) => p.domainCode === domain).length);
     await expect(page.locator('.vue-flow__edge')).not.toHaveCount(0);
 
     await page.getByLabel('定位知识点').fill('AIAPP-03');
-    await page.getByRole('button', { name: /AIAPP-03/ }).click();
+    await page.locator('.search-results button').filter({ hasText: 'AIAPP-03' }).click();
     await expect(page.getByText('AIAPP-03', { exact: true }).last()).toBeVisible();
     await expect(page.getByText('单击选择 · 双击打开知识点')).toBeVisible();
-    await expect(page.locator('.knowledge-node')).toHaveCount(15);
+    await expect(page.locator('.graph-inspector')).toContainText('AIAPP-03');
+    await page.locator('.open-point-button').click();
+    await expect(page.locator('.point-hero h1 code')).toHaveText('AIAPP-03');
   });
 
   test('系统页说明自主节奏、数据备份和重置保留笔记', async ({ page }) => {

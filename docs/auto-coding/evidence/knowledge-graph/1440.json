@@ -1,0 +1,21 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "paths": [
+    "http://127.0.0.1:42731/knowledge/graph",
+    "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+    "http://127.0.0.1:42731/knowledge/graph?domain=01&point=JS-05",
+    "http://127.0.0.1:42731/knowledge/JS-05",
+    "http://127.0.0.1:42731/knowledge/materials/js-05-promise-errors-async-control-flow.md/js-05#取消之后仍要判断结果是否过期",
+    "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+    "http://127.0.0.1:42731/knowledge/graph?domain=03&point=REACT-01",
+    "http://127.0.0.1:42731/knowledge/graph?domain=01&point=WEB-01",
+    "http://127.0.0.1:42731/knowledge/WEB-01",
+    "http://127.0.0.1:42731/knowledge/materials/web-01-html-semantics-forms-accessibility.md/web-01#在同一页填写姓名和调整设置",
+    "http://127.0.0.1:42731/knowledge/materials/web-01-html-semantics-forms-accessibility.md/web-01#在同一页填写姓名和调整设置",
+    "http://127.0.0.1:42731/knowledge/graph?domain=03&point=REACT-01"
+  ]
+}

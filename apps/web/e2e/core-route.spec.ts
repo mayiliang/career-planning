@@ -171,7 +171,7 @@ test('服务端建议、真实焦点和 SQLite 记录相互独立', async ({ pag
   expect(dir).toContain('/tmp/e2e/career-atlas-e2e-');
   const Database = createRequire(new URL('../../server/package.json', import.meta.url))('better-sqlite3');
   const db = new Database(join(dir, 'career-atlas.db'));
-  const tables = ['knowledge_points', 'learning_route_choices', 'knowledge_notes', 'knowledge_note_versions',
+  const tables = ['knowledge_domains', 'knowledge_edges', 'knowledge_points', 'learning_route_choices', 'knowledge_notes', 'knowledge_note_versions',
     'learning_practice_attempts', 'assessment_sessions', 'mastery_events', 'learning_checkins', 'learning_checkin_points', 'material_reading_progress'];
   const snapshot = () => Object.fromEntries(tables.map(table => [table, db.prepare('SELECT * FROM ' + table + ' ORDER BY id').all()]));
   const panel = page.locator('#next');
@@ -216,6 +216,10 @@ test('服务端建议、真实焦点和 SQLite 记录相互独立', async ({ pag
     expect(progress.get()).toEqual(existingProgress ?? expect.objectContaining({ id: 'p26', progress_percent: 45 }));
     const before = snapshot();
     const pref = await read(page, '/learning/preferences');
+    for (let pass = 0; pass < 2; pass++) {
+      expect((await page.request.post(api + '/import/execute')).ok()).toBeTruthy();
+      expect(snapshot()).toEqual(before);
+    }
     await page.goto('/plan');
     await expect(panel).toContainText('请选择框架方向');
     await check('CHOOSE_FRAMEWORK');
@@ -253,6 +257,30 @@ test('服务端建议、真实焦点和 SQLite 记录相互独立', async ({ pag
     const focus = await read(page, '/knowledge/points/REACT-03');
     await expect(page.locator('.week-summary .current')).toHaveCount(1);
     await expect(page.locator('.week-summary .current')).toContainText('B' + String(focus.planWeek).padStart(2, '0'));
+    const graphSamples = [];
+    for (const choice of ['UNDECIDED', 'NONE', 'REACT', 'VUE']) {
+      const current = await read(page, '/learning/preferences');
+      expect((await page.request.put(api + '/learning/preferences', {
+        data: { frameworkChoice: choice, expectedRevision: current.revision },
+      })).ok()).toBeTruthy();
+      const preference = await read(page, '/learning/preferences');
+      const route = await read(page, '/learning/route');
+      const records = snapshot();
+      await page.goto('/knowledge/graph');
+      const target = choice === 'VUE' ? 'REACT-01' : 'VUE-01';
+      const inspector = page.locator('.graph-inspector');
+      await inspector.getByRole('button', { name: new RegExp(target) }).click();
+      await expect(inspector.locator('section').first().locator('article')).toHaveCount(target === 'VUE-01' ? 1 : 3);
+      await inspector.getByRole('button', { name: /WEB-01/ }).click();
+      await expect(inspector.locator(':scope > strong')).toContainText('WEB-01');
+      expect(snapshot()).toEqual(records);
+      expect(await read(page, '/learning/preferences')).toEqual(preference);
+      expect(await read(page, '/learning/route')).toEqual(route);
+      graphSamples.push({ choice, target, revision: preference.revision, focus: route.current.code, next: route.next.code });
+    }
+    await writeFile(join(evidence, 'graph-states.json'), JSON.stringify({ graphSamples,
+      rows: Object.fromEntries(tables.map(table => [table, before[table].length])) }, null, 2));
+    await page.goto('/plan');
     await page.request.post(api + '/learning/points/REACT-03/complete');
     await page.request.post(api + '/learning/points/WEB-01/defer', { data: { reason: '隔离样本' } });
     await page.reload();
@@ -271,7 +299,7 @@ test('服务端建议、真实焦点和 SQLite 记录相互独立', async ({ pag
     await writeFile(join(evidence, 'states.json'), JSON.stringify({ samples, reusedReadingProgress: Boolean(existingProgress), comparedRows: Object.fromEntries(tables.map(table => [table, before[table].length])), unchangedAfterBrowse: true, onlyPreferenceChangedAfterSave: true }, null, 2));
   } finally {
     for (const table of [...tables].reverse()) {
-      if (table !== 'knowledge_points') db.prepare("DELETE FROM " + table + " WHERE id='p26'").run();
+      if (!['knowledge_domains', 'knowledge_edges', 'knowledge_points'].includes(table)) db.prepare("DELETE FROM " + table + " WHERE id='p26'").run();
     }
     const remainingProgress = progress.get();
     db.close();

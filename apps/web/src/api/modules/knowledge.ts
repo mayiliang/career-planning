@@ -145,7 +145,17 @@ const GraphEdgeSchema = z.object({
   }),
 });
 
+const endpoint = z.object({ id: z.string(), code: z.string(), title: z.string(), domainCode: z.string() });
 const GraphDataSchema = z.object({
+  missing: z.array(z.string()),
+  relations: z.array(z.object({
+    id: z.string(), source: endpoint, target: endpoint, description: z.string(),
+    kind: z.enum(['AUDITED', 'SUGGESTED', 'UNREVIEWED', 'RELATED', 'APPLIED_WITH', 'COMPARES_WITH']),
+    records: z.array(z.object({
+      id: z.string(), sourcePointId: z.string(), targetPointId: z.string(), type: z.string(),
+      origin: z.string(), description: z.string().nullable(), weight: z.number(),
+    })),
+  })),
   nodes: z.array(GraphNodeSchema),
   edges: z.array(GraphEdgeSchema),
 });
