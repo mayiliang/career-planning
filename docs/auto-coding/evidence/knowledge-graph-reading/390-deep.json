@@ -1,0 +1,175 @@
+{
+  "browser": "159.0.8154.113",
+  "width": 390,
+  "height": 844,
+  "states": [
+    {
+      "step": "原记录",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "原记录与来源",
+      "rect": {
+        "x": 33,
+        "y": 371.71875,
+        "width": 324,
+        "height": 20.3125,
+        "top": 371.71875,
+        "right": 357,
+        "bottom": 392.03125,
+        "left": 33
+      },
+      "focus": "VUE-05 · 未开始生命周期、副作用清理与异步恢复连续切换查询并模拟最后一次失败，验证",
+      "page": 906,
+      "top": 0,
+      "overflow": 0
+    },
+    {
+      "step": "选读",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "REACT-04 Effect、外部同步与清理",
+      "rect": {
+        "x": 33,
+        "y": 283.890625,
+        "width": 324,
+        "height": 34.578125,
+        "top": 283.890625,
+        "right": 357,
+        "bottom": 318.46875,
+        "left": 33
+      },
+      "focus": "原记录与来源",
+      "page": 876,
+      "top": 0,
+      "overflow": 0
+    },
+    {
+      "step": "返回",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "REACT-04 Effect、外部同步与清理",
+      "rect": {
+        "x": 33,
+        "y": 283.890625,
+        "width": 324,
+        "height": 34.578125,
+        "top": 283.890625,
+        "right": 357,
+        "bottom": 318.46875,
+        "left": 33
+      },
+      "focus": "REACT-04 Effect、外部同步与清理",
+      "page": 876,
+      "top": 0,
+      "overflow": 0
+    },
+    {
+      "step": "再次返回",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "REACT-04 Effect、外部同步与清理",
+      "rect": {
+        "x": 33,
+        "y": 283.890625,
+        "width": 324,
+        "height": 34.578125,
+        "top": 283.890625,
+        "right": 357,
+        "bottom": 318.46875,
+        "left": 33
+      },
+      "focus": "REACT-04 Effect、外部同步与清理",
+      "page": 876,
+      "top": 0,
+      "overflow": 0
+    },
+    {
+      "step": "末尾",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "VUE-06 Composable、依赖注入与逻辑复用",
+      "rect": {
+        "x": 33,
+        "y": 364.296875,
+        "width": 324,
+        "height": 34.578125,
+        "top": 364.296875,
+        "right": 357,
+        "bottom": 398.875,
+        "left": 33
+      },
+      "focus": "REACT-04 Effect、外部同步与清理",
+      "page": 1279,
+      "top": 0,
+      "overflow": 0
+    },
+    {
+      "step": "末尾返回",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "VUE-06 Composable、依赖注入与逻辑复用",
+      "rect": {
+        "x": 33,
+        "y": 364.296875,
+        "width": 324,
+        "height": 34.578125,
+        "top": 364.296875,
+        "right": 357,
+        "bottom": 398.875,
+        "left": 33
+      },
+      "focus": "VUE-06 Composable、依赖注入与逻辑复用",
+      "page": 1279,
+      "top": 0,
+      "overflow": 0
+    },
+    {
+      "step": "末尾原记录",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "原记录与来源",
+      "rect": {
+        "x": 33,
+        "y": 372.125,
+        "width": 324,
+        "height": 20.3125,
+        "top": 372.125,
+        "right": 357,
+        "bottom": 392.4375,
+        "left": 33
+      },
+      "focus": "VUE-06 Composable、依赖注入与逻辑复用",
+      "page": 1389,
+      "top": 0,
+      "overflow": 0
+    },
+    {
+      "step": "末尾说明",
+      "width": 390,
+      "height": 844,
+      "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+      "target": "AUTO_CONTRACT · PREREQUISITE · 权重 9 VUE-05 → VUE-06 · 抽取 Composable 前需掌握组件副作用、停用/卸载与资源清理边界",
+      "rect": {
+        "x": 33,
+        "y": 391.03125,
+        "width": 324,
+        "height": 60.9375,
+        "top": 391.03125,
+        "right": 357,
+        "bottom": 451.96875,
+        "left": 33
+      },
+      "focus": "原记录与来源",
+      "page": 1396,
+      "top": 0,
+      "overflow": 0
+    }
+  ]
+}

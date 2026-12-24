@@ -1,0 +1,149 @@
+{
+  "browser": "159.0.8154.113",
+  "width": 320,
+  "height": 640,
+  "initial": {
+    "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+    "y": 449,
+    "focus": "JS-05 Promise 错误处理与异步控制流",
+    "target": {
+      "x": 33,
+      "y": 781.5,
+      "width": 254,
+      "height": 34.578125,
+      "scroll": 0,
+      "extent": 35
+    },
+    "hits": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    ".graph-inspector": {
+      "x": 17,
+      "y": -0.25,
+      "width": 286,
+      "height": 1326.28125,
+      "scroll": 0,
+      "extent": 1326
+    },
+    ".assistant-launcher": {
+      "x": 254,
+      "y": 508,
+      "width": 50,
+      "height": 50,
+      "scroll": 0,
+      "extent": 48
+    },
+    ".side-nav": {
+      "x": 0,
+      "y": 572,
+      "width": 320,
+      "height": 68,
+      "scroll": 0,
+      "extent": 68
+    },
+    ".graph-canvas": {
+      "x": 17,
+      "y": 1450.765625,
+      "width": 286,
+      "height": 320,
+      "scroll": 0,
+      "extent": 320
+    },
+    ".graph-inspector section:nth-of-type(3) h3": {
+      "x": 33,
+      "y": 740.234375,
+      "width": 254,
+      "height": 35.671875,
+      "scroll": 0,
+      "extent": 35
+    },
+    "html": {
+      "x": 0,
+      "y": -449,
+      "width": 320,
+      "height": 2463.1875,
+      "scroll": 449,
+      "extent": 2463
+    }
+  },
+  "centered": {
+    "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+    "y": 928,
+    "focus": "JS-05 Promise 错误处理与异步控制流",
+    "target": {
+      "x": 33,
+      "y": 302.5,
+      "width": 254,
+      "height": 34.578125,
+      "scroll": 0,
+      "extent": 35
+    },
+    "hits": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    ".graph-inspector": {
+      "x": 17,
+      "y": -479.25,
+      "width": 286,
+      "height": 1326.28125,
+      "scroll": 0,
+      "extent": 1326
+    },
+    ".assistant-launcher": {
+      "x": 254,
+      "y": 508,
+      "width": 50,
+      "height": 50,
+      "scroll": 0,
+      "extent": 48
+    },
+    ".side-nav": {
+      "x": 0,
+      "y": 572,
+      "width": 320,
+      "height": 68,
+      "scroll": 0,
+      "extent": 68
+    },
+    ".graph-canvas": {
+      "x": 17,
+      "y": 971.765625,
+      "width": 286,
+      "height": 320,
+      "scroll": 0,
+      "extent": 320
+    },
+    ".graph-inspector section:nth-of-type(3) h3": {
+      "x": 33,
+      "y": 261.234375,
+      "width": 254,
+      "height": 35.671875,
+      "scroll": 0,
+      "extent": 35
+    },
+    "html": {
+      "x": 0,
+      "y": -928,
+      "width": 320,
+      "height": 2463.1875,
+      "scroll": 928,
+      "extent": 2463
+    }
+  }
+}

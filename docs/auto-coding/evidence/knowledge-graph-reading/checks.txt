@@ -1,0 +1,70 @@
+content
+      Tests  14 passed (14)
+B01～B35 学习资料结构检查通过：160 份资料，211 条直接前置，无环且无传递性重复。
+TypeScript 5.7.3：122 个正文示例的严格类型检查通过，预期错误注释有效。
+B01–B35 资料检查通过：149 篇主讲义，1663 个唯一概念入口，559 条知识连接，869 个正文内部引用，390 个通用示例输出一致（v22.14.0）；另登记 25 个浏览器示例、339 个页面、项目或终端片段，需按正文场景另行核对。
+JS-01 原十一例及十组实验通过
+JS-03 原十五例、比较表、无环对照和八组实验通过
+英文发音检查通过：B01 12 份资料、39 个关键术语；B02 7 份资料、44 个关键术语；B03 4 份资料、31 个关键术语；B04 5 份资料、31 个关键术语；B05 4 份资料、21 个关键术语；B06 4 份资料、22 个关键术语；B07 4 份资料、22 个关键术语；B08 5 份资料、31 个关键术语；B09 4 份资料、35 个关键术语；B10 4 份资料、29 个关键术语；B11 4 份资料、28 个关键术语；B12 5 份资料、23 个关键术语；B13 4 份资料、28 个关键术语；B14 4 份资料、25 个关键术语；B15 4 份资料、47 个关键术语；B16 5 份资料、39 个关键术语；B17 4 份资料、30 个关键术语；B18 4 份资料、18 个关键术语；B19 4 份资料、25 个关键术语；B20 5 份资料、16 个关键术语；B21 4 份资料、16 个关键术语；B22 4 份资料、17 个关键术语；B23 4 份资料、18 个关键术语；B24 5 份资料、24 个关键术语；B25 4 份资料、34 个关键术语；B26 4 份资料、31 个关键术语；B27 4 份资料、16 个关键术语；B28 5 份资料、20 个关键术语；B29 4 份资料、16 个关键术语；B30 4 份资料、16 个关键术语；B31 4 份资料、16 个关键术语；B32 5 份资料、20 个关键术语；B33 4 份资料、16 个关键术语；B34 4 份资料、16 个关键术语；B35 5 份资料、20 个关键术语，音频与清单一致。
+final-lint
+模块边界检查通过：146 个源文件，无循环依赖或分层越界。
+packages/shared lint: Done
+packages/content-parser lint: Done
+apps/web lint: Done
+apps/server lint: Done
+test
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+ Test Files  47 passed (47)
+      Tests  320 passed (320)
+ Test Files  10 passed (10)
+      Tests  52 passed (52)
+web-test
+ Test Files  10 passed (10)
+      Tests  52 passed (52)
+production
+$ tsc
+$ tsc
+vite v6.4.4 building for production...
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 45.98s
+体积预算通过：首屏 JS 274.7 KiB，首屏 CSS 30.4 KiB，全部 JS 7.99 MiB。
+$ tsc
+浏览器
+  ✓   1 [desktop-chrome] › e2e/assistant.spec.ts:4:3 › Atlas AI 可读交互 › 面板用清晰字号和可切换宽度突出核心能力 (2.5s)
+  ✓   2 [desktop-chrome] › e2e/assistant.spec.ts:52:3 › Atlas AI 可读交互 › 先打开助手再收到页面数据时更新当前页上下文 (2.3s)
+  ✓   3 [desktop-chrome] › e2e/assistant.spec.ts:70:3 › Atlas AI 可读交互 › 鼠标仍在调整选区时不提示，松开并稳定后才显示 AI 解释 (3.3s)
+  ✓   4 [desktop-chrome] › e2e/assistant.spec.ts:90:3 › Atlas AI 可读交互 › 流式错误显示阶段和请求编号，并提供可复制的错误报告 (1.5s)
+  ✓   5 [desktop-chrome] › e2e/assistant.spec.ts:116:3 › Atlas AI 可读交互 › 初次渲染后到达的流内容会立即更新界面 (1.8s)
+  ✓   6 [desktop-chrome] › e2e/assistant.spec.ts:155:3 › Atlas AI 可读交互 › 正文引用直接链接真实资料，并隐藏未用于回答的检索结果 (1.8s)
+  ✓   7 [desktop-chrome] › e2e/assistant.spec.ts:194:3 › Atlas AI 可读交互 › 窄屏改为全屏布局且正文和输入区仍保持可读 (1.2s)
+  ✓   8 [desktop-chrome] › e2e/assistant.spec.ts:213:3 › Atlas AI 可读交互 › 总结和解释建立独立会话，追问只继承当前会话并可从历史恢复 (4.3s)
+  ✓   9 [desktop-chrome] › e2e/async-pilot.spec.ts:25:1 › 三篇正文的实际代码在 Chrome 中产生标注结果 (633ms)
+  ✓  10 [desktop-chrome] › e2e/async-pilot.spec.ts:48:1 › 目录查阅与手机代码交互不会把跳转记成整篇读完 (7.0s)
+  ✓  11 [desktop-chrome] › e2e/async-pilot.spec.ts:95:1 › 小节直达不记录整篇完成，正常读到末尾只完成阅读 (3.8s)
+  ✓  12 [desktop-chrome] › e2e/async-pilot.spec.ts:120:1 › 路线、详情、补基础返回与跨批次练习形成连续路径 (7.8s)
+  ✓  13 [desktop-chrome] › e2e/async-pilot.spec.ts:152:1 › 前置暂缓只解释状态，浏览资料不改变用户当前点 (3.1s)
+  ✓  14 [desktop-chrome] › e2e/core-route.spec.ts:23:34 › 核心路线键盘往返 1440 (14.7s)
+  ✓  15 [desktop-chrome] › e2e/core-route.spec.ts:23:34 › 核心路线键盘往返 390 (12.4s)
+  ✓  16 [desktop-chrome] › e2e/core-route.spec.ts:131:1 › 目录失败、空响应和路线失败可分别重试，旧组号不拼接讲义地址 (4.1s)
+  ✓  17 [desktop-chrome] › e2e/core-route.spec.ts:167:1 › 服务端建议、真实焦点和 SQLite 记录相互独立 (19.8s)
+  ✓  18 [desktop-chrome] › e2e/experience.spec.ts:918:3 › 核心使用体验 › 关系图可浏览路径、搜索知识点并进入局部关系 (3.0s)
+  ✓  19 [desktop-chrome] › e2e/experience.spec.ts:1081:3 › 核心使用体验 › 窄屏下新学习路径没有页面级横向溢出 (6.7s)
+  ✓  20 [desktop-chrome] › e2e/knowledge-graph.spec.ts:23:34 › 图谱跨域键盘往返 1440 (23.7s)
+  ✓  21 [desktop-chrome] › e2e/knowledge-graph.spec.ts:23:34 › 图谱跨域键盘往返 390 (23.0s)
+  ✓  22 [desktop-chrome] › e2e/knowledge-graph.spec.ts:101:1 › 图谱筛选、隐藏目标、迟到请求、缺失与失败重试 (7.3s)
+  ✓  23 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 图谱深处原记录与选读往返 1440 (6.8s)
+  ✓  24 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 图谱深处原记录与选读往返 1366 (7.7s)
+  ✓  25 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 图谱深处原记录与选读往返 1024 (6.1s)
+  ✓  26 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 图谱深处原记录与选读往返 390 (7.2s)
+  ✓  27 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 图谱深处原记录与选读往返 320 (7.7s)
+  ✓  28 [desktop-chrome] › e2e/knowledge-graph.spec.ts:263:1 › 图谱长标题、说明换行与关系变更后的焦点降级 (3.7s)
+  ✓  29 [desktop-chrome] › e2e/measure28.spec.ts:3:86 › measure 1440 (1.9s)
+  ✓  30 [desktop-chrome] › e2e/measure28.spec.ts:3:86 › measure 1366 (1.9s)
+  ✓  31 [desktop-chrome] › e2e/measure28.spec.ts:3:86 › measure 1024 (2.4s)
+  ✓  32 [desktop-chrome] › e2e/measure28.spec.ts:3:86 › measure 390 (2.1s)
+  ✓  33 [desktop-chrome] › e2e/measure28.spec.ts:3:86 › measure 320 (2.3s)
+  ✓  34 [desktop-chrome] › e2e/ui-polish.spec.ts:133:1 › 主要页面适配桌面、平板和手机且无页面脚本错误 (36.4s)
+  34 passed (4.2m)

@@ -53,6 +53,9 @@ const MAX_STORED_SESSIONS = 30;
 const route = useRoute();
 const router = useRouter();
 const panelOpen = ref(false);
+const inGraph = computed(() => route.name === 'KnowledgeGraph');
+const launcher = ref<HTMLButtonElement>();
+let returnFocus: HTMLElement | null = null;
 const historyOpen = ref(false);
 const wideMode = ref(localStorage.getItem(WIDTH_STORAGE_KEY) === 'wide');
 const question = ref('');
@@ -109,6 +112,9 @@ async function waitForPageContext() {
 }
 
 function openPanel(focusComposer = false) {
+  if (!panelOpen.value && inGraph.value) {
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  }
   refreshContextAfterPageSettles();
   panelOpen.value = true;
   if (focusComposer) void nextTick(() => composer.value?.focus());
@@ -116,6 +122,11 @@ function openPanel(focusComposer = false) {
 
 function closePanel() {
   panelOpen.value = false;
+  if (inGraph.value) {
+    const target = returnFocus?.isConnected && returnFocus !== document.body ? returnFocus : launcher.value;
+    void nextTick(() => target?.focus({ preventScroll: true }));
+  }
+  returnFocus = null;
 }
 
 function toggleWideMode() {
@@ -648,10 +659,12 @@ onBeforeUnmount(() => {
     ><span aria-hidden="true">✦</span> AI 解释</button>
   </Transition>
 
-  <button class="assistant-launcher" :class="{ 'is-open': panelOpen }" :aria-label="panelOpen ? '关闭 Atlas AI 助手' : '打开 Atlas AI 助手'" title="Atlas AI · 总结、解释与查资料" :aria-expanded="panelOpen" aria-controls="atlas-ai-panel" @click="panelOpen ? closePanel() : openPanel(true)">
-    <span class="launcher-mark" aria-hidden="true">✦</span>
-    <span><strong>Atlas AI</strong><small>总结 · 解释 · 查资料</small></span>
-  </button>
+  <Teleport defer to=".workspace-tools" :disabled="!inGraph">
+    <button ref="launcher" class="assistant-launcher" :class="{ 'is-open': panelOpen, docked: inGraph }" :aria-label="panelOpen ? '关闭 Atlas AI 助手' : '打开 Atlas AI 助手'" title="Atlas AI · 总结、解释与查资料" :aria-expanded="panelOpen" aria-controls="atlas-ai-panel" @click="panelOpen ? closePanel() : openPanel(true)">
+      <span class="launcher-mark" aria-hidden="true">✦</span>
+      <span><strong>Atlas AI</strong><small>总结 · 解释 · 查资料</small></span>
+    </button>
+  </Teleport>
 
   <Transition name="assistant-panel">
     <aside v-if="panelOpen" id="atlas-ai-panel" class="assistant-panel" :class="{ 'is-wide': wideMode }" aria-label="Atlas AI 学习助手">
@@ -934,4 +947,11 @@ onBeforeUnmount(() => {
   .assistant-working i { animation: none; }
   .assistant-panel { transition: none; }
 }
+.assistant-launcher.docked {
+  position: static; display: flex; width: auto; min-width: max-content; height: 36px; min-height: 36px;
+  padding: 0 12px; gap: 6px; border-radius: 10px; box-shadow: none;
+}
+.docked .launcher-mark { width: auto; height: auto; background: none; font-size: 16px; }
+.docked > span:last-child { display: flex; }
+.docked small { display: none; }
 </style>

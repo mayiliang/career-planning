@@ -1,0 +1,46 @@
+{
+  "graphSamples": [
+    {
+      "choice": "UNDECIDED",
+      "target": "VUE-01",
+      "revision": 7,
+      "focus": "REACT-03",
+      "next": "REACT-03"
+    },
+    {
+      "choice": "NONE",
+      "target": "VUE-01",
+      "revision": 8,
+      "focus": "REACT-03",
+      "next": "REACT-03"
+    },
+    {
+      "choice": "REACT",
+      "target": "VUE-01",
+      "revision": 9,
+      "focus": "REACT-03",
+      "next": "REACT-03"
+    },
+    {
+      "choice": "VUE",
+      "target": "REACT-01",
+      "revision": 10,
+      "focus": "REACT-03",
+      "next": "REACT-03"
+    }
+  ],
+  "rows": {
+    "knowledge_domains": 20,
+    "knowledge_edges": 402,
+    "knowledge_points": 223,
+    "learning_route_choices": 1,
+    "knowledge_notes": 1,
+    "knowledge_note_versions": 1,
+    "learning_practice_attempts": 1,
+    "assessment_sessions": 1,
+    "mastery_events": 1,
+    "learning_checkins": 1,
+    "learning_checkin_points": 1,
+    "material_reading_progress": 4
+  }
+}

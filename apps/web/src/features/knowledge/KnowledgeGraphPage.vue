@@ -79,10 +79,10 @@ const groups = computed(() => {
   });
 });
 
-function select(domainCode = '', point?: string) {
+function select(domainCode = '', point?: string, relation?: string) {
   keyword.value = '';
   const status = !point || domainCode !== domain.value || !local.value.some(n => n.data.code === point) ? undefined : route.query.status;
-  rememberView();
+  rememberView(undefined, relation);
   router.push({ path: '/knowledge/graph', query: { domain: domainCode || undefined, point, status } });
 }
 function locate(point: string) {
@@ -90,11 +90,37 @@ function locate(point: string) {
   if (item) select(item.domainCode, point);
 }
 function changeFilter(status: string) {
-  router.replace({ state: { graphView: null }, query: { ...route.query, status: status === 'ALL' ? undefined : status } });
+  router.replace({ state: { graphView: null, graphReading: null }, query: { ...route.query, status: status === 'ALL' ? undefined : status } });
 }
-function rememberView(detail?: string) {
-  history.replaceState({ ...history.state, graphDetail: detail, graphView: { ...getViewport() } }, '');
+// 关系 ID 包含种类和有向端点。缓存切换或目录更新后不能按列表序号归焦。
+function rememberView(detail?: string, relation?: string) {
+  const panel = inspector.value;
+  const expanded = Array.from(panel?.querySelectorAll('details[open]') ?? [], el => el.parentElement?.dataset.relation);
+  history.replaceState({
+    ...history.state, graphView: { ...getViewport() },
+    graphReading: { code: code.value, detail, relation, expanded, top: panel?.scrollTop, page: window.scrollY },
+  }, '');
 }
+
+function resumeReading(panel: HTMLElement) {
+  const saved = history.state?.graphReading;
+  let target: HTMLElement | undefined;
+  if (saved?.code === code.value && selected.value) {
+    for (const row of panel.querySelectorAll<HTMLElement>('article')) {
+      const record = row.querySelector('details');
+      if (record) record.open = saved.expanded.includes(row.dataset.relation);
+      if (row.dataset.relation === saved.relation) target = row.querySelector('button') ?? undefined;
+    }
+    if (saved.detail === code.value) target = panel.querySelector<HTMLButtonElement>('.open-point-button') ?? undefined;
+  }
+  panel.scrollTop = target ? saved.top : 0;
+  if (target) window.scrollTo(0, saved.page);
+  const focus = target ?? panel;
+  focus.focus({ preventScroll: true });
+  // 窄屏下整个检查器可能跨越视口两端，首次选择仍需从标题开始。
+  focus.scrollIntoView({ block: !target && panel.clientHeight > window.innerHeight ? 'start' : 'nearest' });
+}
+
 function openPoint(point: string) {
   rememberView(point);
   router.push('/knowledge/' + point);
@@ -121,10 +147,7 @@ watch([inspector, nodes, code, graph.isError], async (_, __, cleanup) => {
     if (cancelled || !inspector.value) return;
     positionCanvas();
     if (!code.value || document.activeElement?.tagName === 'SELECT') return;
-    const focus = history.state?.graphDetail === code.value ? inspector.value.querySelector('button.open-point-button') : null;
-    inspector.value.scrollTop = 0;
-    (focus instanceof HTMLElement ? focus : inspector.value).focus({ preventScroll: true });
-    if (!focus) inspector.value.scrollIntoView({ block: 'nearest' });
+    resumeReading(inspector.value);
   });
   cleanup(() => cancelAnimationFrame(frame));
 }, { flush: 'post' });
@@ -208,11 +231,11 @@ function title(value?: string) {
           <p v-if="!matches(selected)">当前筛选已隐藏此节点。</p>
           <button class="open-point-button" @click="openPoint(code)">打开学习与考核</button>
           <small>各组列出全部关系。画布只显示两端都可见的域内连线。</small>
-          <section v-for="group in groups" :key="group.title">
+          <section v-for="group in groups" :key="code + group.title">
             <h3>{{ group.title }} · {{ group.items.length }} <small>画布 {{ group.visible }}</small></h3>
             <p v-if="!group.items.length">{{ data.missing.length ? '目录不完整' : '暂无' }}</p>
-            <article v-for="r in group.items" :key="r.id">
-              <button @click="select(r.other.domainCode, r.other.code)">{{ r.other.code }} {{ title(r.other.title) }}</button>
+            <article v-for="r in group.items" :key="r.id" :data-relation="r.id">
+              <button @click="select(r.other.domainCode, r.other.code, r.id)">{{ r.other.code }} {{ title(r.other.title) }}</button>
               <small>{{ r.other.domainCode !== domain ? '跨领域 · ' : '' }}{{ r.label }} · {{ r.source.code }} {{ r.records.some(row => row.sourcePointId !== r.source.id) ? '↔' : '→' }} {{ r.target.code }}</small>
               <p>{{ r.reason || '原记录未提供说明' }}</p>
               <details v-if="r.records.length"><summary>原记录与来源</summary>
