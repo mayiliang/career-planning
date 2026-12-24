@@ -1,0 +1,69 @@
+7286c64 加入两条回归后
+  ✘  1 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 筛选框保持焦点时后退恢复选读 · 仅聚焦 (8.7s)
+  ✘  2 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 筛选框保持焦点时后退恢复选读 · 选择尚未开始 (11.4s)
+    Error: expect(locator).toBeFocused() failed
+    Received: inactive
+    > 210 |     await expect(jump).toBeFocused();
+    Error: expect(locator).toBeFocused() failed
+    Received: inactive
+    > 210 |     await expect(jump).toBeFocused();
+  2 failed
+修复后生产预览
+  ✓   1 [desktop-chrome] › e2e/assistant.spec.ts:4:3 › Atlas AI 可读交互 › 面板用清晰字号和可切换宽度突出核心能力 (3.0s)
+  ✓   2 [desktop-chrome] › e2e/assistant.spec.ts:52:3 › Atlas AI 可读交互 › 先打开助手再收到页面数据时更新当前页上下文 (2.0s)
+  ✓   3 [desktop-chrome] › e2e/assistant.spec.ts:70:3 › Atlas AI 可读交互 › 鼠标仍在调整选区时不提示，松开并稳定后才显示 AI 解释 (3.1s)
+  ✓   4 [desktop-chrome] › e2e/assistant.spec.ts:90:3 › Atlas AI 可读交互 › 流式错误显示阶段和请求编号，并提供可复制的错误报告 (1.6s)
+  ✓   5 [desktop-chrome] › e2e/assistant.spec.ts:116:3 › Atlas AI 可读交互 › 初次渲染后到达的流内容会立即更新界面 (2.0s)
+  ✓   6 [desktop-chrome] › e2e/assistant.spec.ts:155:3 › Atlas AI 可读交互 › 正文引用直接链接真实资料，并隐藏未用于回答的检索结果 (1.9s)
+  ✓   7 [desktop-chrome] › e2e/assistant.spec.ts:194:3 › Atlas AI 可读交互 › 窄屏改为全屏布局且正文和输入区仍保持可读 (1.7s)
+  ✓   8 [desktop-chrome] › e2e/assistant.spec.ts:213:3 › Atlas AI 可读交互 › 总结和解释建立独立会话，追问只继承当前会话并可从历史恢复 (4.8s)
+  ✓   9 [desktop-chrome] › e2e/async-pilot.spec.ts:25:1 › 三篇正文的实际代码在 Chrome 中产生标注结果 (810ms)
+  ✓  10 [desktop-chrome] › e2e/async-pilot.spec.ts:48:1 › 目录查阅与手机代码交互不会把跳转记成整篇读完 (7.0s)
+  ✓  11 [desktop-chrome] › e2e/async-pilot.spec.ts:95:1 › 小节直达不记录整篇完成，正常读到末尾只完成阅读 (4.3s)
+  ✓  12 [desktop-chrome] › e2e/async-pilot.spec.ts:120:1 › 路线、详情、补基础返回与跨批次练习形成连续路径 (7.3s)
+  ✓  13 [desktop-chrome] › e2e/async-pilot.spec.ts:152:1 › 前置暂缓只解释状态，浏览资料不改变用户当前点 (2.4s)
+  ✓  14 [desktop-chrome] › e2e/core-route.spec.ts:23:34 › 核心路线键盘往返 1440 (16.0s)
+  ✓  15 [desktop-chrome] › e2e/core-route.spec.ts:23:34 › 核心路线键盘往返 390 (14.3s)
+  ✓  16 [desktop-chrome] › e2e/core-route.spec.ts:131:1 › 目录失败、空响应和路线失败可分别重试，旧组号不拼接讲义地址 (4.0s)
+  ✓  17 [desktop-chrome] › e2e/core-route.spec.ts:167:1 › 服务端建议、真实焦点和 SQLite 记录相互独立 (22.9s)
+  ✓  18 [desktop-chrome] › e2e/knowledge-graph.spec.ts:23:34 › 图谱跨域键盘往返 1440 (26.0s)
+  ✓  19 [desktop-chrome] › e2e/knowledge-graph.spec.ts:23:34 › 图谱跨域键盘往返 390 (27.1s)
+  ✓  20 [desktop-chrome] › e2e/knowledge-graph.spec.ts:101:1 › 图谱筛选、隐藏目标、迟到请求、缺失与失败重试 (7.3s)
+  ✓  21 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 筛选框保持焦点时后退恢复选读 · 仅聚焦 (3.0s)
+  ✓  22 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 筛选框保持焦点时后退恢复选读 · 选择尚未开始 (3.4s)
+  ✓  23 [desktop-chrome] › e2e/knowledge-graph.spec.ts:230:3 › 图谱深处原记录与选读往返 1440 (8.4s)
+  ✓  24 [desktop-chrome] › e2e/knowledge-graph.spec.ts:230:3 › 图谱深处原记录与选读往返 1366 (8.1s)
+  ✓  25 [desktop-chrome] › e2e/knowledge-graph.spec.ts:230:3 › 图谱深处原记录与选读往返 1024 (8.6s)
+  ✓  26 [desktop-chrome] › e2e/knowledge-graph.spec.ts:230:3 › 图谱深处原记录与选读往返 390 (8.8s)
+  ✓  27 [desktop-chrome] › e2e/knowledge-graph.spec.ts:230:3 › 图谱深处原记录与选读往返 320 (8.2s)
+  ✓  28 [desktop-chrome] › e2e/knowledge-graph.spec.ts:315:1 › 图谱长标题、说明换行与关系变更后的焦点降级 (3.5s)
+  28 passed (3.7m)
+
+2026-12-24 21:35 调度器中断后重新执行 pnpm test
+ Test Files  2 passed (2)
+      Tests  18 passed (18)
+   Duration  2.49s (transform 219ms, setup 51ms, collect 351ms, tests 1.64s, environment 1ms, prepare 266ms)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  943ms (transform 147ms, setup 37ms, collect 201ms, tests 17ms, environment 0ms, prepare 275ms)
+ Test Files  47 passed (47)
+      Tests  320 passed (320)
+   Duration  35.00s (transform 4.74s, setup 113.35s, collect 44.54s, tests 86.58s, environment 37ms, prepare 24.96s)
+ Test Files  10 passed (10)
+      Tests  52 passed (52)
+   Duration  3.19s (transform 3.32s, setup 0ms, collect 8.04s, tests 568ms, environment 6ms, prepare 4.87s)
+连续三次 pnpm --filter @career-atlas/shared test
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  2.16s (transform 322ms, setup 98ms, collect 423ms, tests 80ms, environment 1ms, prepare 1.52s)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  2.13s (transform 305ms, setup 102ms, collect 622ms, tests 73ms, environment 1ms, prepare 1.22s)
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Duration  2.21s (transform 492ms, setup 131ms, collect 724ms, tests 25ms, environment 1ms, prepare 1.20s)
+重新构建与生产预览复核
+体积预算通过：首屏 JS 274.7 KiB，首屏 CSS 30.4 KiB，全部 JS 7.99 MiB。
+  ✓  1 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 筛选框保持焦点时后退恢复选读 · 仅聚焦 (3.1s)
+  ✓  2 [desktop-chrome] › e2e/knowledge-graph.spec.ts:178:3 › 筛选框保持焦点时后退恢复选读 · 选择尚未开始 (2.4s)
+  2 passed (12.1s)

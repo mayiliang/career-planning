@@ -1,0 +1,20 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 1366,
+    "height": 768
+  },
+  "filter": "NOT_STARTED",
+  "before": [
+    76,
+    604
+  ],
+  "after": [
+    76,
+    604
+  ],
+  "url": "http://127.0.0.1:42731/knowledge/graph?domain=11&point=VUE-05",
+  "focus": "REACT-04 Effect、外部同步与清理",
+  "relation": "RELATED:REACT-04:VUE-05",
+  "expanded": true
+}

@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "key": "src/features/calendar/CalendarPage.vue",
+      "file": "assets/CalendarPage-BpPhpW4L.js",
+      "bytes": 10005,
+      "initial": false,
+      "dynamic": true
+    },
+    {
+      "key": "src/features/knowledge/KnowledgeGraphPage.vue",
+      "file": "assets/KnowledgeGraphPage-B0CHxjjj.js",
+      "bytes": 174118,
+      "initial": false,
+      "dynamic": true
+    }
+  ],
+  "initialJs": 281296,
+  "initialCss": 31142,
+  "total": 8383338,
+  "remaining": 5270
+}

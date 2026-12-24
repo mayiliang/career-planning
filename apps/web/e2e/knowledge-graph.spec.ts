@@ -174,6 +174,58 @@ async function unobstructed(target: Locator) {
   })).toBe(true);
 }
 
+for (const change of [false, true]) {
+  test('筛选框保持焦点时后退恢复选读 · ' + (change ? '选择尚未开始' : '仅聚焦'), async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto(path);
+    await search(page, 'VUE-05');
+    const panel = page.locator('.graph-inspector');
+    await expect(panel).toBeFocused();
+    const row = panel.locator('article').filter({ hasText: 'REACT-04' }).first();
+    const jump = row.getByRole('button');
+    await row.locator('summary').click();
+    await expect(row.locator('details')).toHaveAttribute('open', '');
+    await row.evaluate(el => el.scrollIntoView({ block: 'center' }));
+    await unobstructed(jump);
+    const position = () => panel.evaluate(el => [scrollY, el.scrollTop]);
+    const before = await position();
+    expect(before[1]).toBeGreaterThan(0);
+    await jump.click();
+    await expect(panel.locator('strong').first()).toContainText('REACT-04');
+    await expect(panel).toBeFocused();
+    const status = page.getByLabel('筛选知识状态');
+    await status.focus();
+    await expect(status).toBeFocused();
+    if (change) {
+      await status.selectOption('NOT_STARTED');
+      await expect(page).toHaveURL(/status=NOT_STARTED/);
+      await expect(page.locator('.scope button')).toBeVisible();
+      await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    }
+    await expect(status).toHaveValue(change ? 'NOT_STARTED' : 'ALL');
+    await expect(status).toBeFocused();
+    await page.goBack();
+    await expect(panel.locator('strong').first()).toContainText('VUE-05');
+    await expect(status).toHaveValue('ALL');
+    await expect(jump).toBeFocused();
+    await expect(row.locator('details')).toHaveAttribute('open', '');
+    await expect.poll(position).toEqual(before);
+    await unobstructed(jump);
+    await unobstructed(row.locator('p').first());
+    const result = {
+      browser: browser.version(), viewport: page.viewportSize(), filter: change ? 'NOT_STARTED' : 'ALL',
+      before, after: await position(), url: page.url(), focus: await jump.innerText(),
+      relation: await row.getAttribute('data-relation'), expanded: await row.locator('details').getAttribute('open') !== null,
+    };
+    await writeFile(join(evidence, 'filter-' + result.filter + '.json'), JSON.stringify(result, null, 2));
+    await status.focus();
+    await page.goForward();
+    await expect(panel.locator('strong').first()).toContainText('REACT-04');
+    await expect(status).toHaveValue(result.filter);
+    await expect(panel).toBeFocused();
+  });
+}
+
 for (const [width, height] of [[1440, 1000], [1366, 768], [1024, 768], [390, 844], [320, 640]] as const) {
   test('图谱深处原记录与选读往返 ' + width, async ({ page, browser }) => {
     await page.setViewportSize({ width, height });

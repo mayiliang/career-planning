@@ -18,6 +18,7 @@ const code = computed(() => String(route.query.point || ''));
 const filter = computed(() => String(route.query.status || 'ALL'));
 const keyword = ref('');
 const inspector = ref<HTMLElement>();
+const statusFilter = ref<HTMLSelectElement>();
 const { fitView, getViewport, setViewport, setCenter, zoomIn, zoomOut, onNodeClick, onNodeDoubleClick } = useVueFlow();
 const domains = useQuery({ queryKey: ['domain-stats'], queryFn: () => apiClient.getDomainStats() });
 const catalog = useQuery({ queryKey: ['knowledge-points', 'graph-search'], queryFn: () => apiClient.getKnowledgePoints() });
@@ -137,7 +138,7 @@ function positionCanvas() {
 }
 
 // 缓存命中时数据可能先于模板引用就绪。等待检查器挂载，避免返回时漏掉焦点。
-watch([inspector, nodes, code, graph.isError], async (_, __, cleanup) => {
+watch([code, filter, inspector, nodes, graph.isError], async (_, [previousCode, previousFilter], cleanup) => {
   let cancelled = false;
   cleanup(() => { cancelled = true; });
   await nextTick();
@@ -146,7 +147,10 @@ watch([inspector, nodes, code, graph.isError], async (_, __, cleanup) => {
   const frame = requestAnimationFrame(() => {
     if (cancelled || !inspector.value) return;
     positionCanvas();
-    if (!code.value || document.activeElement?.tagName === 'SELECT') return;
+    if (!code.value) return;
+    // 主动筛选会清空当前条目的阅读记录。后退时即使筛选框仍有焦点，也应恢复目标条目。
+    const filtering = previousCode === code.value && previousFilter !== filter.value;
+    if (filtering && document.activeElement === statusFilter.value && !history.state?.graphReading) return;
     resumeReading(inspector.value);
   });
   cleanup(() => cancelAnimationFrame(frame));
@@ -194,7 +198,7 @@ function title(value?: string) {
         <header class="stage-toolbar">
           <div class="stage-breadcrumb"><strong>{{ domain ? active?.title || domain : '全部领域' }}</strong></div>
           <div class="stage-actions">
-            <select v-if="domain" :value="filter" aria-label="筛选知识状态" @change="changeFilter(($event.target as HTMLSelectElement).value)">
+            <select v-if="domain" ref="statusFilter" :value="filter" aria-label="筛选知识状态" @change="changeFilter(($event.target as HTMLSelectElement).value)">
               <option value="ALL">全部状态</option><option value="ACTIVE">正在推进</option><option value="MASTERED">已经掌握</option><option value="NOT_STARTED">尚未开始</option>
             </select>
             <button aria-label="缩小" @click="zoomOut()">−</button><button aria-label="放大" @click="zoomIn()">＋</button>
