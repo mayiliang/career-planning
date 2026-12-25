@@ -1,12 +1,20 @@
-import { JS03_ASSESSMENT_VERSION, JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { JS06_ASSESSMENT_VERSION, JS03_ASSESSMENT_VERSION, JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { projectRoot } from '../config/index.js';
 import { extractMaterialHeadings } from './knowledge-material.service.js';
+import { moduleDebugHeadings, moduleRetestHeading } from './assessment/module-project.js';
 
 // 按已审读的任务—机制关系选择整个三级小节，不按词频猜测，不切开示例。
 const mechanisms: Record<string, string[]> = {
+  'JS-06': [
+    '学习前先确认', '用两个文件建立公开入口', '先找到模块再连接导入导出',
+    '模块图不是把代码按文字顺序粘起来', '实时绑定让读取跟着导出方变化', '循环依赖为什么会读到尚未初始化的变量',
+    '拆开循环先重新划分谁依赖谁', '动态导入让可选功能有自己的失败入口', '顶层 await 把初始化等待传给依赖者',
+    '导入时发生的副作用需要有人负责结束', '公共导出应该小于内部实现', '浏览器和 Node 共享语法但采用不同解析规则',
+    '组合实验修好资料卡的模块边界', '核对完整修复后的结构', ...moduleDebugHeadings, moduleRetestHeading,
+  ],
   'JS-03': ['学习前先确认', '先区分原始值和对象', '赋值之后谁和谁共用对象', '先预测十五次比较', '核对十五次比较', '相等比较先决定你想比较什么', 'typeof 和真假判断各自能告诉你什么', '转换类型时把意图写出来', '浅拷贝只复制一层', 'structuredClone 能解决什么不能解决什么', '不可变更新沿修改路径创建新对象', 'freeze 是保护措施不是更新策略', '从共享对象到独立快照', '分开排查串改和克隆异常', '只改已有键的值'],
   'JS-01': ['从一次函数调用看起', '名字沿源码的位置查找', '声明之前为什么有时能读有时会报错', '闭包让函数继续访问创建处的变量', '闭包保存的是变量还是快照', '两次创建会得到两份独立状态', '循环中的回调为什么会读到同一个数', '回调结束使用后要解除谁的引用', '等三个回调到齐再核对', '画出回调找到的变量', '分开修复三处故障', '从原版只改循环声明'],
   'JS-04': ['先区分现在调用和以后回调', 'Promise 的执行器现在就会运行', '状态已决定和结果已到手不是同一件事', '链上的返回值决定下一步收到什么', '用调用栈任务和微任务推演顺序', 'await 暂停的是当前异步函数', '微任务执行完不等于浏览器已经绘制', '并发从启动动作开始', '组合 Promise 不会自动取消工作', '限制并发需要推迟启动'],
@@ -15,6 +23,7 @@ const mechanisms: Record<string, string[]> = {
 // 同一个阶段范围用于题面链接、模型正文和夹具摘要。
 export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
   if (!stage) return [];
+  if (code === 'JS-06') return stage === 'FIRST' ? [moduleRetestHeading] : moduleDebugHeadings;
   if (code === 'JS-03') return [stage === 'FIRST' ? '只改已有键的值' : '分开排查串改和克隆异常'];
   if (code === 'JS-01') return [stage === 'FIRST' ? '从原版只改循环声明' : '分开修复三处故障'];
   if (code === 'WEB-01') return [stage === 'FIRST' ? '只把首次提示提前到失焦' : '分别破坏名称归焦和描述'];
@@ -78,6 +87,7 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
+  'JS-06': { guide: 'js-06-es-modules-module-boundaries.md', anchor: 'js-06' },
   'JS-03': { guide: 'js-03-types-equality-copy-immutability.md', anchor: 'js-03' },
   'WEB-01': { guide: 'web-01-html-semantics-forms-accessibility.md', anchor: 'web-01' },
   'VUE-05': { guide: 'vue-05-lifecycle-effects-async-recovery.md', anchor: 'vue-05' },
@@ -89,7 +99,19 @@ const foundationGuides: Record<string, { guide: string; anchor: string }> = {
   'REACT-03': { guide: 'react-03-state-model-derived-controlled.md', anchor: 'react-03' },
 };
 
-const verifiedFixtures: Record<string, { version: string; blocks: string[] }> = {
+const verifiedFixtures: Record<string, { version: string; blocks: string[]; multiFile?: boolean }> = {
+  'JS-06': { version: JS06_ASSESSMENT_VERSION, multiFile: true, blocks: [
+    'js06-exports:money.mjs', 'js06-exports:main.mjs', 'js06-evaluation:settings.mjs', 'js06-evaluation:main.mjs',
+    'js06-live-binding:counter.mjs', 'js06-live-binding:main.mjs', 'js06-cycle:a.mjs', 'js06-cycle:b.mjs', 'js06-cycle:main.mjs',
+    'js06-directed-dependencies:base.mjs', 'js06-directed-dependencies:score.mjs', 'js06-directed-dependencies:main.mjs',
+    'js06-dynamic-failure:chart.mjs', 'js06-dynamic-failure:main.mjs', 'js06-top-level-await:config.mjs', 'js06-top-level-await:main.mjs',
+    'js06-lifecycle:observer.mjs', 'js06-lifecycle:main.mjs',
+    'js06-study-package:node_modules/@example/study/package.json', 'js06-study-package:node_modules/@example/study/dist/index.js',
+    'js06-study-package:node_modules/@example/study/dist/format.js', 'js06-study-package:node_modules/@example/study/dist/private.js',
+    'js06-study-package:consumer.mjs',
+    ...['index.html', 'main.mjs', 'boot.mjs', 'progress.mjs', 'rules.mjs', 'config.mjs', 'observer.mjs', 'chart.mjs'].map(file => 'js06-study-card:' + file),
+    ...['base.mjs', 'rules.mjs', 'progress.mjs', 'main.mjs', 'observer.mjs'].map(file => 'js06-study-card-repair:' + file),
+  ] },
   'JS-03': { version: JS03_ASSESSMENT_VERSION, blocks: ['js03-primitives', 'js03-alias', 'js03-parameter', 'js03-predict', 'js03-equality', 'js03-samevalue', 'js03-typeof', 'js03-default', 'js03-conversion', 'js03-shallow', 'js03-getter-copy', 'js03-clone', 'js03-clone-error', 'js03-json', 'js03-update', 'js03-freeze', 'js03-graph-v1', 'js03-array', 'js03-shallow-b', 'js03-json-cycle', 'js03-json-control', 'js03-retest'] },
   'JS-01': { version: JS01_ASSESSMENT_VERSION, blocks: ['js01-call', 'js01-stack', 'js01-scope', 'js01-shadow', 'js01-initialization', 'js01-tdz-shadow', 'js01-counter', 'js01-live-binding', 'js01-independent', 'js01-loop', 'js01-cleanup', 'js01-binding-v1', 'js01-parameter', 'js01-shared', 'js01-wrong', 'js01-retest'] },
   'WEB-01': { version: WEB01_ASSESSMENT_VERSION, blocks: ['web01-landmarks', 'web01-native-form', 'web01-form-data', 'web01-custom-validation', 'web01-dialog', 'web01-name-v1', 'web01-button', 'web01-focus', 'web01-description', 'web01-retest'] },
@@ -152,12 +174,15 @@ export function buildAsyncPilotContext(code: string, studyMaterialMd: string, bu
         throw new Error('夹具清单版本或必需代码块不完整');
       }
       const body = sections.map(section => section.content).join('\n');
-      const blocks = [...body.matchAll(/```\w+ example=([^\s]+)[^\n]*\n([\s\S]*?)\n```/g)];
+      const blocks = readFixtureBlocks(body, fixture.multiFile);
       for (const [id, digest] of Object.entries(fixtureManifest!.blocks)) {
-        const matches = blocks.filter(block => block[1] === id);
-        if (matches.length !== 1 || createHash('sha256').update(matches[0]![2]!).digest('hex') !== digest) {
+        const matches = blocks.filter(block => block.id === id);
+        if (matches.length !== 1 || createHash('sha256').update(matches[0]!.body).digest('hex') !== digest) {
           omitted.push({ title: id, reason: '已验证夹具缺失或内容摘要不匹配，需重新验证后发布' });
         }
+      }
+      if (fixture.multiFile && blocks.some(block => !Object.hasOwn(fixtureManifest!.blocks, block.id))) {
+        omitted.push({ title: fixture.version, reason: '多文件夹具没有完整摘要' });
       }
     } catch { omitted.push({ title: fixture.version, reason: '已验证夹具清单不可读取' }); }
   }
@@ -166,11 +191,19 @@ export function buildAsyncPilotContext(code: string, studyMaterialMd: string, bu
   const stageSections = sections.filter(section => !excluded.includes(section.title));
   const stageUsed = stageSections.reduce((sum, { title, source, content }) => sum + title.length + source.length + content.length, 0);
   const stageBlocks = new Set(stageSections.flatMap(section =>
-    [...section.content.matchAll(/^```\w+ example=(\S+)/gm)].map(match => match[1])));
+    readFixtureBlocks(section.content, fixture?.multiFile).map(block => block.id)));
   const stageFixtureManifest = excluded.length && fixtureManifest?.blocks
     ? { ...fixtureManifest, blocks: Object.fromEntries(Object.entries(fixtureManifest.blocks).filter(([id]) => stageBlocks.has(id))) }
     : fixtureManifest;
   return { fixtureManifest: stageFixtureManifest, contentDigest: createHash('sha256').update(JSON.stringify(stageSections)).digest('hex'), contractVersion: assessmentContractVersion(code),
     budget, used: stageUsed, releaseUsed: excluded.length ? used : undefined, sections: stageSections, omitted, complete: omitted.length === 0,
     scope: '仅覆盖当前版本已审读的任务机制；外链为参考元数据，未作为已发送正文。' };
+}
+
+function readFixtureBlocks(markdown: string, multiFile = false) {
+  return [...markdown.matchAll(/^```\w+ example=(\S+)([^\n]*)\n([\s\S]*?)\n```/gm)].map(match => {
+    const [, id, attributes, body] = match;
+    const file = /(?:^|\s)file=(\S+)/.exec(attributes!)?.[1];
+    return { id: multiFile && file ? `${id}:${file}` : id!, body: body! };
+  });
 }

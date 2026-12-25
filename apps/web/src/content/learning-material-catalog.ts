@@ -58,6 +58,8 @@ export function findLearningBatch(guide: string) {
 
 export function canonicalMaterialHref(guide: string, anchor: string) {
   const chapter = findLearningChapter(guide);
+  // 各主讲义共用这个前置说明标题。返回入口时保留整篇和小节查阅语义。
+  if (chapter && anchor === '学习前先确认') return chapterHref(chapter, anchor);
   const concept = chapter?.concepts.find((item) => sectionAnchor(item.heading) === anchor);
   return chapter && concept ? chapterHref(chapter, concept.heading) : null;
 }

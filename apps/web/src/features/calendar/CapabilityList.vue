@@ -13,7 +13,7 @@ const readings = ASYNC_PILOT_NODES.filter(node => node.kind === 'READING');
     <nav aria-label="按方向查看"><a v-for="track in tracks" :key="track.id" :href="'#' + track.id">{{ track.title }}</a></nav>
     <section v-for="track in tracks" :id="track.id" :key="track.id" tabindex="-1">
       <h3>{{ track.title }}</h3>
-      <p v-if="track.id === 'foundation'">变量和对象帮助你追踪状态，原生表单让你检查交互结果。遇到延迟返回的数据，再沿 JS-01 → JS-04 → JS-05 学习回调、等待和错误恢复。</p>
+      <p v-if="track.id === 'foundation'">变量和对象帮助你追踪状态，原生表单让你检查交互结果。遇到延迟返回的数据，再沿 JS-01 → JS-04 → JS-05 → JS-06 学习回调、等待、错误恢复和模块拆分。</p>
       <article v-for="node in track.nodes" :key="node.code" :data-capability="node.code">
         <h4><RouterLink :to="'/knowledge/' + node.code"><code>{{ node.code }}</code> {{ points.get(node.code)?.title || '查看知识点详情' }}</RouterLink></h4>
         <p>{{ node.goal }}</p>

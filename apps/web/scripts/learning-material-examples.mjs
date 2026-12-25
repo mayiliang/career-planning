@@ -18,25 +18,29 @@ export async function readMaterialExamples(batch = 'b01') {
     for (const match of markdown.matchAll(/^```(js|javascript|jsx|ts|typescript|tsx|vue|html|powershell|bash|json|css|yaml|dockerfile|nginx)(?=[\s])([^\n]*)\n([\s\S]*?)^```\s*$/gm)) {
       // 配置与页面中的说明片段可不登记；带标识的内容从正文统一提取。
       if (['jsx', 'tsx', 'vue', 'html', 'bash', 'json', 'css', 'yaml', 'dockerfile', 'nginx'].includes(match[1]) && !match[2].includes('example=')) continue;
-      const metadata = match[2].trim().match(/^example=([a-z0-9-]+)(?: runtime=(browser|project))?(?: file=([a-zA-Z0-9][a-zA-Z0-9_./-]*))?$/);
+      const metadata = match[2].trim().match(/^example=([a-z0-9-]+)(?: runtime=(browser|project|node))?(?: file=([a-zA-Z0-9][a-zA-Z0-9_@./-]*))?$/);
       if (!metadata) throw new Error(`${chapter.id} 的代码示例缺少有效 example 标识`);
       const [, id, declaredRuntime, file] = metadata;
       const language = ({ javascript: 'js', typescript: 'ts' })[match[1]] ?? match[1];
       const runtime = declaredRuntime ?? (['jsx', 'tsx', 'vue', 'html'].includes(language) ? 'project' : 'universal');
       // Shell 片段只登记来源；不得作为通用 JavaScript 执行或自动在读者仓库运行。
       if (['powershell', 'bash'].includes(language) && runtime !== 'project') throw new Error(`${id} 的 Shell 示例须声明 project`);
-      if (['json', 'css', 'yaml', 'dockerfile', 'nginx'].includes(language) && runtime !== 'project') throw new Error(`${id} 的配置或样式示例须声明 project`);
+      if (runtime === 'node' && (!file || !['json', 'js'].includes(language))) throw new Error(`${id} 的 Node 模块需要文件名和有效类型`);
+      if (['json', 'css', 'yaml', 'dockerfile', 'nginx'].includes(language) && runtime !== 'project' && runtime !== 'node') throw new Error(`${id} 的配置或样式示例须声明 project`);
       const expected = [...match[3].matchAll(/\/\/ => (.*)$/gm)].map((item) => item[1].trim());
       if (file && (file.split('/').some((part) => !part || part === '.' || part === '..'))) throw new Error(`${id} 的文件路径无效`);
       if (runtime === 'project') {
         if (examples.has(id)) throw new Error(`示例标识重复：${id}`);
         examples.set(id, { id, guide: chapter.guide, language, runtime, file, code: match[3], expected });
       } else if (file) {
-        if (!/^[a-z0-9-]+\.mjs$/.test(file)) throw new Error(`${id} 的模块文件名无效`);
-        if (runtime !== 'browser' || language !== 'js') throw new Error(`${id} 的多文件模块须声明浏览器 JavaScript`);
+        const browserFile = language === 'html' ? file === 'index.html' : language === 'js' && /^[a-z0-9-]+\.mjs$/.test(file);
+        const nodeFile = language === 'json' ? file.endsWith('/package.json') : /\.m?js$/.test(file);
+        if (!(runtime === 'browser' && browserFile || runtime === 'node' && nodeFile)) {
+          throw new Error(`${id} 的模块文件与运行环境不匹配：${file}`);
+        }
         if (!examples.has(id)) examples.set(id, { id, guide: chapter.guide, language, runtime, files: [], expected: [] });
         const example = examples.get(id);
-        if (!example.files || example.guide !== chapter.guide || example.files.some((item) => item.name === file)) throw new Error(`${id} 的示例或文件重复`);
+        if (!example.files || example.runtime !== runtime || example.guide !== chapter.guide || example.files.some((item) => item.name === file)) throw new Error(`${id} 的示例或文件重复`);
         example.files.push({ name: file, code: match[3] });
         example.expected.push(...expected);
       } else {
@@ -47,7 +51,8 @@ export async function readMaterialExamples(batch = 'b01') {
   }
   for (const example of examples.values()) {
     if (example.runtime !== 'project' && !example.expected.length) throw new Error(`${example.id} 没有标注可核对的输出`);
-    if (example.files && !example.files.some(({ name }) => name === 'main.mjs')) throw new Error(`${example.id} 缺少 main.mjs 入口`);
+    const entry = example.runtime === 'node' ? 'consumer.mjs' : 'main.mjs';
+    if (example.files && !example.files.some(({ name }) => name === entry)) throw new Error(`${example.id} 缺少 ${entry} 入口`);
   }
   return [...examples.values()];
 }

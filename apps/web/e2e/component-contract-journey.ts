@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { openTestDatabase, seedLegacyEvidence } from './legacy-evidence';
 import { join } from 'node:path';
 
 export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03' | 'VUE-04' | 'VUE-05' | 'WEB-01' | 'JS-01' | 'JS-03') {
@@ -24,10 +24,6 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
   const formSection = graph ? '从共享对象到独立快照' : js ? '等三个回调到齐再核对' : web ? '在同一页填写姓名和调整设置' : recovery ? '手动推进资料工作区' : design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
   const diagnosisSection = graph ? '分开排查串改和克隆异常' : js ? '分开修复三处故障' : web ? '分别破坏名称归焦和描述' : recovery ? '沿日志核对六个时刻' : design ? '六个独立反例' : editor ? '四份独立的表单故障' : vue ? '十项预测表' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
   const practiceId = 'strict-practice@' + version;
-  const historicalSession = (graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '8107d0d-8a15-4f08-95ef-19a44cdd8f13';
-  const historicalQuestion = (graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '4d48728-2190-430c-8588-20afacdf913c';
-  const historicalAnswer = (graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '431792c-2574-4e21-8cf7-24f943c9d513';
-  const historicalResult = (graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3') + '5cc1f75-3242-414a-b0fb-d98982b65e13';
   const officialSources = graph ? [
     {'title': 'MDN 数据类型', 'path': 'Web/JavaScript/Guide/Data_structures', 'heading': '访问器属性', 'focus': '读取属性时执行的代码'},
     {'title': 'MDN 相等比较', 'path': 'Web/JavaScript/Guide/Equality_comparisons_and_sameness', 'heading': '注意：Object.is() 和 NaN', 'focus': '同值比较的数字边界'},
@@ -92,53 +88,6 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       focus: '同一记录刷新保留输入，切换记录身份重置输入',
     },
   ] as const;
-  const require = createRequire(new URL('../../server/package.json', import.meta.url));
-  const Database = require('better-sqlite3');
-
-  function openTestDatabase() {
-    const directory = process.env.CAREER_ATLAS_E2E_DATA_DIR;
-    if (!directory) throw new Error(code + ' 测试需要 globalSetup 的隔离数据库');
-    return new Database(join(directory, 'career-atlas.db'));
-  }
-
-  function seedLegacyEvidence() {
-    const db = openTestDatabase();
-    try {
-      db.transaction(() => {
-        const savePractice = db.prepare(
-          `INSERT OR REPLACE INTO learning_practice_attempts
-          (id,knowledge_point_code,activity_id,submission_md,code,execution_output,status,created_at,updated_at)
-          VALUES (?,'${code}',?,?,?,'旧输出','DRAFT','2026-10-02','2026-10-02')`,
-        );
-        savePractice.run(code+'-legacy', 'strict-practice', '早期练习原答卷', '旧源码');
-        savePractice.run(code+'-structure', 'foundation-structure-draft', '待修订期结构草稿原文', '结构草稿源码');
-        db.prepare(
-          `INSERT OR IGNORE INTO assessment_sessions
-          (id,knowledge_point_code,assessment_type,status,duration_minutes,created_at,updated_at)
-          VALUES (?,'${code}','FIRST','GRADED',30,'2026-10-02','2026-10-02')`,
-        ).run(historicalSession);
-        db.prepare(
-          `INSERT OR IGNORE INTO assessment_questions
-          (id,session_id,question_type,dimension,question_content,max_score,order_index,created_at)
-          VALUES (?,?,'ESSAY','practice',?,20,0,'2026-10-02')`,
-        ).run(historicalQuestion, historicalSession, JSON.stringify({ question: '发布前的挑战原题' }));
-        db.prepare(
-          `INSERT OR IGNORE INTO assessment_answers
-          (id,session_id,question_id,answer_content,answered_at,created_at,updated_at)
-          VALUES (?,?,?,'旧挑战答案保留','2026-10-02','2026-10-02','2026-10-02')`,
-        ).run(historicalAnswer, historicalSession, historicalQuestion);
-        db.prepare(
-          `INSERT OR IGNORE INTO assessment_results
-          (id,session_id,verdict,confidence,feedback,created_at)
-          VALUES (?,?,'PASS','0.9','旧挑战评分反馈保留','2026-10-02')`,
-        ).run(historicalResult, historicalSession);
-        db.prepare('UPDATE assessment_sessions SET result_id=? WHERE id=?').run(historicalResult, historicalSession);
-      })();
-    } finally {
-      db.close();
-    }
-  }
-
   async function pointState(page: Page) {
     const response = await page.request.get('/api/v1/knowledge/points/' + code);
     expect(response.ok()).toBe(true);
@@ -207,7 +156,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         finally { db.close(); }
       }
       expect((await page.request.patch(`/api/v1${materialPath}/progress`, { data: { progressPercent: 31 } })).ok()).toBe(true);
-      seedLegacyEvidence();
+      const historicalSession = seedLegacyEvidence(code, graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3');
       const initial = await pointState(page);
       expect(initial).toMatchObject({ code, profile, mastery: 0 });
       const readingBefore = await readingState(page);
@@ -241,8 +190,8 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       await expect(next).toBeVisible();
       if (graph) {
         const scope = page.getByRole('region', { name: '我的下一步', exact: true }).locator('details');
-        await expect(scope).toContainText('已审 14 项，其中 14 项已发布考核');
-        await expect(scope).toContainText('另有 209 项尚未纳入推荐');
+        await expect(scope).toContainText('已审 15 项，其中 15 项已发布考核');
+        await expect(scope).toContainText('另有 208 项尚未纳入推荐');
       }
       await capture('previous-next');
       await next.click();

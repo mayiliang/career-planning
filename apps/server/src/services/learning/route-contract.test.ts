@@ -23,7 +23,10 @@ describe('生产规划器与隔离记录兼容', () => {
     rawDb.prepare("UPDATE knowledge_points SET learning_state='NOT_STARTED', current_focus=0").run();
     rawDb.prepare("UPDATE learning_preferences SET framework_choice='UNDECIDED', revision=0").run();
   });
-  it.each(cases.cases)('$name', ({input, expected}) => {
+  // v1 的“无可推荐”样本须包含新增的最后一项。旧样本的原始状态在下方单独回归。
+  it.each(cases.cases.map(sample => sample.expected.outcome === 'NO_RECOMMENDATION'
+    ? { ...sample, input: { ...sample.input, learned: [...sample.input.learned!, 'JS-06'] } }
+    : sample))('$name', ({input, expected}) => {
     const states = new Map<string, RouteState>(Object.keys(AUDITED_PREREQUISITES).map(code => [code, 'NOT_STARTED']));
     input.learned?.forEach(code => states.set(code, 'LEARNED'));
     input.deferred?.forEach(code => states.set(code, 'DEFERRED'));
@@ -35,11 +38,44 @@ describe('生产规划器与隔离记录兼容', () => {
     if (!input.focus) expect(route.blockers.find(b => b.kind === 'POINT')?.code ?? null).toBe(expected.blocker);
     expect([...states]).toEqual(before); expect(route.preferenceRevision).toBe(7);
   });
+  it('共同基础从异步进入模块，选读不阻塞框架，兼容旧进度和焦点', async () => {
+    const old = ['JS-01', 'JS-03', 'WEB-01', 'JS-04', 'JS-05'];
+    const states = new Map<string, RouteState>(old.map(code => [code, 'LEARNED']));
+    const plan = (frameworkChoice: FrameworkChoice = 'NONE', currentFocusCode?: string) =>
+      planLearningRoute({ frameworkChoice, currentFocusCode, preferenceRevision: 7, states });
+    expect(plan()).toMatchObject({ outcome: 'DATA_GAP', blockers: [{ code: 'JS-06' }] });
+    states.set('JS-06', 'NOT_STARTED');
+    expect(plan()).toMatchObject({ routeVersion: 'framework-foundation-v2', next: { code: 'JS-06' } });
+    expect(plan('UNDECIDED').outcome).toBe('CHOOSE_FRAMEWORK');
+    states.set('JS-06', 'DEFERRED');
+    expect(plan()).toMatchObject({ outcome: 'PAUSED_POINT', next: null, blockers: [{ code: 'JS-06' }] });
+    for (const choice of ['REACT', 'VUE'] as const) {
+      states.set(choice + '-01', 'NOT_STARTED');
+      expect(plan(choice).next?.code).toBe(choice + '-01');
+    }
+    states.set('JS-06', 'LEARNING');
+    states.set('JS-05', 'DEFERRED');
+    expect(plan('REACT', 'JS-06')).toMatchObject({ next: { code: 'JS-06', kind: 'CONTINUE' }, blockers: [{ code: 'JS-05' }] });
+    states.set('JS-06', 'LEARNED');
+    states.set('JS-05', 'LEARNED');
+    expect(plan().outcome).toBe('NO_RECOMMENDATION');
+    saveLearningPreferences('NONE', 0);
+    const complete = rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code=?");
+    old.forEach(code => complete.run(code));
+    expect((await getKnowledgeRecommendation()).point?.code).toBe('JS-06');
+    expect(getLearningWorkspace().route.next?.code).toBe('JS-06');
+    expect(getNextBranches('JS-05').map(point => point.code)).toEqual(['JS-06']);
+    complete.run('JS-06');
+    expect(getLearningRoute().outcome).toBe('NO_RECOMMENDATION');
+  });
   it('已审图可解析、无环且无跨框架硬边，目录保持一致', () => {
     const visit = (code: string, ancestors: string[]) => {
       expect(ancestors).not.toContain(code);
       expect(rawDb.prepare('SELECT id FROM knowledge_points WHERE code=?').get(code)).toBeTruthy();
-      for (const source of AUDITED_PREREQUISITES[code] ?? []) {
+      const sources = AUDITED_PREREQUISITES[code]!;
+      expect(new Set(sources).size).toBe(sources.length);
+      for (const source of sources) {
+        expect(Object.hasOwn(AUDITED_PREREQUISITES, source)).toBe(true);
         expect(code.startsWith('REACT-') && source.startsWith('VUE-') || code.startsWith('VUE-') && source.startsWith('REACT-')).toBe(false);
         visit(source, [...ancestors, code]);
       }
@@ -59,6 +95,10 @@ describe('生产规划器与隔离记录兼容', () => {
     const { reviewScope } = getLearningRoute();
     expect([...reviewScope.assessmentReadyCodes].sort()).toEqual([...reviewScope.auditedCodes].sort());
     expect(reviewScope.unreviewedCodes).toEqual(expect.arrayContaining(['JS-02', 'JS-07']));
+    expect(AUDITED_PREREQUISITES['JS-06']).toEqual(['JS-05']);
+    const b03 = JSON.parse(readFileSync(resolve(projectRoot, 'docs/knowledge/materials/b03.json'), 'utf8'));
+    expect(b03.chapters.find((c: { id: string }) => c.id === 'JS-06').prerequisites)
+      .toEqual(['js-05-promise-errors-async-control-flow.md#js-05']);
     for (const batch of ['b04','b05','b06']) {
       const catalog = JSON.parse(readFileSync(resolve(projectRoot, `docs/knowledge/materials/${batch}.json`), 'utf8'));
       for (const chapter of catalog.chapters) if (AUDITED_PREREQUISITES[chapter.id]) {

@@ -231,7 +231,12 @@ describe('自主学习、笔记版本与打卡', () => {
         if (activity.verificationChecklist.length < 5 || activity.vetoItems.length < 2) problems.push(`${item.code}:练习验证或否决合同不完整`);
         const headings = PRACTICE_SECTION_HEADINGS[detail.challengeProfile];
         if (!headings.every((heading) => activity.submissionTemplate?.includes(`# ${heading}`))) problems.push(`${item.code}:未使用${detail.challengeProfile}的固定提交栏目`);
-        if (detail.challengeProfile === 'CODING') {
+        if (item.code === 'JS-06') {
+          expect(detail.challengeProfile).toBe('CODING');
+          expect(activity).toMatchObject({ workspaceMode: 'CODE', language: 'javascript', starterCode: null });
+          expect(activity.outputRequirements.join('')).toMatch(/按路径.*依赖图.*浏览器与 Node/);
+          expect(activity.verificationChecklist.join('')).not.toMatch(/fixedInput|console.assert|Worker|React 工程|Vue 工程/);
+        } else if (detail.challengeProfile === 'CODING') {
           const starterToken = item.code === 'WEB-01' ? '原生 HTML' : item.code === 'VUE-03' ? 'Vue 工程' : ['REACT-03', 'REACT-04'].includes(item.code) ? 'React 工程' : 'fixedInput';
           if (!activity.starterCode?.includes(starterToken) || activity.starterCode.includes("'PASS'")) {
             problems.push(`${item.code}:编码合同缺少执行指引或含通用状态模板`);

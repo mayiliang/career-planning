@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FOUNDATION_HISTORY_CODES, hintLevels, maxHintLevel, usesComponentCode } from '@career-atlas/shared';
+import { FOUNDATION_HISTORY_CODES, hintLevels, maxHintLevel, usesProjectCode } from '@career-atlas/shared';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { AssessmentDetail } from '@/api/client';
@@ -29,7 +29,7 @@ const hasContractSnapshot = computed(() => detail.value?.questions.some(question
 const historicalBasisLimited = computed(() => Boolean(detail.value
   && FOUNDATION_HISTORY_CODES.includes(detail.value.session.knowledgePointCode)
   && !hasContractSnapshot.value));
-const usesBrowserEvidence = computed(() => detail.value && usesComponentCode(detail.value.session.knowledgePointCode)
+const usesBrowserEvidence = computed(() => detail.value && usesProjectCode(detail.value.session.knowledgePointCode)
   && hasContractSnapshot.value);
 const now = ref(Date.now());
 let timer: number | undefined;
@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
               <article v-for="hint in revealedHints[question.id] ?? []" :key="`${hint.kind}-${hint.level}`"><header><strong>{{ hintOptions.find(item => item[0] === hint.kind)?.[1] }}</strong><em>{{ hint.source === 'AI' ? 'AI 针对本题生成' : '题目规则提示' }}</em></header><MarkdownRenderer :source="hint.text" :thinking="hint.thinking" :thinking-open="false" aria-label="题目提示" /><small>{{ hint.independenceImpact }}</small></article>
             </div>
             <section v-if="question.questionType === 'CODE_WRITE'" class="challenge-code-lab">
-              <header v-if="usesBrowserEvidence"><div><span>{{ detail?.session.knowledgePointCode === 'REACT-04' ? '房间源码与浏览器证据' : '表单源码与浏览器证据' }}</span><small v-if="detail?.session.knowledgePointCode === 'WEB-01'">在浏览器打开原生 HTML，附键盘步骤、焦点和树快照摘录。</small><small v-else>在 {{ detail?.session.knowledgePointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，把源码、可见结果和提交日志写在本题答案中。</small></div></header>
+              <header v-if="usesBrowserEvidence"><div><span>{{ detail?.session.knowledgePointCode === 'JS-06' ? '分文件源码与运行证据' : detail?.session.knowledgePointCode === 'REACT-04' ? '房间源码与浏览器证据' : '表单源码与浏览器证据' }}</span><small v-if="detail?.session.knowledgePointCode === 'JS-06'">通过本地 HTTP 服务在浏览器运行页面，用 Node 验证包入口。按文件标注源码，附依赖图、环境、日志和页面结果。</small><small v-else-if="detail?.session.knowledgePointCode === 'WEB-01'">在浏览器打开原生 HTML，附键盘步骤、焦点和树快照摘录。</small><small v-else>在 {{ detail?.session.knowledgePointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，把源码、可见结果和提交日志写在本题答案中。</small></div></header>
               <header v-else><div><span>本地 Worker 自检区</span><small>非安全沙箱；结果可辅助排查，只作为 AI 上下文，不能成为服务端证明或单独决定通过。</small></div><button type="button" :disabled="busy || Boolean(runningQuestionId) || detail.session.status !== 'IN_PROGRESS'" @click="runQuestionCode(question)">{{ runningQuestionId === question.id ? '本地自检运行中…' : '运行本地自检并保存记录' }}</button></header>
               <textarea
                 v-model="answers[question.id]"

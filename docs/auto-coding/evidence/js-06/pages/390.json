@@ -1,0 +1,29 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "paths": {
+    "graph-JS-05": "http://127.0.0.1:42741/knowledge/graph?domain=01&point=JS-06",
+    "graph-REACT-01": "http://127.0.0.1:42741/knowledge/graph?domain=01&point=JS-06",
+    "static-REACT-01": "http://127.0.0.1:42741/knowledge/materials/js-06-es-modules-module-boundaries.md/js-06#用两个文件建立公开入口",
+    "return-REACT-01": "http://127.0.0.1:42741/knowledge/materials/react-01-render-purity-state-snapshot.md/react-01#学习前先确认",
+    "graph-VUE-01": "http://127.0.0.1:42741/knowledge/graph?domain=01&point=JS-06",
+    "static-VUE-01": "http://127.0.0.1:42741/knowledge/materials/js-06-es-modules-module-boundaries.md/js-06#用两个文件建立公开入口",
+    "return-VUE-01": "http://127.0.0.1:42741/knowledge/materials/vue-01-vite-sfc-project-structure.md/vue-01#学习前先确认",
+    "plan": "http://127.0.0.1:42741/plan",
+    "detail": "http://127.0.0.1:42741/knowledge/JS-06",
+    "lab": "http://127.0.0.1:42741/knowledge/materials/js-06-es-modules-module-boundaries.md/js-06#组合实验修好资料卡的模块边界",
+    "code": "http://127.0.0.1:42741/knowledge/materials/js-06-es-modules-module-boundaries.md/js-06#组合实验修好资料卡的模块边界",
+    "diagram": "http://127.0.0.1:42741/knowledge/materials/js-06-es-modules-module-boundaries.md/js-06#逐项修复并复测组合故障",
+    "legacy": "http://127.0.0.1:42741/knowledge/JS-06",
+    "practice": "http://127.0.0.1:42741/knowledge/JS-06",
+    "M1": "http://127.0.0.1:42741/assessment/2baf9cb6-24cb-4f0b-a71e-b4a4b6963270",
+    "M4": "http://127.0.0.1:42741/assessment/6e899122-8b83-4729-a796-1dcee50533a0",
+    "history": "http://127.0.0.1:42741/assessment/b8107d0d-8a15-4f08-95ef-19a44cdd8f13"
+  },
+  "scroll": 522,
+  "sectionProgress": 31,
+  "normalProgress": 100
+}

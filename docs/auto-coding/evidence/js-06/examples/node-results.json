@@ -1,0 +1,27 @@
+{
+  "runtime": "Node v22.14.0",
+  "group": "js06-study-package",
+  "packageChecks": {
+    "baseline": {
+      "exitCode": 0,
+      "stdout": [
+        "学习资料卡 进度：1",
+        "ERR_PACKAGE_PATH_NOT_EXPORTED"
+      ]
+    },
+    "removed": {
+      "exitCode": 0,
+      "stdout": [
+        "学习资料卡 进度：1",
+        "ERR_PACKAGE_PATH_NOT_EXPORTED"
+      ]
+    },
+    "restored": {
+      "exitCode": 0,
+      "stdout": [
+        "学习资料卡 进度：1",
+        "ERR_PACKAGE_PATH_NOT_EXPORTED"
+      ]
+    }
+  }
+}

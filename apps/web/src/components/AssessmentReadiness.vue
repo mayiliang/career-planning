@@ -8,6 +8,10 @@ defineProps<{ code: string }>();
     <p>本篇可正常阅读、自主标记学完和查看历史记录。新练习仅作结构检查并保存草稿，暂不创建新的语义挑战。</p>
     <p>本篇学习基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency" :to="{ path: `/knowledge/${dependency}`, query: { entryReturn: code } }">{{ dependency }} </RouterLink>。这与“我的下一步”分别说明本篇基础和个人推荐。</p>
   </aside>
+  <aside v-else-if="code === 'JS-06'" class="assessment-readiness" aria-label="练习合同状态">
+    <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
+    <p>完整实验先学 <RouterLink to="/knowledge/JS-05?entryReturn=JS-06">JS-05</RouterLink> 的错误处理。框架补读从“用两个文件建立公开入口”读到“返回框架入口”即可。</p>
+  </aside>
   <aside v-else-if="code === 'JS-03'" class="assessment-readiness" aria-label="练习合同状态">
     <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
     <p>无需站内前置。先预测 15 次比较，再验证克隆与更新。可按需查阅<RouterLink to="/knowledge/materials/javascript-objects-properties-methods.md/prejs-03">对象、属性与方法</RouterLink>，JS-02 供深入阅读。</p>

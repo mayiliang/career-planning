@@ -239,7 +239,8 @@ function auditResourceMap(markdown: string): Map<string, Map<string, ReportedRes
     for (const { url } of extractMarkdownLinks(line)) {
       const normalized = normalizeLearningResourceUrl(url);
       const previous = resources.get(normalized);
-      const lineIsDeleted = isHistoricalDeletionLine(line);
+      // “删除”可能是练习题目的一部分。只从链接外的审计说明判断资料是否下架。
+      const lineIsDeleted = isHistoricalDeletionLine(line.replace(/\[[^\]]*\]\([^)]+\)/g, ''));
       resources.set(normalized, {
         deleted: previous ? previous.deleted && lineIsDeleted : lineIsDeleted,
         hasRequiredAuditFields:
@@ -1064,6 +1065,7 @@ describe('知识资源审计防线', () => {
 | --- | --- | --- |
 | [历史页](https://example.com/resource) | \`TEST-99\` | 删除；正文相关度=30–60%；无法正文核验 |
 | [当前页](https://example.com/resource) | \`TEST-99\` | 正文相关度≥80%；覆盖分工=机制与验证；已核验 |
+| [只删除图表目标模块](https://example.com/guide#删除) | TEST-99 | 正文相关度≥80%；覆盖分工=复测 |
 | [旧迁移页](https://example.com/removed) | \`TEST-99\` | 已从当前学习资料移除；正文相关度=70% |
 | [旧导航页](https://example.com/historical) | \`TEST-99\` | 历史移除；正文相关度低于 80% |
 `);
@@ -1074,6 +1076,7 @@ describe('知识资源审计防线', () => {
       hasRequiredAuditFields: true,
       unverified: false,
     });
+    expect([...resources.get('TEST-99')!.values()].find(row => row.rawUrl.includes('/guide#'))).toMatchObject({ deleted: false });
     expect(resources.get('TEST-99')?.get('https://example.com/removed')).toMatchObject({ deleted: true });
     expect(resources.get('TEST-99')?.get('https://example.com/historical')).toMatchObject({ deleted: true });
   });

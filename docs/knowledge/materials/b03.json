@@ -101,7 +101,7 @@
       "guide": "js-06-es-modules-module-boundaries.md",
       "title": "ES Modules 与模块边界",
       "question": "模块怎样连接，又该把哪些能力留在内部？",
-      "summary": "用独立的多文件示例，追踪导入、实时绑定、循环初始化和可选功能的生命周期。",
+      "summary": "从框架入口需要的静态导入读起，用资料卡实验修复循环初始化、按需加载和监听清理，验证 Node 包的公开入口。",
       "outcomes": [
         "区分说明符解析、绑定连接和顶层求值",
         "解释实时绑定与循环依赖的初始化错误",
@@ -173,6 +173,26 @@
         {
           "id": "module-hosts",
           "heading": "浏览器和 Node 共享语法但采用不同解析规则"
+        },
+        {
+          "id": "module-card",
+          "heading": "组合实验修好资料卡的模块边界"
+        },
+        {
+          "id": "module-repair",
+          "heading": "逐项修复并复测组合故障"
+        },
+        {
+          "id": "module-baseline",
+          "heading": "核对完整修复后的结构"
+        },
+        {
+          "id": "module-silent",
+          "heading": "单独对照吞错与成功"
+        },
+        {
+          "id": "module-retest",
+          "heading": "只删除图表目标模块"
         }
       ]
     },

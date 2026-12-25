@@ -536,11 +536,13 @@ onBeforeUnmount(() => {
           <MarkdownRenderer class="reader-content" :source="material.markdown" @rendered="handleRendered" />
           <nav v-if="pilotIndex >= 0" class="chapter-pagination" aria-label="异步链连续阅读">
             <RouterLink v-if="pilotPrevious" :to="pilotMaterialHref(pilotPrevious)">← 上一篇 · {{ pilotPrevious.title }}</RouterLink>
+            <RouterLink v-if="pilot?.code === 'JS-05'" to="/knowledge/JS-06">应用异步错误处理 → JS-06 模块边界</RouterLink>
             <RouterLink v-if="pilotNext" :to="pilotMaterialHref(pilotNext)">接着读 → {{ pilotNext.title }}</RouterLink>
             <RouterLink v-if="pilot?.kind === 'POINT'" :to="`/knowledge/${pilot.code}`">返回详情与练习 →</RouterLink>
           </nav>
           <nav v-else-if="chapter" class="chapter-pagination" aria-label="继续学习">
             <RouterLink v-if="previousChapter" :to="chapterHref(previousChapter)"><small>← 同组上一篇</small><strong>{{ previousChapter.title }}</strong></RouterLink>
+            <RouterLink v-if="chapter.id === 'JS-06'" to="/knowledge/JS-06">返回详情与练习 →</RouterLink>
             <RouterLink v-if="nextChapter" :to="chapterHref(nextChapter)"><small>同组下一篇 →</small><strong>{{ nextChapter.title }}</strong></RouterLink>
             <RouterLink v-else :to="`/knowledge/${chapter.id}`"><small>{{ batch?.batch }} · 最后一篇</small><strong>返回知识点，整理理解 →</strong></RouterLink>
           </nav>

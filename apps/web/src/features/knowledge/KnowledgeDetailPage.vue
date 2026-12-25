@@ -297,6 +297,7 @@ onBeforeUnmount(() => {
       <p v-if="message" class="notice">{{ message }}</p>
 
       <RouterLink v-if="typeof route.query.entryReturn === 'string' && ['REACT-01', 'VUE-01'].includes(route.query.entryReturn)" :to="`/knowledge/${route.query.entryReturn}`">← 返回框架入口 {{ route.query.entryReturn }}</RouterLink>
+      <RouterLink v-if="route.query.entryReturn === 'JS-06' && point.code === 'JS-05'" to="/knowledge/JS-06">← 返回 JS-06 模块实验</RouterLink>
       <RouterLink v-if="route.query.entryReturn === 'VUE-05' && ['JS-05', 'VUE-04'].includes(point.code)" to="/knowledge/VUE-05">← 返回 VUE-05 资料工作区</RouterLink>
       <RouterLink v-if="route.query.entryReturn === 'REACT-04' && ['JS-05', 'REACT-03'].includes(point.code)" to="/knowledge/REACT-04">← 返回 REACT-04 房间实验</RouterLink>
       <FrameworkEntry v-if="['REACT-01', 'VUE-01'].includes(point.code)" :code="point.code" :refresh-key="point.learningState" />

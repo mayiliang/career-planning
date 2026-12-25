@@ -1,16 +1,16 @@
 /** 已审推荐合同；旧分组、人工关系与考核等级不参与规划。 */
-export const LEARNING_ROUTE_VERSION = 'framework-foundation-v1';
+export const LEARNING_ROUTE_VERSION = 'framework-foundation-v2';
 export type FrameworkChoice = 'UNDECIDED' | 'REACT' | 'VUE' | 'NONE';
 export interface LearningPreferences { frameworkChoice: FrameworkChoice; revision: number; updatedAt: string }
-export const FOUNDATION_CODES = ['JS-01', 'JS-03', 'WEB-01', 'JS-04', 'JS-05'];
+export const FOUNDATION_CODES = ['JS-01', 'JS-03', 'WEB-01', 'JS-04', 'JS-05', 'JS-06'];
 export const FRAMEWORK_CHAINS = { REACT: ['REACT-01', 'REACT-02', 'REACT-03', 'REACT-04'], VUE: ['VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05'] };
 export const AUDITED_PREREQUISITES: Readonly<Record<string, readonly string[]>> = {
-  'JS-01': [], 'JS-03': [], 'WEB-01': [], 'JS-04': ['JS-01'], 'JS-05': ['JS-04'],
+  'JS-01': [], 'JS-03': [], 'WEB-01': [], 'JS-04': ['JS-01'], 'JS-05': ['JS-04'], 'JS-06': ['JS-05'],
   'REACT-01': ['JS-01', 'JS-03', 'WEB-01'], 'REACT-02': ['REACT-01'], 'REACT-03': ['REACT-02'], 'REACT-04': ['REACT-03', 'JS-05'],
   'VUE-01': ['WEB-01'], 'VUE-02': ['VUE-01'], 'VUE-03': ['VUE-02'], 'VUE-04': ['VUE-03'], 'VUE-05': ['VUE-04', 'JS-05'],
 };
 export const ASSESSMENT_PENDING: Readonly<Record<string, string>> = {};
-export const ASSESSMENT_READY_CODES = ['JS-01', 'JS-03', 'WEB-01', 'REACT-02', 'REACT-03', 'REACT-04', 'REACT-01', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'JS-04', 'JS-05'];
+export const ASSESSMENT_READY_CODES = ['JS-01', 'JS-03', 'WEB-01', 'REACT-02', 'REACT-03', 'REACT-04', 'REACT-01', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'JS-04', 'JS-05', 'JS-06'];
 export type RouteState = 'NOT_STARTED' | 'LEARNING' | 'LEARNED' | 'DEFERRED';
 export type RouteOutcome = 'STEP' | 'CHOOSE_FRAMEWORK' | 'PAUSED_PREREQUISITE' | 'PAUSED_POINT' | 'AUDITED_CHAIN_COMPLETE' | 'NO_RECOMMENDATION' | 'DATA_GAP';
 export interface RouteBlocker { code: string; state: string; reason: string; href: string; kind: 'POINT' | 'READING' }

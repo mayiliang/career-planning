@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { Worker } from 'node:worker_threads';
 import { catalogUrl, guideRoot, readMaterialExamples, prepareMaterialExamples } from './learning-material-examples.mjs';
@@ -163,6 +164,14 @@ for (const guide of supportGuides) {
 }
 
 const allExamples = (await Promise.all(catalogs.map(({ batch }) => readMaterialExamples(batch.toLowerCase())))).flat();
+const moduleManifest = JSON.parse(await readFile(new URL('../assessment-contracts/js06-modules-v1.json', guideRoot), 'utf8'));
+const moduleFiles = allExamples.filter(({ id }) => id.startsWith('js06-')).flatMap(({ id, files }) =>
+  files.map(({ name, code }) => [
+    `${id}:${name}`,
+    createHash('sha256').update(code.replace(/\r\n/g, '\n').replace(/\n$/, '')).digest('hex'),
+  ]));
+assert.equal(moduleManifest.version, 'js06-modules-v1');
+assert.deepEqual(Object.fromEntries(moduleFiles), moduleManifest.blocks, 'JS-06 多文件代码与发布摘要不同');
 const examples = await prepareMaterialExamples(allExamples.filter(({ runtime }) => runtime === 'universal'));
 // 单独 worker 限制失控示例的执行时间；代码从正文提取，不维护另一份测试代码。
 await new Promise((resolve, reject) => {
@@ -187,4 +196,4 @@ await new Promise((resolve, reject) => {
   worker.once('error', (error) => { clearTimeout(timer); reject(error); });
   worker.once('exit', (code) => { clearTimeout(timer); if (code !== 0) reject(new Error(`示例进程退出 ${code}`)); });
 });
-console.log(`B01–B35 资料检查通过：${chapters.length} 篇主讲义，${concepts.size} 个唯一概念入口，${connections} 条知识连接，${links} 个正文内部引用，${examples.length} 个通用示例输出一致（${process.version}）；另登记 ${allExamples.filter(({ runtime }) => runtime === 'browser').length} 个浏览器示例、${allExamples.filter(({ runtime }) => runtime === 'project').length} 个页面、项目或终端片段，需按正文场景另行核对。`);
+console.log(`B01–B35 资料检查通过：${chapters.length} 篇主讲义，${concepts.size} 个唯一概念入口，${connections} 条知识连接，${links} 个正文内部引用，${examples.length} 个通用示例输出一致（${process.version}），JS-06 的 ${moduleFiles.length} 份源码与发布摘要一致。另登记 ${allExamples.filter(({ runtime }) => runtime === 'browser').length} 个浏览器示例、${allExamples.filter(({ runtime }) => runtime === 'node').length} 个 Node 示例、${allExamples.filter(({ runtime }) => runtime === 'project').length} 个页面、项目或终端片段，需按正文场景另行核对。`);

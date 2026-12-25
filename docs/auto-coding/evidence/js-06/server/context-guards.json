@@ -1,0 +1,100 @@
+{
+  "reports": [
+    {
+      "name": "缺节",
+      "omissions": [
+        {
+          "title": "组合实验修好资料卡的模块边界",
+          "reason": "必需机制小节缺失"
+        },
+        {
+          "title": "js06-study-card:index.html",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:main.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:boot.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:progress.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:rules.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:config.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:observer.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:chart.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "practiceStatus": "DRAFT"
+    },
+    {
+      "name": "摘要错误",
+      "omissions": [
+        {
+          "title": "js06-study-card:chart.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "practiceStatus": "DRAFT"
+    },
+    {
+      "name": "超限",
+      "omissions": [
+        {
+          "title": "组合实验修好资料卡的模块边界",
+          "reason": "完整小节超过剩余预算，未发送片段"
+        },
+        {
+          "title": "js06-study-card:index.html",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:main.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:boot.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:progress.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:rules.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:config.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:observer.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        },
+        {
+          "title": "js06-study-card:chart.mjs",
+          "reason": "已验证夹具缺失或内容摘要不匹配，需重新验证后发布"
+        }
+      ],
+      "practiceStatus": "DRAFT"
+    }
+  ],
+  "providerCalls": 0,
+  "sessionCount": 0
+}

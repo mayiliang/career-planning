@@ -158,7 +158,8 @@ describe('DeepSeek 评分契约', () => {
     expect(message).toContain('referenceAnswer 不超过 180 个中文字符');
     expect(message).toContain('引用之外的解释是否成立');
     expect(message).toContain('如果题目允许伪代码');
-    expect(message).toContain('不要主动扩展到 React Hook 或 useEffect');
+    expect(message).toContain('不得引入额外的框架、库或工具');
+    expect(message).toContain('不得声称看过未提供的截图、录像或运行记录');
   });
 
   it('服务端会把 DeepSeek 返回的 Q1/Q2 逐题评审映射回真实题目，并按实际题目分值重算维度分', () => {

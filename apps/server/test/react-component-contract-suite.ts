@@ -149,7 +149,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
     }
 
     it('单点就绪，完整选节和已校验的夹具在 24000 字符内', async () => {
-      expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-01', 'JS-03', 'JS-04', 'JS-05', 'REACT-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'WEB-01']);
+      expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-01', 'JS-03', 'JS-04', 'JS-05', 'JS-06', 'REACT-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'WEB-01']);
       expect(AUDITED_PREREQUISITES[code]).toEqual(web || js ? [] : recovery ? ['VUE-04', 'JS-05'] : design ? ['VUE-03'] : editor ? ['VUE-02'] : vue ? ['VUE-01'] : room ? ['REACT-03', 'JS-05'] : ['REACT-02']);
       expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual([]);
       const point = (await getKnowledgePointByCode(code))!;

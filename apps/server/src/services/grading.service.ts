@@ -1,5 +1,6 @@
 import { scoreGraphPrediction } from './assessment/graph-prediction.js';
-import { usesPublishedWorker, assessmentContractVersion, JS03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { usesPublishedWorker, assessmentContractVersion, JS03_ASSESSMENT_VERSION, JS06_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { hasModuleProjectSource } from './assessment/module-project.js';
 import { asyncGradingSources } from './async-pilot-contract.js';
 /** 评分流程编排：模型请求、逐题归一化、服务端重算和原子提交。 */
 import { prepareGrading, commitGrading, failGrading } from './grading/persistence.js';
@@ -68,6 +69,9 @@ async function executeGrading(
     
     // 构建 AI 评分请求
     const pilotSources = asyncGradingSources(session.knowledgePointCode, questions);
+    const moduleProjectQuestion = session.knowledgePointCode === 'JS-06'
+      ? questions.find(q => q.questionType === 'CODE_WRITE' && JSON.parse(q.questionContent).contractVersion === JS06_ASSESSMENT_VERSION)
+      : undefined;
     const localMaterialContext = pilotSources ? [] : extractLocalMaterialContext(knowledgePoint.studyMaterialMd);
     const gradingMaterialContext = localMaterialContext.length
       ? `${knowledgePoint.studyMaterialMd}\n\n以下是本知识点链接的本地中文讲义正文（仅这些章节可作为补充事实依据）：\n${localMaterialContext.map((item) => `【${item.title}｜${item.source}】\n${item.content}`).join('\n\n')}`
@@ -89,7 +93,7 @@ async function executeGrading(
       })),
       // 这些仅是浏览器 Worker 的本地自检记录，客户端可伪造；只给 AI 作为补充上下文，
       // 绝不能作为服务端硬门禁或独立通过证明。
-      deterministicResults: answers
+      deterministicResults: moduleProjectQuestion ? undefined : answers
         .filter(a => a.deterministicResult)
         .map(a => {
           const parsed = parseUntrustedLocalSelfCheck(a.deterministicResult!);
@@ -165,6 +169,12 @@ async function executeGrading(
       if (score === null || score < 13) criticalFailures.push({
         code: 'JS03_PREDICTION', evidence: score === null ? '没有唯一的 15 项原始预测' : score + '/15',
         reason: '第 3 题需要单独写 // 原始预测：后接 15 个大写 T/F，至少答对 13 项。',
+      });
+    }
+    if (moduleProjectQuestion && !hasModuleProjectSource(answers.find(a => a.questionId === moduleProjectQuestion.id)?.answerContent ?? '')) {
+      criticalFailures.push({
+        code: 'JS06_PROJECT_SOURCE', evidence: '第 3 题没有可识别的原生模块工程源码',
+        reason: '第 3 题须提交按相对路径标记的工程源码及实际运行证据。',
       });
     }
 

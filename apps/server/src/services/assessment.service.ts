@@ -68,7 +68,9 @@ export async function createAssessmentSession(
   const profile = publishedAssessmentProfile(knowledgePoint.code);
   if (profile) {
     if (request.challengeProfile !== 'AUTO' && request.challengeProfile !== profile) {
-      throw new Error(`${knowledgePoint.code} 仅发布 ${profile} ${usesPublishedWorker(knowledgePoint.code) ? '站内 JavaScript' : knowledgePoint.code === 'WEB-01' ? '原生 HTML' : '组件'}验证合同。`);
+      const environment = knowledgePoint.code === 'JS-06' ? '原生 ES Modules 工程'
+        : usesPublishedWorker(knowledgePoint.code) ? '站内 JavaScript' : knowledgePoint.code === 'WEB-01' ? '原生 HTML' : '组件';
+      throw new Error(`${knowledgePoint.code} 仅发布 ${profile} ${environment}验证合同。`);
     }
     if (request.type !== (request.masteryStage === 4 ? 'RETEST' : 'FIRST')) {
       throw new Error(`${knowledgePoint.code} 的 M1–M3 使用首考，M4 使用延迟复测。`);

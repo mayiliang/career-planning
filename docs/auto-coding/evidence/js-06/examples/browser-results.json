@@ -1,0 +1,338 @@
+{
+  "browser": "Chrome 159.0.8154.113",
+  "originalGroups": 8,
+  "restoredBaseline": true,
+  "deletionCheck": {
+    "algorithm": "SHA-256",
+    "before": {
+      "js06-study-package/node_modules/@example/study/package.json": "1eb0c388c250b68bdfe520d9dbdf3fd05fb62e8d1bd99ed28f2807becb613195",
+      "js06-study-package/node_modules/@example/study/dist/index.js": "a2ac584619ecd576432ac67ecbaf2b65abf3df7563a9a29befcc36eb24424159",
+      "js06-study-package/node_modules/@example/study/dist/format.js": "206fb5dcbb685f9c8c052a76ab3fab0be78116f92051a9b3025ac50cdce3dc45",
+      "js06-study-package/node_modules/@example/study/dist/private.js": "7b8130e2082aa90a736bf0a932b1b0f0a3deb23174c8f675fd59f873db13e622",
+      "js06-study-package/consumer.mjs": "07a6ff49dc3d040fa641b4143d9cddafb1ebe0411cde94d8079871991a5d9b85",
+      "js06-study-card/index.html": "5d9b977ecfac257a930e18a83a0559ce9e87127f28fa874588211252e7f72cdf",
+      "js06-study-card/main.mjs": "d6e5f1fc837fdb1ff0a2eb934e6f1eb1c7ef2a677edc46f76afbedb5552aa92d",
+      "js06-study-card/boot.mjs": "381c574d9be836e388d7d095c69dec3687c40774b1f6f46f51dfefdb59f676e9",
+      "js06-study-card/progress.mjs": "59ec70a24fbe1bb29b42d10a5535f7dbde5b1c0c65557d1948ba3800320516da",
+      "js06-study-card/rules.mjs": "e755e2d54da60fff5ab096cfdca3f1604eeb7ff02ace0de392babbb5f5a63f81",
+      "js06-study-card/config.mjs": "a736a75e2a09599e035df9020367600d0665e5c99c4e0dc096347c2f4557fd0f",
+      "js06-study-card/observer.mjs": "657a5dfd8ac0bded8495ccc51487c872ab11a5a4dc595cb800cc4c97d3e1b9f3",
+      "js06-study-card/chart.mjs": "61794a0cbc82d7f7970e93c1ed6f35f53abb529c76cbde2ddfeee7059443c6b9",
+      "js06-study-card/base.mjs": "d64cd131d632f2466323af76b853572103db2e2ee26b9d405dba6bd7f4eb6c9f"
+    },
+    "removed": {
+      "js06-study-package/node_modules/@example/study/package.json": "1eb0c388c250b68bdfe520d9dbdf3fd05fb62e8d1bd99ed28f2807becb613195",
+      "js06-study-package/node_modules/@example/study/dist/index.js": "a2ac584619ecd576432ac67ecbaf2b65abf3df7563a9a29befcc36eb24424159",
+      "js06-study-package/node_modules/@example/study/dist/format.js": "206fb5dcbb685f9c8c052a76ab3fab0be78116f92051a9b3025ac50cdce3dc45",
+      "js06-study-package/node_modules/@example/study/dist/private.js": "7b8130e2082aa90a736bf0a932b1b0f0a3deb23174c8f675fd59f873db13e622",
+      "js06-study-package/consumer.mjs": "07a6ff49dc3d040fa641b4143d9cddafb1ebe0411cde94d8079871991a5d9b85",
+      "js06-study-card/index.html": "5d9b977ecfac257a930e18a83a0559ce9e87127f28fa874588211252e7f72cdf",
+      "js06-study-card/main.mjs": "d6e5f1fc837fdb1ff0a2eb934e6f1eb1c7ef2a677edc46f76afbedb5552aa92d",
+      "js06-study-card/boot.mjs": "381c574d9be836e388d7d095c69dec3687c40774b1f6f46f51dfefdb59f676e9",
+      "js06-study-card/progress.mjs": "59ec70a24fbe1bb29b42d10a5535f7dbde5b1c0c65557d1948ba3800320516da",
+      "js06-study-card/rules.mjs": "e755e2d54da60fff5ab096cfdca3f1604eeb7ff02ace0de392babbb5f5a63f81",
+      "js06-study-card/config.mjs": "a736a75e2a09599e035df9020367600d0665e5c99c4e0dc096347c2f4557fd0f",
+      "js06-study-card/observer.mjs": "657a5dfd8ac0bded8495ccc51487c872ab11a5a4dc595cb800cc4c97d3e1b9f3",
+      "js06-study-card/chart.mjs": null,
+      "js06-study-card/base.mjs": "d64cd131d632f2466323af76b853572103db2e2ee26b9d405dba6bd7f4eb6c9f"
+    },
+    "restored": {
+      "js06-study-package/node_modules/@example/study/package.json": "1eb0c388c250b68bdfe520d9dbdf3fd05fb62e8d1bd99ed28f2807becb613195",
+      "js06-study-package/node_modules/@example/study/dist/index.js": "a2ac584619ecd576432ac67ecbaf2b65abf3df7563a9a29befcc36eb24424159",
+      "js06-study-package/node_modules/@example/study/dist/format.js": "206fb5dcbb685f9c8c052a76ab3fab0be78116f92051a9b3025ac50cdce3dc45",
+      "js06-study-package/node_modules/@example/study/dist/private.js": "7b8130e2082aa90a736bf0a932b1b0f0a3deb23174c8f675fd59f873db13e622",
+      "js06-study-package/consumer.mjs": "07a6ff49dc3d040fa641b4143d9cddafb1ebe0411cde94d8079871991a5d9b85",
+      "js06-study-card/index.html": "5d9b977ecfac257a930e18a83a0559ce9e87127f28fa874588211252e7f72cdf",
+      "js06-study-card/main.mjs": "d6e5f1fc837fdb1ff0a2eb934e6f1eb1c7ef2a677edc46f76afbedb5552aa92d",
+      "js06-study-card/boot.mjs": "381c574d9be836e388d7d095c69dec3687c40774b1f6f46f51dfefdb59f676e9",
+      "js06-study-card/progress.mjs": "59ec70a24fbe1bb29b42d10a5535f7dbde5b1c0c65557d1948ba3800320516da",
+      "js06-study-card/rules.mjs": "e755e2d54da60fff5ab096cfdca3f1604eeb7ff02ace0de392babbb5f5a63f81",
+      "js06-study-card/config.mjs": "a736a75e2a09599e035df9020367600d0665e5c99c4e0dc096347c2f4557fd0f",
+      "js06-study-card/observer.mjs": "657a5dfd8ac0bded8495ccc51487c872ab11a5a4dc595cb800cc4c97d3e1b9f3",
+      "js06-study-card/chart.mjs": "61794a0cbc82d7f7970e93c1ed6f35f53abb529c76cbde2ddfeee7059443c6b9",
+      "js06-study-card/base.mjs": "d64cd131d632f2466323af76b853572103db2e2ee26b9d405dba6bd7f4eb6c9f"
+    },
+    "changed": [
+      "js06-study-card/chart.mjs"
+    ]
+  },
+  "results": [
+    {
+      "name": "js06-exports",
+      "logs": [
+        "CNY 12.50 CNY",
+        "function",
+        "currency,default"
+      ]
+    },
+    {
+      "name": "js06-evaluation",
+      "logs": [
+        "配置模块开始执行",
+        "入口读取：zh-CN",
+        "true"
+      ]
+    },
+    {
+      "name": "js06-live-binding",
+      "logs": [
+        "1 1 0 0",
+        "已经开始"
+      ]
+    },
+    {
+      "name": "js06-cycle",
+      "logs": [
+        "ReferenceError"
+      ]
+    },
+    {
+      "name": "js06-directed-dependencies",
+      "logs": [
+        "10 13"
+      ]
+    },
+    {
+      "name": "js06-dynamic-failure",
+      "logs": [
+        "图表暂不可用：图表初始化失败",
+        "资料正文仍可阅读"
+      ]
+    },
+    {
+      "name": "js06-top-level-await",
+      "logs": [
+        "配置就绪",
+        "入口读取：zh-CN"
+      ]
+    },
+    {
+      "name": "js06-lifecycle",
+      "logs": [
+        "1",
+        "1"
+      ]
+    },
+    {
+      "name": "初版组合故障",
+      "logs": [
+        "ReferenceError",
+        "ReferenceError: Cannot access 'ready' before initialization\n    at <HTTP origin>/js06-study-card/rules.mjs:2:22"
+      ],
+      "request": [
+        "missing.mjs",
+        404
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表尚未加载",
+      "progress": "进度暂不可用：ReferenceError"
+    },
+    {
+      "name": "var 循环对照",
+      "logs": [
+        "规则读取： undefined",
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0"
+      ]
+    },
+    {
+      "name": "const 延迟读取对照",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "规则读取： true",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0"
+      ]
+    },
+    {
+      "name": "步骤 1 共享规则解决初始化环",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0"
+      ],
+      "request": [
+        "missing.mjs",
+        404
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表尚未加载",
+      "progress": "进度已就绪"
+    },
+    {
+      "name": "步骤 2 捕获加载拒绝",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0",
+        "图表失败：TypeError：Failed to fetch dynamically imported module: <HTTP origin>/js06-study-card/missing.mjs"
+      ],
+      "request": [
+        "missing.mjs",
+        404
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表暂不可用",
+      "progress": "进度已就绪"
+    },
+    {
+      "name": "步骤 3 正文与图表成功，监听仍泄漏",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0",
+        "回调次数：1",
+        "回调次数：2",
+        "回调次数：3",
+        "回调次数：4"
+      ],
+      "request": [
+        "chart.mjs",
+        200
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表已显示",
+      "progress": "进度已就绪",
+      "counts": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "步骤 4 重复启停、清理和再启动",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0",
+        "回调次数：1",
+        "回调次数：2"
+      ],
+      "request": [
+        "chart.mjs",
+        200
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表已显示",
+      "progress": "进度已就绪",
+      "counts": [
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    {
+      "name": "同路径 200 后顶层抛错",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0",
+        "图表失败：Error：图表初始化失败",
+        "图表失败：Error：图表初始化失败"
+      ],
+      "request": [
+        "chart.mjs",
+        200
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表暂不可用",
+      "progress": "进度已就绪"
+    },
+    {
+      "name": "只吞掉同一个求值错误",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0"
+      ],
+      "request": [
+        "chart.mjs",
+        200
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表尚未加载",
+      "progress": "进度已就绪"
+    },
+    {
+      "name": "撤销吞错和抛错",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0"
+      ],
+      "request": [
+        "chart.mjs",
+        200
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表已显示",
+      "progress": "进度已就绪"
+    },
+    {
+      "name": "只移除 chart.mjs",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0",
+        "图表失败：TypeError：Failed to fetch dynamically imported module: <HTTP origin>/js06-study-card/chart.mjs",
+        "回调次数：1"
+      ],
+      "request": [
+        "chart.mjs",
+        404
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表暂不可用",
+      "progress": "进度已就绪",
+      "counts": [
+        1,
+        1
+      ]
+    },
+    {
+      "name": "恢复同一文件后新加载",
+      "logs": [
+        "配置等待",
+        "配置就绪",
+        "入口：zh-CN；ready：true",
+        "修改前：0",
+        "实时：1；快照：0"
+      ],
+      "request": [
+        "chart.mjs",
+        200
+      ],
+      "body": "资料正文仍可阅读",
+      "chart": "图表已显示",
+      "progress": "进度已就绪"
+    },
+    {
+      "name": "撤销全部补丁恢复初版",
+      "logs": [
+        "ReferenceError",
+        "ReferenceError: Cannot access 'ready' before initialization\n    at <HTTP origin>/js06-study-card/rules.mjs:2:22"
+      ]
+    }
+  ]
+}
