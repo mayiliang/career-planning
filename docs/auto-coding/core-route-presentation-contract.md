@@ -1,6 +1,6 @@
 # 核心路线怎样展示能力与前置
 
-2026-12-23，基线 `e303e9a`。适用[共享路线合同 framework-foundation-v1](../../packages/shared/src/domain/learning-route.ts)。本次只编排站内已有教学内容。下面的小节取自实际讲义，练习与首考按同编号的[基础题源](../knowledge/knowledge-base/01-javascript-browser.md)、[React 题源](../knowledge/knowledge-base/03-react.md)、[Vue 题源](../knowledge/knowledge-base/11-vue-development.md)核对，重点对照最小产出、排错与复测。未增加技术结论、评分要求或前置。
+2026-12-27，#32 更新。适用[共享路线合同 framework-foundation-v3](../../packages/shared/src/domain/learning-route.ts)。本次只编排站内已有教学内容。下面的小节取自实际讲义，练习与首考按同编号的[基础题源](../knowledge/knowledge-base/01-javascript-browser.md)、[React 题源](../knowledge/knowledge-base/03-react.md)、[Vue 题源](../knowledge/knowledge-base/11-vue-development.md)核对，重点对照最小产出、排错与复测。JS-02 采用[独立考核](js-02-assessment-contract.md)，未增加硬前置。
 
 ## 从学习目标找到证据
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [JS-01 等三个回调到齐再核对](../knowledge/chinese-guides/js-01-execution-context-scope-closure.md#等三个回调到齐再核对) | 画出绑定，解释三个 3，修复为 0、1、2，并验证两份私有计数互不影响。 | 无 |
 | [JS-03 从共享对象到独立快照](../knowledge/chinese-guides/js-03-types-equality-copy-immutability.md#从共享对象到独立快照) | 对照 A、B 的引用和旧值，检验沿路径更新与整图克隆的差别。 | 无。建议在 JS-01 后读，先区分变量，再追踪共享对象。JS-02 的原型和访问器供对照。 |
+| [JS-02 追踪五次调用和一次派发](../knowledge/chinese-guides/js-02-prototype-object-model-this.md#追踪五次调用和一次派发) | 沿原型定位方法，对照独立执行、事件派发和构造返回。 | 无。建议先用 JS-03 辨认共享对象，再到 WEB-01 观察表单事件。 |
 | [WEB-01 在同一页填写姓名和调整设置](../knowledge/chinese-guides/web-01-html-semantics-forms-accessibility.md#在同一页填写姓名和调整设置) | 用键盘修正错误、提交姓名、关闭设置弹窗，验证名称、提示和归焦。 | 无。原生表单让两条框架路线都能回到实际用户操作。 |
 | [JS-04 限制并发需要推迟启动](../knowledge/chinese-guides/js-04-async-promise-browser-event-loop.md#限制并发需要推迟启动) | 推演同步操作与回调，限制同时运行的任务数，分别核对启动、完成与结果顺序。 | JS-01 帮助确定稍后运行的函数读到哪个变量。PREJS-04 和 PREJS-07 是回调与等待的辅助短文。 |
 | [JS-05 取消之后仍要判断结果是否过期](../knowledge/chinese-guides/js-05-promise-errors-async-control-flow.md#取消之后仍要判断结果是否过期) | 取消任务并检查结果槽位，阻止旧请求的成功、失败和清理破坏新状态。 | JS-04 帮助找到调用方实际等待的结果，以及能接住失败的那一层。 |

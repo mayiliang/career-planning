@@ -23,9 +23,9 @@ describe('生产规划器与隔离记录兼容', () => {
     rawDb.prepare("UPDATE knowledge_points SET learning_state='NOT_STARTED', current_focus=0").run();
     rawDb.prepare("UPDATE learning_preferences SET framework_choice='UNDECIDED', revision=0").run();
   });
-  // v1 的“无可推荐”样本须包含新增的最后一项。旧样本的原始状态在下方单独回归。
+  // 保留 v1 的全完成情形，补齐 v2 和 v3 新增的共同基础。
   it.each(cases.cases.map(sample => sample.expected.outcome === 'NO_RECOMMENDATION'
-    ? { ...sample, input: { ...sample.input, learned: [...sample.input.learned!, 'JS-06'] } }
+    ? { ...sample, input: { ...sample.input, learned: [...sample.input.learned!, 'JS-06', 'JS-02'] } }
     : sample))('$name', ({input, expected}) => {
     const states = new Map<string, RouteState>(Object.keys(AUDITED_PREREQUISITES).map(code => [code, 'NOT_STARTED']));
     input.learned?.forEach(code => states.set(code, 'LEARNED'));
@@ -38,14 +38,45 @@ describe('生产规划器与隔离记录兼容', () => {
     if (!input.focus) expect(route.blockers.find(b => b.kind === 'POINT')?.code ?? null).toBe(expected.blocker);
     expect([...states]).toEqual(before); expect(route.preferenceRevision).toBe(7);
   });
+  it('旧共同基础只补 JS-02，建议顺序不阻塞框架，重复导入保留学习状态', async () => {
+    saveLearningPreferences('NONE', 0);
+    rawDb.exec("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code IN ('JS-01','JS-03')");
+    expect(getLearningRoute().next?.code).toBe('JS-02');
+    rawDb.exec("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code='JS-02'");
+    expect(getLearningRoute().next?.code).toBe('WEB-01');
+    rawDb.exec("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code IN ('WEB-01','JS-04','JS-05','JS-06')");
+    const read = () => rawDb.prepare("SELECT * FROM knowledge_points WHERE code='JS-02'").get();
+    for (const [state, outcome, next] of [
+      ['NOT_STARTED','STEP','JS-02'], ['DEFERRED','PAUSED_POINT',null],
+      ['LEARNING','STEP','JS-02'], ['LEARNED','NO_RECOMMENDATION',null],
+    ] as const) {
+      rawDb.prepare("UPDATE knowledge_points SET learning_state=?,current_focus=?,defer_reason=? WHERE code='JS-02'")
+        .run(state, Number(state === 'LEARNING'), state === 'DEFERRED' ? '稍后补学' : null);
+      const before = read();
+      for (let i = 0; i < 2; i++) {
+        await executeImport();
+        expect(read()).toEqual(before);
+        const route = getLearningRoute();
+        expect(route.outcome).toBe(outcome);
+        expect(route.next?.code ?? null).toBe(next);
+        if (state === 'LEARNING') expect(route.next?.kind).toBe('CONTINUE');
+      }
+      for (const frameworkChoice of ['REACT','VUE'] as const) {
+        const states = new Map<string, RouteState>([['JS-02',state],['JS-01','LEARNED'],['JS-03','LEARNED'],['WEB-01','LEARNED'],[frameworkChoice + '-01','NOT_STARTED']]);
+        expect(planLearningRoute({ frameworkChoice, states, preferenceRevision: 1 }).next?.code).toBe(frameworkChoice + '-01');
+      }
+    }
+    const states = new Map<string, RouteState>([['JS-01','LEARNED'],['JS-03','LEARNED']]);
+    expect(planLearningRoute({ states, frameworkChoice: 'NONE', preferenceRevision: 1 })).toMatchObject({ outcome: 'DATA_GAP', blockers: [{code:'JS-02'}] });
+  }, 20000);
   it('共同基础从异步进入模块，选读不阻塞框架，兼容旧进度和焦点', async () => {
-    const old = ['JS-01', 'JS-03', 'WEB-01', 'JS-04', 'JS-05'];
+    const old = ['JS-01', 'JS-03', 'JS-02', 'WEB-01', 'JS-04', 'JS-05'];
     const states = new Map<string, RouteState>(old.map(code => [code, 'LEARNED']));
     const plan = (frameworkChoice: FrameworkChoice = 'NONE', currentFocusCode?: string) =>
       planLearningRoute({ frameworkChoice, currentFocusCode, preferenceRevision: 7, states });
     expect(plan()).toMatchObject({ outcome: 'DATA_GAP', blockers: [{ code: 'JS-06' }] });
     states.set('JS-06', 'NOT_STARTED');
-    expect(plan()).toMatchObject({ routeVersion: 'framework-foundation-v2', next: { code: 'JS-06' } });
+    expect(plan()).toMatchObject({ routeVersion: 'framework-foundation-v3', next: { code: 'JS-06' } });
     expect(plan('UNDECIDED').outcome).toBe('CHOOSE_FRAMEWORK');
     states.set('JS-06', 'DEFERRED');
     expect(plan()).toMatchObject({ outcome: 'PAUSED_POINT', next: null, blockers: [{ code: 'JS-06' }] });
@@ -94,7 +125,8 @@ describe('生产规划器与隔离记录兼容', () => {
     expect(AUDITED_PREREQUISITES['VUE-02']).not.toContain('JS-03');
     const { reviewScope } = getLearningRoute();
     expect([...reviewScope.assessmentReadyCodes].sort()).toEqual([...reviewScope.auditedCodes].sort());
-    expect(reviewScope.unreviewedCodes).toEqual(expect.arrayContaining(['JS-02', 'JS-07']));
+    expect(reviewScope.unreviewedCodes).toEqual(expect.arrayContaining(['JS-07']));
+    expect(reviewScope.unreviewedCodes).not.toContain('JS-02');
     expect(AUDITED_PREREQUISITES['JS-06']).toEqual(['JS-05']);
     const b03 = JSON.parse(readFileSync(resolve(projectRoot, 'docs/knowledge/materials/b03.json'), 'utf8'));
     expect(b03.chapters.find((c: { id: string }) => c.id === 'JS-06').prerequisites)

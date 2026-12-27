@@ -169,6 +169,7 @@ for (const width of [1440, 390]) test('选读定位与原链接焦点 ' + width,
   await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
   const progress = async (id: string) => (await read(page, 'knowledge/material-progress')).find((r: { anchor: string }) => r.anchor === id.toLowerCase())?.progressPercent;
   for (const [from, to, label] of [
+    ['JS-03', 'JS-02', '访问器'],
     ['JS-03', 'JS-07', '可迭代对象和迭代器的分工'], ['JS-03', 'JS-07', 'Proxy 怎样拦截操作'],
     ['JS-05', 'TS-02', 'TS-02 的状态转换'], ['REACT-04', 'REACT-05', 'REACT-05 的 useSyncExternalStore'],
     ['VUE-05', 'VUE-06', 'VUE-06 的异步组合式函数'],
@@ -182,13 +183,18 @@ for (const width of [1440, 390]) test('选读定位与原链接焦点 ' + width,
     await ready(page, to);
     await expect(page.locator('.reader-content h3:focus')).toBeInViewport();
     expect(decodeURIComponent(new URL(page.url()).hash.slice(1))).toBe(await page.locator('h3:focus').getAttribute('id'));
-    await expect(page.locator('.course')).toHaveCount(0);
+    if (to === 'JS-02') {
+      await expect(page.locator('.course a[href="' + href('WEB-01') + '"]')).toBeVisible();
+    } else {
+      await expect(page.locator('.course')).toHaveCount(0);
+    }
     if (evidence) await page.screenshot({ path: join(evidence, width + '-' + from + '-' + label + '.png'), animations: 'disabled' });
     await page.getByRole('button', { name: '返回原文位置 ↑' }).press('Enter');
     await ready(page, from);
     await expect(link).toBeFocused();
     await expect(link).toBeInViewport();
     expect(await progress(to)).toBe(before);
+    if (to === 'JS-02' && evidence) await page.screenshot({ path: join(evidence, width + '-getter-return.png'), animations: 'disabled' });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });

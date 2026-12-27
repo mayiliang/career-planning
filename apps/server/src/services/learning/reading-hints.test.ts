@@ -16,7 +16,7 @@ it.each(['NONE', 'FOCUS', 'REACT', 'VUE'] as const)('%s 使用同一份已保存
     rawDb.exec(`
       DELETE FROM material_reading_progress;
       UPDATE knowledge_points SET current_focus=0, learning_state='NOT_STARTED';
-      UPDATE knowledge_points SET learning_state='LEARNED' WHERE code IN ('JS-01','JS-03','WEB-01');
+      UPDATE knowledge_points SET learning_state='LEARNED' WHERE code IN ('JS-01','JS-03','JS-02','WEB-01');
     `);
     rawDb.prepare('UPDATE learning_preferences SET framework_choice=?, revision=7').run(choice);
     if (scenario === 'FOCUS') rawDb.exec("UPDATE knowledge_points SET current_focus=1, learning_state='LEARNING' WHERE code='JS-04'");

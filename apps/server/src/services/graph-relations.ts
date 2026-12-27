@@ -37,6 +37,10 @@ export function graphRelations(points: Endpoint[], stored: RecordEdge[], visible
   const binding = byCode.get('JS-01');
   const value = byCode.get('JS-03');
   if (binding && value) add(binding, value, 'SUGGESTED', '先分清变量绑定，更容易追踪多个变量共享的对象。');
+  const receiver = byCode.get('JS-02');
+  const form = byCode.get('WEB-01');
+  if (value && receiver) add(value, receiver, 'SUGGESTED', '先辨认对象身份，再区分属性归属与调用接收对象。');
+  if (receiver && form) add(receiver, form, 'SUGGESTED', '在表单事件中观察监听器的接收对象。');
   for (const record of stored) {
     const source = byId.get(record.sourcePointId);
     const target = byId.get(record.targetPointId);

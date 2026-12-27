@@ -12,6 +12,10 @@ defineProps<{ code: string }>();
     <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
     <p>完整实验先学 <RouterLink to="/knowledge/JS-05?entryReturn=JS-06">JS-05</RouterLink> 的错误处理。框架补读从“用两个文件建立公开入口”读到“返回框架入口”即可。</p>
   </aside>
+  <aside v-else-if="code === 'JS-02'" class="assessment-readiness" aria-label="练习合同状态">
+    <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
+    <p>无需站内前置。先画原型链，再在练习区对照五次调用和事件派发。按钮示例只在页面控制台运行。</p>
+  </aside>
   <aside v-else-if="code === 'JS-03'" class="assessment-readiness" aria-label="练习合同状态">
     <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
     <p>无需站内前置。先预测 15 次比较，再验证克隆与更新。可按需查阅<RouterLink to="/knowledge/materials/javascript-objects-properties-methods.md/prejs-03">对象、属性与方法</RouterLink>，JS-02 供深入阅读。</p>

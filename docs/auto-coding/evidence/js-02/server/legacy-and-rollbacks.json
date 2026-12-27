@@ -1,0 +1,99 @@
+{
+  "records": [
+    {
+      "contractVersion": "framework-foundation-draft",
+      "contractSnapshot": null,
+      "readOnly": true,
+      "id": "old-foundation-structure-draft",
+      "knowledgePointCode": "JS-02",
+      "activityId": "foundation-structure-draft",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    },
+    {
+      "contractVersion": "framework-foundation-legacy",
+      "contractSnapshot": "## JS-02 原型、对象模型与 `this`\n\n- [ ] 自评已掌握\n- [ ] 已通过严格考核\n- 学习资料：[中文主讲义：JS-02 原型、对象模型与 `this`](../chinese-guides/js-02-prototype-object-model-this.md#js-02)、[中文｜MDN 对象模型](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)、[中文｜MDN `this`](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/this)。覆盖范围：按属性查找、函数调用与对象创建展开，讲清自有和继承属性、共享状态、严格模式 this、call/apply/bind、箭头函数、getter receiver、new、class 及组合的取舍。原型查找与作用域、共享对象和 Reflect 通过小节交叉引用衔接；不扩展原型污染安全主题。\n- 严格考核：挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：JS-02 原型、对象模型与 `this`》《中文｜MDN 对象模型》《中文｜MDN `this`》，定位原型查找、构造调用、调用形式、脱离回调与箭头函数边界；首考题 2（机制解释）：给定 `user.say`、`const f=user.say`、箭头方法和三层原型，说明每次 `this` 与属性查找结果；首考题 3（最小产出）：固定 fixture 为 `user={name:'Ada',say(){return this.name}}`、脱离函数 `f`、构造函数显式返回 `{kind:'override'}` 与 `grand→parent→child` 原型链；实现简化 `new`/`bind`，交付原型图、五个调用输出和构造返回断言；首考题 4（受限排错）：给定异常“事件回调的 `this` 为 `undefined`，显式返回对象却未生效”；只在调用形式、箭头词法 `this`、`bind/new` 返回规则三项中排查，提交 trace 证伪、根因修复和五断言回归；首考题 5（学习复述）：用 3 分钟说明 class 隐藏的原型机制，并回答何时组合优于继承。复测变式：仅将 `say` 作为未绑定事件回调传入，保持原型链、构造显式返回和方法实现不变；预期未绑定调用的 `this` 不再指向 `user`，经 `bind` 后恢复返回 `Ada`；提交新的事件调用 trace、绑定结果和原型查找记录作为新证据。命题边界：只评估对象模型与 `this`。\n- 通过标准：原型图、五个调用输出和断言可复核；正确区分构造显式返回、箭头函数和多层委托。否决项：只用箭头函数回避 `this`，或未给出脱离调用的失败证据。评估边界：不评估原型污染安全主题。\n- 预计耗时：资料 90 分钟；练习 150 分钟；项目 135 分钟；考核 90 分钟；复测 75 分钟",
+      "readOnly": true,
+      "id": "old-strict-practice",
+      "knowledgePointCode": "JS-02",
+      "activityId": "strict-practice",
+      "submissionMd": "历史答卷",
+      "code": "原代码",
+      "language": null,
+      "executionOutput": "原输出",
+      "executionStatus": null,
+      "validationJson": "{\"passed\":true,\"summary\":\"历史评分\"}",
+      "status": "DRAFT",
+      "createdAt": "old",
+      "updatedAt": "old",
+      "validation": {
+        "passed": true,
+        "summary": "历史评分"
+      }
+    }
+  ],
+  "legacyChallenge": {
+    "session": {
+      "id": "old-react03",
+      "knowledgePointCode": "JS-02",
+      "assessmentType": "FIRST",
+      "status": "GRADED",
+      "durationMinutes": 30,
+      "masteryStage": 3,
+      "challengeMode": "THEORY",
+      "challengeProfile": "AUTO",
+      "assistanceLevel": 0,
+      "startedAt": null,
+      "submittedAt": null,
+      "gradedAt": null,
+      "resultId": "old-react03-r",
+      "provider": null,
+      "model": null,
+      "promptVersion": null,
+      "createdAt": "old",
+      "updatedAt": "old"
+    },
+    "questions": [
+      {
+        "id": "old-react03-q",
+        "sessionId": "old-react03",
+        "questionType": "ESSAY",
+        "dimension": "practice",
+        "questionContent": "{\"question\":\"固定 fixture 为 `user={name:'Ada',say(){return this.name}}`、脱离函数 `f`、构造函数显式返回 `{kind:'override'}` 与 `grand→parent→child` 原型链；实现简化 `new`/`bind`，交付原型图、五个调用输出和构造返回断言；\",\"sourceBasis\":[\"原型图、五个调用输出和断言可复核；正确区分构造显式返回、箭头函数和多层委托。否决项：只用箭头函数回避 `this`，或未给出脱离调用的失败证据。评估边界：不评估原型污染安全主题。\"]}",
+        "maxScore": 35,
+        "orderIndex": 0,
+        "createdAt": "old"
+      }
+    ],
+    "answers": [
+      {
+        "id": "old-react03-a",
+        "sessionId": "old-react03",
+        "questionId": "old-react03-q",
+        "answerContent": "旧答案",
+        "deterministicResult": null,
+        "answeredAt": "old",
+        "createdAt": "old",
+        "updatedAt": "old"
+      }
+    ]
+  },
+  "legacySources": {
+    "rubric": "挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：JS-02 原型、对象模型与 `this`》《中文｜MDN 对象模型》《中文｜MDN `this`》，定位原型查找、构造调用、调用形式、脱离回调与箭头函数边界；首考题 2（机制解释）：给定 `user.say`、`const f=user.say`、箭头方法和三层原型，说明每次 `this` 与属性查找结果；首考题 3（最小产出）：固定 fixture 为 `user={name:'Ada',say(){return this.name}}`、脱离函数 `f`、构造函数显式返回 `{kind:'override'}` 与 `grand→parent→child` 原型链；实现简化 `new`/`bind`，交付原型图、五个调用输出和构造返回断言；首考题 4（受限排错）：给定异常“事件回调的 `this` 为 `undefined`，显式返回对象却未生效”；只在调用形式、箭头词法 `this`、`bind/new` 返回规则三项中排查，提交 trace 证伪、根因修复和五断言回归；首考题 5（学习复述）：用 3 分钟说明 class 隐藏的原型机制，并回答何时组合优于继承。复测变式：仅将 `say` 作为未绑定事件回调传入，保持原型链、构造显式返回和方法实现不变；预期未绑定调用的 `this` 不再指向 `user`，经 `bind` 后恢复返回 `Ada`；提交新的事件调用 trace、绑定结果和原型查找记录作为新证据。命题边界：只评估对象模型与 `this`。",
+    "passCriteria": "原型图、五个调用输出和断言可复核；正确区分构造显式返回、箭头函数和多层委托。否决项：只用箭头函数回避 `this`，或未给出脱离调用的失败证据。评估边界：不评估原型污染安全主题。",
+    "studyMaterial": "[中文主讲义：JS-02 原型、对象模型与 `this`](../chinese-guides/js-02-prototype-object-model-this.md#js-02)、[中文｜MDN 对象模型](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain)、[中文｜MDN `this`](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Operators/this)。覆盖范围：按属性查找、函数调用与对象创建展开，讲清自有和继承属性、共享状态、严格模式 this、call/apply/bind、箭头函数、getter receiver、new、class 及组合的取舍。原型查找与作用域、共享对象和 Reflect 通过小节交叉引用衔接；不扩展原型污染安全主题。\n历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+  },
+  "draftSaveFailurePreservedHistory": true,
+  "thirdQuestionFailurePreservedSessionsAndQuestions": true
+}

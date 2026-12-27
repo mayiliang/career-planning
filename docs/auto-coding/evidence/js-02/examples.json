@@ -1,0 +1,1138 @@
+{
+  "node": "v22.14.0",
+  "outputs": {
+    "prototype": [
+      "我是小林",
+      "true",
+      "false",
+      "true"
+    ],
+    "shadow": [
+      "深色",
+      "浅色",
+      "浅色"
+    ],
+    "shared-array": [
+      "置顶",
+      "false"
+    ],
+    "this": [
+      "小林",
+      "没有接收对象",
+      "小周"
+    ],
+    "bind": [
+      "早上好，小林",
+      "晚上好，小林",
+      "你好，小林",
+      "你好，小林"
+    ],
+    "arrow": [
+      "小林",
+      "小林"
+    ],
+    "getter": [
+      "林同学",
+      "周同学"
+    ],
+    "new": [
+      "我是小林",
+      "true",
+      "true"
+    ],
+    "new-return": [
+      "另一个对象",
+      "新实例"
+    ],
+    "class": [
+      "1",
+      "0",
+      "true"
+    ],
+    "bound-new": [
+      "小林",
+      "原对象",
+      "true"
+    ],
+    "baseline": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "user",
+            "Ada"
+          ]
+        ],
+        "direct": [
+          "user",
+          "Ada"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          true,
+          true,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": true,
+        "contract-boundary": true
+      }
+    },
+    "direct": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "user",
+            "Ada"
+          ]
+        ],
+        "direct": [
+          "undefined",
+          "TypeError"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          true,
+          true,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": true
+      }
+    },
+    "arrow-fault": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "other",
+            "Lin"
+          ]
+        ],
+        "direct": [
+          "user",
+          "Ada"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          true,
+          true,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": true
+      }
+    },
+    "direct+arrow-fault": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "other",
+            "Lin"
+          ]
+        ],
+        "direct": [
+          "undefined",
+          "TypeError"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          true,
+          true,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": true
+      }
+    },
+    "return-fault": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "user",
+            "Ada"
+          ]
+        ],
+        "direct": [
+          "user",
+          "Ada"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          false,
+          false,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": true,
+        "contract-boundary": false
+      }
+    },
+    "direct+return-fault": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "user",
+            "Ada"
+          ]
+        ],
+        "direct": [
+          "undefined",
+          "TypeError"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          false,
+          false,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": false
+      }
+    },
+    "arrow-fault+return-fault": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "other",
+            "Lin"
+          ]
+        ],
+        "direct": [
+          "user",
+          "Ada"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          false,
+          false,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": false
+      }
+    },
+    "direct+arrow-fault+return-fault": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "other",
+            "Lin"
+          ]
+        ],
+        "direct": [
+          "undefined",
+          "TypeError"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          false,
+          false,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": false,
+        "contract-boundary": false
+      }
+    },
+    "retest": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "user",
+            "Ada"
+          ]
+        ],
+        "direct": [
+          "user",
+          "Ada"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "target",
+            true,
+            "Bell"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          true,
+          true,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": true,
+        "contract-boundary": true
+      }
+    },
+    "restored": {
+      "actual": {
+        "rows": [
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "undefined",
+            "TypeError"
+          ],
+          [
+            "other",
+            "Lin"
+          ],
+          [
+            "user",
+            "Ada"
+          ],
+          [
+            "user",
+            "Ada"
+          ]
+        ],
+        "direct": [
+          "user",
+          "Ada"
+        ],
+        "chain": {
+          "links": [
+            true,
+            true,
+            true
+          ],
+          "owners": [
+            true,
+            true,
+            true
+          ],
+          "before": [
+            false,
+            "mid"
+          ],
+          "written": [
+            true,
+            "own",
+            "mid",
+            "base"
+          ],
+          "deleted": [
+            false,
+            "mid"
+          ],
+          "method": [
+            true,
+            true,
+            "Ada",
+            true
+          ],
+          "data": [
+            true,
+            "x",
+            false
+          ],
+          "getter": [
+            true,
+            false,
+            "Ada",
+            true
+          ]
+        },
+        "events": [
+          [
+            "user",
+            true,
+            "Ada"
+          ]
+        ],
+        "args": [
+          [
+            false,
+            "Hi Lin!"
+          ],
+          [
+            true,
+            "Hi Ada!"
+          ]
+        ],
+        "construction": [
+          "Ada",
+          true,
+          true,
+          "instance",
+          "instance",
+          true,
+          true,
+          "Ada",
+          "Lin",
+          true,
+          true,
+          true
+        ]
+      },
+      "assertions": {
+        "contract-normal": true,
+        "contract-boundary": true
+      }
+    }
+  }
+}

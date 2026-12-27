@@ -196,6 +196,7 @@ export function buildAssessmentQuestions(
 function componentEvidence(code: string) {
   switch (code) {
     case 'JS-06': return '在浏览器和 Node 分别运行，粘贴按相对路径标记的源码、依赖图、实际 DOM 与日志、包入口断言';
+    case 'JS-02': return '站内 JavaScript，提交五次调用、原型图、绑定监听与清理、简化实现及原生构造断言';
     case 'JS-03': return '站内 JavaScript，原始预测至少 13/15，独立提交克隆、A/B 与数组身份及旧值断言';
     case 'JS-01': return '站内 JavaScript 收齐三个回调，附原版与参数修复输出、作用域图、逐行计数和取消派发记录';
     case 'WEB-01': return '原生 HTML、键盘与焦点记录、树快照和文字摘录、实际 DOM 与 guest 提交值';
@@ -433,6 +434,16 @@ function buildM4VariantContract(
         failure: '从已修复基线只删除 chart.mjs。恢复验证后保留原样，无需重演首考组合故障。' };
     }
   }
+  if (code === 'JS-02') {
+    const outputs = ['定位监听基线与单行补丁，说明如何确认接收对象', '解释 currentTarget 和 this 的来源，区分 f() 与派发',
+      '提交站内 JavaScript、单行差异、三次监听记录及五次调用、原型与构造回归断言',
+      '撤销 js02-retest，核对恢复 Ada 和移除后无新增记录', '用三分钟解释为何保存绑定函数，以及哪些输入保持不变'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + '。\n' + trace, input: '固定输入：' + shared,
+        boundary: '边界输入：移除同一监听函数后再次派发', output, format: '## 变式操作\n## 实际证据与解释',
+        failure: '撤销 js02-retest 并检查 Bell 恢复为 Ada。' };
+    }
+  }
   if (code === 'JS-03') {
     const outputs = ['定位比较表和单行补丁，说明各自验证什么', '画出两条回指，解释为何副本内部保留共享',
       '提交站内 JavaScript、15 项原始预测及错项解释、克隆和状态与数组回归断言',
@@ -523,6 +534,7 @@ function buildM4VariantContract(
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
       : code === 'JS-06' ? ['复测否决项：删除 chart.mjs 之外还改变其他输入，或缺少本题要求的实测、源码或恢复证据。']
+      : code === 'JS-02' ? ['复测否决项：改变其他输入、混淆监听与独立调用、遗漏移除或恢复记录。']
       : code === 'JS-03' ? ['复测否决项：改变其他输入、双回指错误或缺少恢复记录。', '原始预测不足 13/15、JSON 通用深拷贝、缺 A/B 或数组回归。']
       : code === 'JS-01' ? ['复测否决项：叠加参数修复、改变其他协议或缺单行差异。']
       : code === 'WEB-01' ? ['复测否决项：改变其他协议、抢焦点、重复通知、无效提交成功或缺少本题证据。']

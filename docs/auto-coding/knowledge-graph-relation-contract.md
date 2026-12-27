@@ -1,6 +1,6 @@
 # 知识图谱展示合同
 
-2026-12-23，基线 `1ce8d56`，路线版本 `framework-foundation-v1`。适用于 /knowledge/graph 和 GET /api/v1/knowledge/graph。个人推荐仍由 [LearningRoute](../../packages/shared/src/domain/learning-route.ts) 决定。
+2026-12-27，#32 更新，路线版本 `framework-foundation-v3`。适用于 /knowledge/graph 和 GET /api/v1/knowledge/graph。个人推荐仍由 [LearningRoute](../../packages/shared/src/domain/learning-route.ts) 决定。
 
 ## 来源和方向
 
@@ -9,7 +9,7 @@
 | 显示 | 依据与解释 |
 | --- | --- |
 | 已审直接前置、后继 | 对每个 AUDITED_PREREQUISITES[target] 中的 source 生成 source → target。两端存在即可显示，缺少已审点则报告编号，跳过悬空边。按同一条边从任一端查阅，复用[核心路线的目标和用途](../../apps/web/src/features/calendar/capabilities.ts)。例如 JS-05 帮助 VUE-05 防止旧成功覆盖新错误，帮助 REACT-04 拒绝已退订连接的消息。 |
-| 建议顺序 | 按[核心路线说明](core-route-presentation-contract.md)单列 JS-01 → JS-03，便于从变量绑定过渡到共享对象。它不影响规划，JS-01 → JS-04 → JS-05 则是已审直接依赖。 |
+| 建议顺序 | 按[核心路线说明](core-route-presentation-contract.md)单列 JS-01 → JS-03 → JS-02 → WEB-01，依次认识绑定、共享对象、接收对象与页面事件。图谱不把建议转成硬前置，JS-02 与 JS-03 的相关记录仍保留，JS-01 → JS-04 → JS-05 则是已审直接依赖。 |
 | 推荐阅读 | [既有 RELATED](../../apps/server/src/services/knowledge-relations.service.ts)和建议顺序均可选。JS-02 补充访问器，JS-06 补充两个框架入口的模块知识，JS-07 补充 VUE-02 的代理机制。 |
 | 其他关联 | APPLIED_WITH 表示共同应用，COMPARES_WITH 表示对照。合同外的 PREREQUISITE 均列为未审前置，包括反向、人工和来源无法确定的记录。保留说明，即使它与当前合同有冲突。 |
 | 领域归属 | 每个局部知识点对应一条 CONTAINS，只计入领域统计。全局按共同基础、React 和 Vue 分别列出 FOUNDATION_CODES 和 FRAMEWORK_CHAINS。单条跨域依赖不要求学完整个领域。 |

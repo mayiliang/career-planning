@@ -55,6 +55,9 @@ it('逐域核对合同两端与归属，重复导入和查询保留重合、冲�
       }
       if (code === 'JS-01') {
         expect(graph.relations.find(r => r.source.code === code && r.target.code === 'JS-03')?.kind).toBe('SUGGESTED');
+        for (const [source, target] of [['JS-03','JS-02'], ['JS-02','WEB-01']]) {
+          expect(graph.relations.some(r => r.kind === 'SUGGESTED' && r.source.code === source && r.target.code === target)).toBe(true);
+        }
         for (const [source, target] of [['JS-02','JS-03'], ['JS-06','VUE-01'], ['JS-06','REACT-01'], ['JS-07','VUE-02']]) {
           expect(graph.relations.some(r => r.kind === 'RELATED' && r.source.code === source && r.target.code === target)).toBe(true);
         }

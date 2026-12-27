@@ -36,9 +36,10 @@ vi.mock('node:fs', async importOriginal => {
   return { ...original, readFileSync: vi.fn(original.readFileSync) };
 });
 
-export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03' | 'VUE-04' | 'VUE-05' | 'WEB-01' | 'JS-01' | 'JS-03') {
+export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03' | 'VUE-04' | 'VUE-05' | 'WEB-01' | 'JS-01' | 'JS-02' | 'JS-03') {
   const graph = code === 'JS-03';
-  const js = graph || code === 'JS-01';
+  const receiver = code === 'JS-02';
+  const js = receiver || graph || code === 'JS-01';
   const web = code === 'WEB-01';
   const recovery = code === 'VUE-05';
   const design = code === 'VUE-04';
@@ -46,18 +47,18 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
   const vue = code.startsWith('VUE-');
   const profile = design ? 'DESIGN_CASE' : vue && !editor ? 'DEBUGGING' : 'CODING';
   const room = code === 'REACT-04';
-  const version = graph ? 'js03-graph-v1' : js ? 'js01-binding-v1' : web ? 'web01-name-v1' : recovery ? 'vue05-recovery-v1' : design ? 'vue04-contract-v1' : editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
-  const broken = graph ? 'js03-shallow-b' : js ? 'js01-parameter' : web ? 'web01-button' : recovery ? 'vue05-stale' : design ? 'vue04-nested' : editor ? 'vue03-index' : vue ? 'vue02-append' : room ? 'react04-room-broken-v1' : 'react03-form-broken-v1';
-  const variant = graph ? 'js03-retest' : js ? 'js01-retest' : web ? 'web01-retest' : recovery ? 'vue05-retest' : design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? 'react04-room-failure-v1' : 'react03-form-empty-v1';
-  const sharedBlocks = graph ? ['js03-primitives', 'js03-alias', 'js03-parameter', 'js03-predict', 'js03-equality', 'js03-samevalue', 'js03-typeof', 'js03-default', 'js03-conversion', 'js03-shallow', 'js03-getter-copy', 'js03-clone', 'js03-clone-error', 'js03-json', 'js03-update', 'js03-freeze', 'js03-graph-v1', 'js03-array'] : js ? ['call','stack','scope','shadow','initialization','tdz-shadow','counter','live-binding','independent','loop','cleanup','binding-v1'].map(id => 'js01-' + id) : web ? ['web01-landmarks', 'web01-native-form', 'web01-form-data', 'web01-custom-validation', 'web01-dialog', version] : recovery ? ['vue05-resize', 'vue05-watch-sources', 'vue05-flush', 'vue05-keepalive-timer', 'vue05-keepalive-app', 'vue05-async-report', 'vue05-async-app', 'vue05-lab', 'vue05-reader', 'vue05-draft', 'vue05-recovery-v1'] : design ? ['vue04-html','vue04-filter','vue04-confirm',version,'vue04-date'] : editor ? ['vue03-bindings', 'vue03-visibility', 'vue03-list-key', 'vue03-events', 'vue03-model-controls', 'vue03-editing-number', 'vue03-ime-search', version] : vue ? ['ref', 'proxy', 'raw-write', 'ref-replace', 'reactive-replace', 'destructure', 'unwrapping',
+  const version = receiver ? 'js02-receiver-v1' : graph ? 'js03-graph-v1' : js ? 'js01-binding-v1' : web ? 'web01-name-v1' : recovery ? 'vue05-recovery-v1' : design ? 'vue04-contract-v1' : editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
+  const broken = receiver ? 'js02-direct' : graph ? 'js03-shallow-b' : js ? 'js01-parameter' : web ? 'web01-button' : recovery ? 'vue05-stale' : design ? 'vue04-nested' : editor ? 'vue03-index' : vue ? 'vue02-append' : room ? 'react04-room-broken-v1' : 'react03-form-broken-v1';
+  const variant = receiver ? 'js02-retest' : graph ? 'js03-retest' : js ? 'js01-retest' : web ? 'web01-retest' : recovery ? 'vue05-retest' : design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? 'react04-room-failure-v1' : 'react03-form-empty-v1';
+  const sharedBlocks = receiver ? ['js02-prototype', 'js02-shadow', 'js02-shared-array', 'js02-this', 'js02-bind', 'js02-arrow', 'js02-getter', 'js02-new', 'js02-new-return', 'js02-class', 'js02-bound-new', 'js02-receiver-v1', 'js02-button'] : graph ? ['js03-primitives', 'js03-alias', 'js03-parameter', 'js03-predict', 'js03-equality', 'js03-samevalue', 'js03-typeof', 'js03-default', 'js03-conversion', 'js03-shallow', 'js03-getter-copy', 'js03-clone', 'js03-clone-error', 'js03-json', 'js03-update', 'js03-freeze', 'js03-graph-v1', 'js03-array'] : js ? ['call','stack','scope','shadow','initialization','tdz-shadow','counter','live-binding','independent','loop','cleanup','binding-v1'].map(id => 'js01-' + id) : web ? ['web01-landmarks', 'web01-native-form', 'web01-form-data', 'web01-custom-validation', 'web01-dialog', version] : recovery ? ['vue05-resize', 'vue05-watch-sources', 'vue05-flush', 'vue05-keepalive-timer', 'vue05-keepalive-app', 'vue05-async-report', 'vue05-async-app', 'vue05-lab', 'vue05-reader', 'vue05-draft', 'vue05-recovery-v1'] : design ? ['vue04-html','vue04-filter','vue04-confirm',version,'vue04-date'] : editor ? ['vue03-bindings', 'vue03-visibility', 'vue03-list-key', 'vue03-events', 'vue03-model-controls', 'vue03-editing-number', 'vue03-ime-search', version] : vue ? ['ref', 'proxy', 'raw-write', 'ref-replace', 'reactive-replace', 'destructure', 'unwrapping',
     'filter', 'writable-computed', 'shallow-ref', 'mark-raw', 'next-tick'].map(id => 'vue02-' + id) : room ? [version, 'react04-total-v1', variant] : [version];
-  const firstBlocks = graph ? [...sharedBlocks, broken, 'js03-json-cycle', 'js03-json-control'] : js ? [...sharedBlocks, broken, 'js01-shared', 'js01-wrong'] : web ? [...sharedBlocks, broken, 'web01-focus', 'web01-description'] : recovery ? [...sharedBlocks, broken, 'vue05-leak', 'vue05-fatal'] : design ? [...sharedBlocks,broken,'vue04-payload','vue04-slot','vue04-copy','vue04-duplicate','vue04-modal'] : editor ? [...sharedBlocks, broken, 'vue03-scope', 'vue03-zero', 'vue03-sequence', 'vue03-ime', 'vue03-focus-directive'] : [...sharedBlocks, broken, ...(vue ? ['vue02-sort', 'vue02-engine', 'vue02-copy'] : [])];
+  const firstBlocks = receiver ? [...sharedBlocks.slice(0, -1), broken, 'js02-arrow-fault', 'js02-return-fault', 'js02-button'] : graph ? [...sharedBlocks, broken, 'js03-json-cycle', 'js03-json-control'] : js ? [...sharedBlocks, broken, 'js01-shared', 'js01-wrong'] : web ? [...sharedBlocks, broken, 'web01-focus', 'web01-description'] : recovery ? [...sharedBlocks, broken, 'vue05-leak', 'vue05-fatal'] : design ? [...sharedBlocks,broken,'vue04-payload','vue04-slot','vue04-copy','vue04-duplicate','vue04-modal'] : editor ? [...sharedBlocks, broken, 'vue03-scope', 'vue03-zero', 'vue03-sequence', 'vue03-ime', 'vue03-focus-directive'] : [...sharedBlocks, broken, ...(vue ? ['vue02-sort', 'vue02-engine', 'vue02-copy'] : [])];
   const retestBlocks = web || js ? [...sharedBlocks, variant] : editor ? [...sharedBlocks, variant, 'vue03-focus-directive'] : vue ? [...sharedBlocks, variant] : room ? sharedBlocks : [version, variant];
-  const experiment = graph ? '从共享对象到独立快照' : js ? '等三个回调到齐再核对' : web ? '在同一页填写姓名和调整设置' : recovery ? '手动推进资料工作区' : design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
+  const experiment = receiver ? '追踪五次调用和一次派发' : graph ? '从共享对象到独立快照' : js ? '等三个回调到齐再核对' : web ? '在同一页填写姓名和调整设置' : recovery ? '手动推进资料工作区' : design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
   const anchor = code.toLowerCase();
-  const guide = graph ? 'js-03-types-equality-copy-immutability.md' : js ? 'js-01-execution-context-scope-closure.md' : web ? 'web-01-html-semantics-forms-accessibility.md' : recovery ? 'vue-05-lifecycle-effects-async-recovery.md' : design ? 'vue-04-typed-components-slots-model-teleport.md' : editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
+  const guide = receiver ? 'js-02-prototype-object-model-this.md' : graph ? 'js-03-types-equality-copy-immutability.md' : js ? 'js-01-execution-context-scope-closure.md' : web ? 'web-01-html-semantics-forms-accessibility.md' : recovery ? 'vue-05-lifecycle-effects-async-recovery.md' : design ? 'vue-04-typed-components-slots-model-teleport.md' : editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
   const guidePath = resolve(projectRoot, 'docs/knowledge/chinese-guides', guide);
-  const officialSections = graph ? [['MDN 数据类型', '访问器属性'], ['MDN 相等比较', '注意：Object.is() 和 NaN'], ['MDN 结构化克隆', '描述'], ['MDN 数组映射', '返回值'], ['MDN JSON 序列化', '关于序列化循环引用的问题'], ['MDN Worker 克隆', '异常'], ['MDN 带键集合', 'Map 和 Set 的键值相等']] : js ? [['MDN 闭包', '在循环中创建闭包：一个常见错误'], ['MDN 移除监听', '匹配要删除的事件监听器']] : web ? [['MDN ARIA', '支持'], ['MDN dialog 元素', '无障碍考虑'], ['MDN label', '属性'], ['MDN 表单数据校验', 'required 属性'], ['MDN FormData', '参数']] : recovery ? [['生命周期', '注册周期钩子'], ['侦听器', '副作用清理'], ['缓存', '最大缓存实例数'], ['异步组件', '加载与错误状态'], ['错误捕获', 'onErrorCaptured()'], ['Suspense', '错误处理']] : design ? [['Props', '单向数据流'], ['组件事件', '触发与监听事件'], ['组件模型', '底层机制'], ['插槽', '作用域插槽'], ['透传属性', '禁用 Attributes 继承'], ['类型化宏', 'defineSlots()'], ['Teleport', '搭配组件使用']] : editor ? [['模板语法', '调用函数'], ['列表渲染', '通过 key 管理状态'], ['事件处理', '事件修饰符'], ['表单输入绑定', '文本']] : vue ? [['响应式基础', 'DOM 更新时机'], ['计算属性', '最佳实践'], ['响应式 API 进阶', 'shallowRef()']] : room ? [['useEffect', '参数'], ['使用 Effect 进行同步', '什么是 Effect，它与事件（event）有何不同？']] : [
+  const officialSections = receiver ? [['MDN this', '函数上下文'], ['MDN 对象模型', '继承属性']] : graph ? [['MDN 数据类型', '访问器属性'], ['MDN 相等比较', '注意：Object.is() 和 NaN'], ['MDN 结构化克隆', '描述'], ['MDN 数组映射', '返回值'], ['MDN JSON 序列化', '关于序列化循环引用的问题'], ['MDN Worker 克隆', '异常'], ['MDN 带键集合', 'Map 和 Set 的键值相等']] : js ? [['MDN 闭包', '在循环中创建闭包：一个常见错误'], ['MDN 移除监听', '匹配要删除的事件监听器']] : web ? [['MDN ARIA', '支持'], ['MDN dialog 元素', '无障碍考虑'], ['MDN label', '属性'], ['MDN 表单数据校验', 'required 属性'], ['MDN FormData', '参数']] : recovery ? [['生命周期', '注册周期钩子'], ['侦听器', '副作用清理'], ['缓存', '最大缓存实例数'], ['异步组件', '加载与错误状态'], ['错误捕获', 'onErrorCaptured()'], ['Suspense', '错误处理']] : design ? [['Props', '单向数据流'], ['组件事件', '触发与监听事件'], ['组件模型', '底层机制'], ['插槽', '作用域插槽'], ['透传属性', '禁用 Attributes 继承'], ['类型化宏', 'defineSlots()'], ['Teleport', '搭配组件使用']] : editor ? [['模板语法', '调用函数'], ['列表渲染', '通过 key 管理状态'], ['事件处理', '事件修饰符'], ['表单输入绑定', '文本']] : vue ? [['响应式基础', 'DOM 更新时机'], ['计算属性', '最佳实践'], ['响应式 API 进阶', 'shallowRef()']] : room ? [['useEffect', '参数'], ['使用 Effect 进行同步', '什么是 Effect，它与事件（event）有何不同？']] : [
     ['选择 State 结构', '避免冗余的 state'],
     ['在组件间共享状态', '举例说明一下状态提升'],
     ['对 state 进行保留和重置', '使用 key 重置表单'],
@@ -69,11 +70,11 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
     }
   }
 
-  const evidenceDir = graph ? process.env.JS03_EVIDENCE_DIR : js ? process.env.JS01_EVIDENCE_DIR : web ? process.env.WEB01_EVIDENCE_DIR : recovery ? process.env.VUE05_EVIDENCE_DIR : design ? process.env.VUE04_EVIDENCE_DIR : editor ? process.env.VUE03_EVIDENCE_DIR : vue ? process.env.VUE02_EVIDENCE_DIR : room ? process.env.REACT04_EVIDENCE_DIR : process.env.REACT03_EVIDENCE_DIR;
+  const evidenceDir = receiver ? process.env.JS02_EVIDENCE_DIR : graph ? process.env.JS03_EVIDENCE_DIR : js ? process.env.JS01_EVIDENCE_DIR : web ? process.env.WEB01_EVIDENCE_DIR : recovery ? process.env.VUE05_EVIDENCE_DIR : design ? process.env.VUE04_EVIDENCE_DIR : editor ? process.env.VUE03_EVIDENCE_DIR : vue ? process.env.VUE02_EVIDENCE_DIR : room ? process.env.REACT04_EVIDENCE_DIR : process.env.REACT03_EVIDENCE_DIR;
   const createRequest = { knowledgePointCode: code, type: 'FIRST', durationMinutes: 30, masteryStage: 1, challengeMode: 'MIXED', challengeProfile: 'AUTO' } as const;
   const html = web ? readFileSync(guidePath, 'utf8').split('```html example=web01-name-v1\n')[1]!.split('\n```')[0]! : '';
   const lab = js ? readFileSync(guidePath, 'utf8').split('```js example=' + version + ' runtime=project\n')[1]!.split('\n```')[0]! : '';
-  const solution = graph ? '// 原始预测：FTTFFTTFTTTTTFF\n' + lab : lab.replace('setTimeout(() => out(i), 0);', 'schedule(i);').replace('for (var i', 'function schedule(n) { setTimeout(() => out(n), 0); }\n    for (var i');
+  const solution = receiver ? lab : graph ? '// 原始预测：FTTFFTTFTTTTTFF\n' + lab : lab.replace('setTimeout(() => out(i), 0);', 'schedule(i);').replace('for (var i', 'function schedule(n) { setTimeout(() => out(n), 0); }\n    for (var i');
   async function workerOutput(script: string) {
     const lines: string[] = [];
     const console = {
@@ -83,8 +84,12 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         lines.push('[ASSERT PASS] ' + label);
       },
     };
-    await runInNewContext('(async () => { "use strict";\n' + script + '\n})()', { console, setTimeout, Date, Map, Set, structuredClone });
-    if (graph) expect(JSON.parse(lines[0]!).actual).toMatchObject({ isolated: true, array: true, graph: { map: true, self: true } });
+    await runInNewContext('(async () => { "use strict";\n' + script + '\n})()', { console, Event, EventTarget, setTimeout, Date, Map, Set, structuredClone });
+    if (receiver) {
+      const { actual } = JSON.parse(lines[0]!);
+      expect(actual.events).toEqual(script.includes('const listener = bound;') ? [['user',true,'Ada']] : [['target',true,'Bell']]);
+      expect(actual.rows).toEqual([['user','Ada'],['undefined','TypeError'],['other','Lin'],['user','Ada'],['user','Ada']]);
+    } else if (graph) expect(JSON.parse(lines[0]!).actual).toMatchObject({ isolated: true, array: true, graph: { map: true, self: true } });
     else expect(JSON.parse(lines[0]!).actual.loop).toEqual([0, 1, 2]);
     return lines.join('\n');
   }
@@ -116,7 +121,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       rmSync(config.DATA_DIR, { recursive: true, force: true });
     });
 
-    if (graph) {
+    if (graph || receiver) {
       it.each(['另存未执行草稿', '新版先返回', '相同内容重提'] as const)('延迟验证不能覆盖新版本：%s', async scenario => {
         const id = practiceActivityId(code);
         const replies: Array<(response: Response) => void> = [];
@@ -149,7 +154,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
     }
 
     it('单点就绪，完整选节和已校验的夹具在 24000 字符内', async () => {
-      expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-01', 'JS-03', 'JS-04', 'JS-05', 'JS-06', 'REACT-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'WEB-01']);
+      expect([...ASSESSMENT_READY_CODES].sort()).toEqual(['JS-01', 'JS-02', 'JS-03', 'JS-04', 'JS-05', 'JS-06', 'REACT-01', 'REACT-02', 'REACT-03', 'REACT-04', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'WEB-01']);
       expect(AUDITED_PREREQUISITES[code]).toEqual(web || js ? [] : recovery ? ['VUE-04', 'JS-05'] : design ? ['VUE-03'] : editor ? ['VUE-02'] : vue ? ['VUE-01'] : room ? ['REACT-03', 'JS-05'] : ['REACT-02']);
       expect(Object.keys(ASSESSMENT_PENDING).sort()).toEqual([]);
       const point = (await getKnowledgePointByCode(code))!;
@@ -171,7 +176,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       const original = readFileSync(guidePath, 'utf8');
       const variants = [
         { name: '缺节', body: original.replace('### ' + experiment, '### 已移除'), reason: '必需机制小节缺失' },
-        { name: '夹具摘要不匹配', body: original.replace(graph ? 'const beforeB = old()' : js ? 'function collect(register)' : web ? 'function showError()' : recovery ? 'function advance()' : design ? 'function decide(' : editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? "log('预排')" : '<Editor key={selected.id}', 'altered'), reason: '摘要不匹配' },
+        { name: '夹具摘要不匹配', body: original.replace(receiver ? 'function miniNew' : graph ? 'const beforeB = old()' : js ? 'function collect(register)' : web ? 'function showError()' : recovery ? 'function advance()' : design ? 'function decide(' : editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? "log('预排')" : '<Editor key={selected.id}', 'altered'), reason: '摘要不匹配' },
         { name: '24000 字符超预算', body: original.replace('### ' + experiment, '### ' + experiment + '\n' + '超'.repeat(24_000)), reason: '超过剩余预算' },
       ];
       const reports = [];
@@ -238,8 +243,8 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       const retest = authoredSpec.split('复测变式：')[1]!.split('。命题边界：')[0]!;
       expect(point.assessmentSpecMd).toBe(authoredSpec);
       const firstQuestions = extractFirstAssessmentQuestions(authoredSpec);
-      const retestHeading = graph ? '只改已有键的值' : js ? '从原版只改循环声明' : web ? '只把首次提示提前到失焦' : recovery ? '只改变首次交付的结果' : design ? '只延迟查询确认' : editor ? '只启用反转排序' : vue ? '只替换筛选容器' : room ? '独立交付立即失败时间线' : '空数量复测';
-      const debugHeading = graph ? '分开排查串改和克隆异常' : js ? '分开修复三处故障' : web ? '分别破坏名称归焦和描述' : recovery ? '逐项复现工作区故障' : design ? '六个独立反例' : editor ? '四份独立的表单故障' : vue ? '逐个复现四种筛选故障' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
+      const retestHeading = receiver ? '只替换登记的监听函数' : graph ? '只改已有键的值' : js ? '从原版只改循环声明' : web ? '只把首次提示提前到失焦' : recovery ? '只改变首次交付的结果' : design ? '只延迟查询确认' : editor ? '只启用反转排序' : vue ? '只替换筛选容器' : room ? '独立交付立即失败时间线' : '空数量复测';
+      const debugHeading = receiver ? '分别修复三处调用故障' : graph ? '分开排查串改和克隆异常' : js ? '分开修复三处故障' : web ? '分别破坏名称归焦和描述' : recovery ? '逐项复现工作区故障' : design ? '六个独立反例' : editor ? '四份独立的表单故障' : vue ? '逐个复现四种筛选故障' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
       const reading = point.learningActivities.find(item => item.id === 'reading')!;
       expect(reading.materialReferences.map(ref => ref.title)).toEqual(expect.arrayContaining([debugHeading, retestHeading]));
       const firstContext = buildAsyncPilotContext(code, point.studyMaterialMd, undefined, 'FIRST')!;
@@ -281,7 +286,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         expect(payload.materialReferences).toEqual(activity.materialReferences);
         expectOfficialLocators(payload.materialReferences);
         expect(activity.materialReferences.map(ref => ref.title)).not.toContain(retestHeading);
-        expect(payload.outputRequirements).toEqual(graph ? ['原始预测至少 13/15、实测与错项解释', '站内 JavaScript、克隆与 A/B 和数组值及身份断言', '串改和循环异常的反证、无环对照与组合回归'] : js ? ['站内 JavaScript、作用域图与三次交付记录', '逐步读数、撤销、通知与清理断言', '三项反证、最小修复和组合回归'] : web ? ['可运行的原生 HTML、键盘步骤或录像及文字记录', '实际 DOM、树快照与摘录、焦点序列和 guest 键值', '三项反证、最小修复和组合回归'] : recovery ? ['Vue 源码、六步交付与写入、DOM、协作取消和卸载日志', '实例与监听计数、草稿、报表重试焦点及两组性能原始记录', '三个故障、四个候选的反证、最小修复与组合回归'] : design ? ['设计取舍、Vue 工程源码和类型检查', '父子事件、日期实际提交、DOM 与键盘焦点序列', '六个反例、四个候选的证据及组合故障分步修复与回归'] : editor ? ['Vue 组件源码、交互录像时间码和键盘路径', '过滤与删除的节点、焦点、草稿断言和四字段逐次载荷', '四种故障各三项假设、两项反证、修复与回归'] : vue ? ['十项预测、原因与实测日志，至少 9/10', '组件源码、四步状态表、DOM 与实例 ID 和身份断言', '四个故障各三项假设、两项反证、根因、最小修复与回归'] : room ? ['时序图、同步 Hook 与实验源码', '四个候选的源码与日志，至少两项证伪，最小修复及三组回归', '挂载与卸载两种交付点的 DOM 和写入断言，八项分类及纯计算移除前后的展示'] : [
+        expect(payload.outputRequirements).toEqual(receiver ? ['站内 JavaScript、原型图和五次调用记录', '绑定监听和移除、简化实现与原生构造断言', '三项反证、最小修复和组合回归'] : graph ? ['原始预测至少 13/15、实测与错项解释', '站内 JavaScript、克隆与 A/B 和数组值及身份断言', '串改和循环异常的反证、无环对照与组合回归'] : js ? ['站内 JavaScript、作用域图与三次交付记录', '逐步读数、撤销、通知与清理断言', '三项反证、最小修复和组合回归'] : web ? ['可运行的原生 HTML、键盘步骤或录像及文字记录', '实际 DOM、树快照与摘录、焦点序列和 guest 键值', '三项反证、最小修复和组合回归'] : recovery ? ['Vue 源码、六步交付与写入、DOM、协作取消和卸载日志', '实例与监听计数、草稿、报表重试焦点及两组性能原始记录', '三个故障、四个候选的反证、最小修复与组合回归'] : design ? ['设计取舍、Vue 工程源码和类型检查', '父子事件、日期实际提交、DOM 与键盘焦点序列', '六个反例、四个候选的证据及组合故障分步修复与回归'] : editor ? ['Vue 组件源码、交互录像时间码和键盘路径', '过滤与删除的节点、焦点、草稿断言和四字段逐次载荷', '四种故障各三项假设、两项反证、修复与回归'] : vue ? ['十项预测、原因与实测日志，至少 9/10', '组件源码、四步状态表、DOM 与实例 ID 和身份断言', '四个故障各三项假设、两项反证、根因、最小修复与回归'] : room ? ['时序图、同步 Hook 与实验源码', '四个候选的源码与日志，至少两项证伪，最小修复及三组回归', '挂载与卸载两种交付点的 DOM 和写入断言，八项分类及纯计算移除前后的展示'] : [
           '状态图与可运行的 React 表单源码', '按操作顺序记录三组 DOM 与提交载荷断言及更新记录', '题 4 的两项独立失败、三个候选的证伪和最小修复回归',
         ]);
         expect(Object.keys(payload.contextCoverage.fixtureManifest.blocks)).toEqual(firstBlocks);
@@ -289,7 +294,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         if (js) {
           expect(activity).toMatchObject({ workspaceMode: 'CODE', language: 'javascript' });
           expect(payload).toMatchObject({ code: solution, executionStatus: 'SUCCESS', executionOutput: practiceSubmission.executionOutput });
-          expect(JSON.stringify(payload)).not.toMatch(/js03-retest|js01-retest|React 工程|Vue 工程|原生 HTML/);
+          expect(JSON.stringify(payload)).not.toMatch(/js02-retest|js03-retest|js01-retest|React 工程|Vue 工程|原生 HTML/);
         }
         if (web) {
           expect(activity).toMatchObject({ workspaceMode: 'CODE', language: null, starterCode: expect.stringContaining('原生 HTML') });
@@ -349,6 +354,19 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         const detail = await getAssessmentSession(created.session.id);
         expect(detail.questions.map(q => q.questionType)).toEqual(['ESSAY', 'ESSAY', vue && !editor ? 'ESSAY' : 'CODE_WRITE', 'ESSAY', 'ESSAY']);
         const parsed = detail.questions.map(q => JSON.parse(q.questionContent));
+        if (receiver) {
+          for (const question of parsed) {
+            expect(question.prompt).toBe(question.question);
+            expect(question.stageContract).toContain('M' + stage);
+            expect(question.prompt).not.toContain(stage === 4 ? debugHeading : retestHeading);
+          }
+          const task = parsed[2]!.prompt;
+          const requirements = stage === 4
+            ? ['js02-retest', 'target 读 Bell', '恢复 user 读 Ada', '移除后不再触发']
+            : ['user.say()', 'f()', 'f.call(other)', 'f.bind(user).call(other)', 'user.make()', 'TypeError',
+              'EventTarget', 'currentTarget', "{kind:'override'}", '函数返回', '原生绑定构造'];
+          for (const requirement of requirements) expect(task).toContain(requirement);
+        }
         expectOfficialLocators(parsed[0]!.materialReferences);
         expect(parsed.filter(q => q.contractSnapshot)).toHaveLength(1);
         expect(parsed.every(q => q.contractVersion === version && q.profile === profile)).toBe(true);
@@ -365,7 +383,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         if (stage === 4) {
           expect(parsed.every(q => q.question.includes(retest) && q.retestVariant === retest)).toBe(true);
           expect(parsed.every(q => q.contractSource === 'RETEST_VARIANT')).toBe(true);
-          expect(parsed[2]!.givenInput).toContain(graph ? 'js03-retest' : js ? 'js01-retest' : web ? 'blur' : recovery ? 't=120' : design ? '200 ms' : editor ? '反转' : vue ? 'shallowRef' : room ? 't=50' : '再次实际提交');
+          expect(parsed[2]!.givenInput).toContain(receiver ? 'js02-retest' : graph ? 'js03-retest' : js ? 'js01-retest' : web ? 'blur' : recovery ? 't=120' : design ? '200 ms' : editor ? '反转' : vue ? 'shallowRef' : room ? 't=50' : '再次实际提交');
           expect(parsed[3]!.failureFixture).toContain(variant);
           expect(sources.passCriteria).toContain('复测否决项');
           expect(sources.passCriteria).not.toMatch(/首考状态图|首考否决项/);
@@ -388,7 +406,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         // 自检仍然通过，分别提交 13、12 项正确的预测，验证服务端独立计分。
         const script = graph && stage === 2 ? solution.replace('FTTFFTTFTTTTTFF', 'TFTFFTTFTTTTTFF')
           : graph && stage === 3 ? solution.replace('FTTFFTTFTTTTTFF', 'TFFFFTTFTTTTTFF')
-          : stage !== 4 ? solution : graph
+          : stage !== 4 ? solution : receiver ? solution.replace('const listener = bound;', 'const listener = user.say;') : graph
           ? solution.replace('fixture.self = fixture;', "fixture.self = fixture;\n  fixture.map.set('x', fixture);")
           : lab.replace('for (var i', 'for (let i');
         const scriptOutput = js ? await workerOutput(script) : '';
@@ -440,9 +458,9 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
             expect(parsed[2]).toMatchObject({ language: 'javascript', executionEvidenceKind: 'BROWSER_SELF_CHECK', deterministicRequired: true });
             expect(parsed[2].testCases.map((item: {id: string}) => item.id)).toEqual(['contract-normal','contract-boundary']);
             for (const q of parsed) expect(q.vetoRules.join('')).toContain(stage === 4 ? '复测否决项' : '首考否决项');
-            for (const token of graph ? ['CODING', version, '站内 JavaScript', 'js03-clone', 'js03-update', '原始预测', '13/15', 'SameValueZero', 'nextB', 'js03-array'] : ['CODING',version,'站内 JavaScript','js01-loop','js01-cleanup','await collect','取消 B','removeEventListener']) expect(message).toContain(token);
+            for (const token of receiver ? ['CODING',version,'站内 JavaScript','js02-new-return','js02-bound-new','currentTarget','miniNew','override','TypeError','Bell'] : graph ? ['CODING', version, '站内 JavaScript', 'js03-clone', 'js03-update', '原始预测', '13/15', 'SameValueZero', 'nextB', 'js03-array'] : ['CODING',version,'站内 JavaScript','js01-loop','js01-cleanup','await collect','取消 B','removeEventListener']) expect(message).toContain(token);
             expect(message).not.toMatch(/React 工程|Vue 工程|原生 HTML|运行 TSX/);
-            expect(message).not.toMatch(stage === 4 ? /js03-shallow-b|js01-parameter|js01-wrong|首考否决项/ : /js03-retest|js01-retest|复测否决项/);
+            expect(message).not.toMatch(stage === 4 ? /js02-direct|js03-shallow-b|js01-parameter|js01-wrong|首考否决项/ : /js02-retest|js03-retest|js01-retest|复测否决项/);
           } else if (web) {
             expect(message).toContain('模拟摘录：textbox 姓名');
             expect(message).toContain('const onLeave = ' + (stage === 4) + ';');
@@ -547,7 +565,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       const currentPoint = (await getKnowledgePointByCode(code))!;
       const legacy = legacyAsyncContract(code)!;
       const field = (name: string) => legacy.split(`- ${name}：`)[1]!.split('\n')[0]!;
-      expect(legacy).toContain(graph ? '15 题至少 13 题正确' : js ? '取消后的 B 仍无通知' : web ? '读屏只读 button' : recovery ? 'loader rejection' : design ? '浮层移到 body' : editor ? '自定义日期组件' : vue ? '第三方地图实例' : room ? '300ms' : '给定失败现象“价格刷新为 12，界面总额仍为 20，切换记录带出旧草稿”');
+      expect(legacy).toContain(receiver ? '未绑定事件回调' : graph ? '15 题至少 13 题正确' : js ? '取消后的 B 仍无通知' : web ? '读屏只读 button' : recovery ? 'loader rejection' : design ? '浮层移到 body' : editor ? '自定义日期组件' : vue ? '第三方地图实例' : room ? '300ms' : '给定失败现象“价格刷新为 12，界面总额仍为 20，切换记录带出旧草稿”');
       rawDb.prepare('DELETE FROM learning_practice_attempts WHERE knowledge_point_code=?').run(code);
       rawDb.prepare('UPDATE knowledge_points SET assessment_spec_md=?,pass_criteria_md=?,study_material_md=?,source_hash=? WHERE code=?')
         .run(field('严格考核'), field('通过标准'), field('学习资料'), 'pre-release', code);
@@ -564,7 +582,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       savePointNote(code, '发布前笔记第二版');
       saveCheckin({ date: '2026-11-02', pointCodes: [code], summaryMd: '发布前打卡' });
       updateMaterialReadingProgress(guide, anchor, 42);
-      if (graph) updateMaterialReadingProgress('javascript-objects-properties-methods.md', 'prejs-03', 37);
+      if (graph || receiver) updateMaterialReadingProgress('javascript-objects-properties-methods.md', 'prejs-03', 37);
       else if (js) {
         updateMaterialReadingProgress('javascript-functions-and-callbacks.md', 'prejs-02', 100);
         updateMaterialReadingProgress('javascript-scheduled-callbacks.md', 'prejs-04', 37);
@@ -603,13 +621,13 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         const probe = js || web ? 'JS-01' : 'REACT-02';
         // JS-01 是第一条导入记录，故障放在下一条以检查 JS-01 已经写入后仍能回滚。
         const secondHash = rawDb.prepare("SELECT source_hash FROM knowledge_points WHERE code='JS-02'").pluck().get();
-        if (js && !graph) rawDb.prepare("UPDATE knowledge_points SET source_hash='second-probe' WHERE code='JS-02'").run();
+        if (code === 'JS-01') rawDb.prepare("UPDATE knowledge_points SET source_hash='second-probe' WHERE code='JS-02'").run();
         const previousHash = rawDb.prepare('SELECT source_hash FROM knowledge_points WHERE code=?').pluck().get(probe);
         rawDb.prepare("UPDATE knowledge_points SET source_hash='rollback-probe' WHERE code=?").run(probe);
         rawDb.exec(`
           CREATE TEMP TRIGGER observe_react02_import AFTER UPDATE ON knowledge_points WHEN OLD.code='${probe}'
           BEGIN SELECT track_react02_import(); END;
-          CREATE TEMP TRIGGER reject_react03_import AFTER UPDATE ON knowledge_points WHEN OLD.code='${js && !graph ? 'JS-02' : code}'
+          CREATE TEMP TRIGGER reject_react03_import AFTER UPDATE ON knowledge_points WHEN OLD.code='${code === 'JS-01' ? 'JS-02' : code}'
           BEGIN SELECT RAISE(ABORT,'注入导入失败'); END;
         `);
         let updatedBeforeFailure = false;
@@ -623,7 +641,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         } finally {
           rawDb.exec('DROP TRIGGER reject_react03_import; DROP TRIGGER observe_react02_import');
           rawDb.prepare('UPDATE knowledge_points SET source_hash=? WHERE code=?').run(previousHash, probe);
-          if (js && !graph) rawDb.prepare("UPDATE knowledge_points SET source_hash=? WHERE code='JS-02'").run(secondHash);
+          if (code === 'JS-01') rawDb.prepare("UPDATE knowledge_points SET source_hash=? WHERE code='JS-02'").run(secondHash);
         }
         const firstImport = await executeImport();
         const repeatedImport = await executeImport();
@@ -637,7 +655,7 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
           expect(before.learning_preferences).toEqual(expect.arrayContaining([expect.objectContaining({ framework_choice: vue ? 'VUE' : 'REACT', revision: 7 })]));
           expect(before.material_reading_progress).toEqual([expect.objectContaining({
             guide, anchor, progress_percent: 42, completed: 0,
-          }), ...(graph ? [expect.objectContaining({ anchor: 'prejs-03', progress_percent: 37 })] : js ? [expect.objectContaining({ anchor: 'prejs-02', completed: 1 }), expect.objectContaining({ anchor: 'prejs-04', progress_percent: 37 })] : [])]);
+          }), ...(graph || receiver ? [expect.objectContaining({ anchor: 'prejs-03', progress_percent: 37 })] : js ? [expect.objectContaining({ anchor: 'prejs-02', completed: 1 }), expect.objectContaining({ anchor: 'prejs-04', progress_percent: 37 })] : [])]);
           expect(beforeDb.pragma('quick_check', { simple: true })).toBe('ok');
           expect(afterDb.pragma('quick_check', { simple: true })).toBe('ok');
           const pointState = states(afterDb).filter(row => [code, recovery ? 'VUE-06' : design ? 'VUE-05' : editor ? 'VUE-04' : vue ? 'VUE-03' : room ? 'REACT-05' : 'REACT-04'].includes((row as { code: string }).code));

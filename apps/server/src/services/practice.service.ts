@@ -258,6 +258,7 @@ async function requestAiPracticeReview(
             submissionMd: input.submissionMd,
             code: input.code ?? '',
             ...(point.code === 'JS-03' ? { executionEnvironment: '站内 JavaScript Worker，客户端自检不证明语义正确。' } : {}),
+            ...(point.code === 'JS-02' ? { executionEnvironment: '站内 JavaScript Worker，使用 EventTarget，客户端记录仅作待核对证据。' } : {}),
             ...(point.code === 'JS-01' ? { executionEnvironment: '站内 JavaScript Worker，等待三次定时交付，客户端自检不证明语义正确。' } : {}),
             ...(point.code === 'JS-06'
               ? { executionEnvironment: '在浏览器和 Node 分别运行原生 ES Modules，提交按相对路径标记的源码、依赖图和实际运行记录。' }

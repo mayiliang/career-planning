@@ -1,6 +1,6 @@
 # 讲义末尾的学习与浏览合同
 
-2026-12-25，沿用 [framework-foundation-v2](../../packages/shared/src/domain/learning-route.ts)。本次没有新增考核点、依赖或用户设置。
+2026-12-27，#32 更新至 [framework-foundation-v3](../../packages/shared/src/domain/learning-route.ts)。JS-02 加入共同基础，保留原分组与直接依赖。
 
 ## 在正文之后作决定
 
@@ -16,7 +16,8 @@
 | 本篇 | 同链后续 | 其他基础 | 框架用途 | 旧同组下一篇 |
 | --- | --- | --- | --- | --- |
 | JS-01 | JS-03 | — | REACT-01 | JS-02 |
-| JS-03 | WEB-01 | — | REACT-01 | JS-07 |
+| JS-03 | JS-02 | — | REACT-01 | JS-07 |
+| JS-02 | WEB-01 | — | — | JS-03 |
 | WEB-01 | JS-04 | JS-01 | REACT-01、VUE-01 | REACT-01 |
 | JS-04 | JS-05 | — | — | 组末 |
 | JS-05 | JS-06 | — | REACT-04、VUE-05 | JS-06 |

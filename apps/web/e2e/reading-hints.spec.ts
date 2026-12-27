@@ -24,7 +24,7 @@ async function prepare(page: Page, frameworkChoice = 'NONE') {
   } finally { db.close(); }
   const { revision } = (await (await page.request.get('/api/v1/learning/preferences')).json()).data;
   expect((await page.request.put('/api/v1/learning/preferences', { data: { frameworkChoice, expectedRevision: revision } })).ok()).toBe(true);
-  const learned = ['JS-01', 'JS-03', 'WEB-01'];
+  const learned = ['JS-01', 'JS-03', 'JS-02', 'WEB-01'];
   if (frameworkChoice === 'REACT') learned.push('REACT-01', 'REACT-02', 'REACT-03');
   for (const code of learned) expect((await page.request.post('/api/v1/learning/points/' + code + '/complete')).ok()).toBe(true);
 }

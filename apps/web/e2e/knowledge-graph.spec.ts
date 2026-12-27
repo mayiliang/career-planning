@@ -351,3 +351,20 @@ test('图谱长标题、说明换行与关系变更后的焦点降级', async ({
   await expect(panel.locator('article').first()).toBeVisible();
   await unobstructed(panel.locator('h2'));
 });
+
+test('JS-02 的课程相邻项和原有相关记录可分别查阅', async ({ page }) => {
+  await page.goto(path);
+  await search(page, 'JS-02');
+  const panel = page.locator('.graph-inspector');
+  await expect(panel).toContainText('已审直接前置 · 0');
+  await expect(panel).toContainText('已审直接后继 · 0');
+  const optional = panel.locator('section').filter({ hasText: '推荐阅读（可选）' });
+  for (const pair of ['JS-03:JS-02', 'JS-02:WEB-01']) {
+    await expect(optional.locator('[data-relation="SUGGESTED:' + pair + '"]')).toContainText('建议顺序');
+  }
+  const related = optional.locator('[data-relation="RELATED:JS-02:JS-03"]');
+  await related.locator('summary').press('Enter');
+  await expect(related.locator('details p').first()).toContainText('RELATED');
+  await related.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: join(evidence, 'js02-relations.png'), animations: 'disabled' });
+});

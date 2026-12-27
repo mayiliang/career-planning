@@ -1,4 +1,4 @@
-import { JS06_ASSESSMENT_VERSION, JS03_ASSESSMENT_VERSION, JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { JS02_ASSESSMENT_VERSION, JS06_ASSESSMENT_VERSION, JS03_ASSESSMENT_VERSION, JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -15,6 +15,7 @@ const mechanisms: Record<string, string[]> = {
     '导入时发生的副作用需要有人负责结束', '公共导出应该小于内部实现', '浏览器和 Node 共享语法但采用不同解析规则',
     '组合实验修好资料卡的模块边界', '核对完整修复后的结构', ...moduleDebugHeadings, moduleRetestHeading,
   ],
+  'JS-02': ['学习前先确认', '对象自己没有的属性从哪里来', '共享方法不等于共享所有状态', '先找到函数再看怎样调用', 'call 和 bind 怎样明确调用对象', '箭头函数从外层取得 this', 'getter 为什么也要关心接收对象', 'new 怎样把实例接到原型上', 'class 把构造和共享方法放在一起', '进一步理解绑定函数与构造调用', '追踪五次调用和一次派发', '分别修复三处调用故障', '只替换登记的监听函数', '在页面上对照真实按钮'],
   'JS-03': ['学习前先确认', '先区分原始值和对象', '赋值之后谁和谁共用对象', '先预测十五次比较', '核对十五次比较', '相等比较先决定你想比较什么', 'typeof 和真假判断各自能告诉你什么', '转换类型时把意图写出来', '浅拷贝只复制一层', 'structuredClone 能解决什么不能解决什么', '不可变更新沿修改路径创建新对象', 'freeze 是保护措施不是更新策略', '从共享对象到独立快照', '分开排查串改和克隆异常', '只改已有键的值'],
   'JS-01': ['从一次函数调用看起', '名字沿源码的位置查找', '声明之前为什么有时能读有时会报错', '闭包让函数继续访问创建处的变量', '闭包保存的是变量还是快照', '两次创建会得到两份独立状态', '循环中的回调为什么会读到同一个数', '回调结束使用后要解除谁的引用', '等三个回调到齐再核对', '画出回调找到的变量', '分开修复三处故障', '从原版只改循环声明'],
   'JS-04': ['先区分现在调用和以后回调', 'Promise 的执行器现在就会运行', '状态已决定和结果已到手不是同一件事', '链上的返回值决定下一步收到什么', '用调用栈任务和微任务推演顺序', 'await 暂停的是当前异步函数', '微任务执行完不等于浏览器已经绘制', '并发从启动动作开始', '组合 Promise 不会自动取消工作', '限制并发需要推迟启动'],
@@ -24,6 +25,7 @@ const mechanisms: Record<string, string[]> = {
 export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
   if (!stage) return [];
   if (code === 'JS-06') return stage === 'FIRST' ? [moduleRetestHeading] : moduleDebugHeadings;
+  if (code === 'JS-02') return [stage === 'FIRST' ? '只替换登记的监听函数' : '分别修复三处调用故障'];
   if (code === 'JS-03') return [stage === 'FIRST' ? '只改已有键的值' : '分开排查串改和克隆异常'];
   if (code === 'JS-01') return [stage === 'FIRST' ? '从原版只改循环声明' : '分开修复三处故障'];
   if (code === 'WEB-01') return [stage === 'FIRST' ? '只把首次提示提前到失焦' : '分别破坏名称归焦和描述'];
@@ -88,6 +90,7 @@ const frameworkMechanisms: Record<string, string[]> = {
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
   'JS-06': { guide: 'js-06-es-modules-module-boundaries.md', anchor: 'js-06' },
+  'JS-02': { guide: 'js-02-prototype-object-model-this.md', anchor: 'js-02' },
   'JS-03': { guide: 'js-03-types-equality-copy-immutability.md', anchor: 'js-03' },
   'WEB-01': { guide: 'web-01-html-semantics-forms-accessibility.md', anchor: 'web-01' },
   'VUE-05': { guide: 'vue-05-lifecycle-effects-async-recovery.md', anchor: 'vue-05' },
@@ -112,6 +115,7 @@ const verifiedFixtures: Record<string, { version: string; blocks: string[]; mult
     ...['index.html', 'main.mjs', 'boot.mjs', 'progress.mjs', 'rules.mjs', 'config.mjs', 'observer.mjs', 'chart.mjs'].map(file => 'js06-study-card:' + file),
     ...['base.mjs', 'rules.mjs', 'progress.mjs', 'main.mjs', 'observer.mjs'].map(file => 'js06-study-card-repair:' + file),
   ] },
+  'JS-02': { version: JS02_ASSESSMENT_VERSION, blocks: ['js02-prototype', 'js02-shadow', 'js02-shared-array', 'js02-this', 'js02-bind', 'js02-arrow', 'js02-getter', 'js02-new', 'js02-new-return', 'js02-class', 'js02-bound-new', 'js02-receiver-v1', 'js02-direct', 'js02-arrow-fault', 'js02-return-fault', 'js02-button', 'js02-retest'] },
   'JS-03': { version: JS03_ASSESSMENT_VERSION, blocks: ['js03-primitives', 'js03-alias', 'js03-parameter', 'js03-predict', 'js03-equality', 'js03-samevalue', 'js03-typeof', 'js03-default', 'js03-conversion', 'js03-shallow', 'js03-getter-copy', 'js03-clone', 'js03-clone-error', 'js03-json', 'js03-update', 'js03-freeze', 'js03-graph-v1', 'js03-array', 'js03-shallow-b', 'js03-json-cycle', 'js03-json-control', 'js03-retest'] },
   'JS-01': { version: JS01_ASSESSMENT_VERSION, blocks: ['js01-call', 'js01-stack', 'js01-scope', 'js01-shadow', 'js01-initialization', 'js01-tdz-shadow', 'js01-counter', 'js01-live-binding', 'js01-independent', 'js01-loop', 'js01-cleanup', 'js01-binding-v1', 'js01-parameter', 'js01-shared', 'js01-wrong', 'js01-retest'] },
   'WEB-01': { version: WEB01_ASSESSMENT_VERSION, blocks: ['web01-landmarks', 'web01-native-form', 'web01-form-data', 'web01-custom-validation', 'web01-dialog', 'web01-name-v1', 'web01-button', 'web01-focus', 'web01-description', 'web01-retest'] },

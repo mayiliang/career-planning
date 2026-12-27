@@ -43,6 +43,16 @@ test('B01 正文全部示例在浏览器中的实际输出与讲义一致', asyn
     actual: { ...state, loop: [3, 3, 3] },
     checks: { loop: false, counts: true, delivery: true, history: true },
   };
+  const receiver = results.find(result => result.id === 'js02-receiver-v1')!;
+  expect(receiver.error).toBe('');
+  expect(receiver.output).toHaveLength(1);
+  const { actual, expected } = JSON.parse(receiver.output[0]!);
+  expect(actual).toEqual(expected);
+  expect(actual.rows).toEqual([['user','Ada'],['undefined','TypeError'],['other','Lin'],['user','Ada'],['user','Ada']]);
+  expect(actual.events).toEqual([['user',true,'Ada']]);
+  expect(receiver.assertions).toEqual([{ id: 'contract-normal', ok: true }, { id: 'contract-boundary', ok: true }]);
+  const button = results.find(result => result.id === 'js02-button')!;
+  expect(button).toEqual({ id: 'js02-button', error: '', assertions: [], output: [JSON.stringify([[true,true,'Bell'],[false,true,'Ada']])] });
   const graph = results.find(result => result.id === 'js03-graph-v1')!;
   expect(graph.error).toBe('');
   expect(graph.output).toHaveLength(1);
@@ -57,9 +67,10 @@ test('B01 正文全部示例在浏览器中的实际输出与讲义一致', asyn
     },
   });
   expect(graph.assertions).toEqual([{ id: 'contract-normal', ok: true }, { id: 'contract-boundary', ok: true }]);
-  expect(results.filter(result => result !== graph).map(result => result.id === baselineId
+  const verified = new Set([receiver.id, button.id, graph.id]);
+  expect(results.filter(result => !verified.has(result.id)).map(result => result.id === baselineId
     ? { ...result, output: result.output.map(line => JSON.parse(line)) }
-    : result)).toEqual(examples.filter(({ id }: { id: string }) => id !== graph.id).map(({ id, expected }: { id: string; expected: string[] }) => ({
+    : result)).toEqual(examples.filter(({ id }: { id: string }) => !verified.has(id)).map(({ id, expected }: { id: string; expected: string[] }) => ({
     id,
     output: id === baselineId ? [baseline] : expected,
     assertions: id === baselineId

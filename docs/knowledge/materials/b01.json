@@ -51,7 +51,11 @@
         { "id": "getter-receiver", "heading": "getter 为什么也要关心接收对象" },
         { "id": "construction", "heading": "new 怎样把实例接到原型上" },
         { "id": "class-model", "heading": "class 把构造和共享方法放在一起" },
-        { "id": "bound-construction", "heading": "进一步理解绑定函数与构造调用" }
+        { "id": "bound-construction", "heading": "进一步理解绑定函数与构造调用" },
+        { "id": "receiver-lab", "heading": "追踪五次调用和一次派发" },
+        { "id": "receiver-debug", "heading": "分别修复三处调用故障" },
+        { "id": "receiver-retest", "heading": "只替换登记的监听函数" },
+        { "id": "receiver-button", "heading": "在页面上对照真实按钮" }
       ],
       "connections": [
         { "concept": "lexical-scope", "reason": "箭头函数沿创建位置取得外层 this。" },

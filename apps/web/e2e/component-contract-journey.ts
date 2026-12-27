@@ -3,9 +3,10 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { openTestDatabase, seedLegacyEvidence } from './legacy-evidence';
 import { join } from 'node:path';
 
-export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03' | 'VUE-04' | 'VUE-05' | 'WEB-01' | 'JS-01' | 'JS-03') {
+export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02' | 'VUE-03' | 'VUE-04' | 'VUE-05' | 'WEB-01' | 'JS-01' | 'JS-02' | 'JS-03') {
   const graph = code === 'JS-03';
-  const js = graph || code === 'JS-01';
+  const receiver = code === 'JS-02';
+  const js = receiver || graph || code === 'JS-01';
   const web = code === 'WEB-01';
   test.use({ actionTimeout: 8_000 });
   const recovery = code === 'VUE-05';
@@ -16,15 +17,18 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
   const profile = design ? 'DESIGN_CASE' : debugging ? 'DEBUGGING' : 'CODING';
   const origin = js || web ? 'https://developer.mozilla.org/zh-CN/docs/' : vue ? 'https://cn.vuejs.org/' : 'https://zh-hans.react.dev/';
   const room = code === 'REACT-04';
-  const guide = graph ? 'js-03-types-equality-copy-immutability.md' : js ? 'js-01-execution-context-scope-closure.md' : web ? 'web-01-html-semantics-forms-accessibility.md' : recovery ? 'vue-05-lifecycle-effects-async-recovery.md' : design ? 'vue-04-typed-components-slots-model-teleport.md' : editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
-  const previous = graph ? 'JS-01' : js ? '共同基础入口' : web ? 'JS-03' : recovery ? 'VUE-04' : design ? 'VUE-03' : editor ? 'VUE-02' : vue ? 'VUE-01' : room ? 'REACT-03' : 'REACT-02';
-  const version = graph ? 'js03-graph-v1' : js ? 'js01-binding-v1' : web ? 'web01-name-v1' : recovery ? 'vue05-recovery-v1' : design ? 'vue04-contract-v1' : editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
+  const guide = receiver ? 'js-02-prototype-object-model-this.md' : graph ? 'js-03-types-equality-copy-immutability.md' : js ? 'js-01-execution-context-scope-closure.md' : web ? 'web-01-html-semantics-forms-accessibility.md' : recovery ? 'vue-05-lifecycle-effects-async-recovery.md' : design ? 'vue-04-typed-components-slots-model-teleport.md' : editor ? 'vue-03-template-directives-events-forms.md' : vue ? 'vue-02-ref-reactive-computed-boundaries.md' : room ? 'react-04-effects-external-sync-cleanup.md' : 'react-03-state-model-derived-controlled.md';
+  const previous = receiver ? 'JS-03' : graph ? 'JS-01' : js ? '共同基础入口' : web ? 'JS-02' : recovery ? 'VUE-04' : design ? 'VUE-03' : editor ? 'VUE-02' : vue ? 'VUE-01' : room ? 'REACT-03' : 'REACT-02';
+  const version = receiver ? 'js02-receiver-v1' : graph ? 'js03-graph-v1' : js ? 'js01-binding-v1' : web ? 'web01-name-v1' : recovery ? 'vue05-recovery-v1' : design ? 'vue04-contract-v1' : editor ? 'vue03-editor-v1' : vue ? 'vue02-filter-v1' : room ? 'react04-room-v1' : 'react03-form-v1';
   const materialPath = `/knowledge/materials/${guide}/${code.toLowerCase()}`;
   const detailPath = '/knowledge/' + code;
-  const formSection = graph ? '从共享对象到独立快照' : js ? '等三个回调到齐再核对' : web ? '在同一页填写姓名和调整设置' : recovery ? '手动推进资料工作区' : design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
-  const diagnosisSection = graph ? '分开排查串改和克隆异常' : js ? '分开修复三处故障' : web ? '分别破坏名称归焦和描述' : recovery ? '沿日志核对六个时刻' : design ? '六个独立反例' : editor ? '四份独立的表单故障' : vue ? '十项预测表' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
+  const formSection = receiver ? '追踪五次调用和一次派发' : graph ? '从共享对象到独立快照' : js ? '等三个回调到齐再核对' : web ? '在同一页填写姓名和调整设置' : recovery ? '手动推进资料工作区' : design ? '谁决定筛选结果' : editor ? '三份同名资料的编辑页' : vue ? '筛选实验' : room ? '手动推进房间连接' : '同步价格与数量表单';
+  const diagnosisSection = receiver ? '分别修复三处调用故障' : graph ? '分开排查串改和克隆异常' : js ? '分开修复三处故障' : web ? '分别破坏名称归焦和描述' : recovery ? '沿日志核对六个时刻' : design ? '六个独立反例' : editor ? '四份独立的表单故障' : vue ? '十项预测表' : room ? '从同一轮日志排除故障' : '独立排错与空数量复测';
   const practiceId = 'strict-practice@' + version;
-  const officialSources = graph ? [
+  const officialSources = receiver ? [
+    { title: 'MDN this', path: 'Web/JavaScript/Reference/Operators/this', heading: '函数上下文', focus: '严格独立调用的接收值' },
+    { title: 'MDN 对象模型', path: 'Web/JavaScript/Guide/Inheritance_and_the_prototype_chain', heading: '继承属性', focus: '查找与遮蔽' },
+  ] : graph ? [
     {'title': 'MDN 数据类型', 'path': 'Web/JavaScript/Guide/Data_structures', 'heading': '访问器属性', 'focus': '读取属性时执行的代码'},
     {'title': 'MDN 相等比较', 'path': 'Web/JavaScript/Guide/Equality_comparisons_and_sameness', 'heading': '注意：Object.is() 和 NaN', 'focus': '同值比较的数字边界'},
     {'title': 'MDN 结构化克隆', 'path': 'Web/API/Window/structuredClone', 'heading': '描述', 'focus': '克隆后的自引用'},
@@ -146,7 +150,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         await expect(panel).toContainText('补齐基础 · WEB-01');
         await capture('choice');
       }
-      for (const code of graph ? ['JS-01'] : js ? [] : web ? ['JS-01', 'JS-03'] : vue ? ['WEB-01', 'VUE-01', ...(recovery ? ['VUE-02','VUE-03','VUE-04','JS-01','JS-04','JS-05'] : design ? ['VUE-02','VUE-03'] : editor ? ['VUE-02'] : [])] : ['JS-01', 'JS-03', 'WEB-01', 'REACT-01', 'REACT-02', ...(room ? ['REACT-03', 'JS-04', 'JS-05'] : [])]) {
+      for (const code of receiver ? ['JS-01','JS-03'] : graph ? ['JS-01'] : js ? [] : web ? ['JS-01', 'JS-03', 'JS-02'] : vue ? ['WEB-01', 'VUE-01', ...(recovery ? ['VUE-02','VUE-03','VUE-04','JS-01','JS-04','JS-05'] : design ? ['VUE-02','VUE-03'] : editor ? ['VUE-02'] : [])] : ['JS-01', 'JS-03', 'WEB-01', 'REACT-01', 'REACT-02', ...(room ? ['REACT-03', 'JS-04', 'JS-05'] : [])]) {
         expect((await page.request.post(`/api/v1/learning/points/${code}/complete`)).ok()).toBe(true);
       }
       // 导航用例可能已通读任一讲义。进度只能前进，每次只重建隔离库中本篇的样本。
@@ -154,13 +158,13 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       try { progressDb.prepare('DELETE FROM material_reading_progress WHERE guide=? AND anchor=?').run(guide, code.toLowerCase()); }
       finally { progressDb.close(); }
       expect((await page.request.patch(`/api/v1${materialPath}/progress`, { data: { progressPercent: 31 } })).ok()).toBe(true);
-      const historicalSession = seedLegacyEvidence(code, graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3');
+      const historicalSession = seedLegacyEvidence(code, receiver ? 'b' : graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3');
       const initial = await pointState(page);
       expect(initial).toMatchObject({ code, profile, mastery: 0 });
       const readingBefore = await readingState(page);
       expect(readingBefore).toMatchObject({ progressPercent: 31, completed: false });
 
-      if (web || js) {
+      if (web || (js && !receiver)) {
         const entry = js ? 'REACT-01' : 'VUE-01';
         await page.goto('/knowledge/' + entry);
         const panel = page.getByRole('region', { name: '框架入口基础' });
@@ -183,13 +187,13 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
           expect(await pointState(page)).toEqual(initial);
         }
       }
-      await page.goto(js && !graph ? '/' : '/knowledge/' + previous);
+      await page.goto(js && !graph && !receiver ? '/' : '/knowledge/' + previous);
       const next = page.getByRole('region', { name: '我的下一步', exact: true }).getByRole('link', { name: new RegExp(code) });
       await expect(next).toBeVisible();
       if (graph) {
         const scope = page.getByRole('region', { name: '我的下一步', exact: true }).locator('details');
-        await expect(scope).toContainText('已审 15 项，其中 15 项已发布考核');
-        await expect(scope).toContainText('另有 208 项尚未纳入推荐');
+        await expect(scope).toContainText('已审 16 项，其中 16 项已发布考核');
+        await expect(scope).toContainText('另有 207 项尚未纳入推荐');
       }
       await capture('previous-next');
       await next.click();
@@ -225,10 +229,23 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       }
       await expect(article.getByRole('heading', { name: web || js ? diagnosisSection : recovery ? '逐项复现工作区故障' : design ? '日期组件附件' : editor ? '三份同名资料的编辑页' : vue ? '十项预测表' : room ? '一次监听对应一份清理函数' : '先列事实再决定哪些需要 state', exact: true })).toBeAttached();
       await capture('material-form-section');
-      const stateDiagram = js ? article.locator('pre').filter({ hasText: graph ? 'C2 (n=2)' : '同一次登记调用的 i' }) : article.locator('.mermaid-diagram[data-mermaid-state="ready"] svg');
+      const stateDiagram = js ? article.locator('pre').filter({ hasText: receiver ? 'child → parent' : graph ? 'C2 (n=2)' : '同一次登记调用的 i' }) : article.locator('.mermaid-diagram[data-mermaid-state="ready"] svg');
       await expect(stateDiagram).toBeVisible();
       await stateDiagram.scrollIntoViewIfNeeded();
       if (js) expect(await stateDiagram.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+      if (receiver) {
+        await stateDiagram.evaluate(el => el.scrollIntoView({ block: 'center' }));
+        const launcher = page.locator('.workspace-tools .assistant-launcher');
+        await launcher.press('Enter');
+        await page.getByRole('button', { name: '关闭助手', exact: true }).press('Enter');
+        await expect(launcher).toBeFocused();
+        await expect(page.locator('#atlas-ai-panel')).toHaveCount(0);
+        await stateDiagram.evaluate(el => el.scrollIntoView({ block: 'center' }));
+        expect(await stateDiagram.evaluate(el => {
+          const rect = el.getBoundingClientRect();
+          return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)?.closest('pre') === el;
+        })).toBe(true);
+      }
       await capture('material-state-diagram');
       if ((web || room || vue) && size === 'narrow') {
         const chart = article.locator('.mermaid-diagram');
@@ -238,7 +255,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         })).toBeGreaterThan(0);
         await capture('material-state-diagram-b');
       }
-      const tsx = article.locator(js ? '.code-block' : web ? '.code-block[data-language="html"]' : vue ? '.code-block[data-language="vue"]' : '.code-block[data-language="tsx"]').filter({ hasText: graph ? 'function experiment()' : js ? 'async function experiment()' : web ? 'function showError()' : recovery ? 'function advance()' : design ? 'function decide(' : editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? 'class RoomService' : 'function Editor({ record, onSubmit }' });
+      const tsx = article.locator(js ? '.code-block' : web ? '.code-block[data-language="html"]' : vue ? '.code-block[data-language="vue"]' : '.code-block[data-language="tsx"]').filter({ hasText: graph || receiver ? 'function experiment()' : js ? 'async function experiment()' : web ? 'function showError()' : recovery ? 'function advance()' : design ? 'function decide(' : editor ? 'function snapshot()' : vue ? 'class ReaderEngine' : room ? 'class RoomService' : 'function Editor({ record, onSubmit }' });
       await expect(tsx).toBeAttached();
       await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
       const copy = tsx.getByRole('button', { name: '复制代码' });
@@ -261,10 +278,10 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
       await capture('material-code');
       const lab = js ? (await pre.textContent())! : '';
-      const fixed = graph ? '// 原始预测：FTTFFTTFTTTTTFF\n' + lab : lab.replace('setTimeout(() => out(i), 0);', 'schedule(i);')
+      const fixed = receiver ? lab : graph ? '// 原始预测：FTTFFTTFTTTTTFF\n' + lab : lab.replace('setTimeout(() => out(i), 0);', 'schedule(i);')
         .replace('for (var i', 'function schedule(value) { setTimeout(() => out(value), 0); }\n    for (var i');
       if (js) {
-        for (const anchor of graph ? ['prejs-03'] : ['prejs-02','prejs-04']) {
+        for (const anchor of graph || receiver ? ['prejs-03'] : ['prejs-02','prejs-04']) {
           const link = article.locator('a[href$="/' + anchor + '"]').first();
           await link.press('Enter');
           await expect(page).toHaveURL(new RegExp('/' + anchor + '$'));
@@ -317,7 +334,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       }
       // 官方参考链接沿用阅读器对外部链接的安全属性。
       if (web) await expect(article.getByRole('link', { name: 'React 的渲染与提交' })).toHaveAttribute('href', /react-01-render/);
-      const reference = article.locator(graph ? 'a[href$="/Equality_comparisons_and_sameness"]' : js ? 'a[href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"]' : web ? 'a[href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"]' : recovery ? 'a[href="https://cn.vuejs.org/guide/essentials/watchers.html"]' : design ? 'a[href="https://cn.vuejs.org/guide/components/props.html"]' : editor ? 'a[href="https://cn.vuejs.org/guide/essentials/list.html"]' : vue ? 'a[href="https://cn.vuejs.org/guide/essentials/computed.html"]' : room ? 'a[href="https://react.dev/reference/react/useEffect"]' : 'a[href="https://zh-hans.react.dev/learn/preserving-and-resetting-state"]');
+      const reference = article.locator(receiver ? 'a[href$="/Operators/this"]' : graph ? 'a[href$="/Equality_comparisons_and_sameness"]' : js ? 'a[href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"]' : web ? 'a[href="https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"]' : recovery ? 'a[href="https://cn.vuejs.org/guide/essentials/watchers.html"]' : design ? 'a[href="https://cn.vuejs.org/guide/components/props.html"]' : editor ? 'a[href="https://cn.vuejs.org/guide/essentials/list.html"]' : vue ? 'a[href="https://cn.vuejs.org/guide/essentials/computed.html"]' : room ? 'a[href="https://react.dev/reference/react/useEffect"]' : 'a[href="https://zh-hans.react.dev/learn/preserving-and-resetting-state"]');
       await expect(reference.first()).toHaveAttribute('target', '_blank');
       await expect(reference.first()).toHaveAttribute('rel', /noopener/);
       await expect(page.getByText('本次查阅小节，不改变整篇阅读进度')).toBeAttached();
@@ -352,13 +369,17 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         ? (await (await page.request.get('/api/v1/knowledge/points/' + code)).json()).data.learningActivities
           .find((item: { id: string }) => item.id === practiceId).submissionTemplate
         : web ? await report.inputValue() : '';
-      const draft = graph ? '# 固定输入\n从 A 更新，旧 B 仍为 1。' : js ? '# 固定输入\nA/B 分别订阅，三次定时交付。' : web ? '# 浏览器运行记录\n空提交回到姓名。' : recovery ? '# 复现基线\n逐轮核对写入。' : design ? '# 首考题 3：方案产出\n在 Vue 工程核对日期提交与焦点。' : editor ? '# 浏览器运行记录\n隐藏 a 后检查 b 的原节点和草稿。' : vue ? '# 复现基线\n比较源数组和派生计数。' : room ? `# 浏览器运行记录\n${size}：记录 A 退订、B 建立和旧消息交付。` : `# 浏览器运行记录\n${size}：A 价格刷新为 12 后总额为 24；切换 B。\n\n提交日志将随实际实现补充。`;
+      const draft = receiver ? '# 固定输入\n绑定后读取 Ada。' : graph ? '# 固定输入\n从 A 更新，旧 B 仍为 1。' : js ? '# 固定输入\nA/B 分别订阅，三次定时交付。' : web ? '# 浏览器运行记录\n空提交回到姓名。' : recovery ? '# 复现基线\n逐轮核对写入。' : design ? '# 首考题 3：方案产出\n在 Vue 工程核对日期提交与焦点。' : editor ? '# 浏览器运行记录\n隐藏 a 后检查 b 的原节点和草稿。' : vue ? '# 复现基线\n比较源数组和派生计数。' : room ? `# 浏览器运行记录\n${size}：记录 A 退订、B 建立和旧消息交付。` : `# 浏览器运行记录\n${size}：A 价格刷新为 12 后总额为 24；切换 B。\n\n提交日志将随实际实现补充。`;
       const executions: Record<string,string> = {};
       if (js) {
         const editor = workspace.getByLabel('练习代码', { exact: true });
         const output = workspace.locator('.execution-output');
         const retest = lab.replace('fixture.self = fixture;', "fixture.self = fixture;\n  fixture.map.set('x', fixture);");
-        for (const [name, script, status] of graph ? [
+        for (const [name, script, status] of receiver ? [
+          ['baseline', lab, 'SUCCESS'],
+          ['unbound', lab.replace('const listener = bound;', 'const listener = user.say;'), 'SUCCESS'],
+          ['restored', lab, 'SUCCESS'],
+        ] : graph ? [
           ['wrong-root', retest.replace('clone = structuredClone(fixture);', "clone = structuredClone(fixture); clone.map.set('x', fixture);"), 'ERROR'],
           ['retest', retest, 'SUCCESS'], ['baseline', fixed, 'SUCCESS'],
         ] : [
@@ -375,7 +396,11 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
           if (status === 'TIMEOUT') expect(log).toMatch(/自动终止/);
           else {
             const { actual, expected } = JSON.parse(log.split('\n')[0]);
-            if (graph) {
+            if (receiver) {
+              expect(actual.events).toEqual(name === 'unbound' ? [['target',true,'Bell']] : [['user',true,'Ada']]);
+              expect(actual.rows[1]).toEqual(['undefined','TypeError']);
+              expect(actual).toEqual(expected);
+            } else if (graph) {
               expect(actual).toMatchObject({
                 x: name === 'wrong-root' ? 'fixture' : name === 'retest' ? 'clone' : 1,
                 graph: { root: true, date: true, set: true, child: true, self: true, map: name !== 'wrong-root' },
@@ -437,18 +462,19 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       }
 
       await page.getByRole('button', { name: '我的笔记', exact: true }).click();
-      await page.getByLabel('Markdown 原始笔记', { exact: true }).fill(graph ? '共用对象时沿修改路径复制。' : js ? '闭包读取变量绑定。' : web ? '标签与描述分开检查。' : recovery ? '核对失效清理。' : design ? '分开验证放置与模态。' : editor ? '用业务 ID 验证焦点与提交。' : vue ? '整体替换筛选条件。' : room ? '卸载后核对旧回调的交付和写入日志。' : '价格来自记录；总额从当前值计算，编辑器按记录身份重建。');
+      await page.getByLabel('Markdown 原始笔记', { exact: true }).fill(receiver ? '绑定不会改变当前事件目标。' : graph ? '共用对象时沿修改路径复制。' : js ? '闭包读取变量绑定。' : web ? '标签与描述分开检查。' : recovery ? '核对失效清理。' : design ? '分开验证放置与模态。' : editor ? '用业务 ID 验证焦点与提交。' : vue ? '整体替换筛选条件。' : room ? '卸载后核对旧回调的交付和写入日志。' : '价格来自记录；总额从当前值计算，编辑器按记录身份重建。');
       await page.getByRole('button', { name: '我已阅读资料并完成笔记', exact: true }).click();
       await expect(page.getByText('已学完 ✓', { exact: true })).toBeVisible();
       expect(await pointState(page)).toMatchObject({ state: 'LEARNED', mastery: 0 });
       const routeAfterCompletion = (await (await page.request.get('/api/v1/learning/route')).json()).data;
-      if (js) expect(routeAfterCompletion.next.code).toBe(graph ? 'WEB-01' : 'JS-03');
-      if (graph) {
+      const following = receiver ? 'WEB-01' : graph ? 'JS-02' : 'JS-03';
+      if (js) expect(routeAfterCompletion.next.code).toBe(following);
+      if (graph || receiver) {
         const nextStep = page.getByRole('region', { name: '我的下一步', exact: true }).locator('a.next');
-        await expect(nextStep).toContainText('WEB-01');
+        await expect(nextStep).toContainText(following);
         await nextStep.press('Enter');
-        await expect(page.locator('.point-hero h1 code')).toHaveText('WEB-01');
-        await capture('web01');
+        await expect(page.locator('.point-hero h1 code')).toHaveText(following);
+        await capture(following);
         await page.goBack();
         await expect(page.locator('.point-hero h1 code')).toHaveText(code);
       }
@@ -569,7 +595,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         if (recovery) await expect(page.locator('.briefing')).toContainText('不提供题目帮助');
         await page.getByRole('button', { name: '开始挑战', exact: true }).click();
         await expect(page.locator('.exam-meta')).toContainText('M4 复测变式');
-        const variant = graph ? 'js03-retest' : js ? 'js01-retest' : web ? 'web01-retest' : recovery ? 'vue05-retest' : design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? '立即失败' : '空数量';
+        const variant = receiver ? 'js02-retest' : graph ? 'js03-retest' : js ? 'js01-retest' : web ? 'web01-retest' : recovery ? 'vue05-retest' : design ? 'vue04-retest' : editor ? 'vue03-retest' : vue ? 'vue02-retest' : room ? '立即失败' : '空数量';
         const retestCard = page.locator('.question-card').filter({ hasText: variant }).first();
         await expect(retestCard).toBeVisible();
         if (recovery) {
@@ -582,7 +608,7 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
         await capture('challenge-retest');
         if (web || js) {
           await expect(page.getByText('已完成 0 / 5', { exact: true })).toBeVisible();
-          await expect(retestCard).toContainText(graph ? '只改已有键的值' : js ? '从原版只改循环声明' : '只把首次提示提前到失焦');
+          await expect(retestCard).toContainText(receiver ? '只替换登记的监听函数' : graph ? '只改已有键的值' : js ? '从原版只改循环声明' : '只把首次提示提前到失焦');
           await expect(retestCard).not.toContainText(diagnosisSection);
         }
         if (recovery) {

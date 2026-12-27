@@ -256,6 +256,228 @@ console.log(created instanceof User); // => true
 
 默认情况下，`instanceof` 检查构造函数的 `prototype` 是否出现在对象原型链中，而不是核对对象有几个同名字段。它也不是跨窗口数据类型判断的万能工具；不同 Realm 的构造器可能不同，且 `Symbol.hasInstance` 可以定制行为。判断数组时优先使用 `Array.isArray` 这样的专门 API。
 
+### 追踪五次调用和一次派发
+
+先只看表格第一列，逐行预测，再与右侧两列核对。把下方整段复制到站内 JavaScript 练习区，执行后对照第一行 JSON 中的 actual。每行先记接收值的身份，再记返回值或异常名。两个对象即使同名也能用严格相等区分。
+
+| 表达式 | 接收值 | 结果与理由 |
+| --- | --- | --- |
+| user.say() | user | Ada，由点号左侧提供 |
+| f() | undefined | TypeError，读取 name 时才抛错 |
+| f.call(other) | other | Lin，显式传入 |
+| f.bind(user).call(other) | user | Ada，普通调用不能覆盖绑定 |
+| arrow.call(other) | user | Ada，工厂由 user 调用 |
+
+先看原型图。箭头表示对象的内部原型。下面的编号只记录一次读取经过的节点，找到属性就停。
+
+```text
+child → parent → grand
+                  ↓
+                 null
+
+child   name
+parent  tone
+grand   tone, tags, say
+        label (get)
+
+读 tone
+①child ②parent
+读 label
+①child ②parent ③grand
+```
+
+child 写入 tone 后，第一站就能读到 own。删除后又读到 parent 的 mid。执行 `child.tags.push('x')` 时，先找到 grand 上的数组，再往里添加元素。sibling 读到的是同一个数组。读 label 时虽然第三站才找到 getter，里面的 this.name 仍从 child 重新开始找。相比之下，代码中裸写的 grand 会沿变量的声明位置查找。
+
+事件部分用一个名叫 Bell 的 EventTarget 作为派发目标。addEventListener 登记函数，dispatchEvent 同步通知它，removeEventListener 用同一函数撤销。监听期间就把 currentTarget 是否等于目标记下来，派发结束后只检查快照。派发的返回值表示事件是否未被取消，不能用它取得 say 的返回值。站内 Worker 没有页面元素，这里也无需点击。
+
+```js example=js02-receiver-v1 runtime=project
+function experiment() {
+  'use strict';
+  const fixedInput = ['Ada', 'Lin', 'Bell'];
+  const target = new EventTarget();
+  target.name = fixedInput[2];
+  const events = [];
+  let receiver;
+  const user = {
+    name: fixedInput[0],
+    say(event) {
+      receiver = this;
+      if (event) events.push([identity(this), event.currentTarget === target, this.name]);
+      return this.name;
+    },
+    make() { return () => { receiver = this; return this.name; }; },
+  };
+  const other = { name: fixedInput[1] };
+  function identity(value) {
+    if (value === user) return 'user';
+    if (value === other) return 'other';
+    if (value === target) return 'target';
+    return value === undefined ? 'undefined' : 'unknown';
+  }
+  function observe(run) {
+    receiver = null;
+    try {
+      const value = run();
+      return [identity(receiver), value];
+    } catch (error) {
+      return [identity(receiver), error.name];
+    }
+  }
+  const f = user.say;
+  const arrow = user.make();
+  const rows = [
+    observe(() => user.say()), observe(() => f()), observe(() => f.call(other)),
+    observe(() => f.bind(user).call(other)), observe(() => arrow.call(other)),
+  ];
+  function invoke(callback) { return callback(); }
+  const direct = observe(() => invoke(f.bind(user)));
+
+  let getterReceiver;
+  const grand = {
+    __proto__: null, tone: 'base', tags: [], say: f,
+    get label() { getterReceiver = this; return this.name; },
+  };
+  const parent = Object.create(grand);
+  parent.tone = 'mid';
+  const child = Object.create(parent);
+  child.name = 'Ada';
+  const sibling = Object.create(parent);
+  const own = Object.hasOwn;
+  const proto = Object.getPrototypeOf;
+  const chain = {
+    links: [proto(child) === parent, proto(parent) === grand, proto(grand) === null],
+    owners: [own(child, 'name'), own(parent, 'tone'), own(grand, 'tone')],
+    before: [own(child, 'tone'), child.tone],
+  };
+  child.tone = 'own';
+  chain.written = [own(child, 'tone'), child.tone, parent.tone, grand.tone];
+  delete child.tone;
+  chain.deleted = [own(child, 'tone'), child.tone];
+  child.tags.push('x');
+  chain.method = [child.say === sibling.say, child.say === grand.say, child.say(), receiver === child];
+  chain.data = [child.tags === grand.tags, sibling.tags[0], own(child, 'tags')];
+  chain.getter = [own(grand, 'label'), own(child, 'label'), child.label, getterReceiver === child];
+
+  const bound = f.bind(user);
+  const listener = bound;
+  target.addEventListener('read', listener);
+  target.dispatchEvent(new Event('read'));
+  target.removeEventListener('read', listener);
+  target.dispatchEvent(new Event('read'));
+
+  function miniBind(fn, context, ...first) {
+    return (...later) => fn.apply(context, [...first, ...later]);
+  }
+  function greet(a, b) { return [this === user, a + this.name + b]; }
+  const args = [greet.apply(other, ['Hi ', '!']), miniBind(greet, user, 'Hi ').call(other, '!')];
+  function miniNew(C, ...values) {
+    const instance = Object.create(C.prototype);
+    const result = C.apply(instance, values);
+    const replaces = result !== null && (typeof result === 'object' || typeof result === 'function');
+    return replaces ? result : instance;
+  }
+  function Pair(a, b) { this.name = a + b; }
+  function Return(value) { this.kind = 'instance'; return value; }
+  const override = { kind: 'override' };
+  const create = Pair.bind(other, 'A');
+  const made = new create('da');
+  const pair = miniNew(Pair, 'A', 'da');
+  const native = new Pair('A', 'da');
+  const construction = [
+    pair.name, proto(pair) === Pair.prototype, pair.name === native.name && proto(pair) === proto(native),
+    miniNew(Return, 7).kind, miniNew(Return, null).kind,
+    miniNew(Return, override) === new Return(override), miniNew(Return, f) === new Return(f),
+    made.name, other.name, proto(made) === Pair.prototype,
+    miniNew(Return, 7).kind === new Return(7).kind, miniNew(Return, null).kind === new Return(null).kind,
+  ];
+  const expected = {
+    rows: [['user','Ada'],['undefined','TypeError'],['other','Lin'],['user','Ada'],['user','Ada']],
+    direct: ['user','Ada'],
+    chain: {
+      links: [true,true,true], owners: [true,true,true], before: [false,'mid'],
+      written: [true,'own','mid','base'], deleted: [false,'mid'],
+      method: [true,true,'Ada',true], data: [true,'x',false], getter: [true,false,'Ada',true],
+    },
+    events: [listener === bound ? ['user',true,'Ada'] : ['target',true,'Bell']],
+    args: [[false,'Hi Lin!'],[true,'Hi Ada!']],
+    construction: ['Ada',true,true,'instance','instance',true,true,'Ada','Lin',true,true,true],
+  };
+  const actual = { rows, direct, chain, events, args, construction };
+  console.log(JSON.stringify({ fixedInput, expected, actual }));
+  const same = key => JSON.stringify(actual[key]) === JSON.stringify(expected[key]);
+  console.assert(['rows','direct','chain'].every(same), 'contract-normal');
+  console.assert(['events','args','construction'].every(same), 'contract-boundary');
+}
+experiment();
+```
+
+先检查 chain。links 和 owners 分别核对原型指向与自有属性。依次读 before、written、deleted，每组开头的布尔值都回答 child 自己有没有 tone。method 与 getter 的末项都应为 true，证明接收对象确实是 child。data 的末项却是 false，因为 push 改的是共用数组。
+
+基线的 events 只有一行，依次为 user、true、Ada。绑定决定 say 从谁身上读名字，事件系统仍把 target 作为 currentTarget。撤销后的第二次派发没有增加行。每次执行都重新创建目标、对象和数组，重复运行时应得到相同的两条通过记录。
+
+再读 args。apply 的第一个参数是接收对象，数组才是问候语的两部分。miniBind 用剩余参数收集前后两组实参，再依次展开给 apply，只模拟普通调用和返回值。包装箭头不能构造。原生 new create('da') 则把 A 和 da 拼成 Ada，新对象接到 Pair.prototype，other 仍叫 Lin。
+
+miniNew 只解释 prototype 为对象、能用普通调用执行的普通构造函数。Pair 没写 return，Return 返回数字或 null 时也保留新实例。返回 override 或函数 f 时，要与原生结果是同一个对象。两个简化实现都不模拟类、内置对象、特殊构造流程、new.target 和函数反射信息。对象字面量里的 `__proto__: null` 只在创建 grand 时设置链尾。
+
+### 分别修复三处调用故障
+
+每次从通过的原版开始。用加号行替换减号行，粘贴时去掉标记。先看 actual，再看断言。即使第一条断言中止，完整观察也已输出。
+
+```diff example=js02-direct runtime=project
+-  const direct = observe(() => invoke(f.bind(user)));
++  const direct = observe(() => invoke(f));
+```
+
+invoke 内执行 callback()，direct 变为 undefined 和 TypeError。五次调用中的第二行原本就是这个预期异常。这里只需恢复绑定，事件记录没有变化，能排除事件系统和构造返回。
+
+```diff example=js02-arrow-fault runtime=project
+-  const arrow = user.make();
++  const arrow = user.make.call(other);
+```
+
+第五行变为 other、Lin。最后一次 call 没动，改变的是创建箭头时的外层接收对象。恢复工厂调用即可。
+
+```diff example=js02-return-fault runtime=project
+-    return replaces ? result : instance;
++    return instance;
+```
+
+construction 第六、七项变为 false。参数和原型仍正确，错误出在丢弃显式对象和函数返回值。反向替换恢复分支。最后叠加三处，再依次撤销，逐步核对剩余故障，直到五行、事件和构造记录全部恢复。
+
+### 只替换登记的监听函数
+
+复测重新复制通过的原版，只换这一行。保留原方法、目标名字、事件类型、两次 new Event、原型链及构造输入。
+
+```diff example=js02-retest runtime=project
+-  const listener = bound;
++  const listener = user.say;
+```
+
+现在事件系统用目标调用普通函数，events 应只有 target、true、Bell 这一行。与 f() 对照，这里确实有接收对象。将加号行换回减号行再执行，核对 user、true、Ada 和移除后的计数。三次运行的其他字段应逐项相同。
+
+### 在页面上对照真实按钮
+
+只在浏览器页面的开发者工具控制台运行下段，不要粘进站内 Worker。按钮无需插入页面。普通监听器读到 Bell，绑定后读到 Ada，两次 currentTarget 都是按钮。每次撤销后再点击，最终应只有两行。
+
+```js example=js02-button runtime=project
+(() => {
+  const button = document.createElement('button');
+  button.name = 'Bell';
+  const user = { name: 'Ada' };
+  const rows = [];
+  function read(event) {
+    rows.push([this === button, event.currentTarget === button, this.name]);
+  }
+  for (const listener of [read, read.bind(user)]) {
+    button.addEventListener('click', listener);
+    button.click();
+    button.removeEventListener('click', listener);
+    button.click();
+  }
+  console.log(JSON.stringify(rows));
+})();
+```
+
 ### 回看属性查找与函数调用
 
 | 看到的表达式 | 先问什么 | 应关注的关系 |
@@ -266,7 +488,7 @@ console.log(created instanceof User); // => true
 | `read()` | 函数是否严格、绑定或为箭头 | 函数自身规则 |
 | `new User()` | 是否可构造，实例接到哪里 | 构造过程与原型 |
 
-如果一个行为看起来反常，先把表达式拆成“取值”和“调用”两步。原型负责共享和查找，普通方法的 `this` 由调用方式提供，箭头函数的 `this` 则沿创建处向外找。接着读 [JS-03](../chinese-guides/js-03-types-equality-copy-immutability.md#js-03)，把对象身份、相等比较和更新方式补齐。
+如果一个行为看起来反常，先把表达式拆成“取值”和“调用”两步。原型负责共享和查找，普通方法的 `this` 由调用方式提供，箭头函数的 `this` 则沿创建处向外找。需要复习共享引用时回看 [JS-03](../chinese-guides/js-03-types-equality-copy-immutability.md#js-03)。下一步在 [WEB-01](../chinese-guides/web-01-html-semantics-forms-accessibility.md#web-01) 用真实表单练习事件处理。
 
 ### 参考与延伸阅读
 

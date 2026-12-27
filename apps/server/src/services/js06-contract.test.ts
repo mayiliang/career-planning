@@ -311,7 +311,7 @@ describe('JS-06 原生模块考核', () => {
     rawDb.exec(`
       UPDATE knowledge_points SET current_focus=0;
       UPDATE knowledge_points SET learning_state='LEARNED', mastery_level=3, learned_at='2026-10-05', mastered_at='2026-10-08'
-        WHERE code IN ('JS-01','JS-03','WEB-01','JS-04','JS-05','JS-06');
+        WHERE code IN ('JS-01','JS-03','JS-02','WEB-01','JS-04','JS-05','JS-06');
       UPDATE knowledge_points SET current_focus=1 WHERE code='JS-06';
       UPDATE learning_preferences SET framework_choice='VUE', revision=7;
       INSERT INTO learning_route_choices (id,source_code,target_code,state,scope,reason,created_at,updated_at)

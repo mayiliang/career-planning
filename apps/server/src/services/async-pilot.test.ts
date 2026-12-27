@@ -44,7 +44,7 @@ describe('异步试点的合同与兼容', () => {
     }
     expect(relations.some(r => r.source === 'JS-05' && r.target === 'JS-04')).toBe(false);
     const states = new Map([['JS-01', 'DEFERRED'], ['JS-04', 'LEARNED'], ['JS-05', 'NOT_STARTED']] as const);
-    expect(planLearningRoute({ frameworkChoice: 'NONE', preferenceRevision: 0, currentFocusCode: 'JS-04', states: new Map([...states, ['JS-01', 'LEARNED'], ['JS-03', 'LEARNED'], ['WEB-01', 'LEARNED']]) }).next?.code).toBe('JS-05');
+    expect(planLearningRoute({ frameworkChoice: 'NONE', preferenceRevision: 0, currentFocusCode: 'JS-04', states: new Map([...states, ['JS-01', 'LEARNED'], ['JS-03', 'LEARNED'], ['JS-02', 'LEARNED'], ['WEB-01', 'LEARNED']]) }).next?.code).toBe('JS-05');
     const blockedStates = new Map([['JS-01', 'LEARNED'], ['JS-04', 'DEFERRED'], ['JS-05', 'LEARNING']] as const);
     const route = planLearningRoute({ frameworkChoice: 'NONE', preferenceRevision: 0, currentFocusCode: 'JS-05', states: blockedStates });
     expect(route.next).toMatchObject({ code: 'JS-05', kind: 'CONTINUE' });

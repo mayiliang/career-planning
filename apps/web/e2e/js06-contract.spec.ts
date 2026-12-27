@@ -73,7 +73,7 @@ for (const width of [1440, 390]) test('模块实验、框架选读和历史往�
     await page.goto('/knowledge/graph');
     await inspector.getByRole('button', { name: /^JS-06/ }).press('Enter');
   }
-  for (const id of ['JS-01','JS-03','WEB-01','JS-04','JS-05']) {
+  for (const id of ['JS-01','JS-03','JS-02','WEB-01','JS-04','JS-05']) {
     expect((await page.request.post('/api/v1/learning/points/' + id + '/complete')).ok()).toBe(true);
   }
   await page.goto('/plan');

@@ -12,7 +12,7 @@
 
 每次写下 `{ id: 7 }` 都会创建一个有独立身份的对象。`first.id` 读取属性，直接定义在 first 上的 id 叫自有属性。找不到时还可能沿原型继续查找。`{ ...first }` 把可枚举的自有属性逐个读出，放进新对象。若属性写成 `get price() { return 20 }`，读取会调用这段函数，这就是 getter。
 
-想深入时再读 JS-02 的[原型查找](../chinese-guides/js-02-prototype-object-model-this.md#对象自己没有的属性从哪里来)、[访问器](../chinese-guides/js-02-prototype-object-model-this.md#getter-为什么也要关心接收对象)和[属性描述符](../chinese-guides/javascript-property-descriptors.md#prejs-08)。
+共同基础下一篇是 JS-02。读到展开操作时，也可以先查阅其中的[原型查找](../chinese-guides/js-02-prototype-object-model-this.md#对象自己没有的属性从哪里来)、[访问器](../chinese-guides/js-02-prototype-object-model-this.md#getter-为什么也要关心接收对象)，也可以单独补读[属性描述符](../chinese-guides/javascript-property-descriptors.md#prejs-08)。
 
 普通示例可以单独运行。标有加减号的补丁要按说明应用到原代码。涉及结构化克隆的示例使用 `structuredClone`；这是运行环境提供的 API，不是某个框架的功能。`// =>` 标出应看到的输出。
 
