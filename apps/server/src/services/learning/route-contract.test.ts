@@ -186,6 +186,25 @@ describe('生产规划器与隔离记录兼容', () => {
       expect(getNextBranches('VUE-07').map(p => p.code)).toEqual(route.next ? [route.next.code] : []);
     }
   });
+  it('JS-07 三种学习状态都不阻塞 VUE-02，图谱保留选读边', () => {
+    saveLearningPreferences('VUE', 0);
+    rawDb.exec("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code IN ('WEB-01','VUE-01')");
+    expect(AUDITED_PREREQUISITES['VUE-02']).toEqual(['VUE-01']);
+    expect(AUDITED_PREREQUISITES).not.toHaveProperty('JS-07');
+    const edges = rawDb.prepare(`
+      SELECT e.type, e.description FROM knowledge_edges e
+      JOIN knowledge_points a ON a.id=e.source_point_id
+      JOIN knowledge_points b ON b.id=e.target_point_id
+      WHERE a.code='JS-07' AND b.code='VUE-02'
+    `).all();
+    expect(edges).toContainEqual({ type: 'RELATED', description: expect.stringContaining('可选补读') });
+    const baseline = getLearningRoute();
+    expect(baseline.next?.code).toBe('VUE-02');
+    for (const state of ['NOT_STARTED', 'DEFERRED', 'LEARNED']) {
+      rawDb.prepare("UPDATE knowledge_points SET learning_state=? WHERE code='JS-07'").run(state);
+      expect(getLearningRoute()).toEqual(baseline);
+    }
+  });
   it('关系同步保留未知人工边，删除后失败全部回滚，重复同步不改ID', () => {
     const source = (rawDb.prepare("SELECT id FROM knowledge_points WHERE code='JS-07'").get() as {id:string}).id;
     const target = (rawDb.prepare("SELECT id FROM knowledge_points WHERE code='VUE-02'").get() as {id:string}).id;

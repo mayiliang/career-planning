@@ -1,0 +1,826 @@
+{
+  "js02": {
+    "version": "js02-receiver-v1",
+    "sections": [
+      "js-02-prototype-object-model-this.md#学习前先确认",
+      "js-02-prototype-object-model-this.md#对象自己没有的属性从哪里来",
+      "js-02-prototype-object-model-this.md#共享方法不等于共享所有状态",
+      "js-02-prototype-object-model-this.md#先找到函数再看怎样调用",
+      "js-02-prototype-object-model-this.md#call-和-bind-怎样明确调用对象",
+      "js-02-prototype-object-model-this.md#箭头函数从外层取得-this",
+      "js-02-prototype-object-model-this.md#getter-为什么也要关心接收对象",
+      "js-02-prototype-object-model-this.md#new-怎样把实例接到原型上",
+      "js-02-prototype-object-model-this.md#class-把构造和共享方法放在一起",
+      "js-02-prototype-object-model-this.md#进一步理解绑定函数与构造调用",
+      "js-02-prototype-object-model-this.md#追踪五次调用和一次派发",
+      "js-02-prototype-object-model-this.md#分别修复三处调用故障",
+      "js-02-prototype-object-model-this.md#只替换登记的监听函数",
+      "js-02-prototype-object-model-this.md#在页面上对照真实按钮"
+    ],
+    "manifest": {
+      "version": "js02-receiver-v1",
+      "blocks": {
+        "js02-prototype": "550c8877a0f203245fdd82f04d6f66791178f2e0f0764f4f60cdf60a3f2f8b4d",
+        "js02-shadow": "10be23d3dee5ea37db783a1fe618f41d9e30392dc2849cb849ff1f6b12e80dc3",
+        "js02-shared-array": "bc4d66f2642530da764452a67af4a2ed3d27ae8a9d7ebcaa50ff0b5075db3a6a",
+        "js02-this": "d8482df79312f970fae63e40f94745b0701f0f54775219fd0791fb29dc3bb193",
+        "js02-bind": "3ee3e1d83386585cf7c230b27d6a38fb2df161290acf720be8037334a883639a",
+        "js02-arrow": "ea3253e98098d668176493b035b695d22fe7c0b309ef7b27ed2c4faf97a2032f",
+        "js02-getter": "c85d741696a3f678fddea0f1afa401134de569f19b7aac2fd7c548cb284e9657",
+        "js02-new": "ee8876423d0dc0ca8d72b646edd461fc1592c97a75076b4a6bb7254bbe4e5136",
+        "js02-new-return": "614a16be56c69d2717af50bca6cedfea2032fff92fa77e0328159e4405d685b5",
+        "js02-class": "6960ef50febb958fdf513962448676408c6e25df92b1d24bae2c44b15d796a9b",
+        "js02-bound-new": "b71bcf7a6fe569b1655bd88579c614470c884162d5cfcf4fc5b12626a1fcf69f",
+        "js02-receiver-v1": "f81f95b4f9ffe297f08cf78b6d0a095a615f08c8ac89df8a60f6b1b7c070b5ef",
+        "js02-direct": "c92612620518b6b3858089a874d80b969d3a56e6cf81774f344a998300376d9a",
+        "js02-arrow-fault": "89980e6d6e2ef837d7deda7cba81060ad3a858c1e9dc9d0355a042d2337c61c2",
+        "js02-return-fault": "7897437a62ed8a9082dab7d813f85282b864d4ed908e983f2ebe9bf252cf676f",
+        "js02-button": "d7fc3a52abfcd25ac502515949629e8a07fd941d6603881eec27cd3b1a66deea",
+        "js02-retest": "4bd9fb29af608cc44f495c55de0cd460b00dda4f31d687ce5c6d7619eaa5d43d"
+      }
+    },
+    "charactersUsed": [
+      17848,
+      17848
+    ],
+    "requests": {
+      "complete-context": {
+        "before": "b79ce8e2d8ffd8d6edd9318a0be051ca084a2bdb1045377039a3ac38462c65ce",
+        "after": "b79ce8e2d8ffd8d6edd9318a0be051ca084a2bdb1045377039a3ac38462c65ce",
+        "sameAfterNormalization": true
+      },
+      "practice-request": {
+        "before": "e95c6a8dcfd2f5e91ccd33a7327dad99ecc5a896ef147848981b0db6176897ba",
+        "after": "e95c6a8dcfd2f5e91ccd33a7327dad99ecc5a896ef147848981b0db6176897ba",
+        "sameAfterNormalization": true
+      },
+      "M1-assessments": {
+        "promptSha256": "323fabf3698345d5d4c0863a92d76d8e4e3bc3953a7d8bca9fd04c817b7e18d6",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js02-prototype",
+          "js02-shadow",
+          "js02-shared-array",
+          "js02-this",
+          "js02-bind",
+          "js02-arrow",
+          "js02-getter",
+          "js02-new",
+          "js02-new-return",
+          "js02-class",
+          "js02-bound-new",
+          "js02-receiver-v1",
+          "js02-direct",
+          "js02-arrow-fault",
+          "js02-return-fault",
+          "js02-button"
+        ],
+        "before": "212d31aad747ef0a266ebd0c787e42a16ed8b6f19a310eb8a2c3ba2d53a1069a",
+        "after": "212d31aad747ef0a266ebd0c787e42a16ed8b6f19a310eb8a2c3ba2d53a1069a",
+        "sameAfterNormalization": true
+      },
+      "M2-assessments": {
+        "promptSha256": "3b62311d550f2442bad838cff95f9f6c17847f1644d55660d4d15bad6a2d817c",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js02-prototype",
+          "js02-shadow",
+          "js02-shared-array",
+          "js02-this",
+          "js02-bind",
+          "js02-arrow",
+          "js02-getter",
+          "js02-new",
+          "js02-new-return",
+          "js02-class",
+          "js02-bound-new",
+          "js02-receiver-v1",
+          "js02-direct",
+          "js02-arrow-fault",
+          "js02-return-fault",
+          "js02-button"
+        ],
+        "before": "f90739093f69eea78129f46885154eb44bab0b2eb199423959277bc9ed5294db",
+        "after": "f90739093f69eea78129f46885154eb44bab0b2eb199423959277bc9ed5294db",
+        "sameAfterNormalization": true
+      },
+      "M3-assessments": {
+        "promptSha256": "e43ebd5c4ebc845e13b5f4ff8918dbfeaaeb4972e4235966fd61687381669846",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js02-prototype",
+          "js02-shadow",
+          "js02-shared-array",
+          "js02-this",
+          "js02-bind",
+          "js02-arrow",
+          "js02-getter",
+          "js02-new",
+          "js02-new-return",
+          "js02-class",
+          "js02-bound-new",
+          "js02-receiver-v1",
+          "js02-direct",
+          "js02-arrow-fault",
+          "js02-return-fault",
+          "js02-button"
+        ],
+        "before": "c5a25fb08d747d34c1f716e705e29eb27860640e40881426c120fb52be4ee2e7",
+        "after": "c5a25fb08d747d34c1f716e705e29eb27860640e40881426c120fb52be4ee2e7",
+        "sameAfterNormalization": true
+      },
+      "M4-assessments": {
+        "promptSha256": "dbc28f8f367fb9637b603909020546c480767352de9ea474bd3bca108dceb8b3",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js02-prototype",
+          "js02-shadow",
+          "js02-shared-array",
+          "js02-this",
+          "js02-bind",
+          "js02-arrow",
+          "js02-getter",
+          "js02-new",
+          "js02-new-return",
+          "js02-class",
+          "js02-bound-new",
+          "js02-receiver-v1",
+          "js02-button",
+          "js02-retest"
+        ],
+        "before": "75566eac4e2eeeb2e406c7ce69638a0875daa0c8d29478822dac18db4b10e8c8",
+        "after": "75566eac4e2eeeb2e406c7ce69638a0875daa0c8d29478822dac18db4b10e8c8",
+        "sameAfterNormalization": true
+      },
+      "legacy-regrade-request": {
+        "before": "988a339cb4b58d855636cd15d7d5710da6a921297ee0f340e6aa5a6eb6bbddf6",
+        "after": "988a339cb4b58d855636cd15d7d5710da6a921297ee0f340e6aa5a6eb6bbddf6",
+        "sameAfterNormalization": true
+      }
+    },
+    "compatibility": {
+      "firstImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 1,
+        "skippedPoints": 222,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "repeatedImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 0,
+        "skippedPoints": 223,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "preservedRows": {
+        "knowledge_notes": 1,
+        "knowledge_note_versions": 2,
+        "material_reading_progress": 2,
+        "learning_practice_attempts": 2,
+        "learning_route_choices": 1,
+        "learning_checkins": 1,
+        "learning_checkin_points": 1,
+        "assessment_sessions": 5,
+        "assessment_questions": 21,
+        "assessment_answers": 21,
+        "assessment_results": 5,
+        "assessment_hint_events": 0,
+        "mastery_events": 9,
+        "checkins": 0,
+        "learning_preferences": 1
+      },
+      "pointsCompared": 223,
+      "pointState": [
+        {
+          "id": "9924bbee-d91f-499e-bbe9-554cbd6f79c9",
+          "code": "JS-02",
+          "secondary_topic": "JavaScript 语言模型",
+          "topic_order": 0,
+          "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+          "status": "NOT_STARTED",
+          "learning_state": "LEARNED",
+          "current_focus": 1,
+          "mastery_level": 3,
+          "learned_at": null,
+          "mastered_at": "2026-01-01",
+          "deferred_at": null,
+          "defer_reason": null
+        },
+        {
+          "id": "dd0d7c53-9854-46e0-8793-fd17db137ac2",
+          "code": "REACT-04",
+          "secondary_topic": "状态、副作用与逻辑复用",
+          "topic_order": 1,
+          "source_path": "docs/knowledge/knowledge-base/03-react.md",
+          "status": "NOT_STARTED",
+          "learning_state": "DEFERRED",
+          "current_focus": 0,
+          "mastery_level": 0,
+          "learned_at": null,
+          "mastered_at": null,
+          "deferred_at": null,
+          "defer_reason": "发布前暂缓"
+        }
+      ],
+      "readingProgress": [
+        {
+          "id": "f7ff7c0f-edd7-4db5-8dcd-3023a3677ef0",
+          "guide": "js-02-prototype-object-model-this.md",
+          "anchor": "js-02",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-27T22:31:56.202Z",
+          "updated_at": "2026-12-27T22:31:56.202Z"
+        },
+        {
+          "id": "c462ee1e-f936-4733-96e6-734fa481f9e7",
+          "guide": "javascript-objects-properties-methods.md",
+          "anchor": "prejs-03",
+          "progress_percent": 37,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-27T22:31:56.208Z",
+          "updated_at": "2026-12-27T22:31:56.208Z"
+        }
+      ],
+      "preference": [
+        {
+          "id": "local",
+          "framework_choice": "REACT",
+          "revision": 7,
+          "updated_at": "2026-12-27T22:31:53.372Z"
+        }
+      ],
+      "quickCheck": "ok",
+      "importFailureRolledBack": true,
+      "updatedBeforeFailure": true
+    }
+  },
+  "js03": {
+    "version": "js03-graph-v1",
+    "sections": [
+      "js-03-types-equality-copy-immutability.md#学习前先确认",
+      "js-03-types-equality-copy-immutability.md#先区分原始值和对象",
+      "js-03-types-equality-copy-immutability.md#赋值之后谁和谁共用对象",
+      "js-03-types-equality-copy-immutability.md#先预测十五次比较",
+      "js-03-types-equality-copy-immutability.md#核对十五次比较",
+      "js-03-types-equality-copy-immutability.md#相等比较先决定你想比较什么",
+      "js-03-types-equality-copy-immutability.md#typeof-和真假判断各自能告诉你什么",
+      "js-03-types-equality-copy-immutability.md#转换类型时把意图写出来",
+      "js-03-types-equality-copy-immutability.md#浅拷贝只复制一层",
+      "js-03-types-equality-copy-immutability.md#structuredclone-能解决什么不能解决什么",
+      "js-03-types-equality-copy-immutability.md#不可变更新沿修改路径创建新对象",
+      "js-03-types-equality-copy-immutability.md#freeze-是保护措施不是更新策略",
+      "js-03-types-equality-copy-immutability.md#从共享对象到独立快照",
+      "js-03-types-equality-copy-immutability.md#分开排查串改和克隆异常",
+      "js-03-types-equality-copy-immutability.md#只改已有键的值"
+    ],
+    "manifest": {
+      "version": "js03-graph-v1",
+      "blocks": {
+        "js03-primitives": "20fc6ec1acae95c8bd193100b28395d14e5cb2d7ae03332cb50c3b6816a62f24",
+        "js03-alias": "e9b6c49bd966828f374079271c8d91eb636fee9952d837a7053aae7dfa79a711",
+        "js03-parameter": "8424eb1cd394a56fff638899107ab782867bf3b51aae8b9391fdf6df5ec3a8f3",
+        "js03-predict": "1d599828bed92b52a844b574b59dac25d3780c758d869e9cd13ba30a24beceec",
+        "js03-equality": "e9a036bda48a525d4d984a3b29e6c35071bd17cc2521258f88219f22935af8ae",
+        "js03-samevalue": "a6bb7a972819a22ea574196fc89ca682ce889455270b3fdd92e31908d4de4e96",
+        "js03-typeof": "b7e22209b5774af265b15c2b94e4e4f0e553a77c61a70592b5aca90cc450dbdd",
+        "js03-default": "adfb52aaaa182ee0a913173a917b42c57021501f3f882a2353c05c8d3991a005",
+        "js03-conversion": "5da3d418b28d02899936fd39fbd945e13454b9362c9d7013cae1cee0e4ac4c4a",
+        "js03-shallow": "9d5c2007d7aed7d4e2f273b8387bc3fddb6693b0a67f49a0b1928305607fe1b5",
+        "js03-getter-copy": "32c95a75b05a0f00d13f9bbc521c262b88fa899c40bc916bb1ba60a091f66303",
+        "js03-clone": "5d6f7f21b0c6e51cb6da4916d8604e8101b2581bb09621fa0c0578906af4d953",
+        "js03-clone-error": "806e68c571527750f797f8b0a7e72d996de8ffbba5d6dad7f77a63608d297629",
+        "js03-json": "70e54587ee7245e4970bcd46f4d52957c6fc77fd3b6347b4164e2d5a93cc9ccc",
+        "js03-update": "fe2840b26d452e0d08fe172ebdfd28ebcfe968cf952e2e8d0f1aad7e7aeee807",
+        "js03-freeze": "f79a689f72a72c769e4c6ca389017cfa7c03d9638c56dd3de50f08c592f034f8",
+        "js03-graph-v1": "d3effb3cf5568d3194418865ced8fa0ed09f2f7687d5e93ba71c547111c08759",
+        "js03-array": "0d5d6e191240124f18479b8a15280a6b3885fa00e8a2b65d89972be02f911d73",
+        "js03-shallow-b": "a9b6d7a8c190c2ee0877a7b081b0f7f4360b0941bcdd304351fa5366878f414a",
+        "js03-json-cycle": "838ebe01a384bc242df6cf0002bbed930b4703a53bd43538be59fc61b67cf014",
+        "js03-json-control": "e74400c6ba4ca13ccadf9fa8428db69fc795e9d766c9ad874d08739ce0e18658",
+        "js03-retest": "07f9bd0da327ad7442db4fee742d18115647b3623f55117b1f70c4c9dea0549d"
+      }
+    },
+    "charactersUsed": [
+      18931,
+      18931
+    ],
+    "requests": {
+      "complete-context": {
+        "before": "8b37ab43ff961943c3e7ff2be2c5542869406460d64b322c718d9ece316c60e0",
+        "after": "8b37ab43ff961943c3e7ff2be2c5542869406460d64b322c718d9ece316c60e0",
+        "sameAfterNormalization": true
+      },
+      "practice-request": {
+        "before": "7de0cf6f47df3df18bc7c29b90188060eba9d65f5c7f8ea03ac1dc86b1714b53",
+        "after": "7de0cf6f47df3df18bc7c29b90188060eba9d65f5c7f8ea03ac1dc86b1714b53",
+        "sameAfterNormalization": true
+      },
+      "M1-assessments": {
+        "promptSha256": "ae855903ae26c9789f1b8dbe3783214e90c01235720564092e9f55fbc8e12356",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-shallow-b",
+          "js03-json-cycle",
+          "js03-json-control"
+        ],
+        "before": "d8c1ec12359863a37fc93b2edc8e8ecf82ab0c57c2d77e32aad20452c38558b4",
+        "after": "d8c1ec12359863a37fc93b2edc8e8ecf82ab0c57c2d77e32aad20452c38558b4",
+        "sameAfterNormalization": true
+      },
+      "M2-assessments": {
+        "promptSha256": "1933d16062eefc5e1a906b60a39a23b7edbc2a30321c3727b0c2c2edc98a55c2",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-shallow-b",
+          "js03-json-cycle",
+          "js03-json-control"
+        ],
+        "before": "d77df8a677afd0239ebd6533805f5efb5d515af97c83e5684de4648df7871705",
+        "after": "d77df8a677afd0239ebd6533805f5efb5d515af97c83e5684de4648df7871705",
+        "sameAfterNormalization": true
+      },
+      "M3-assessments": {
+        "promptSha256": "7626228fad8c106c88d999096b5ed541fe49a73860465a901879d4e8883cd65a",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-shallow-b",
+          "js03-json-cycle",
+          "js03-json-control"
+        ],
+        "before": "9929ea85bdfbf033013cd202bec49a12c1cc7fa98e7bd865422c4401b7a75796",
+        "after": "9929ea85bdfbf033013cd202bec49a12c1cc7fa98e7bd865422c4401b7a75796",
+        "sameAfterNormalization": true
+      },
+      "M4-assessments": {
+        "promptSha256": "6cdec13b754852431cbabf2e796b373cd779ab6d415a886be1b94c8e604cd5f6",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-retest"
+        ],
+        "before": "8cfe8b16ccc5c9f2b1d9740b1353418712f81aa6d60e5bcc333bd43b19892cc6",
+        "after": "8cfe8b16ccc5c9f2b1d9740b1353418712f81aa6d60e5bcc333bd43b19892cc6",
+        "sameAfterNormalization": true
+      },
+      "legacy-regrade-request": {
+        "before": "9ed2fedfd3a8b0c8491e90d430968d57b88d79a043cf4c6533a5bbe5c8593832",
+        "after": "9ed2fedfd3a8b0c8491e90d430968d57b88d79a043cf4c6533a5bbe5c8593832",
+        "sameAfterNormalization": true
+      }
+    },
+    "compatibility": {
+      "firstImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 1,
+        "skippedPoints": 222,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "repeatedImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 0,
+        "skippedPoints": 223,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "preservedRows": {
+        "knowledge_notes": 1,
+        "knowledge_note_versions": 2,
+        "material_reading_progress": 2,
+        "learning_practice_attempts": 2,
+        "learning_route_choices": 1,
+        "learning_checkins": 1,
+        "learning_checkin_points": 1,
+        "assessment_sessions": 5,
+        "assessment_questions": 21,
+        "assessment_answers": 21,
+        "assessment_results": 5,
+        "assessment_hint_events": 0,
+        "mastery_events": 7,
+        "checkins": 0,
+        "learning_preferences": 1
+      },
+      "pointsCompared": 223,
+      "pointState": [
+        {
+          "id": "3bb3bf12-a7fd-48ed-824d-f09bf0b3841e",
+          "code": "JS-03",
+          "secondary_topic": "JavaScript 语言模型",
+          "topic_order": 0,
+          "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+          "status": "NOT_STARTED",
+          "learning_state": "LEARNED",
+          "current_focus": 1,
+          "mastery_level": 3,
+          "learned_at": null,
+          "mastered_at": "2026-01-01",
+          "deferred_at": null,
+          "defer_reason": null
+        },
+        {
+          "id": "96bccd96-dc9a-4527-8783-3dace027bbee",
+          "code": "REACT-04",
+          "secondary_topic": "状态、副作用与逻辑复用",
+          "topic_order": 1,
+          "source_path": "docs/knowledge/knowledge-base/03-react.md",
+          "status": "NOT_STARTED",
+          "learning_state": "DEFERRED",
+          "current_focus": 0,
+          "mastery_level": 0,
+          "learned_at": null,
+          "mastered_at": null,
+          "deferred_at": null,
+          "defer_reason": "发布前暂缓"
+        }
+      ],
+      "readingProgress": [
+        {
+          "id": "9dfb53b1-9955-40f6-93e5-c0248a8c49d8",
+          "guide": "js-03-types-equality-copy-immutability.md",
+          "anchor": "js-03",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-27T22:31:56.544Z",
+          "updated_at": "2026-12-27T22:31:56.544Z"
+        },
+        {
+          "id": "a9a28556-b963-4398-b6ac-4e7413febbd8",
+          "guide": "javascript-objects-properties-methods.md",
+          "anchor": "prejs-03",
+          "progress_percent": 37,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-27T22:31:56.545Z",
+          "updated_at": "2026-12-27T22:31:56.545Z"
+        }
+      ],
+      "preference": [
+        {
+          "id": "local",
+          "framework_choice": "REACT",
+          "revision": 7,
+          "updated_at": "2026-12-27T22:31:53.369Z"
+        }
+      ],
+      "quickCheck": "ok",
+      "importFailureRolledBack": true,
+      "updatedBeforeFailure": true
+    }
+  },
+  "vue02": {
+    "version": "vue02-filter-v1",
+    "sections": [
+      "vue-02-ref-reactive-computed-boundaries.md#十项预测表",
+      "vue-02-ref-reactive-computed-boundaries.md#从一份会变化的资料数量认识-ref",
+      "vue-02-ref-reactive-computed-boundaries.md#reactive-让对象属性访问经过代理",
+      "vue-02-ref-reactive-computed-boundaries.md#原对象变了不代表依赖收到通知",
+      "vue-02-ref-reactive-computed-boundaries.md#整体替换时要保留被订阅的入口",
+      "vue-02-ref-reactive-computed-boundaries.md#解构基本类型会取走当时的值",
+      "vue-02-ref-reactive-computed-boundaries.md#自动解包取决于-ref-放在哪里",
+      "vue-02-ref-reactive-computed-boundaries.md#computed-让筛选结果跟着源状态变化",
+      "vue-02-ref-reactive-computed-boundaries.md#筛选实验",
+      "vue-02-ref-reactive-computed-boundaries.md#computed-的-getter-只计算结果",
+      "vue-02-ref-reactive-computed-boundaries.md#可写-computed-把编辑转换回源状态",
+      "vue-02-ref-reactive-computed-boundaries.md#浅层响应式要求配套的更新方式",
+      "vue-02-ref-reactive-computed-boundaries.md#外部实例和对象身份需要明确保留",
+      "vue-02-ref-reactive-computed-boundaries.md#数据立即变化与-dom-稍后更新可以同时成立",
+      "vue-02-ref-reactive-computed-boundaries.md#逐个复现四种筛选故障",
+      "vue-02-ref-reactive-computed-boundaries.md#只替换筛选容器"
+    ],
+    "manifest": {
+      "version": "vue02-filter-v1",
+      "blocks": {
+        "vue02-ref": "5bf02843acf4b61ff977322095d2485f1ac58f20f6828d81c5cd3f3115b8f39a",
+        "vue02-proxy": "769c9dbdc9aabd5c875d0b467ab14ba56e5121f9d92682061face76ce5e9eb35",
+        "vue02-raw-write": "11c9d13b7910ed960ed18f0bcd2b710b8f3e01755a657953b565cbfc8a936142",
+        "vue02-ref-replace": "f6e141ed891ac0830d4b4a025e12b3adb1a139a3a0e7b629ede43741d7e13b4e",
+        "vue02-reactive-replace": "4b1bcd8316743009dc2b9649f10d8a12d0fc7c58247372cdaeee66aaba0aefa5",
+        "vue02-destructure": "93fa65b49c6ff32fb5c98c4f49c7c9a669ff0b71115d77fd524cbb1e655800a7",
+        "vue02-unwrapping": "7cb916902f9be212fff8aa185e18a059baa66e30d60a637266e2106695b895cd",
+        "vue02-filter": "942769dbbd0a29e082eee25d39d4f6a4b5274bbee87db663b4b4d5640c757099",
+        "vue02-writable-computed": "82f9adf2f9af33525bd40a3f3f40994aac502755b3cc9c9ba811399853d06b5d",
+        "vue02-shallow-ref": "c1712449161e930741782793b16587db3a5f88cd11a1ca11ce2cf4d0c464b8f2",
+        "vue02-mark-raw": "1bf06314e0c5a4c661fc1891e301178a271d9a859e64139adac4bd611d89a247",
+        "vue02-next-tick": "78355e465ee58b61cba2455bac55d1968da7c0c971c35fa87d55c232e7fad69d",
+        "vue02-append": "6d52b875b511fba7042c5094ce837cb5fcfb2422c8840ea5ccb956a5c2debc24",
+        "vue02-sort": "31fcd2f66275c441fc5749d7867cf0ed9dabec37f3ee7a0f656da1abde043023",
+        "vue02-engine": "89e2014c299cc4a35a51aa1e70a14fade11688ba4d622a986abc43b763252d79",
+        "vue02-copy": "5534b3b1b47ce2de5baf1fb67275009d3a430d09174ea362625df08a554e4399",
+        "vue02-retest": "d5a86f4ae3529d5de4a90650d158b585eab71cfaa016f7f64d2c87fb071c80cd"
+      }
+    },
+    "charactersUsed": [
+      20264,
+      20277
+    ],
+    "requests": {
+      "complete-context": {
+        "before": "be41e802cd0662f1ebe5ab386e3d848bcc5d39848ec2147b7216681244f06466",
+        "after": "409d8ac2815305bc8fede7790f38ce60acb1a24815a78e241a4f06c866b213b9",
+        "sameAfterNormalization": true
+      },
+      "practice-request": {
+        "before": "175ebe28c6514b7082fee2ce6114e0191af6e295daa45ace70974f98a82ef218",
+        "after": "6b39705552fef6ccb82e913083ee767870d9698cb1ee28465117a87e308e21b7",
+        "sameAfterNormalization": true
+      },
+      "M1-assessments": {
+        "promptSha256": "2db1c316874c5aeb36b440518aa36f0870408b181504f23686dff5cfd1178825",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "vue02-ref",
+          "vue02-proxy",
+          "vue02-raw-write",
+          "vue02-ref-replace",
+          "vue02-reactive-replace",
+          "vue02-destructure",
+          "vue02-unwrapping",
+          "vue02-filter",
+          "vue02-writable-computed",
+          "vue02-shallow-ref",
+          "vue02-mark-raw",
+          "vue02-next-tick",
+          "vue02-append",
+          "vue02-sort",
+          "vue02-engine",
+          "vue02-copy"
+        ],
+        "before": "560c0e2d1af4a68fb93d330998019290ccd0aff174aad4bb448764e7d3bf0df9",
+        "after": "5b08b947b532f24d4db8ab2490930c597dfd1d136433222c6a43458938bd8ed0",
+        "sameAfterNormalization": true
+      },
+      "M2-assessments": {
+        "promptSha256": "8f44cbbe37753bdbd802c9ccdaa2c7f8446c0fe40238072b6f6df3f28e549a61",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "vue02-ref",
+          "vue02-proxy",
+          "vue02-raw-write",
+          "vue02-ref-replace",
+          "vue02-reactive-replace",
+          "vue02-destructure",
+          "vue02-unwrapping",
+          "vue02-filter",
+          "vue02-writable-computed",
+          "vue02-shallow-ref",
+          "vue02-mark-raw",
+          "vue02-next-tick",
+          "vue02-append",
+          "vue02-sort",
+          "vue02-engine",
+          "vue02-copy"
+        ],
+        "before": "1a023d668d74eb8dcb228556a3b64ad01b8db8a08146bc3bebae6d3c5d7ed0dd",
+        "after": "3914a86683a09a032e79ac0f9c076d95bd6ad1370702efe023ddbd847957e810",
+        "sameAfterNormalization": true
+      },
+      "M3-assessments": {
+        "promptSha256": "d46d05f4bab483c3c93ecc2c7fc2f21cda8cb733fce4f9a08687714cc3339d34",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "vue02-ref",
+          "vue02-proxy",
+          "vue02-raw-write",
+          "vue02-ref-replace",
+          "vue02-reactive-replace",
+          "vue02-destructure",
+          "vue02-unwrapping",
+          "vue02-filter",
+          "vue02-writable-computed",
+          "vue02-shallow-ref",
+          "vue02-mark-raw",
+          "vue02-next-tick",
+          "vue02-append",
+          "vue02-sort",
+          "vue02-engine",
+          "vue02-copy"
+        ],
+        "before": "760193e7ad00bbadfbe603b284597b8301e77626a62f7d3c55d0aa17ef7f9ebf",
+        "after": "b06b954cfb6f2e7f438007dd89fe0316b52b41042de59f7e456611e18132a758",
+        "sameAfterNormalization": true
+      },
+      "M4-assessments": {
+        "promptSha256": "f7e129a44dcd8c8a7cd94a36af38da8da13e13efa3daff988fc96303491aa863",
+        "questions": 5,
+        "regrade": true,
+        "examples": [
+          "vue02-ref",
+          "vue02-proxy",
+          "vue02-raw-write",
+          "vue02-ref-replace",
+          "vue02-reactive-replace",
+          "vue02-destructure",
+          "vue02-unwrapping",
+          "vue02-filter",
+          "vue02-writable-computed",
+          "vue02-shallow-ref",
+          "vue02-mark-raw",
+          "vue02-next-tick",
+          "vue02-retest"
+        ],
+        "before": "e50fdc80b10e6f1fd59baa79bb151eeaceb92eb11ba6c47dfec3583165ab0f11",
+        "after": "29075942206ded627d4014e75f1f3c43c294f27827b8a29dda2b93381de83b04",
+        "sameAfterNormalization": true
+      },
+      "legacy-regrade-request": {
+        "before": "6ff22a7ffbd33851998dcb0acff38962e5de8e654672a76a353c7bf276d74f03",
+        "after": "6ff22a7ffbd33851998dcb0acff38962e5de8e654672a76a353c7bf276d74f03",
+        "sameAfterNormalization": true
+      }
+    },
+    "compatibility": {
+      "firstImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 1,
+        "skippedPoints": 222,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "repeatedImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 0,
+        "skippedPoints": 223,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "preservedRows": {
+        "knowledge_notes": 1,
+        "knowledge_note_versions": 2,
+        "material_reading_progress": 1,
+        "learning_practice_attempts": 2,
+        "learning_route_choices": 0,
+        "learning_checkins": 1,
+        "learning_checkin_points": 1,
+        "assessment_sessions": 5,
+        "assessment_questions": 21,
+        "assessment_answers": 21,
+        "assessment_results": 5,
+        "assessment_hint_events": 0,
+        "mastery_events": 9,
+        "checkins": 0,
+        "learning_preferences": 1
+      },
+      "pointsCompared": 223,
+      "pointState": [
+        {
+          "id": "28635068-2834-4f8c-8068-bdeca7d0df3b",
+          "code": "VUE-02",
+          "secondary_topic": "项目与响应式基础",
+          "topic_order": 0,
+          "source_path": "docs/knowledge/knowledge-base/11-vue-development.md",
+          "status": "NOT_STARTED",
+          "learning_state": "LEARNED",
+          "current_focus": 1,
+          "mastery_level": 3,
+          "learned_at": null,
+          "mastered_at": "2026-01-01",
+          "deferred_at": null,
+          "defer_reason": null
+        },
+        {
+          "id": "1686dede-96fa-4446-b8f6-72ccb7c23844",
+          "code": "VUE-03",
+          "secondary_topic": "项目与响应式基础",
+          "topic_order": 0,
+          "source_path": "docs/knowledge/knowledge-base/11-vue-development.md",
+          "status": "NOT_STARTED",
+          "learning_state": "DEFERRED",
+          "current_focus": 0,
+          "mastery_level": 0,
+          "learned_at": null,
+          "mastered_at": null,
+          "deferred_at": null,
+          "defer_reason": "发布前暂缓"
+        }
+      ],
+      "readingProgress": [
+        {
+          "id": "639f9751-cd1c-4321-8913-0b8441fcde3e",
+          "guide": "vue-02-ref-reactive-computed-boundaries.md",
+          "anchor": "vue-02",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-27T22:31:55.729Z",
+          "updated_at": "2026-12-27T22:31:55.729Z"
+        }
+      ],
+      "preference": [
+        {
+          "id": "local",
+          "framework_choice": "VUE",
+          "revision": 7,
+          "updated_at": "2026-12-27T22:31:53.370Z"
+        }
+      ],
+      "quickCheck": "ok",
+      "importFailureRolledBack": true,
+      "updatedBeforeFailure": true
+    }
+  }
+}

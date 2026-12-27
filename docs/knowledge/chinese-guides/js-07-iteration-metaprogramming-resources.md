@@ -305,77 +305,130 @@ await inspectCancellation();
 
 ### Proxy 让普通操作经过一个入口
 
-**元编程（metaprogramming）**在这里指代码介入对象操作的规则。**Proxy** 会为目标对象创建代理；在处理器中提供相应的 **trap**，就能拦截读取、写入等操作。本文保留这些英文名，避免额外记忆不常用的中文译名。
+从 JS-03 或 VUE-02 来的读者可以从这里开始，不用先读迭代器。先想一个问题：两次写入都能改变页码，为什么日志只记下一次？
+
+**目标对象** `raw` 保存页码。用 **Proxy** 创建的代理对象 `proxy` 是访问它的另一个入口。`new Proxy(raw, handler)` 的第二个参数是**处理器**，里面的 `get` 和 `set` 是**拦截函数（trap）**。通过代理读或写属性时，对应的函数先记一笔，再用 **Reflect** 把操作转交给目标。
+
+从第 1 页开始，先分别读两次，再通过代理写 2、通过原对象写 3。预测每一步会留下什么记录，最后再通过代理读一次。每次调用 `report` 都清空刚才的记录。
 
 ```js example=js07-proxy
-const target = { title: '草稿' };
-const reads = [];
-const proxy = new Proxy(target, {
+const raw = { page: 1 };
+const events = [];
+const handler = {
   get(object, key, receiver) {
-    reads.push(String(key));
+    events.push('get ' + key);
     return Reflect.get(object, key, receiver);
   },
-});
-console.log(proxy.title); // => 草稿
-console.log(reads.join(',')); // => title
-console.log(proxy === target); // => false
+  set(object, key, value, receiver) {
+    events.push('set ' + key + '=' + value);
+    return Reflect.set(object, key, value, receiver);
+  },
+};
+const proxy = new Proxy(raw, handler);
+function report(value) {
+  console.log(value, events.splice(0).join(',') || '无');
+}
+console.log(proxy === raw); // => false
+report(proxy.page); // => 1 get page
+report(raw.page); // => 1 无
+proxy.page = 2;
+report(raw.page); // => 2 set page=2
+raw.page = 3;
+report(raw.page); // => 3 无
+report(proxy.page); // => 3 get page
 ```
 
-读取 `proxy.title` 时会经过 `get`，直接读取 `target.title` 则不会。代理是一个新的对象身份，不能简单当作与目标完全相同的引用。把代理和目标混着用作 Map 的键，或混着传给依赖身份的系统，可能出现两个独立条目。
+| 操作 | 路径与结果 |
+| --- | --- |
+| 代理写 2 | proxy → set → raw，页码变成 2 |
+| 原对象写 3 | 直接写 raw，页码变成 3，没有记录 |
+| 代理再读 | proxy → get → raw，读到 3，只记录读取 |
 
-Proxy 也不会自动递归代理嵌套对象。若 `target.address` 是普通对象，默认转发得到的仍是那个普通对象；是否继续代理、如何缓存代理身份，都需要额外设计。需要简单校验时，一个明确的更新函数有时比代理更容易维护；当确实需要系统性拦截操作时，Proxy 才提供有价值的统一入口。
+写完用 `raw.page` 核对，可以避免检查本身触发 `get`。试把第一处写入后的检查换成 `report(proxy.page)`，就会多出 `get page`。那是你为了打印结果做的读取。改回去再跑，写入行就只剩 `set page=2`。
+
+用代码介入对象操作规则，是**元编程（metaprogramming）**的一种用法。两条路径在这里读到同一个值，但 `proxy !== raw`，用它们作 Map 的键会得到两个条目。普通代理也不会自动包装嵌套对象。这里没有实现依赖收集、缓存或通知。回到 VUE-02 的绕写实验，留意为什么直接读属性能看到新值，计算属性却还保留旧结果。
+
+能解释哪次写入没有记录，就可以用“返回上一页”回到原文。想知道读取时谁充当 `this`，继续看 [Reflect 的接收对象](../chinese-guides/js-07-iteration-metaprogramming-resources.md#reflect-保留原本的读取关系)。想知道代理能否随意改变读到的值，可以直接看[代理的不变量](../chinese-guides/js-07-iteration-metaprogramming-resources.md#代理必须尊重目标已经固定的事实)。
 
 ### Reflect 保留原本的读取关系
 
-**Reflect** 提供与对象内部操作对应的静态方法，适合在 trap 中把操作继续交给目标。`Reflect.get(target, key, receiver)` 的第三个参数特别重要：它决定读取 getter 时使用哪个 `this`。
+读取 `child.label` 时，先找子对象自己的属性，找不到才沿原型继续找。本例把代理 `proxy` 设为子对象的原型。代理的 `get` 拦截这次读取，目标对象上的 `get label()` 则是读取属性时才执行的函数，叫 getter。两处都有 `get`，职责不同。
+
+先猜 getter 里的 `this.name` 会取谁的名字。`Reflect.get(object, key, receiver)` 从 `object` 开始找属性，把 `receiver` 作为 getter 的 `this`。这个接收对象就是最初发起读取的 `child`。下面固定同一个子对象、原型和读取表达式，只切换转发方式。
 
 ```js example=js07-receiver
+let keepReceiver = true;
+let seen;
 const target = {
   name: '目标对象',
   get label() {
+    seen = this;
     return this.name;
   },
 };
 const proxy = new Proxy(target, {
   get(object, key, receiver) {
-    return Reflect.get(object, key, receiver);
+    return keepReceiver ? Reflect.get(object, key, receiver) : object[key];
   },
 });
 const child = Object.create(proxy);
 child.name = '子对象';
-console.log(child.label); // => 子对象
+function read() {
+  seen = undefined;
+  const name = child.label;
+  console.log(seen === child, seen === target, name);
+}
+read(); // => true false 子对象
+keepReceiver = false;
+read(); // => false true 目标对象
+keepReceiver = true;
+read(); // => true false 子对象
 ```
 
-读取从 `child` 发起，沿原型链进入代理，最后找到目标上的 getter。保留 `receiver`，getter 中的 `this` 才仍然是 `child`。如果 trap 直接返回 `object[key]`，getter 会以目标作为 `this`，这里就会错误地读到 `'目标对象'`。原理与 [JS-02 的 getter 接收对象](../chinese-guides/js-02-prototype-object-model-this.md#getter-为什么也要关心接收对象)相同，只是现在多了一层代理。
+两列布尔值直接核对 getter 中的 `this` 是否依次等于子对象、目标对象。中间那次 `object[key]` 从目标重新发起读取，等同于省略第三个参数的 `Reflect.get(object, key)`。目标自己成了接收对象。恢复第三个参数，名字也随之恢复。能解释中间一行就可以返回。若还分不清属性在哪、谁在读，可回看 [JS-02 的 getter 接收对象](../chinese-guides/js-02-prototype-object-model-this.md#getter-为什么也要关心接收对象)。
 
-Reflect 不是“绕开一切代理”的后门。把代理自身再次传给 `Reflect.get`，仍可能进入 trap，错误转发会递归。通常应转发给 trap 参数中的目标，并保留原操作需要的其他参数。
-
-`set` trap 应返回布尔值表示操作是否成功，常见转发是 `return Reflect.set(target, key, value, receiver)`。随意返回 `true` 只是在报告成功，并不代表赋值真的发生；返回失败后，严格模式的赋值可能抛错。拦截器应保留必要的操作语义，而不只是让当前示例表面上跑通。
+把代理自己作为 `Reflect.get` 的第一个参数会再次进入拦截函数，可能无限递归。写入也要保留接收对象，用 `return Reflect.set(object, key, value, receiver)` 传回成功与否。直接返回 `true` 并不会替你写入，返回 `false` 时严格模式下的赋值会抛出 TypeError。
 
 ### 代理必须尊重目标已经固定的事实
 
-Proxy 可以拦截操作，但不能违反语言规定的对象**不变量（invariant）**。例如，目标自身有一个不可配置且不可写的数据属性，`get` 不能谎报另一个值。
+**不变量（invariant）**是代理必须遵守的目标对象约束。先只看目标自己的数据属性 `id`。它的值为 7，不能写入（`writable: false`），也不能重新配置（`configurable: false`）。这两个条件同时成立时，代理读取必须报告与目标相同的值。需要了解这些开关时，选读 [PREJS-08 属性描述符](../chinese-guides/javascript-property-descriptors.md#prejs-08)。
+
+先正常转发，再让拦截函数返回 99。第三次保留 99，只把可写开关改成 `true`。预测哪次读不到结果。每次新建目标，因为已经锁定的属性不能直接改回可写。
 
 ```js example=js07-invariant
-const target = {};
-Object.defineProperty(target, 'id', {
-  value: 7,
-  writable: false,
-  configurable: false,
-});
-const proxy = new Proxy(target, {
-  get() { return 99; },
-});
-try {
-  console.log(proxy.id);
-} catch (error) {
-  console.log(error.name); // => TypeError
+function probe(writable, fake) {
+  const target = {};
+  Object.defineProperty(target, 'id', {
+    value: 7, writable, configurable: false,
+  });
+  const descriptor = Object.getOwnPropertyDescriptor(target, 'id');
+  let offered;
+  const proxy = new Proxy(target, {
+    get(object, key, receiver) {
+      offered = fake ? 99 : Reflect.get(object, key, receiver);
+      return offered;
+    },
+  });
+  let result;
+  try {
+    result = proxy.id;
+  } catch (error) {
+    if (!(error instanceof TypeError)) throw error;
+    result = error.name;
+  }
+  console.log(descriptor.writable, descriptor.configurable,
+    target.id, offered, result);
 }
+probe(false, false); // => false false 7 7 7
+probe(false, true); // => false false 7 99 TypeError
+probe(true, true); // => true false 7 99 99
 ```
 
-这里的报错不是 trap 没有被执行，而是返回值与目标锁定的属性事实冲突。枚举键、报告描述符、扩展对象等 trap 也有相应约束。需要实现它们时，应逐项查询具体规则，不能把“代理可以定制”理解成“可以任意伪造对象状态”。
+每行依次是可写、可配置、目标实际值、拦截函数交出的值和调用者得到的结果。第二行证明函数已交出 99，但引擎检查时发现它与固定的 7 冲突，读取才抛错。第三行仍不可配置，却允许读到 99，目标也仍然是 7。要修复第二行，撤销伪造，按第一行转发即可。
 
-还有一些对象把重要状态放在内部槽或私有字段中。空处理器代理不一定能透明替代 Map、Date 或有私有字段的实例；它们的方法可能要求 `this` 具有真实的内部状态，代理自身未必满足。把所有方法一律 `bind(target)` 也会改变方法身份和 receiver 行为。遇到这些类型，应针对所需 API 明确适配，并验证实际调用方式。
+其他属性要查各自的规则。例如不可配置的自有访问器属性若没有 getter，代理读取必须返回 `undefined`。枚举键、报告描述符和扩展对象也各有约束。
+
+还有一类错误来自方法对接收对象的要求。Map、Date 的方法可能需要内部槽，类的方法也可能访问私有字段。代理自身未必拥有这些状态，即使没有拦截函数，调用也可能失败。统一用 `bind(target)` 又会改变方法身份和接收对象，应按实际方法验证。读到这里即可返回原课程。
 
 ### 用同一套问题检查协议和资源
 

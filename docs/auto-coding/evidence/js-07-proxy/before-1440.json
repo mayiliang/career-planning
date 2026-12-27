@@ -1,0 +1,29 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "159.0.8154.113",
+  "url": "http://127.0.0.1:42731/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+  "section": 0,
+  "visible": [
+    "JS-07 迭代协议、元编程与资源生命周期"
+  ],
+  "requests": [
+    [
+      "GET",
+      "http://127.0.0.1:42731/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "PATCH",
+      "http://127.0.0.1:42731/api/v1/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02/progress",
+      "{\"progressPercent\":15}"
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42731/api/v1/knowledge/material-progress",
+      null
+    ]
+  ]
+}

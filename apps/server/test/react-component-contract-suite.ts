@@ -342,6 +342,12 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         } else expect(payload.passCriteria).toContain('首考否决项');
         expect(payload.passCriteria).not.toMatch(/两次提交|复测否决项/);
         expect(payload.materialContext.some((section: { title: string }) => section.title === retestHeading)).toBe(false);
+        if (['JS-02', 'JS-03', 'VUE-02'].includes(code)) {
+          // 选节可以含跨课链接，目标实验不能进入练习正文或交付要求。
+          expect(body.messages[1].content).not.toMatch(/js07-(proxy|receiver|invariant)/);
+          expect(JSON.stringify([payload.task, payload.outputRequirements, payload.completionCriteria, payload.passCriteria]))
+            .not.toMatch(/JS-07/i);
+        }
         capture('practice-request.json', body);
       } finally { fetch.mockRestore(); }
 
@@ -444,6 +450,13 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
           const [grading, regrading] = network.mock.calls.map(call => JSON.parse(String(call[1]?.body)));
           expect(regrading).toEqual(grading);
           const message = grading.messages[1].content;
+          if (['JS-02', 'JS-03', 'VUE-02'].includes(code)) {
+            expect(message).not.toMatch(/js07-(proxy|receiver|invariant)/);
+            for (const question of parsed) {
+              expect(JSON.stringify([question.prompt, question.stageContract, question.answerRequirements, question.vetoItems]))
+                .not.toMatch(/JS-07/i);
+            }
+          }
           expect(message).toContain(`考核类型：${type}`);
           expect(message).toContain(sources.rubric);
           for (const [, heading] of officialSections) expect(message).toContain(heading);

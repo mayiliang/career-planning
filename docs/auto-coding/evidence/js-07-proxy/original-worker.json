@@ -1,0 +1,48 @@
+{
+  "browser": "159.0.8154.113",
+  "url": "http://127.0.0.1:42935/knowledge/JS-02",
+  "runs": [
+    {
+      "id": "js07-proxy",
+      "log": [
+        "草稿",
+        "title",
+        "false"
+      ]
+    },
+    {
+      "id": "js07-receiver",
+      "log": [
+        "子对象"
+      ]
+    },
+    {
+      "id": "js07-invariant",
+      "log": [
+        "TypeError"
+      ]
+    },
+    {
+      "id": "extra-read",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2,get page",
+        "3 无",
+        "3 get page"
+      ]
+    },
+    {
+      "id": "restored",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2",
+        "3 无",
+        "3 get page"
+      ]
+    }
+  ]
+}

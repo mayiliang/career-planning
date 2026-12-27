@@ -372,7 +372,7 @@ function handleReaderClick(event: MouseEvent) {
   if (href.startsWith('#')) sectionVisit.value = true;
   else if (link.closest('.reader-content')) {
     const links = readerRoot.value!.querySelectorAll('.reader-content a');
-    history.replaceState({ ...history.state, readingLink: Array.from(links).indexOf(link) }, '');
+    history.replaceState({ ...history.state, readingLink: Array.from(links).indexOf(link), readingTop: window.scrollY }, '');
   }
   void router.push(href.startsWith('#') ? `${route.path}${href}` : href);
 }

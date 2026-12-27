@@ -1,0 +1,60 @@
+修复前构建，31 项中 29 项通过，两项前进定位失败
+✓   1 [desktop-chrome] › e2e/b01-materials.spec.ts:8:1 › B01 正文全部示例在浏览器中的实际输出与讲义一致 (1.5s)
+✓   2 [desktop-chrome] › e2e/b01-materials.spec.ts:83:1 › B01 小节交叉引用保留完整正文，后退恢复原来的阅读位置 (4.1s)
+✓   3 [desktop-chrome] › e2e/b01-materials.spec.ts:116:1 › B01 旧小节入口和刷新都保留完整讲义与准确定位 (3.7s)
+✓   4 [desktop-chrome] › e2e/b01-materials.spec.ts:139:1 › B01 桌面与手机阅读、目录和代码复制可用 (4.3s)
+✓   5 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-02 在 desktop 承接 JS-03，按小节阅读并查看练习、挑战与历史 (35.3s)
+✓   6 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-02 在 narrow 承接 JS-03，按小节阅读并查看练习、挑战与历史 (35.0s)
+✓   7 [desktop-chrome] › e2e/js02-contract.spec.ts:7:1 › JS-02 页面按钮与站内 Worker 分开运行，组合故障逐项撤销 (8.1s)
+✓   8 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-03 在 desktop 承接 JS-01，按小节阅读并查看练习、挑战与历史 (41.6s)
+✓   9 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-03 在 narrow 承接 JS-01，按小节阅读并查看练习、挑战与历史 (41.1s)
+✓  10 [desktop-chrome] › e2e/js03-contract.spec.ts:8:1 › JS-03 窄屏可查看预测末列，组合故障能逐个撤销 (6.7s)
+✓  11 [desktop-chrome] › e2e/js03-contract.spec.ts:64:1 › JS-03 编辑即撤下通过状态，迟到的语义通过不会触发完成通知 (4.9s)
+✓  12 [desktop-chrome] › e2e/material-navigation.spec.ts:16:3 › 目录相邻反例 1440 (9.0s)
+✓  13 [desktop-chrome] › e2e/material-navigation.spec.ts:16:3 › 目录相邻反例 390 (8.9s)
+✓  14 [desktop-chrome] › e2e/material-navigation.spec.ts:68:1 › 全部已审讲义与服务端建议一致，按课程链接走完各方向 (30.9s)
+✓  15 [desktop-chrome] › e2e/material-navigation.spec.ts:114:1 › 阅读不写方向或焦点，暂缓、失败重试和迟到结果独立于目录 (11.6s)
+✓  16 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 1440 (45.8s)
+✓  17 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 390 (43.7s)
+✓  18 [desktop-chrome] › e2e/material-navigation.spec.ts:202:1 › 缺少目标记录时保留正文、目录及当前练习 (3.2s)
+✓  19 [desktop-chrome] › e2e/material-navigation.spec.ts:222:1 › 从定时回调短文接到 Promise、JS-04 和 JS-05 (4.8s)
+✓  20 [desktop-chrome] › e2e/material-navigation.spec.ts:233:1 › 状态目录失败与重试不替换个人建议 (4.3s)
+✘  21 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 1440 (20.4s)
+✘  22 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 390 (15.3s)
+✓  23 [desktop-chrome] › e2e/proxy-reading.spec.ts:95:1 › 三个来源分别查阅未读、部分和已读讲义，只在主动从头阅读后保存 (55.5s)
+✓  24 [desktop-chrome] › e2e/proxy-reading.spec.ts:150:1 › 从讲义提取三组对照在站内 Worker 重跑，并在 Chrome 执行 Vue 模块 (6.3s)
+✓  25 [desktop-chrome] › e2e/reading-hints.spec.ts:33:3 › 从个人建议补读再回到 JS-04 练习 1440 (8.9s)
+✓  26 [desktop-chrome] › e2e/reading-hints.spec.ts:33:3 › 从个人建议补读再回到 JS-04 练习 390 (7.8s)
+✓  27 [desktop-chrome] › e2e/reading-hints.spec.ts:83:1 › React 补学时整篇保存延迟，快速后退后忽略迟到的旧路线 (7.0s)
+✓  28 [desktop-chrome] › e2e/reading-hints.spec.ts:125:1 › 小节不推进进度，失败后仍提示，继续滚动重试成功才移除 (7.7s)
+✓  29 [desktop-chrome] › e2e/reading-hints.spec.ts:156:1 › 返回已显示的个人建议后才保存成功，保留未提交的方向选择 (4.4s)
+✓  30 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › VUE-02 在 desktop 承接 VUE-01，按小节阅读并查看练习、挑战与历史 (29.3s)
+✓  31 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › VUE-02 在 narrow 承接 VUE-01，按小节阅读并查看练习、挑战与历史 (29.0s)
+2 failed
+29 passed (10.8m)
+
+补充图谱与定位复现
+✓  1 [desktop-chrome] › e2e/knowledge-graph.spec.ts:372:1 › VUE-02 图谱将 JS-07 列在可选阅读中 (3.4s)
+✘  2 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 1440 (20.3s)
+✘  3 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 390 (34.1s)
+2 failed
+1 passed (1.3m)
+
+修复版，重新检查三个入口、九组进度与实验
+✓  1 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 1440 (16.0s)
+✓  2 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 390 (15.5s)
+✓  3 [desktop-chrome] › e2e/proxy-reading.spec.ts:103:1 › 三个来源分别查阅未读、部分和已读讲义，只在主动从头阅读后保存 (1.1m)
+✓  4 [desktop-chrome] › e2e/proxy-reading.spec.ts:161:1 › 从讲义提取三组对照在站内 Worker 重跑，并在 Chrome 执行 Vue 模块 (6.6s)
+4 passed (1.9m)
+
+修复版，其他讲义导航和进度复查
+✓  1 [desktop-chrome] › e2e/b01-materials.spec.ts:83:1 › B01 小节交叉引用保留完整正文，后退恢复原来的阅读位置 (19.5s)
+✓  2 [desktop-chrome] › e2e/b01-materials.spec.ts:116:1 › B01 旧小节入口和刷新都保留完整讲义与准确定位 (4.9s)
+✓  3 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 1440 (27.7s)
+✓  4 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 390 (35.5s)
+✓  5 [desktop-chrome] › e2e/reading-hints.spec.ts:125:1 › 小节不推进进度，失败后仍提示，继续滚动重试成功才移除 (10.2s)
+5 passed (1.8m)
+
+基线源码和额外读取对照
+✓  1 [desktop-chrome] › ../../tmp/33old/old.spec.ts:3:1 › 基线讲义与打印时额外读取 (20.1s)
+1 passed (35.3s)

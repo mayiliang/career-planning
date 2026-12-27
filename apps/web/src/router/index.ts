@@ -106,7 +106,13 @@ const router = createRouter({
       if (savedPosition) {
         const index = history.state?.readingLink;
         if (Number.isInteger(index) && to.path === location.pathname) {
-          document.querySelectorAll<HTMLAnchorElement>('[data-reader-ready] .reader-content a')[index]?.focus({ preventScroll: true });
+          const link = document.querySelectorAll<HTMLAnchorElement>('[data-reader-ready] .reader-content a')[index];
+          if (link) {
+            link.focus({ preventScroll: true });
+            // 从文末按钮返回再前进时，路由记住的是按钮位置。让视口与原链接一起恢复。
+            const top = history.state.readingTop;
+            if (Number.isFinite(top)) return { ...savedPosition, top };
+          }
         }
         return savedPosition;
       }

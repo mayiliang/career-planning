@@ -1,0 +1,61 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "159.0.8154.113",
+  "chain": [
+    {
+      "label": "JS-07 的页码实验，验证直接写原对象如何绕过代理",
+      "url": "http://127.0.0.1:42931/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02",
+      "y": 5183
+    },
+    {
+      "label": "Reflect 的接收对象",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#proxy-%E8%AE%A9%E6%99%AE%E9%80%9A%E6%93%8D%E4%BD%9C%E7%BB%8F%E8%BF%87%E4%B8%80%E4%B8%AA%E5%85%A5%E5%8F%A3",
+      "y": 17054
+    },
+    {
+      "label": "JS-02 的 getter 接收对象",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#reflect-%E4%BF%9D%E7%95%99%E5%8E%9F%E6%9C%AC%E7%9A%84%E8%AF%BB%E5%8F%96%E5%85%B3%E7%B3%BB",
+      "y": 18766
+    }
+  ],
+  "requests": [
+    [
+      "GET",
+      "http://127.0.0.1:42931/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42931/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42931/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42931/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42931/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42931/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42931/api/v1/knowledge/material-progress",
+      null
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "initial": [
+    "assets/index-Bj2b64F5.js",
+    "assets/vue-5j75kzbf.js"
+  ],
+  "js": 281586,
+  "css": 31142,
+  "files": 86,
+  "total": 8386633,
+  "remaining": 1975,
+  "lazy": [
+    "assets/KnowledgeMaterialPage-wdvyxNa1.js",
+    "assets/typescript-CFlBq4pX.js"
+  ],
+  "sourceFound": false
+}

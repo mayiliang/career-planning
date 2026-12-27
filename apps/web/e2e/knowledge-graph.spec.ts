@@ -368,3 +368,16 @@ test('JS-02 的课程相邻项和原有相关记录可分别查阅', async ({ pa
   await related.scrollIntoViewIfNeeded();
   await page.screenshot({ path: join(evidence, 'js02-relations.png'), animations: 'disabled' });
 });
+
+test('VUE-02 图谱将 JS-07 列在可选阅读中', async ({ page }) => {
+  await page.goto(path);
+  await search(page, 'VUE-02');
+  const panel = page.locator('.graph-inspector');
+  await expect(panel).toContainText('已审直接前置 · 1');
+  const optional = panel.locator('section').filter({ hasText: '推荐阅读（可选）' });
+  const related = optional.locator('[data-relation="RELATED:JS-07:VUE-02"]');
+  await related.locator('summary').press('Enter');
+  await expect(related).toContainText('代理机制可选补读');
+  await related.evaluate(el => el.scrollIntoView({ block: 'center' }));
+  if (process.env.PROXY_EVIDENCE) await page.screenshot({ path: join(process.env.PROXY_EVIDENCE, 'graph.png') });
+});

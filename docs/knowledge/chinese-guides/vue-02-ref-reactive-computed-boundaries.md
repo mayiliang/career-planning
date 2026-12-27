@@ -68,7 +68,7 @@ console.log(label.value); // => 第 2 页
 
 `filters` 是原对象的代理。通过它读取 page 时，Vue 有机会记录依赖；通过它写 page 时，Vue 有机会通知相关计算。代理和原对象并不是同一个引用，但也不是把数据完整复制了一份。
 
-这可以连接到 [JS-07 的 Proxy 与 Reflect](../chinese-guides/js-07-iteration-metaprogramming-resources.md#js-07)。代理拦截的是访问路径，不能隔空感知所有绕开它的写入。不要让一部分代码写 raw，另一部分代码读代理，却期待所有更新始终自动同步。
+可以选读 [JS-07 的页码实验，验证直接写原对象如何绕过代理](../chinese-guides/js-07-iteration-metaprogramming-resources.md#proxy-让普通操作经过一个入口)。代理拦截的是访问路径，不能隔空感知所有绕开它的写入。不要让一部分代码写 raw，另一部分代码读代理，却期待所有更新始终自动同步。
 
 `reactive` 适合对象、数组与支持的集合类型，不能直接用一个基本类型数字当作对象代理。`ref` 则既可以保存基本类型，也可以保存对象。因此选择不必机械地变成“对象 reactive，数字 ref”，更应该看以后如何替换和共享。
 
