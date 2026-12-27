@@ -50,6 +50,20 @@ describe('异步试点的合同与兼容', () => {
     expect(route.next).toMatchObject({ code: 'JS-05', kind: 'CONTINUE' });
     expect(route.blockers).toContainEqual(expect.objectContaining({ code: 'JS-04', state: 'DEFERRED' }));
   });
+  it('讲义选读链接不进入已发布的练习、首考和复测依据', async () => {
+    for (const [code, extension] of Object.entries({
+      'JS-03': 'js-07-iteration-', 'JS-05': 'ts-02-unions-',
+      'REACT-04': 'react-05-hooks-', 'VUE-05': 'vue-06-composables-',
+    })) {
+      const point = (await getKnowledgePointByCode(code))!;
+      for (const stage of [undefined, 'FIRST', 'RETEST'] as const) {
+        const context = buildAsyncPilotContext(code, point.studyMaterialMd, 24_000, stage)!;
+        expect(context.complete).toBe(true);
+        expect(context.used).toBeLessThanOrEqual(context.budget);
+        expect(context.sections.map(section => section.content).join('\n')).not.toContain(extension);
+      }
+    }
+  });
   it('上下文使用完整机制小节，预算不足明确报告，未读取的外链不是正文', async () => {
     for (const code of ['JS-04', 'JS-05']) {
       const point = (await getKnowledgePointByCode(code))!;

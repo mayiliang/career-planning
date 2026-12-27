@@ -688,7 +688,7 @@ fatal 把已捕获的错误扩大到整个工作区。编辑父稿后保持输�
 
 ### 参考与延伸阅读
 
-下一篇会把这些重复的输入、状态和清理整理成 [Composable](../chinese-guides/vue-06-composables-injection-reuse.md#vue-06)。抽取函数不会自动修复生命周期，先在具体页面中理解这些变化，再决定复用什么。
+能说清每次查询何时开始、谁负责清理后，可以选读 [VUE-06 的异步组合式函数](../chinese-guides/vue-06-composables-injection-reuse.md#异步封装要保留每一轮的身份和错误责任)。把查询逻辑抽出来时，怎样让旧请求的失败不会覆盖新结果？对照本篇的请求示例，想想为什么 active 和 controller 要留在每一轮回调里。
 
 - [Vue：生命周期钩子](https://cn.vuejs.org/guide/essentials/lifecycle.html)：查注册时机与组件阶段。
 - [Vue：侦听器](https://cn.vuejs.org/guide/essentials/watchers.html)：查来源、清理、flush 和自动停止。

@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { compactLearningCatalogs, catalogDecoderSource } from './compact-learning-catalog.ts';
+import { compactLearningCatalogs } from './compact-learning-catalog.ts';
 const moduleUrl = source => `data:text/javascript;base64,${Buffer.from(source).toString('base64')}`;
 
 async function decode(plugin, path) {
+  const catalogDecoderSource = await plugin.load(plugin.resolveId('virtual:learning-catalog-decoder'));
   const transformed = await plugin.transform('', path);
   return import(moduleUrl(transformed.code.replace("'virtual:learning-catalog-decoder'", JSON.stringify(moduleUrl(catalogDecoderSource)))));
 }
@@ -33,6 +34,7 @@ test('custom guide paths and anchors survive alongside conventional names', asyn
   const catalog = JSON.parse(await readFile(new URL('../../../docs/knowledge/materials/b05.json', import.meta.url), 'utf8'));
   catalog.chapters[0].guide = '-custom-guide.md';
   catalog.chapters[0].concepts[0].heading = '名称 | 描述';
+  catalog.chapters[0].prerequisites.push('custom.md#unlisted');
   catalog.chapters[0].anchor = 'custom-anchor';
   const path = root + '/b05.json';
   await writeFile(path, JSON.stringify(catalog));

@@ -103,7 +103,13 @@ const router = createRouter({
   async scrollBehavior(to, from, savedPosition) {
     if (to.name === 'KnowledgeMaterial') {
       await waitForLearningContentReady(to.path);
-      if (savedPosition) return savedPosition;
+      if (savedPosition) {
+        const index = history.state?.readingLink;
+        if (Number.isInteger(index) && to.path === location.pathname) {
+          document.querySelectorAll<HTMLAnchorElement>('[data-reader-ready] .reader-content a')[index]?.focus({ preventScroll: true });
+        }
+        return savedPosition;
+      }
       if (to.hash) {
         let id: string;
         try { id = decodeURIComponent(to.hash.slice(1)); } catch { return { top: 0 }; }

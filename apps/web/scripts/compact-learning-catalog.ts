@@ -12,7 +12,7 @@ const children: Record<string, number> = { chapters: 1, concepts: 2, connections
 const decoderId = 'virtual:learning-catalog-decoder';
 const resolvedDecoderId = `\0${decoderId}`;
 
-function pack(value: Record<string, unknown>, level = 0): unknown[] {
+function pack(value: Record<string, unknown>, paths: string[], level = 0): unknown[] {
   const columns = fields[level]!;
   if (Object.keys(value).length !== columns.length || columns.some(key => !Object.hasOwn(value, key))) {
     throw new Error('学习目录字段发生变化，请同步构建编码规则；不能丢弃未知字段。');
@@ -26,11 +26,15 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
       return value.guide.startsWith(prefix) && value.guide.endsWith('.md')
         ? value.guide.slice(prefix.length, -3) : [value.guide];
     }
+    if (key === 'prerequisites') return (value[key] as string[]).map(path => {
+      const index = paths.indexOf(path);
+      return index < 0 ? path : index;
+    });
     const childLevel = children[key];
     // 每条连接固定为概念与原因两列，省去每行的嵌套数组。
-    if (key === 'connections') return (value[key] as Record<string, unknown>[]).flatMap(child => pack(child, childLevel));
+    if (key === 'connections') return (value[key] as Record<string, unknown>[]).flatMap(child => pack(child, paths, childLevel));
     if (key === 'concepts') {
-      const rows = (value[key] as Record<string, unknown>[]).map(child => pack(child, childLevel));
+      const rows = (value[key] as Record<string, unknown>[]).map(child => pack(child, paths, childLevel));
       let prefix = (rows[0]?.[0] as string | undefined) ?? '';
       for (const row of rows) {
         while (!(row[0] as string).startsWith(prefix)) prefix = prefix.slice(0, -1);
@@ -40,11 +44,11 @@ function pack(value: Record<string, unknown>, level = 0): unknown[] {
       return [prefix, pairs.length && pairs.every(item => typeof item === 'string' && !item.includes('|')) ? pairs.join('|') : pairs];
     }
     return childLevel === undefined ? value[key]
-      : (value[key] as Record<string, unknown>[]).map(child => pack(child, childLevel));
+      : (value[key] as Record<string, unknown>[]).map(child => pack(child, paths, childLevel));
   });
 }
 
-export const catalogDecoderSource = `
+const catalogDecoderSource = `
 const fields = ${JSON.stringify(fields)};
 const children = ${JSON.stringify(children)};
 function unpackConcepts([prefix, pairs]) {
@@ -60,7 +64,8 @@ function unpackConnections(pairs) {
 }
 export function unpack(row, level = 0) {
   return Object.fromEntries(fields[level].map((key, index) => [key,
-    key === 'anchor' && row[index] === null ? row[0].toLowerCase()
+    key === 'prerequisites' ? row[index].map(path => typeof path === 'number' ? paths[path] : path)
+      : key === 'anchor' && row[index] === null ? row[0].toLowerCase()
       : key === 'guide' ? (Array.isArray(row[index]) ? row[index][0] : row[0].toLowerCase() + '-' + row[index] + '.md')
       : key === 'connections' ? unpackConnections(row[index])
       : key === 'concepts' ? unpackConcepts(row[index])
@@ -80,17 +85,27 @@ export default Object.fromEntries(${JSON.stringify(packed)}.map(([batch, ids]) =
 }
 
 export function compactLearningCatalogs(): Plugin {
+  // 仅在构建中共享重复的前置资料路径，目录之外的自定义路径保留原值。
+  const catalogs = async () => {
+    const root = new URL('../../../docs/knowledge/materials/', import.meta.url);
+    const files = (await readdir(root)).filter(name => /^b\d{2}\.json$/.test(name)).sort();
+    return Promise.all(files.map(async name => JSON.parse(await readFile(new URL(name, root), 'utf8'))));
+  };
+  let source: ReturnType<typeof catalogs> | undefined;
+  const getCatalogs = () => source ??= catalogs();
+  async function repeatedPaths() {
+    const all: string[] = (await getCatalogs()).flatMap(batch => batch.chapters.flatMap((c: {prerequisites: string[]}) => c.prerequisites));
+    return [...new Set(all.filter((path, index) => all.indexOf(path) !== index))];
+  }
   return {
     name: 'compact-learning-catalogs',
     apply: 'build',
     enforce: 'post',
     resolveId(id) { if (id === decoderId) return resolvedDecoderId; },
-    load(id) { if (id === resolvedDecoderId) return catalogDecoderSource; },
+    async load(id) { if (id === resolvedDecoderId) return `const paths = ${JSON.stringify(await repeatedPaths())};\n` + catalogDecoderSource; },
     async transform(_code, id) {
       if (id.replaceAll('\\', '/').endsWith('/apps/web/scripts/pronunciation-batches.json')) {
-        const root = new URL('../../../docs/knowledge/materials/', import.meta.url);
-        const files = (await readdir(root)).filter(name => /^b\d{2}\.json$/.test(name));
-        const catalogs = await Promise.all(files.map(async name => JSON.parse(await readFile(new URL(name, root), 'utf8'))));
+        const catalogs = await getCatalogs();
         const batches = JSON.parse(await readFile(id, 'utf8'));
         return { code: packPronunciations(batches, catalogs.flatMap(catalog => catalog.chapters)), map: null };
       }
@@ -98,7 +113,7 @@ export function compactLearningCatalogs(): Plugin {
       const data = JSON.parse(await readFile(id, 'utf8')) as Record<string, unknown>;
       return {
         code: `import { unpack } from '${decoderId}';
-const data = unpack(${JSON.stringify(pack(data))});
+const data = unpack(${JSON.stringify(pack(data, await repeatedPaths()))});
 export const { schemaVersion, batch, title, reviewedOn, chapters } = data;
 export default data;`,
         map: null,

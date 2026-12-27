@@ -1,0 +1,12 @@
+{"id":"JS-03","stage":"ALL","version":"js03-graph-v1","used":18906,"complete":true,"digest":"29ffeaec6c53c7fd6bb9bcc4070084d91a995769967d2c301dde71ff90185291","optional":[],"omitted":[]}
+{"id":"JS-03","stage":"FIRST","version":"js03-graph-v1","used":18371,"complete":true,"digest":"fa2095e5499f43e9903b42f0adbec6be2f2ec87bb0724f4273bb39dffa5cbb6e","optional":[],"omitted":[]}
+{"id":"JS-03","stage":"RETEST","version":"js03-graph-v1","used":17604,"complete":true,"digest":"4714238d22040e07a3750699c378299e39f5e458836c05ef5384fccfbc2e9fdf","optional":[],"omitted":[]}
+{"id":"JS-05","stage":"ALL","version":"async-v2","used":17679,"complete":true,"digest":"8704c6d112ce519c0630835435b01d56ad4fb03ea8c0e2fa17f82b70e1116f9c","optional":["新请求开始后旧请求的清理也可能过期"],"omitted":[]}
+{"id":"JS-05","stage":"FIRST","version":"async-v2","used":17679,"complete":true,"digest":"8704c6d112ce519c0630835435b01d56ad4fb03ea8c0e2fa17f82b70e1116f9c","optional":["新请求开始后旧请求的清理也可能过期"],"omitted":[]}
+{"id":"JS-05","stage":"RETEST","version":"async-v2","used":17679,"complete":true,"digest":"8704c6d112ce519c0630835435b01d56ad4fb03ea8c0e2fa17f82b70e1116f9c","optional":["新请求开始后旧请求的清理也可能过期"],"omitted":[]}
+{"id":"REACT-04","stage":"ALL","version":"react04-room-v1","used":13260,"complete":true,"digest":"8dded2a32ac600bd42a1603818f337ce8252a329c7ba90184a7a5c619d244e26","optional":[],"omitted":[]}
+{"id":"REACT-04","stage":"FIRST","version":"react04-room-v1","used":12975,"complete":true,"digest":"3fb1b32ee10d0e439cba53c39c82330967bccc84b73cfc45092ac64e80224014","optional":[],"omitted":[]}
+{"id":"REACT-04","stage":"RETEST","version":"react04-room-v1","used":12580,"complete":true,"digest":"40ff608734bb6ea4592ecab8fb33b076a1aec76fcbb13a5f0c9fe5eb80b6ba1f","optional":[],"omitted":[]}
+{"id":"VUE-05","stage":"ALL","version":"vue05-recovery-v1","used":22546,"complete":true,"digest":"56fc6f82f08b8c7b8164a7de2a7c503a119b076a290ac2f5d016dc3d913d12a6","optional":[],"omitted":[]}
+{"id":"VUE-05","stage":"FIRST","version":"vue05-recovery-v1","used":21892,"complete":true,"digest":"d0190d9e42e738d75d84feb7225ead3aa28ca7255dbf9972a16198ae96fee08b","optional":[],"omitted":[]}
+{"id":"VUE-05","stage":"RETEST","version":"vue05-recovery-v1","used":20795,"complete":true,"digest":"3e859a52363f8265a3cda22412911b204c1451691c089a1fd466651c61cb4445","optional":[],"omitted":[]}

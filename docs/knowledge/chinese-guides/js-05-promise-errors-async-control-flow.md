@@ -400,7 +400,7 @@ console.log(state); // => 结果：新内容
 
 旧请求结束时，新请求还在等待，因此页面应该继续显示加载中。每个修改共享状态的位置都要判断当前版本，而不是只有给 data 赋值时才判断。
 
-这个例子没有取消底层工作，专门展示状态归属。真实请求可以配合 AbortController 节省工作，但提交前仍保留版本判断。下一篇类型建模会把“加载中”“成功”“失败”变成互斥状态，见 [TS-02 的状态转换](../chinese-guides/ts-02-unions-narrowing-never-exhaustiveness.md#类型描述状态版本判断决定谁能更新状态)。
+这个例子没有取消底层工作，专门展示状态归属。真实请求可以配合 AbortController 节省工作，但提交前仍保留版本判断。
 
 ### 区分取消与需要告知用户的失败
 
@@ -503,6 +503,8 @@ try {
 本篇的例子故意交换完成顺序、制造清理失败和重复尝试，是为了让规则可观察。实际修改时，优先验证与当前问题有关的几个分支；不需要为了学一个 Promise 就搭建完整故障平台。
 
 ### 参考与延伸阅读
+
+熟悉 TypeScript 联合类型后，可以选读 [TS-02 的状态转换](../chinese-guides/ts-02-unions-narrowing-never-exhaustiveness.md#类型描述状态版本判断决定谁能更新状态)。对照两次请求，看看类型怎样区分加载、成功和失败，以及为什么还要检查请求版本。
 
 - [MDN：使用 Promise](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises)——结果链、错误边界和遗漏返回的影响。
 - [MDN：Promise.prototype.finally](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/finally)——正常返回、拒绝与等待清理的差异。

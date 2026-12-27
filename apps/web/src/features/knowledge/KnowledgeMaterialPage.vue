@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import ReadingCourse from './ReadingCourse.vue';
 import AssessmentReadiness from '@/components/AssessmentReadiness.vue';
 import PersonalLearningRoute from '@/components/PersonalLearningRoute.vue';
 import FrameworkEntry from '@/components/FrameworkEntry.vue';
-import { pilotNode, pilotMaterialHref, ASYNC_PILOT_CHAIN } from '@career-atlas/shared';
+import { AUDITED_PREREQUISITES, type FrameworkChoice, pilotNode, pilotMaterialHref, ASYNC_PILOT_CHAIN } from '@career-atlas/shared';
 import AsyncPilotRoute from '@/components/AsyncPilotRoute.vue';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -18,6 +19,8 @@ const route = useRoute();
 const router = useRouter();
 // App 按 route.path 重建阅读器。离场动画中的旧实例不能以新路径报告就绪。
 const materialPath = route.path;
+const hasOrigin = history.state?.back?.startsWith('/knowledge/materials/');
+const routeChoice = ref<FrameworkChoice>();
 const loading = ref(true);
 const error = ref('');
 const material = ref<Awaited<ReturnType<typeof apiClient.getKnowledgeMaterial>> | null>(null);
@@ -26,11 +29,14 @@ const batch = computed(() => findLearningBatch(material.value?.guide ?? ''));
 const connections = computed(() => chapter.value ? chapterConnections(chapter.value) : []);
 const chapterIndex = computed(() => batch.value?.chapters.findIndex((item) => item.guide === chapter.value?.guide) ?? -1);
 const pilot = computed(() => pilotNode(material.value?.anchor.toUpperCase() ?? ''));
-const pilotIndex = computed(() => ASYNC_PILOT_CHAIN.findIndex(code => code === pilot.value?.code));
-const pilotPrevious = computed(() => pilotNode(ASYNC_PILOT_CHAIN[pilotIndex.value - 1] ?? ''));
-const pilotNext = computed(() => pilotNode(ASYNC_PILOT_CHAIN[pilotIndex.value + 1] ?? ''));
+// 把异步入口已有的辅助短文接在试点链前，不把它变成学完门槛。
+const readingChain = [...(pilotNode(ASYNC_PILOT_CHAIN[0])?.prerequisites.filter(id => pilotNode(id)?.kind === 'READING') ?? []), ...ASYNC_PILOT_CHAIN];
+const pilotIndex = computed(() => readingChain.findIndex(code => code === pilot.value?.code));
+const pilotPrevious = computed(() => pilotNode(readingChain[pilotIndex.value - 1] ?? ''));
+const pilotNext = computed(() => pilotNode(readingChain[pilotIndex.value + 1] ?? ''));
 const previousChapter = computed(() => batch.value?.chapters[chapterIndex.value - 1]);
 const nextChapter = computed(() => batch.value?.chapters[chapterIndex.value + 1]);
+const batchSwitch = ref<HTMLElement | null>(null);
 const readerRoot = ref<HTMLElement | null>(null);
 const activeHeading = ref('');
 const readingProgress = ref(0);
@@ -362,6 +368,10 @@ function handleReaderClick(event: MouseEvent) {
   event.preventDefault();
   void flushReadingProgressSave();
   if (href.startsWith('#')) sectionVisit.value = true;
+  else if (link.closest('.reader-content')) {
+    const links = readerRoot.value!.querySelectorAll('.reader-content a');
+    history.replaceState({ ...history.state, readingLink: Array.from(links).indexOf(link) }, '');
+  }
   void router.push(href.startsWith('#') ? `${route.path}${href}` : href);
 }
 
@@ -369,6 +379,9 @@ function handleRendered() {
   const guide = material.value?.guide ?? '';
   const batch = pronunciationBatch.value;
   void nextTick(async () => {
+    const strip = batchSwitch.value;
+    const active = strip?.querySelector<HTMLElement>('[aria-current=true]');
+    if (strip && active) strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
     observeHeadings();
     decorateMaterialReadingStatuses();
     updateReadingProgress();
@@ -455,7 +468,6 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="material-page" :class="{ 'without-toc': Boolean(material) && headings.length === 0, 'is-catalog': Boolean(chapter) }">
-    <PersonalLearningRoute />
     <AssessmentReadiness v-if="chapter" :code="chapter.id" />
     <div class="reading-progress" aria-hidden="true"><i :style="{ width: `${readingProgress}%` }"></i></div>
     <nav class="page-actions" aria-label="讲义操作">
@@ -471,7 +483,7 @@ onBeforeUnmount(() => {
     <div v-else-if="error" class="state-panel error" role="alert">{{ error }}</div>
 
     <template v-else-if="material">
-      <nav v-if="chapter && batch" class="batch-switch" aria-label="切换学习批次">
+      <nav v-if="chapter && batch" ref="batchSwitch" class="batch-switch" aria-label="切换资料分组">
         <RouterLink v-for="item in learningMaterialCatalogs" :key="item.batch" :to="chapterHref(item.chapters[0]!)" :aria-current="item.batch === batch.batch ? 'true' : undefined">{{ item.batch }}</RouterLink>
       </nav>
       <nav v-if="chapter && batch" class="batch-path" :aria-label="`${batch.batch} 旧分组浏览`">
@@ -485,7 +497,7 @@ onBeforeUnmount(() => {
         </ol>
       </nav>
       <FrameworkEntry v-if="chapter && ['REACT-01', 'VUE-01'].includes(chapter.id)" :code="chapter.id" />
-      <AsyncPilotRoute v-if="pilotIndex >= 0" :current-code="pilot?.code" />
+      <AsyncPilotRoute v-if="ASYNC_PILOT_CHAIN.some(code => code === pilot?.code)" :current-code="pilot?.code" />
       <header class="material-hero">
         <div>
           <p>{{ chapter && batch ? `${batch.batch} · 第 ${chapterIndex + 1} / ${batch.chapters.length} 篇` : '站内中文讲义' }} <span>·</span> {{ material.anchor.toUpperCase() }}</p>
@@ -532,19 +544,22 @@ onBeforeUnmount(() => {
             <strong>{{ isBeginnerGuide ? '这是一份阅读辅助' : isAtomicPrerequisite ? '只补当前需要的一个台阶' : '先理解，再复现' }}</strong>
             <span>{{ isBeginnerGuide ? '用于补齐陌生术语和隐含前置知识，不单独作为考核题源。' : isAtomicPrerequisite ? '读懂定义和最小示例后，沿文末链接回到原知识点；不需要继续阅读无关术语。' : '建议先读机制与边界，再运行示例，并保留日志、截图或测试结果作为学习证据。' }}</span>
           </div>
-          <p v-if="pilotIndex >= 0" class="sheet-note">2026-10-29 更新：入门范围已精简；JS-04 聚焦启动与等待；JS-05 新增完整任务组协议与旧结果处理。历史阅读进度与学习状态保留，可从目录补读新增部分。</p>
+          <p v-if="pilotIndex >= 0 && pilot?.kind === 'POINT'" class="sheet-note">2026-10-29 更新：入门范围已精简；JS-04 聚焦启动与等待；JS-05 新增完整任务组协议与旧结果处理。历史阅读进度与学习状态保留，可从目录补读新增部分。</p>
           <MarkdownRenderer class="reader-content" :source="material.markdown" @rendered="handleRendered" />
-          <nav v-if="pilotIndex >= 0" class="chapter-pagination" aria-label="异步链连续阅读">
+          <nav v-if="chapter || pilotIndex >= 0 || (sectionVisit && hasOrigin)" class="reading-actions" :aria-label="pilotIndex >= 0 ? '异步链连续阅读' : '本篇练习'">
+            <button v-if="sectionVisit && hasOrigin" type="button" @click="returnToReading">返回原文位置 ↑</button>
+            <RouterLink v-if="chapter" class="practice" :to="'/knowledge/' + chapter.id">返回详情与练习 →</RouterLink>
             <RouterLink v-if="pilotPrevious" :to="pilotMaterialHref(pilotPrevious)">← 上一篇 · {{ pilotPrevious.title }}</RouterLink>
-            <RouterLink v-if="pilot?.code === 'JS-05'" to="/knowledge/JS-06">应用异步错误处理 → JS-06 模块边界</RouterLink>
-            <RouterLink v-if="pilotNext" :to="pilotMaterialHref(pilotNext)">接着读 → {{ pilotNext.title }}</RouterLink>
-            <RouterLink v-if="pilot?.kind === 'POINT'" :to="`/knowledge/${pilot.code}`">返回详情与练习 →</RouterLink>
+            <RouterLink v-if="pilotIndex >= 0 && pilotNext" :to="pilotMaterialHref(pilotNext)">接着读 → {{ pilotNext.title }}</RouterLink>
           </nav>
-          <nav v-else-if="chapter" class="chapter-pagination" aria-label="继续学习">
+          <template v-if="chapter && AUDITED_PREREQUISITES[chapter.id]">
+            <PersonalLearningRoute :reading-code="chapter.id" @route-choice="routeChoice = $event" />
+            <ReadingCourse :code="chapter.id" :choice="routeChoice" />
+          </template>
+          <nav v-if="chapter && (previousChapter || nextChapter)" class="chapter-pagination" aria-label="同组资料浏览">
+            <small>{{ batch?.batch }} · 同组浏览，仅按资料目录排列</small>
             <RouterLink v-if="previousChapter" :to="chapterHref(previousChapter)"><small>← 同组上一篇</small><strong>{{ previousChapter.title }}</strong></RouterLink>
-            <RouterLink v-if="chapter.id === 'JS-06'" to="/knowledge/JS-06">返回详情与练习 →</RouterLink>
-            <RouterLink v-if="nextChapter" :to="chapterHref(nextChapter)"><small>同组下一篇 →</small><strong>{{ nextChapter.title }}</strong></RouterLink>
-            <RouterLink v-else :to="`/knowledge/${chapter.id}`"><small>{{ batch?.batch }} · 最后一篇</small><strong>返回知识点，整理理解 →</strong></RouterLink>
+            <RouterLink v-if="nextChapter" class="forward" :to="chapterHref(nextChapter)"><small>同组下一篇 →</small><strong>{{ nextChapter.title }}</strong></RouterLink>
           </nav>
           <footer>
             <span>{{ sectionVisit ? '本次查阅小节，不改变整篇阅读进度' : currentReading.completed ? '本资料已看完；知识点是否学完由你决定' : '正文阅读超过 80% 仅标记资料看完，不改变知识点状态' }}</span>
@@ -588,12 +603,17 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.batch-switch{display:flex;justify-content:flex-end;gap:6px;margin:0 0 12px}.batch-switch a{padding:6px 13px;border:1px solid #dce5df;border-radius:8px;color:#65736d;background:#ffffffb3;text-decoration:none;font-size:.75rem}.batch-switch a[aria-current=true]{color:#165e4c;border-color:#82aa9b;background:#eaf5ef}.batch-switch a:hover{background:#fff;border-color:#83ad9f}.batch-switch a:focus-visible{outline:2px solid #2c8068;outline-offset:3px}
+.reading-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:18px 5%;border-top:1px solid #d6e3da}
+.reading-actions a{color:#245e4b}.reading-actions .practice{padding:12px 16px;border-radius:9px;background:#245f4e;color:white;text-decoration:none;font-weight:650}
+.material-sheet>.personal-route{margin:0 5%;padding:16px}
+.chapter-pagination>small{grid-column:1/-1}
+
+.batch-switch{position:relative;display:flex;overflow-x:auto;gap:6px;padding:5px;margin:0 0 12px}.batch-switch a{padding:6px 13px;border:1px solid #dce5df;border-radius:8px;color:#65736d;background:#ffffffb3;text-decoration:none;font-size:.75rem}.batch-switch a[aria-current=true]{color:#165e4c;border-color:#82aa9b;background:#eaf5ef}.batch-switch a:hover{background:#fff;border-color:#83ad9f}.batch-switch a:focus-visible{outline:2px solid #2c8068;outline-offset:3px}
 .section-visit-note{display:grid;gap:4px;margin:0 10px 14px 0;padding:10px;border:1px solid #cfe1d5;border-radius:9px;background:#eef7f1}.section-visit-note span{font-size:.7rem;color:#60796b}.section-visit-note button{padding-left:0;color:#23684d;font-weight:650}
 .is-catalog .material-hero dl:has(.reading-state){grid-template-columns:repeat(2,minmax(92px,1fr))}
 @media(max-width:800px){.is-catalog .page-actions{display:flex;align-items:center;gap:6px}.is-catalog .page-actions>div{display:flex}.is-catalog .page-actions button{font-size:.76rem;padding:8px}.is-catalog .material-hero h1{font-size:1.45rem}.is-catalog .material-hero>div>span{font-size:.85rem}}
 .batch-path{margin-bottom:24px}.batch-path>div{display:flex;align-items:baseline;gap:16px;margin-bottom:13px}.batch-path>div>span{font-size:.72rem;color:#647970}.batch-path>div>strong{font-size:.92rem;font-weight:650}.batch-path ol{display:grid;grid-template-columns:repeat(var(--chapter-count,4),minmax(0,1fr));gap:9px;margin:0;padding:0;list-style:none}.batch-path a{display:flex;align-items:center;gap:12px;height:100%;padding:13px 16px;color:#65736d;border:1px solid #dce5df;border-radius:12px;background:#ffffffb3;text-decoration:none;transition:background .15s,border-color .15s}.batch-path a>span{font:500 1.2rem ui-monospace;color:#9baaa2}.batch-path a div{display:grid;gap:4px;min-width:0}.batch-path a small{font-size:.63rem;letter-spacing:.07em}.batch-path a strong{font-size:.82rem;font-weight:650}.batch-path a:hover{border-color:#83ad9f;background:#fff}.batch-path a[aria-current=page]{color:#165e4c;border-color:#82aa9b;background:#eaf5ef}.batch-path a[aria-current=page]>span{color:#2e7b61}.batch-path a:focus-visible,.concept-connections a:focus-visible,.chapter-pagination a:focus-visible{outline:2px solid #2c8068;outline-offset:3px}
-.chapter-intro{padding:27px 42px;background:#f3f8f5;border-bottom:1px solid #e0e8e2}.chapter-intro>span{font-size:.71rem;color:#728379}.chapter-intro h2{margin:9px 0 14px;font-size:1.2rem;line-height:1.6;letter-spacing:0}.chapter-intro ul{display:grid;gap:8px;margin:0;padding-left:1.1em;color:#53685d;font-size:.83rem;line-height:1.7}.chapter-pagination{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px 30px;border-top:1px solid #e0e7e3}.chapter-pagination a{display:grid;gap:7px;padding:15px;border:1px solid #d6e3da;border-radius:12px;color:#245e4b;background:#f8fbf9;text-decoration:none}.chapter-pagination a:last-child{grid-column:2;text-align:right}.chapter-pagination small{font-size:.72rem;color:#71847a}.chapter-pagination strong{font-size:.88rem;font-weight:650}.chapter-pagination a:hover{background:#ecf5ef;border-color:#8bb6a3}.concept-connections a{display:grid;gap:7px;margin-top:16px;padding-top:15px;border-top:1px solid #e0e7e3;text-decoration:none}.concept-connections a small{margin:0;font-size:.62rem}.concept-connections a strong{color:#275e4d;font-size:.8rem;font-weight:650;line-height:1.6}.concept-connections a span{font-size:.73rem;line-height:1.65;color:#6c7d74}.concept-connections a:hover strong{text-decoration:underline}.is-catalog .material-hero h1{font-size:clamp(1.65rem,2.5vw,2.65rem);line-height:1.35;letter-spacing:-.025em}.is-catalog .reader-content :deep(.markdown-body){line-height:1.95}.is-catalog .reader-content :deep(a){text-underline-offset:4px}.is-catalog .reader-content :deep(.material-reading-badge){display:none}
+.chapter-intro{padding:27px 42px;background:#f3f8f5;border-bottom:1px solid #e0e8e2}.chapter-intro>span{font-size:.71rem;color:#728379}.chapter-intro h2{margin:9px 0 14px;font-size:1.2rem;line-height:1.6;letter-spacing:0}.chapter-intro ul{display:grid;gap:8px;margin:0;padding-left:1.1em;color:#53685d;font-size:.83rem;line-height:1.7}.chapter-pagination{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:22px 30px;border-top:1px solid #e0e7e3}.chapter-pagination a{display:grid;gap:7px;padding:15px;border:1px solid #d6e3da;border-radius:12px;color:#245e4b;background:#f8fbf9;text-decoration:none}.chapter-pagination a.forward{grid-column:2;text-align:right}.chapter-pagination small{font-size:.72rem;color:#71847a}.chapter-pagination strong{font-size:.88rem;font-weight:650}.chapter-pagination a:hover{background:#ecf5ef;border-color:#8bb6a3}.concept-connections a{display:grid;gap:7px;margin-top:16px;padding-top:15px;border-top:1px solid #e0e7e3;text-decoration:none}.concept-connections a small{margin:0;font-size:.62rem}.concept-connections a strong{color:#275e4d;font-size:.8rem;font-weight:650;line-height:1.6}.concept-connections a span{font-size:.73rem;line-height:1.65;color:#6c7d74}.concept-connections a:hover strong{text-decoration:underline}.is-catalog .material-hero h1{font-size:clamp(1.65rem,2.5vw,2.65rem);line-height:1.35;letter-spacing:-.025em}.is-catalog .reader-content :deep(.markdown-body){line-height:1.95}.is-catalog .reader-content :deep(a){text-underline-offset:4px}.is-catalog .reader-content :deep(.material-reading-badge){display:none}
 @media(max-width:800px){.batch-path>div{align-items:flex-start;flex-direction:column;gap:5px}.batch-path ol{grid-template-columns:repeat(2,minmax(0,1fr))}.batch-path a{padding:12px 10px;gap:8px}.batch-path a strong{font-size:.75rem}.batch-path a>span{font-size:1rem}.chapter-intro{padding:22px 21px}.chapter-pagination{padding:18px;gap:8px}.chapter-pagination a{padding:12px}.is-catalog .material-hero dl:has(.reading-state){grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.is-catalog .material-hero dd{white-space:normal}.is-catalog .material-hero{gap:20px}.is-catalog .reader-content :deep(.markdown-body){font-size:.98rem}}
 .material-page{--ink:#193028;--muted:#667970;--paper:#fffefa;--line:#dce5df;--accent:#176a55;--accent-warm:#c85d37;width:min(1460px,calc(100% - 36px));margin:0 auto;padding:20px 0 72px;color:var(--ink)}.material-page.without-toc{width:min(1280px,calc(100% - 36px))}
 .reading-progress{position:fixed;top:0;left:0;z-index:80;width:100%;height:3px;background:rgba(23,106,85,.1)}.reading-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#4e9a80,var(--accent-warm));transition:width .12s linear}

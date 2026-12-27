@@ -149,12 +149,10 @@ export function registerComponentJourney(code: 'REACT-03' | 'REACT-04' | 'VUE-02
       for (const code of graph ? ['JS-01'] : js ? [] : web ? ['JS-01', 'JS-03'] : vue ? ['WEB-01', 'VUE-01', ...(recovery ? ['VUE-02','VUE-03','VUE-04','JS-01','JS-04','JS-05'] : design ? ['VUE-02','VUE-03'] : editor ? ['VUE-02'] : [])] : ['JS-01', 'JS-03', 'WEB-01', 'REACT-01', 'REACT-02', ...(room ? ['REACT-03', 'JS-04', 'JS-05'] : [])]) {
         expect((await page.request.post(`/api/v1/learning/points/${code}/complete`)).ok()).toBe(true);
       }
-      if (web || js) {
-        // 前序框架用例可能已通读此篇，进度 API 只允许前进。仅重建隔离库的本条样本。
-        const db = openTestDatabase();
-        try { db.prepare('DELETE FROM material_reading_progress WHERE guide=? AND anchor=?').run(guide, code.toLowerCase()); }
-        finally { db.close(); }
-      }
+      // 导航用例可能已通读任一讲义。进度只能前进，每次只重建隔离库中本篇的样本。
+      const progressDb = openTestDatabase();
+      try { progressDb.prepare('DELETE FROM material_reading_progress WHERE guide=? AND anchor=?').run(guide, code.toLowerCase()); }
+      finally { progressDb.close(); }
       expect((await page.request.patch(`/api/v1${materialPath}/progress`, { data: { progressPercent: 31 } })).ok()).toBe(true);
       const historicalSession = seedLegacyEvidence(code, graph ? 'a' : js ? '9' : web ? '8' : recovery ? '7' : design ? '6' : editor ? '5' : vue ? '2' : room ? '4' : '3');
       const initial = await pointState(page);

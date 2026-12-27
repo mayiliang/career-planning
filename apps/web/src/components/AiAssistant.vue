@@ -53,7 +53,7 @@ const MAX_STORED_SESSIONS = 30;
 const route = useRoute();
 const router = useRouter();
 const panelOpen = ref(false);
-const inGraph = computed(() => route.name === 'KnowledgeGraph');
+const dockLauncher = computed(() => route.name === 'KnowledgeGraph' || route.name === 'KnowledgeMaterial');
 const launcher = ref<HTMLButtonElement>();
 let returnFocus: HTMLElement | null = null;
 const historyOpen = ref(false);
@@ -112,7 +112,7 @@ async function waitForPageContext() {
 }
 
 function openPanel(focusComposer = false) {
-  if (!panelOpen.value && inGraph.value) {
+  if (!panelOpen.value && dockLauncher.value) {
     returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }
   refreshContextAfterPageSettles();
@@ -122,7 +122,7 @@ function openPanel(focusComposer = false) {
 
 function closePanel() {
   panelOpen.value = false;
-  if (inGraph.value) {
+  if (dockLauncher.value) {
     const target = returnFocus?.isConnected && returnFocus !== document.body ? returnFocus : launcher.value;
     void nextTick(() => target?.focus({ preventScroll: true }));
   }
@@ -659,8 +659,8 @@ onBeforeUnmount(() => {
     ><span aria-hidden="true">✦</span> AI 解释</button>
   </Transition>
 
-  <Teleport defer to=".workspace-tools" :disabled="!inGraph">
-    <button ref="launcher" class="assistant-launcher" :class="{ 'is-open': panelOpen, docked: inGraph }" :aria-label="panelOpen ? '关闭 Atlas AI 助手' : '打开 Atlas AI 助手'" title="Atlas AI · 总结、解释与查资料" :aria-expanded="panelOpen" aria-controls="atlas-ai-panel" @click="panelOpen ? closePanel() : openPanel(true)">
+  <Teleport defer to=".workspace-tools" :disabled="!dockLauncher">
+    <button ref="launcher" class="assistant-launcher" :class="{ 'is-open': panelOpen, docked: dockLauncher }" :aria-label="panelOpen ? '关闭 Atlas AI 助手' : '打开 Atlas AI 助手'" title="Atlas AI · 总结、解释与查资料" :aria-expanded="panelOpen" aria-controls="atlas-ai-panel" @click="panelOpen ? closePanel() : openPanel(true)">
       <span class="launcher-mark" aria-hidden="true">✦</span>
       <span><strong>Atlas AI</strong><small>总结 · 解释 · 查资料</small></span>
     </button>

@@ -1,0 +1,42 @@
+{
+  "browser": "159.0.8154.113",
+  "url": "http://127.0.0.1:42731/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03#浅拷贝只复制一层",
+  "rows": {
+    "knowledge_points": 223,
+    "knowledge_notes": 1,
+    "knowledge_note_versions": 1,
+    "learning_preferences": 1,
+    "learning_route_choices": 1,
+    "material_reading_progress": 1,
+    "learning_practice_attempts": 3,
+    "assessment_sessions": 2,
+    "assessment_questions": 1,
+    "assessment_answers": 1,
+    "assessment_results": 1,
+    "mastery_events": 1,
+    "learning_checkins": 1,
+    "learning_checkin_points": 1
+  },
+  "records": [
+    {
+      "step": "导入样本",
+      "digest": "43e3a2e32559cac31b75c02993db2f70f2760652e1a7ccfec6cb68292b0ef2a7"
+    },
+    {
+      "step": "70961f2 小节",
+      "digest": "43e3a2e32559cac31b75c02993db2f70f2760652e1a7ccfec6cb68292b0ef2a7"
+    },
+    {
+      "step": "新版查阅、展开和返回",
+      "digest": "43e3a2e32559cac31b75c02993db2f70f2760652e1a7ccfec6cb68292b0ef2a7"
+    },
+    {
+      "step": "重复导入 1",
+      "digest": "43e3a2e32559cac31b75c02993db2f70f2760652e1a7ccfec6cb68292b0ef2a7"
+    },
+    {
+      "step": "重复导入 2",
+      "digest": "43e3a2e32559cac31b75c02993db2f70f2760652e1a7ccfec6cb68292b0ef2a7"
+    }
+  ]
+}

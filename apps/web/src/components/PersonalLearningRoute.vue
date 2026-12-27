@@ -3,8 +3,8 @@ import { ref, watch, onBeforeUnmount } from 'vue';
 import { useRoute } from 'vue-router';
 import { ROUTE_OUTCOME_TEXT, FOUNDATION_CODES, FRAMEWORK_CHAINS, type FrameworkChoice } from '@career-atlas/shared';
 import { apiClient } from '@/api/client';
-const props = defineProps<{ refreshKey?: string; plan?: boolean }>();
-const emit = defineEmits<{ changed: [] }>();
+const props = defineProps<{ refreshKey?: string; plan?: boolean; readingCode?: string }>();
+const emit = defineEmits<{ changed: []; routeChoice: [choice?: FrameworkChoice] }>();
 const location = useRoute();
 const route = ref<Awaited<ReturnType<typeof apiClient.getLearningRoute>> | null>(null);
 const preference = ref<Awaited<ReturnType<typeof apiClient.getLearningPreferences>> | null>(null);
@@ -32,7 +32,8 @@ async function save() {
   } catch (reason) { await load(); if (!error.value) error.value = `${reason instanceof Error ? reason.message : '保存失败'} 已重新读取偏好，请确认后再保存。`; }
   finally { saving.value = false; }
 }
-watch(() => [props.refreshKey, location.path], load, { immediate: true });
+watch(route, value => emit('routeChoice', value?.frameworkChoice));
+watch(() => [props.refreshKey, props.readingCode ?? location.path], load, { immediate: true });
 onBeforeUnmount(() => generation++);
 </script>
 <template>
@@ -48,11 +49,11 @@ onBeforeUnmount(() => generation++);
     <p v-if="error" role="alert">{{ error }} <button type="button" @click="load">重试</button></p>
     <template v-if="route">
       <p v-if="!plan || !route.next" role="status">{{ ROUTE_OUTCOME_TEXT[route.outcome] }}</p>
-      <RouterLink v-if="route.next" class="next" :to="`/knowledge/${route.next.code}`">{{ route.next.kind === 'CONTINUE' ? '继续学习' : route.next.kind === 'PREREQUISITE' ? '补齐基础' : '查看下一步' }} · {{ route.next.code }} <slot name="point" :code="route.next.code" />→</RouterLink>
+      <RouterLink v-if="route.next" class="next" :to="`/knowledge/${route.next.code}`">{{ route.next.code === readingCode ? '继续本篇练习' : route.next.kind === 'CONTINUE' ? '继续学习' : route.next.kind === 'PREREQUISITE' ? '补齐基础' : '查看下一步' }} · {{ route.next.code }} <slot name="point" :code="route.next.code" />→</RouterLink>
       <slot v-if="route.next" name="reason" :route="route" />
       <p v-if="route.current?.outsideSelectedTrack">保留当前学习点 {{ route.current.code }}，它位于其他方向。</p>
       <p v-if="route.current && !route.current.audited">当前点可以继续学习，其依赖尚未纳入本次审定。</p>
-      <ul v-if="route.blockers.length"><li v-for="item in route.blockers" :key="item.code"><RouterLink :to="item.href">{{ item.code }} <slot v-if="item.kind === 'POINT'" name="point" :code="item.code" /></RouterLink> · {{ item.reason }}</li></ul>
+      <ul v-if="route.blockers.length"><li v-for="item in route.blockers" :key="item.code"><span v-if="item.state === 'MISSING'">{{ item.code }}</span><RouterLink v-else :to="item.href">{{ item.code }} <slot v-if="item.kind === 'POINT'" name="point" :code="item.code" /></RouterLink> · {{ item.reason }}</li></ul>
       <p v-for="diagnostic in route.diagnostics" :key="diagnostic">{{ diagnostic }}</p>
       <RouterLink v-if="route.outcome === 'DATA_GAP'" to="/settings">检查资料导入</RouterLink>
       <details v-if="!plan"><summary>本次已审范围：共同基础与一个可选框架方向</summary>

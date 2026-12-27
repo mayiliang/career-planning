@@ -1,0 +1,18 @@
+{
+  "initialJs": 281551,
+  "initialCss": 31142,
+  "total": 8384061,
+  "remaining": 4547,
+  "pages": [
+    {
+      "key": "src/features/calendar/CalendarPage.vue",
+      "dynamic": true,
+      "initial": false
+    },
+    {
+      "key": "src/features/knowledge/KnowledgeGraphPage.vue",
+      "dynamic": true,
+      "initial": false
+    }
+  ]
+}

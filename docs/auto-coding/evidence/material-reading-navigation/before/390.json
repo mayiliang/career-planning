@@ -1,0 +1,46 @@
+[
+  {
+    "id": "REACT-01",
+    "neighbor": "VUE-01",
+    "url": "http://127.0.0.1:42731/knowledge/materials/react-01-render-purity-state-snapshot.md/react-01",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "159.0.8154.113",
+    "links": "← 同组上一篇\nHTML 语义与表单\n同组下一篇 →\nVue 项目与 SFC"
+  },
+  {
+    "id": "REACT-02",
+    "neighbor": "VUE-03",
+    "url": "http://127.0.0.1:42731/knowledge/materials/react-02-component-boundaries-data-flow-composition.md/react-02",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "159.0.8154.113",
+    "links": "同组下一篇 →\nVue 模板与表单"
+  },
+  {
+    "id": "VUE-04",
+    "neighbor": "REACT-03",
+    "url": "http://127.0.0.1:42731/knowledge/materials/vue-04-typed-components-slots-model-teleport.md/vue-04",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "159.0.8154.113",
+    "links": "← 同组上一篇\nVue 模板与表单\n同组下一篇 →\nReact 状态建模"
+  },
+  {
+    "id": "REACT-04",
+    "neighbor": "VUE-05",
+    "url": "http://127.0.0.1:42731/knowledge/materials/react-04-effects-external-sync-cleanup.md/react-04",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "159.0.8154.113",
+    "links": "同组下一篇 →\nVue 生命周期与恢复"
+  }
+]
