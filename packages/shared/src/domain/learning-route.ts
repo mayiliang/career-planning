@@ -1,3 +1,4 @@
+import { JS04_READINGS, pilotMaterialHref } from './async-pilot-nodes.js';
 /** 已审推荐合同；旧分组、人工关系与考核等级不参与规划。 */
 export const LEARNING_ROUTE_VERSION = 'framework-foundation-v2';
 export type FrameworkChoice = 'UNDECIDED' | 'REACT' | 'VUE' | 'NONE';
@@ -34,7 +35,10 @@ export function planLearningRoute(input: { frameworkChoice: FrameworkChoice; pre
     current: null, next: null, outcome: 'NO_RECOMMENDATION', blockers: [], diagnostics: [],
     reviewScope: { auditedCodes: Object.keys(AUDITED_PREREQUISITES), assessmentReadyCodes: [...ASSESSMENT_READY_CODES], unreviewedCodes: [...states.keys()].filter(code => !(code in AUDITED_PREREQUISITES)) } };
   const blocker = (code: string): RouteBlocker => ({ code, state: states.get(code) ?? 'MISSING', reason: !states.has(code) ? '目录记录缺失' : states.get(code) === 'DEFERRED' ? '已暂缓，需主动恢复' : '建议补齐此基础', href: `/knowledge/${code}`, kind: 'POINT' });
-  const readings = (code: string) => code === 'JS-04' ? ['PREJS-04', 'PREJS-07'].filter(id => !input.readingStates?.has(id)).map(id => ({ code: id, state: 'READING_HINT', reason: '阅读辅助，可按需查阅，不是完成门槛', href: `/knowledge/materials/${id === 'PREJS-04' ? 'javascript-scheduled-callbacks' : 'javascript-promises-and-cancellation'}.md/${id.toLowerCase()}`, kind: 'READING' as const })) : [];
+  const readings = (code: string): RouteBlocker[] => code === 'JS-04'
+    ? JS04_READINGS.filter(node => !input.readingStates?.has(node.code)).map(node => ({
+      code: node.code, state: 'READING_HINT', reason: node.reason, href: pilotMaterialHref(node), kind: 'READING',
+    })) : [];
   const pending = (code: string): string | undefined => {
     if (states.get(code) === 'LEARNED') return;
     if (!states.has(code) || states.get(code) === 'DEFERRED') return code;

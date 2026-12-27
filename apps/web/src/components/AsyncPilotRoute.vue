@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { ASYNC_PILOT_CHAIN, ASYNC_PILOT_NODES, pilotNode, pilotMaterialHref, planAsyncPilot, type PilotState } from '@career-atlas/shared';
+import { JS04_READINGS, ASYNC_PILOT_CHAIN, ASYNC_PILOT_NODES, pilotNode, pilotMaterialHref, planAsyncPilot, type PilotState } from '@career-atlas/shared';
+import { asyncReadingRevision } from '@/utils/async-reading';
 import { apiClient } from '@/api/client';
 
 const props = defineProps<{ currentCode?: string; refreshKey?: string }>();
@@ -14,7 +15,7 @@ function stateLabel(code: string) {
   if (pilotNode(code)?.kind === 'READING') return read.value.has(code) ? '已查阅 · 阅读辅助' : '阅读辅助';
   return ({ LEARNED: '已学完', LEARNING: '学习中', DEFERRED: '已暂缓', NOT_STARTED: '未开始' })[states.value.get(code) ?? 'NOT_STARTED'];
 }
-watch(() => [props.currentCode, props.refreshKey], async () => {
+watch(() => [props.currentCode, props.refreshKey, asyncReadingRevision.value], async () => {
   const own = ++generation;
   try {
     const [points, records] = await Promise.all([apiClient.getKnowledgePoints(), apiClient.getMaterialReadingProgress()]);
@@ -46,6 +47,10 @@ onBeforeUnmount(() => generation++);
         <RouterLink v-if="states.get(node.code) === 'DEFERRED'" :to="`/knowledge/${node.code}`">查看暂缓状态</RouterLink>
       </li>
     </ul>
+    <p v-if="currentCode === 'JS-04' && JS04_READINGS.every(node => read.has(node.code))">
+      复习短文
+      <RouterLink v-for="node in JS04_READINGS" :key="node.code" :to="pilotMaterialHref(node)"> · {{ node.title }}</RouterLink>
+    </p>
     <small>已熟悉的短文可按需略读；这里的建议不切换当前学习点。其他路线仍使用兼容分组，尚未完成全库重排。</small>
   </section>
 </template>

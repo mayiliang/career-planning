@@ -35,6 +35,11 @@ function toProgress(row: ReadingRow): MaterialReadingProgress {
   };
 }
 
+export function completedReadingCodes(materials: readonly { code: string; guide: string; anchor: string }[]) {
+  const completed = rawDb.prepare('SELECT 1 FROM material_reading_progress WHERE guide = ? AND anchor = ? AND completed = 1');
+  return new Set(materials.filter(item => completed.get(item.guide, normalizeAnchor(item.anchor))).map(item => item.code));
+}
+
 export function listMaterialReadingProgress(): MaterialReadingProgress[] {
   const rows = rawDb.prepare(`
     SELECT guide, anchor, progress_percent AS progressPercent, completed,

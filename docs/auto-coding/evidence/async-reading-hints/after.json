@@ -1,0 +1,48 @@
+[
+  {
+    "method": "GET",
+    "path": "knowledge/material-progress",
+    "status": 200,
+    "data": [
+      {
+        "guide": "javascript-promises-and-cancellation.md",
+        "anchor": "prejs-07",
+        "progressPercent": 81,
+        "completed": true,
+        "completedAt": "2026-12-27T12:55:52.866Z",
+        "updatedAt": "2026-12-27T12:55:52.866Z"
+      },
+      {
+        "guide": "javascript-scheduled-callbacks.md",
+        "anchor": "prejs-04",
+        "progressPercent": 81,
+        "completed": true,
+        "completedAt": "2026-12-27T12:55:52.854Z",
+        "updatedAt": "2026-12-27T12:55:52.854Z"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "learning/route",
+    "status": 200,
+    "data": {
+      "routeVersion": "framework-foundation-v2",
+      "preferenceRevision": 1,
+      "frameworkChoice": "NONE",
+      "current": {
+        "code": "JS-04",
+        "outsideSelectedTrack": false,
+        "audited": true,
+        "blockers": []
+      },
+      "next": {
+        "code": "JS-04",
+        "kind": "CONTINUE"
+      },
+      "outcome": "STEP",
+      "blockers": [],
+      "diagnostics": []
+    }
+  }
+]

@@ -1,0 +1,147 @@
+[
+  {
+    "method": "PUT",
+    "path": "learning/preferences",
+    "body": {
+      "frameworkChoice": "NONE",
+      "expectedRevision": 0
+    },
+    "status": 200,
+    "data": {
+      "frameworkChoice": "NONE",
+      "revision": 1,
+      "updatedAt": "2026-12-27T12:55:52.807Z"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "learning/route",
+    "status": 200,
+    "data": {
+      "routeVersion": "framework-foundation-v2",
+      "preferenceRevision": 1,
+      "frameworkChoice": "NONE",
+      "current": null,
+      "next": {
+        "code": "JS-04",
+        "kind": "START"
+      },
+      "outcome": "STEP",
+      "blockers": [
+        {
+          "code": "PREJS-04",
+          "state": "READING_HINT",
+          "reason": "阅读辅助，可按需查阅，不是完成门槛",
+          "href": "/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04",
+          "kind": "READING"
+        },
+        {
+          "code": "PREJS-07",
+          "state": "READING_HINT",
+          "reason": "阅读辅助，可按需查阅，不是完成门槛",
+          "href": "/knowledge/materials/javascript-promises-and-cancellation.md/prejs-07",
+          "kind": "READING"
+        }
+      ],
+      "diagnostics": []
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "knowledge/materials/javascript-scheduled-callbacks.md/prejs-04/progress",
+    "body": {
+      "progressPercent": 81
+    },
+    "status": 200,
+    "data": {
+      "guide": "javascript-scheduled-callbacks.md",
+      "anchor": "prejs-04",
+      "progressPercent": 81,
+      "completed": true,
+      "completedAt": "2026-12-27T12:55:52.854Z",
+      "updatedAt": "2026-12-27T12:55:52.854Z"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "learning/route",
+    "status": 200,
+    "data": {
+      "routeVersion": "framework-foundation-v2",
+      "preferenceRevision": 1,
+      "frameworkChoice": "NONE",
+      "current": null,
+      "next": {
+        "code": "JS-04",
+        "kind": "START"
+      },
+      "outcome": "STEP",
+      "blockers": [
+        {
+          "code": "PREJS-04",
+          "state": "READING_HINT",
+          "reason": "阅读辅助，可按需查阅，不是完成门槛",
+          "href": "/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04",
+          "kind": "READING"
+        },
+        {
+          "code": "PREJS-07",
+          "state": "READING_HINT",
+          "reason": "阅读辅助，可按需查阅，不是完成门槛",
+          "href": "/knowledge/materials/javascript-promises-and-cancellation.md/prejs-07",
+          "kind": "READING"
+        }
+      ],
+      "diagnostics": []
+    }
+  },
+  {
+    "method": "PATCH",
+    "path": "knowledge/materials/javascript-promises-and-cancellation.md/prejs-07/progress",
+    "body": {
+      "progressPercent": 81
+    },
+    "status": 200,
+    "data": {
+      "guide": "javascript-promises-and-cancellation.md",
+      "anchor": "prejs-07",
+      "progressPercent": 81,
+      "completed": true,
+      "completedAt": "2026-12-27T12:55:52.866Z",
+      "updatedAt": "2026-12-27T12:55:52.866Z"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "learning/route",
+    "status": 200,
+    "data": {
+      "routeVersion": "framework-foundation-v2",
+      "preferenceRevision": 1,
+      "frameworkChoice": "NONE",
+      "current": null,
+      "next": {
+        "code": "JS-04",
+        "kind": "START"
+      },
+      "outcome": "STEP",
+      "blockers": [
+        {
+          "code": "PREJS-04",
+          "state": "READING_HINT",
+          "reason": "阅读辅助，可按需查阅，不是完成门槛",
+          "href": "/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04",
+          "kind": "READING"
+        },
+        {
+          "code": "PREJS-07",
+          "state": "READING_HINT",
+          "reason": "阅读辅助，可按需查阅，不是完成门槛",
+          "href": "/knowledge/materials/javascript-promises-and-cancellation.md/prejs-07",
+          "kind": "READING"
+        }
+      ],
+      "diagnostics": []
+    }
+  }
+]

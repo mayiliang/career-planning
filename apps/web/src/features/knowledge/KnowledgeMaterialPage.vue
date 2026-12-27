@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { notifyReadingSaved } from '@/utils/async-reading';
 import ReadingCourse from './ReadingCourse.vue';
 import AssessmentReadiness from '@/components/AssessmentReadiness.vue';
 import PersonalLearningRoute from '@/components/PersonalLearningRoute.vue';
@@ -181,6 +182,7 @@ async function flushReadingProgressSave() {
   if (!pending) return;
   try {
     const saved = await apiClient.updateMaterialReadingProgress(pending.guide, pending.anchor, pending.progressPercent);
+    notifyReadingSaved(saved);
     if (disposed) return;
     const key = `${saved.guide}#${saved.anchor}`;
     if ((materialReadingByKey.value[key]?.progressPercent ?? 0) > saved.progressPercent) return;

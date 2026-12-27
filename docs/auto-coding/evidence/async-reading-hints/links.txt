@@ -1,0 +1,22 @@
+知识文档：226 个
+本地链接：1649 个，失效 0 个
+远程唯一链接：952 个
+可访问：938 个
+站点限流/鉴权但地址存在：0 个
+明确失效（404/410）：0 个
+网络环境下暂无法确认：14 个
+校验模式：常规（只阻断明确失效）
+[暂无法确认] https://github.com/open-telemetry/semantic-conventions-genai（fetch failed）
+[暂无法确认] https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Reference/Headers/Retry-After（fetch failed）
+[暂无法确认] https://www.rfc-editor.org/rfc/rfc9110.html#name-retry-after（fetch failed）
+[暂无法确认] https://developer.chrome.com/docs/ai/built-in-ai-dos-donts?hl=zh-cn（fetch failed）
+[暂无法确认] https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html（fetch failed）
+[暂无法确认] https://docs.github.com/en/copilot/responsible-use/agents（fetch failed）
+[暂无法确认] https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm（fetch failed）
+[暂无法确认] https://man7.org/linux/man-pages/man2/umask.2.html（This operation was aborted）
+[暂无法确认] https://man7.org/linux/man-pages/man1/journalctl.1.html（This operation was aborted）
+[暂无法确认] https://man7.org/linux/man-pages/man5/systemd.timer.5.html（This operation was aborted）
+[暂无法确认] https://man7.org/linux/man-pages/man5/systemd.exec.5.html（This operation was aborted）
+[暂无法确认] https://www.cac.gov.cn/2025-10/17/c_1762449728720008.htm（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm?s=08（fetch failed）

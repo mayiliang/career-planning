@@ -1,0 +1,292 @@
+{
+  "baseline": {
+    "knowledge_points": [
+      223,
+      "6fecb8eb14e600f1c2457edaeb225070de51aeb4b40a3050b05fb472bbd69d04"
+    ],
+    "learning_preferences": [
+      1,
+      "430b541ae6b075a7f2521ba99269fe217b5fb99fb4ad1887c907ab63daf289ae"
+    ],
+    "learning_route_choices": [
+      1,
+      "5e56b1059050e7407e5c1163d0b1fd4d5dc8b8fa127c5af6d3b6d17cb82a5551"
+    ],
+    "knowledge_notes": [
+      1,
+      "c09bbf04010c6e994e880c11d14f87671abfbe5168f4ae60dec0a194525abff1"
+    ],
+    "knowledge_note_versions": [
+      2,
+      "5e2747f777f94b3c33405e1d7560a6eabe37f8500a1a326f3ffa884d20b1d58f"
+    ],
+    "learning_practice_attempts": [
+      2,
+      "b69c7f66f229af9695200e49d996def4edea14811c00e701669f1427a4ec90c0"
+    ],
+    "assessment_sessions": [
+      1,
+      "bd5f2bf839182927faf85cc8a1fa5c4c1490f3c02122966b717fc5453d97bbc3"
+    ],
+    "assessment_questions": [
+      1,
+      "d338114281f17f5a85f732610f7868f999a8dc12cc44c9551fe888cc5ac99923"
+    ],
+    "assessment_answers": [
+      1,
+      "a93cded976f19ae5b11bb8a35516cb2f58c8dd3695cf722138fbe5a40a4ae491"
+    ],
+    "assessment_results": [
+      1,
+      "a05cb23661c0d93477832a20136dbcf90acfbb9660986e45846745a820911064"
+    ],
+    "mastery_events": [
+      1,
+      "a7653d8013708bd2c9d8f57be5e2adcf1300059dd109f02db1c15a3122c6955e"
+    ],
+    "learning_checkins": [
+      1,
+      "fe24340e6d77c6b541a583db01eb93b4e8f2e1a397ac882ccd762bc1779931ac"
+    ],
+    "learning_checkin_points": [
+      1,
+      "234f2ac215ea184c99ea5ed295a247ea734fb8afd91d64971af159dc939403dc"
+    ],
+    "material_reading_progress": [
+      2,
+      "b465c065a8c9b52bc46d3e33e17e3b66ef8f1e6bbe91c085ae363087390b74c2"
+    ]
+  },
+  "after": {
+    "knowledge_points": [
+      223,
+      "6fecb8eb14e600f1c2457edaeb225070de51aeb4b40a3050b05fb472bbd69d04"
+    ],
+    "learning_preferences": [
+      1,
+      "430b541ae6b075a7f2521ba99269fe217b5fb99fb4ad1887c907ab63daf289ae"
+    ],
+    "learning_route_choices": [
+      1,
+      "5e56b1059050e7407e5c1163d0b1fd4d5dc8b8fa127c5af6d3b6d17cb82a5551"
+    ],
+    "knowledge_notes": [
+      1,
+      "c09bbf04010c6e994e880c11d14f87671abfbe5168f4ae60dec0a194525abff1"
+    ],
+    "knowledge_note_versions": [
+      2,
+      "5e2747f777f94b3c33405e1d7560a6eabe37f8500a1a326f3ffa884d20b1d58f"
+    ],
+    "learning_practice_attempts": [
+      2,
+      "b69c7f66f229af9695200e49d996def4edea14811c00e701669f1427a4ec90c0"
+    ],
+    "assessment_sessions": [
+      1,
+      "bd5f2bf839182927faf85cc8a1fa5c4c1490f3c02122966b717fc5453d97bbc3"
+    ],
+    "assessment_questions": [
+      1,
+      "d338114281f17f5a85f732610f7868f999a8dc12cc44c9551fe888cc5ac99923"
+    ],
+    "assessment_answers": [
+      1,
+      "a93cded976f19ae5b11bb8a35516cb2f58c8dd3695cf722138fbe5a40a4ae491"
+    ],
+    "assessment_results": [
+      1,
+      "a05cb23661c0d93477832a20136dbcf90acfbb9660986e45846745a820911064"
+    ],
+    "mastery_events": [
+      1,
+      "a7653d8013708bd2c9d8f57be5e2adcf1300059dd109f02db1c15a3122c6955e"
+    ],
+    "learning_checkins": [
+      1,
+      "fe24340e6d77c6b541a583db01eb93b4e8f2e1a397ac882ccd762bc1779931ac"
+    ],
+    "learning_checkin_points": [
+      1,
+      "234f2ac215ea184c99ea5ed295a247ea734fb8afd91d64971af159dc939403dc"
+    ],
+    "material_reading_progress": [
+      2,
+      "b465c065a8c9b52bc46d3e33e17e3b66ef8f1e6bbe91c085ae363087390b74c2"
+    ]
+  },
+  "import1": {
+    "knowledge_points": [
+      223,
+      "6fecb8eb14e600f1c2457edaeb225070de51aeb4b40a3050b05fb472bbd69d04"
+    ],
+    "learning_preferences": [
+      1,
+      "430b541ae6b075a7f2521ba99269fe217b5fb99fb4ad1887c907ab63daf289ae"
+    ],
+    "learning_route_choices": [
+      1,
+      "5e56b1059050e7407e5c1163d0b1fd4d5dc8b8fa127c5af6d3b6d17cb82a5551"
+    ],
+    "knowledge_notes": [
+      1,
+      "c09bbf04010c6e994e880c11d14f87671abfbe5168f4ae60dec0a194525abff1"
+    ],
+    "knowledge_note_versions": [
+      2,
+      "5e2747f777f94b3c33405e1d7560a6eabe37f8500a1a326f3ffa884d20b1d58f"
+    ],
+    "learning_practice_attempts": [
+      2,
+      "b69c7f66f229af9695200e49d996def4edea14811c00e701669f1427a4ec90c0"
+    ],
+    "assessment_sessions": [
+      1,
+      "bd5f2bf839182927faf85cc8a1fa5c4c1490f3c02122966b717fc5453d97bbc3"
+    ],
+    "assessment_questions": [
+      1,
+      "d338114281f17f5a85f732610f7868f999a8dc12cc44c9551fe888cc5ac99923"
+    ],
+    "assessment_answers": [
+      1,
+      "a93cded976f19ae5b11bb8a35516cb2f58c8dd3695cf722138fbe5a40a4ae491"
+    ],
+    "assessment_results": [
+      1,
+      "a05cb23661c0d93477832a20136dbcf90acfbb9660986e45846745a820911064"
+    ],
+    "mastery_events": [
+      1,
+      "a7653d8013708bd2c9d8f57be5e2adcf1300059dd109f02db1c15a3122c6955e"
+    ],
+    "learning_checkins": [
+      1,
+      "fe24340e6d77c6b541a583db01eb93b4e8f2e1a397ac882ccd762bc1779931ac"
+    ],
+    "learning_checkin_points": [
+      1,
+      "234f2ac215ea184c99ea5ed295a247ea734fb8afd91d64971af159dc939403dc"
+    ],
+    "material_reading_progress": [
+      2,
+      "b465c065a8c9b52bc46d3e33e17e3b66ef8f1e6bbe91c085ae363087390b74c2"
+    ]
+  },
+  "import2": {
+    "knowledge_points": [
+      223,
+      "6fecb8eb14e600f1c2457edaeb225070de51aeb4b40a3050b05fb472bbd69d04"
+    ],
+    "learning_preferences": [
+      1,
+      "430b541ae6b075a7f2521ba99269fe217b5fb99fb4ad1887c907ab63daf289ae"
+    ],
+    "learning_route_choices": [
+      1,
+      "5e56b1059050e7407e5c1163d0b1fd4d5dc8b8fa127c5af6d3b6d17cb82a5551"
+    ],
+    "knowledge_notes": [
+      1,
+      "c09bbf04010c6e994e880c11d14f87671abfbe5168f4ae60dec0a194525abff1"
+    ],
+    "knowledge_note_versions": [
+      2,
+      "5e2747f777f94b3c33405e1d7560a6eabe37f8500a1a326f3ffa884d20b1d58f"
+    ],
+    "learning_practice_attempts": [
+      2,
+      "b69c7f66f229af9695200e49d996def4edea14811c00e701669f1427a4ec90c0"
+    ],
+    "assessment_sessions": [
+      1,
+      "bd5f2bf839182927faf85cc8a1fa5c4c1490f3c02122966b717fc5453d97bbc3"
+    ],
+    "assessment_questions": [
+      1,
+      "d338114281f17f5a85f732610f7868f999a8dc12cc44c9551fe888cc5ac99923"
+    ],
+    "assessment_answers": [
+      1,
+      "a93cded976f19ae5b11bb8a35516cb2f58c8dd3695cf722138fbe5a40a4ae491"
+    ],
+    "assessment_results": [
+      1,
+      "a05cb23661c0d93477832a20136dbcf90acfbb9660986e45846745a820911064"
+    ],
+    "mastery_events": [
+      1,
+      "a7653d8013708bd2c9d8f57be5e2adcf1300059dd109f02db1c15a3122c6955e"
+    ],
+    "learning_checkins": [
+      1,
+      "fe24340e6d77c6b541a583db01eb93b4e8f2e1a397ac882ccd762bc1779931ac"
+    ],
+    "learning_checkin_points": [
+      1,
+      "234f2ac215ea184c99ea5ed295a247ea734fb8afd91d64971af159dc939403dc"
+    ],
+    "material_reading_progress": [
+      2,
+      "b465c065a8c9b52bc46d3e33e17e3b66ef8f1e6bbe91c085ae363087390b74c2"
+    ]
+  },
+  "repeated": {
+    "knowledge_points": [
+      223,
+      "6fecb8eb14e600f1c2457edaeb225070de51aeb4b40a3050b05fb472bbd69d04"
+    ],
+    "learning_preferences": [
+      1,
+      "430b541ae6b075a7f2521ba99269fe217b5fb99fb4ad1887c907ab63daf289ae"
+    ],
+    "learning_route_choices": [
+      1,
+      "5e56b1059050e7407e5c1163d0b1fd4d5dc8b8fa127c5af6d3b6d17cb82a5551"
+    ],
+    "knowledge_notes": [
+      1,
+      "c09bbf04010c6e994e880c11d14f87671abfbe5168f4ae60dec0a194525abff1"
+    ],
+    "knowledge_note_versions": [
+      2,
+      "5e2747f777f94b3c33405e1d7560a6eabe37f8500a1a326f3ffa884d20b1d58f"
+    ],
+    "learning_practice_attempts": [
+      2,
+      "b69c7f66f229af9695200e49d996def4edea14811c00e701669f1427a4ec90c0"
+    ],
+    "assessment_sessions": [
+      1,
+      "bd5f2bf839182927faf85cc8a1fa5c4c1490f3c02122966b717fc5453d97bbc3"
+    ],
+    "assessment_questions": [
+      1,
+      "d338114281f17f5a85f732610f7868f999a8dc12cc44c9551fe888cc5ac99923"
+    ],
+    "assessment_answers": [
+      1,
+      "a93cded976f19ae5b11bb8a35516cb2f58c8dd3695cf722138fbe5a40a4ae491"
+    ],
+    "assessment_results": [
+      1,
+      "a05cb23661c0d93477832a20136dbcf90acfbb9660986e45846745a820911064"
+    ],
+    "mastery_events": [
+      1,
+      "a7653d8013708bd2c9d8f57be5e2adcf1300059dd109f02db1c15a3122c6955e"
+    ],
+    "learning_checkins": [
+      1,
+      "fe24340e6d77c6b541a583db01eb93b4e8f2e1a397ac882ccd762bc1779931ac"
+    ],
+    "learning_checkin_points": [
+      1,
+      "234f2ac215ea184c99ea5ed295a247ea734fb8afd91d64971af159dc939403dc"
+    ],
+    "material_reading_progress": [
+      2,
+      "b465c065a8c9b52bc46d3e33e17e3b66ef8f1e6bbe91c085ae363087390b74c2"
+    ]
+  }
+}
