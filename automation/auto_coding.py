@@ -195,12 +195,37 @@ def protocol_idle_timeout(config):
 
 
 class ProtocolWatchdog:
-    """Wall time includes sleep; monotonic time protects against wall-clock rollback."""
+    """Count elapsed idle time, discounting sleep detected by the Mac wake guard."""
     def __init__(self, timeout, first_response=None):
         self.timeout = timeout
         self.first_response = min(timeout, first_response) if first_response else None
+        self.final_timeout = min(timeout, 90)
+        self.finalizing = False
+        self.final_item = None
         self.wall = self.last_wall = time.time()
         self.monotonic = time.monotonic()
+
+    def settling_after_wake(self):
+        # macOS pauses the monotonic clock during sleep. Keep time already
+        # spent awake, even across a series of short background wakes.
+        self.last_wall = time.time()
+        self.wall = self.last_wall - max(0, time.monotonic() - self.monotonic)
+
+    def accepts_progress(self, method, data, parent):
+        """Only the current answer stream can keep its short deadline alive."""
+        item = data.get('item') or {}
+        if parent and method == 'item/started':
+            self.finalizing = item.get('type') == 'agentMessage' and item.get('phase') == 'final_answer'
+            self.final_item = item.get('id') if self.finalizing else None
+        if not self.finalizing:
+            return True
+        if not parent:
+            return False
+        if method == 'item/agentMessage/delta':
+            return data.get('itemId') == self.final_item and bool(data.get('delta'))
+        if method == 'item/completed':
+            return item.get('id') == self.final_item and item.get('type') == 'agentMessage'
+        return method in ('item/started', 'turn/completed')
 
     def check(self):
         wall = time.time()
@@ -211,6 +236,8 @@ class ProtocolWatchdog:
         elapsed = max(wall - self.wall, time.monotonic() - self.monotonic, 0)
         if self.first_response and elapsed >= self.first_response:
             raise FirstResponseTimeout(f'Codex 启动后 {self.first_response:g} 秒没有有效进展，已保留工作区并安排重连')
+        if self.finalizing and elapsed >= self.final_timeout:
+            raise ProtocolIdleTimeout(f'最终结果连续 {self.final_timeout:g} 秒没有有效进展，已保留现场并安排重连')
         if elapsed >= self.timeout:
             raise ProtocolIdleTimeout(f'Codex 协议连续 {self.timeout:g} 秒没有有效进展，已保存检查点并重建连接后重试')
 
@@ -657,7 +684,7 @@ class Runner:
         self.check_quota()
         old_run = None
         streak_key = f'{phase}_idle_streak'
-        if (phase in ('develop', 'review') and active and children_finished(active)
+        if (phase in ('plan', 'develop', 'review') and active and children_finished(active)
                 and active.get(streak_key, 0) >= IDLE_RETRY_LIMIT):
             if phase == 'develop' and active.get('idle_worktree') != [list(item) for item in self.fingerprint()]:
                 # A user or another process changed the checkout during backoff.
@@ -671,6 +698,8 @@ class Runner:
             instructions = read_json(run_dir / 'input.json')
             if self.git('rev-parse', 'HEAD') != active['base_sha']:
                 raise Attention('更换会话前 HEAD 已变化，已保留任务现场')
+            if phase == 'plan' and self.changed_paths():
+                raise Attention('更换规划会话前工作区发生变化，已保留任务现场')
             atomic_json(run_dir / 'idle-recovery.json', active)
             active = None
         if not active:
@@ -691,7 +720,8 @@ class Runner:
             self.state['active'] = active
             self.save()
             if old_run:
-                detail = '已在原工作区接续开发。' if phase == 'develop' else '已开始独立验收。'
+                detail = {'plan': '已重新开始产品规划。', 'develop': '已在原工作区接续开发。',
+                          'review': '已开始独立验收。'}[phase]
                 self.log(f'{phase}_run_replaced', old_run=old_run['run_id'], run=run_id,
                          detail='连续两次协议空闲超时，已保存旧会话。' + detail)
         # Consume the prior streak before attempting protocol work. Only a proven
@@ -755,13 +785,15 @@ class Runner:
         active['last_event_at'] = active['last_progress_at'] = time.time()
         active['protocol_idle_timeout_seconds'] = protocol_idle_timeout(self.config)
         active['first_response_timeout_seconds'] = min(180, active['protocol_idle_timeout_seconds'])
+        watchdog = ProtocolWatchdog(active['protocol_idle_timeout_seconds'], active['first_response_timeout_seconds'])
         active['awaiting_response'] = True
+        active['finalizing'] = False
+        active['final_response_timeout_seconds'] = watchdog.final_timeout
         active.pop('last_transport_error', None)
         self.state['status'] = f'running:{phase}'
         self.save()
         self.log('turn_started', phase=phase, thread=active['thread_id'], turn=turn['id'])
         deadline = time.monotonic() + self.config.get('turn_timeout_seconds', 7200)
-        watchdog = ProtocolWatchdog(active['protocol_idle_timeout_seconds'], active['first_response_timeout_seconds'])
         final_text = ''
         last_checkpoint = time.monotonic()
         with open(run_dir / 'events.jsonl', 'a') as events:
@@ -770,7 +802,7 @@ class Runner:
                     if STOP.is_set() or (self.runtime / 'paused').exists():
                         raise Paused()
                     if getattr(self, 'wake', None) and self.wake.remaining():
-                        watchdog.restart_clock()
+                        watchdog.settling_after_wake()
                     else:
                         watchdog.check()
                     event = rpc.events.pop(0) if rpc.events else rpc.receive()
@@ -808,11 +840,17 @@ class Runner:
                         elif related and ((method.startswith('item/') and
                                            (data.get('item') or {}).get('type') != 'userMessage')
                                           or method in ('turn/completed', 'turn/plan/updated', 'turn/diff/updated')):
-                            active['last_event_at'] = active['last_progress_at'] = watchdog.progress()
-                            active.pop('last_transport_error', None)
-                            if active.get('awaiting_response'):
+                            parent = data.get('threadId') == active['thread_id']
+                            if watchdog.accepts_progress(method, data, parent):
+                                if watchdog.finalizing and method == 'item/started':
+                                    final_text = ''
+                                changed = active['awaiting_response'] or active['finalizing'] != watchdog.finalizing
+                                active['last_event_at'] = active['last_progress_at'] = watchdog.progress()
+                                active.pop('last_transport_error', None)
                                 active['awaiting_response'] = False
-                                self.save()
+                                active['finalizing'] = watchdog.finalizing
+                                if changed:
+                                    self.save()
                         previous_children = {c['id']: c.get('status') for c in active.get('children', [])}
                         if track_children(active, event, now()):
                             self.save()
@@ -835,7 +873,8 @@ class Runner:
                             continue
                         if data.get('turnId') not in (None, turn['id']):
                             continue
-                        if method == 'item/completed' and data.get('item', {}).get('type') == 'agentMessage':
+                        if (method == 'item/completed' and item.get('type') == 'agentMessage'
+                                and (not watchdog.finalizing or item.get('id') == watchdog.final_item)):
                             final_text = data['item'].get('text', '')
                         if method == 'turn/completed' and data['turn']['id'] == turn['id']:
                             completed = data['turn']
@@ -859,7 +898,7 @@ class Runner:
                         last_checkpoint = time.monotonic()
                 raise TurnFailure('单轮超过两小时，保存进度后重试')
             except ProtocolIdleTimeout as error:
-                if phase in ('develop', 'review') and children_finished(active):
+                if phase in ('plan', 'develop', 'review') and children_finished(active):
                     error.idle_streak = idle_streak + 1
                 raise
             finally:

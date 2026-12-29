@@ -127,6 +127,45 @@ class RunnerWatchdogTests(unittest.TestCase):
         self.assertEqual(len(rpc.script), 0)
         self.assertEqual(self.runner.state['retry_cause'], 'idle')
 
+    def final_start(self, item_id='answer'):
+        return event('item/started', threadId='root', turnId='root-turn',
+                     item={'type':'agentMessage', 'id':item_id, 'phase':'final_answer'})
+
+    def test_incomplete_answer_times_out_across_repeated_sleep_and_ignores_stale_chunks(self):
+        self.runner.config['turn_timeout_seconds'] = 7200
+        _,rpc = self.clocked([
+            (1,1,self.final_start('old')), (1,1,self.final_start()),
+            (70,70,event('item/agentMessage/delta',threadId='root',itemId='answer',delta='{"action":')),
+            (3600,1,None), (25,25,None), (3600,1,None),
+            (22,22,event('item/agentMessage/delta',threadId='root',itemId='old',delta='late')),
+            (24,24,None), (17,17,None)])
+        self.runner.wake = m.WakeGuard()
+        self.runner.run(once=True)
+        self.assertEqual(rpc.script, [])
+        self.assertTrue(rpc.closed)
+        self.assertIn('最终结果连续 90 秒', self.runner.state['last_error'])
+        self.assertEqual(self.runner.state['retry_cause'], 'idle')
+        self.assertEqual(self.runner.state['active']['plan_idle_streak'], 1)
+        self.assertFalse((self.runner.runtime/'runs/existing/result.json').exists())
+
+    def test_final_chunks_reset_deadline_and_completion_survives_wake_grace(self):
+        self.runner.config['turn_timeout_seconds'] = 7200
+        message, done = self.root_completion()
+        message['params']['item']['id'] = 'answer'
+        self.clocked([(1,1,self.final_start()),
+                      (80,80,event('item/agentMessage/delta',threadId='root',itemId='answer',delta='{')),
+                      (70,70,None), (3600,1,None), (25,25,None), (1,1,message), (1,1,done)])
+        self.runner.wake = m.WakeGuard()
+        self.assertEqual(self.runner._agent('plan', {}), {'from':'root'})
+
+    def test_tool_after_answer_switches_back_to_regular_timeout(self):
+        self.runner.config['turn_timeout_seconds'] = 7200
+        self.clocked([(1,1,self.final_start()),
+                      (1,1,event('item/started', threadId='root',item={'type':'commandExecution'})),
+                      (500,500,None), *[(1,1,e) for e in self.root_completion()]])
+        self.assertEqual(self.runner._agent('plan', {}), {'from':'root'})
+        self.assertFalse(self.runner.state['active']['finalizing'])
+
     def test_legitimate_parent_and_child_progress_reset_idle_and_clear_old_errors(self):
         retry=event('error',threadId='root',willRetry=True,error={'message':'reconnecting'})
         _,rpc=self.clocked([
@@ -236,6 +275,34 @@ class ReviewRecoveryTests(unittest.TestCase):
 
     def stall(self, *events):
         return self.attempt([(0, 0, e) for e in events] + [(1801, 1, None)])
+
+    def start_planning(self):
+        self.runner.state['phase'] = self.runner.state['active']['phase'] = 'plan'
+        self.runner.state.pop('task')
+        self.runner.changed_paths = Mock(return_value=[])
+        self.runner.step = lambda: self.runner._agent('plan', self.payload)
+        for _ in range(2):
+            self.stall()
+            self.pass_backoff()
+
+    def test_two_planning_timeouts_restart_with_latest_context_without_publishing(self):
+        self.start_planning()
+        self.payload['cycle'] = 3
+        fresh = self.attempt([(0,0,e) for e in self.root_completion()])
+        self.assertEqual(fresh.requests[0][0], 'thread/start')
+        self.assertIn('CURRENT RULES product-manager', fresh.requests[0][1]['developerInstructions'])
+        self.assertIn('"cycle"', fresh.requests[1][1]['input'][0]['text'])
+        self.assertEqual(self.runner.state['active']['replaces_run_id'], 'existing')
+        self.assertEqual(m.read_json(self.runner.runtime/'runs/existing/idle-recovery.json')['plan_idle_streak'], 2)
+        self.assertNotIn('task', self.runner.state)
+        self.assertEqual(self.runner.state['cycle'], 3)
+
+    def test_planner_keeps_original_run_if_files_changed(self):
+        self.start_planning()
+        self.runner.changed_paths.return_value = ['unexpected.ts']
+        self.assertEqual(self.attempt([]).requests, [])
+        self.assertEqual(self.runner.state['status'], 'needs_attention')
+        self.assertEqual(self.runner.state['active']['run_id'], 'existing')
 
     def test_two_proven_timeouts_archive_then_open_fresh_review_after_backoff(self):
         old_dir = self.runner.runtime / 'runs/existing'

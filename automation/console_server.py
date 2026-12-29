@@ -379,6 +379,8 @@ def team_snapshot(state):
         'active': {'phase': active.get('phase'), 'started_at': active.get('started_at'),
                    'awaiting_response': active.get('awaiting_response') is True,
                    'first_response_timeout_seconds': active.get('first_response_timeout_seconds'),
+                   'finalizing': active.get('finalizing') is True,
+                   'final_response_timeout_seconds': active.get('final_response_timeout_seconds'),
                    'last_event_at': last_event if isinstance(last_event, (int, float)) and not isinstance(last_event, bool) else None,
                    'last_progress_at': last_progress if isinstance(last_progress, (int, float)) and not isinstance(last_progress, bool) else None,
                    'protocol_idle_timeout_seconds': timeout, 'last_transport_error': transport,

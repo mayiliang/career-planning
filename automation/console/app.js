@@ -22,6 +22,7 @@ function describeStatus(s) {
   if (s.paused) return {title: s.status.startsWith('running:') ? '正在暂停' : '流程已暂停', meta: '当前任务保留', tone: 'paused'};
   if (s.wake_ready_at && s.status !== 'waiting:quota') return {title:'等待 Mac 稳定唤醒', meta:'保留当前任务', tone:'warning'};
   if (s.status.startsWith('running:') && s.active?.awaiting_response) return {title:'等待模型响应', meta:phaseName(s.phase), tone:'warning'};
+  if (s.status.startsWith('running:') && s.active?.finalizing) return {title:'正在生成' + ({plan:'规划', develop:'开发', review:'验收'}[s.phase] || '本轮') + '结果', meta:roleName(s.phase), tone:''};
   if (s.status === 'waiting:research' && s.blockers?.length) return {title:'存在暂缓任务', meta:'等待恢复或下次复查', tone:'warning'};
   const waiting = {
     'waiting:quota_check': ['正在查询额度', '等待查询结果'],
@@ -52,7 +53,8 @@ function render(s) {
   const info = describeStatus(s), task = s.task;
   text('bar-status', info.title); text('status-title', info.title); text('status-meta', info.meta); $('status-strip').className = 'status-strip ' + info.tone;
   const waiting = s.status === 'waiting:research';
-  text('task-title', task?.title || (waiting ? (s.blockers?.length ? '当前没有执行中的任务' : '等待下一轮研究') : '等待调度器报告当前任务'));
+  const pendingTitle = s.phase === 'plan' ? '下一项任务尚未发布' : '等待调度器报告当前任务';
+  text('task-title', task?.title || (waiting ? (s.blockers?.length ? '当前没有执行中的任务' : '等待下一轮研究') : pendingTitle));
   const decision = task ? (task.recovery?.reason || task.decision || '') : (waiting && s.blockers?.length ? '下方流程等待下一项任务；可查看上方暂缓任务及恢复条件。' : '');
   text('decision-full', decision); visible('decision-details', !!decision);
   visible('rework-details', s.phase === 'develop' && !!task?.feedback);
@@ -111,6 +113,7 @@ function updateCountdown() {
   else if (s.status === 'waiting:quota') next = quotaWaitNext(s, quotaData);
   else if (s.wake_ready_at) next = `Mac 刚从睡眠中唤醒，${countdown(s.wake_ready_at)}后重新检查运行条件。`;
   else if (s.status.startsWith('running:') && s.active?.awaiting_response) next = `任务已发给模型。若 ${duration(s.active.first_response_timeout_seconds || 180)}内没有收到工作进展，调度器会保留现场并安排重连。`;
+  else if (s.status.startsWith('running:') && s.active?.finalizing) next = `正在接收结果。连续 ${s.active.final_response_timeout_seconds || 90} 秒没有新输出时，调度器会保留现场并安排重连。休眠时间不计入等待。`;
   else if (s.status === 'waiting:retry' && s.next_run_at) next = s.next_run_at > Date.now()/1000
     ? `${countdown(s.next_run_at)}后自动重试，计划时间 ${date(s.next_run_at)}。`
     : '已到重试时间，等待调度器确认执行条件。';
@@ -282,16 +285,18 @@ function renderProgress(s) {
   text('progress-summary',parts.join(' · ') || '调度器尚未报告活动时间');
   const active = s.active || {}, error = active.last_transport_error;
   const running = s.runner_online && !s.paused && s.status.startsWith('running:');
-  const timeout = active.awaiting_response ? active.first_response_timeout_seconds : active.protocol_idle_timeout_seconds;
+  const timeout = active.awaiting_response ? active.first_response_timeout_seconds :
+    active.finalizing ? active.final_response_timeout_seconds : active.protocol_idle_timeout_seconds;
+  const timeoutLabel = active.finalizing ? `${timeout} 秒` : duration(timeout);
   const quiet = p.quiet_seconds != null && p.quiet;
   let warning = '';
   if (running && error && error.will_retry === true) warning = `模型连接中断，正在尝试重连。${error.message || ''}`;
   else if (running && error) warning = `模型连接出现问题${error.will_retry === false ? '，未报告将重连' : '，重连状态未知'}。${error.message || ''}`;
   else if (running && quiet) warning = timeout
-    ? `本轮已有 ${duration(p.quiet_seconds)} 未收到活动；达到 ${duration(timeout)} 无响应阈值后，调度器会保留进度并安排重试。`
+    ? `本轮已有 ${duration(p.quiet_seconds)} 未收到活动。清醒期间连续 ${timeoutLabel} 无响应后，调度器会保留进度并安排重试。`
     : `本轮已有 ${duration(p.quiet_seconds)} 未收到活动，等待调度器报告后续状态。`;
   else if (!running && quiet) warning = `上次记录后已有 ${duration(p.quiet_seconds)} 未收到活动。当前流程未处于运行状态。`;
-  if (running && error && timeout) warning += `${quiet ? ` 已有 ${duration(p.quiet_seconds)} 无活动。` : ''} 连续 ${duration(timeout)} 无响应后将保留进度并重试。`;
+  if (running && error && timeout) warning += `${quiet ? ` 已有 ${duration(p.quiet_seconds)} 无活动。` : ''} 清醒期间连续 ${timeoutLabel} 无响应后将保留进度并重试。`;
   text('progress-warning',warning); visible('progress-warning',!!warning);
 }
 

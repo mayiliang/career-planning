@@ -104,6 +104,13 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(result['active']['last_progress_at'], now-2000)
         self.assertEqual(result['active']['last_transport_error']['message'], 'Reconnecting')
 
+    def test_final_response_stage_exposes_its_own_deadline(self):
+        self.state['active'] = {'finalizing': True, 'final_response_timeout_seconds': 90,
+                                'protocol_idle_timeout_seconds': 1800}
+        active = self.snapshot()['active']
+        self.assertTrue(active['finalizing'])
+        self.assertEqual(active['final_response_timeout_seconds'], 90)
+
     def test_no_active_has_no_elapsed_or_quiet_claim(self):
         result = self.snapshot()
         self.assertIsNone(result['research'])
