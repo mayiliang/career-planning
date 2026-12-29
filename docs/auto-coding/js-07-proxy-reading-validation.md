@@ -46,3 +46,52 @@ VUE-02 的 reactive 选节带入新的链接文字及地址。还原该句及其
 - [Playwright 分批记录](evidence/js-07-proxy/checks.txt)覆盖 B01、JS-02、JS-03、VUE-02、图谱、讲义导航、阅读提示与代理专项。修复前 31 项中 29 项通过，失败的两项均为浏览器前进。补充图谱通过，两个视口再次复现错位。修复版单独构建到工作副本 tmp，使用同一套隔离服务配置另分端口复跑，代理 4 项及跨课导航和进度 5 项全部通过。额外使用基线 Markdown 的 Worker 探针也通过。未对修复版重跑所有端到端用例。
 - 测试仅说明指定输入、浏览器和隔离样本的行为。未验证真机、不同浏览器、跳转途中改变屏幕尺寸、实际模型评分或学习效果。
 - `pnpm build` 通过。[正式构建清单](evidence/js-07-proxy/build.json)与修复版预览相符。首屏 JS 281,586 字节（275.0 KiB），CSS 31,142 字节（30.4 KiB）。86 个 JS 共 8,386,633 字节，比基线增加 103 字节，距原 8 MiB 上限还有 1,975 字节。讲义页面与 TypeScript 编译器仍按需加载，未在产物中找到三段实验源码的特征串。保留大分块提示和原有阈值。
+
+## 返工复核 · 从 JS-07 整篇进入同篇小节
+
+2026-12-28（Asia/Shanghai）。在 1440×1000 的 Chrome 159.0.8154.113 中，从无片段地址打开 JS-07，滚到 Proxy 实验下方，等页面确认保存并再等 800 毫秒。两条正文链接都渲染成带片段的站内完整路径。原实现只在加载、点击裸片段或使用目录时切换模式，同篇路径复用实例，导致标题已定位，进度仍按整篇计算。
+
+[阅读器](../../apps/web/src/features/knowledge/KnowledgeMaterialPage.vue)现在从路由片段计算小节模式和返回入口，浏览器前进、后退也使用同一判断。离场实例忽略其他路径的滚动。正文链接继续在导航前保存原链接索引和滚动位置。未改保存阈值、数据库、课程、路线或考核。
+
+[新增用例](../../apps/web/e2e/proxy-reading.spec.ts)在每次检查前等过 650 毫秒的保存窗口，同时比较 PATCH 序列和 SQLite 完整行，包括完成时间与更新时间。复用正式构建预览，临时配置沿用项目的隔离服务启动逻辑，跳过重复构建。基线预览使用 42936/42937，修复版使用 42730/42731，分别创建工作副本 tmp/e2e 下的临时 DATA_DIR，关闭外部配置和自动备份。Chrome 在沙箱内启动失败，后续通过授权在沙箱外运行，使用临时浏览器配置。
+
+在 Vite 加载时用 `git show edd6781:apps/web/src/features/knowledge/KnowledgeMaterialPage.vue` 提供旧组件，生成的阅读器分块仍为 `KnowledgeMaterialPage-wdvyxNa1.js`。从基线 Playwright trace 只提取 [JS-07 的 PATCH 请求体和响应](evidence/js-07-proxy/same-page/before.json)。点击 Reflect 后进度从 79% 升到 82%，点击不变量后从 79% 升到 91%。两次服务端都返回已完成并写入完成时间。不变量用例在随后等待时超时，以上结论取自已经收到的 HTTP 200 响应。
+
+| 真实正文链接 | 修复后落点 | 请求与 SQLite 记录 |
+| --- | --- | --- |
+| Reflect 的接收对象 | [标题和小节提示](evidence/js-07-proxy/same-page/same-reflect.png) | [完整往返](evidence/js-07-proxy/same-page/same-reflect.json) |
+| 代理的不变量 | [标题和小节提示](evidence/js-07-proxy/same-page/same-invariant.png) | [完整往返](evidence/js-07-proxy/same-page/same-invariant.json) |
+
+两例均在 79% 保存后点击。定位、浏览器后退与前进、滚到底、刷新再滚到底、文末返回均无新写入，完成时间保持为空。两次回到无片段地址都恢复了来源链接的焦点与位置。再次以整篇模式滚到底，才提交 100% 并获得完成时间。
+
+本轮 `pnpm content:check`、`pnpm content:links`、`pnpm lint`、`pnpm test`（427 项）和 `pnpm build` 通过。链接检查中 1,659 个本地地址无失效，952 个远程地址中 4 个未确认，未发现 404 或 410。[构建清单](evidence/js-07-proxy/same-page/build.json)记录首屏 JS 281,586 字节、CSS 31,142 字节，86 个 JS 合计 8,386,602 字节，比返工前少 31 字节，原 8 MiB 预算剩余 2,006 字节。讲义与 TypeScript 编译器仍按需加载。
+
+[分批结果](evidence/js-07-proxy/same-page/checks.txt)覆盖 B01、代理专项、选读定位和阅读提示共 17 项。首次 12 项通过，4 项在计时大幅跳变时等待超时，桌面助手关闭后面板计数仍为 1。另一次启动在 16 次探测间累计 785 秒后超时。第二批窄屏逐层返回通过，其余 5 项超时。末批 5 项全部通过，未修改超时阈值或放宽断言。合计 17 项均有通过记录，包括[三门来源课 × 三种阅读状态](evidence/js-07-proxy/same-page/progress.json)。未重跑全站端到端套件，未验证真机或其他浏览器。修复仅防止新的误写，无法区分旧记录中真实阅读和误触产生的完成时间，未回写历史数据。
+
+## 调度器第二次验证后的复核
+
+2026-12-28（Asia/Shanghai），调度器的包构建、内容检查、静态检查、单测与生产构建通过。端到端测试 102 项通过、6 项失败、34 项未运行。代理专项六项在该次运行中均通过，包括两条同篇链接和九组跨课进度对照。
+
+[六份失败轨迹与睡眠时间对照](evidence/js-07-proxy/same-page/scheduler-gaps.csv)取自本次调度器留存的各个 trace.zip。将 test.trace 中的 startTime、endTime、time 去重排序，用首条记录的 wallTime 和 monotonicTime 换算最大相邻空档的本地时间。对照本机 `pmset -g log` 的 Sleep 和实际唤醒记录，六段空档均覆盖系统睡眠，结束时间与唤醒时间相差不到一秒。仅保留时间和事件类型。最短空档也有 439 秒，超过这些用例的等待时限。保留原超时、串行顺序和全部行为断言，未改动调度器。
+
+本地 pnpm 启动器切换版本失败，改在 apps/web 执行 `caffeinate -i node node_modules/@playwright/test/cli.js test --output=../../tmp/issue33-retry-results`。沿用项目 globalSetup 重新构建，使用 42730/42731 和工作副本 tmp/e2e 内独立 DATA_DIR，禁用真实配置和自动备份。未筛选用例，另设输出目录保留失败现场。[完整复跑](evidence/js-07-proxy/same-page/full-recheck.txt)在单个 worker 上耗时 26.5 分钟，142 项一次通过，包含之前失败的 6 项、未运行的 34 项及代理专项 6 项。重新运行 `node apps/web/scripts/check-bundle-budget.mjs` 通过，核对产物总字节数及入口、按需分块文件名与上述构建清单一致。
+
+## 2026-12-29 第三次调度验证后的定向复跑
+
+第三次调度验证有 82 项通过、21 项失败、39 项未运行。沿用上节的时间换算方法，[21 份轨迹的最长空档](evidence/js-07-proxy/same-page/scheduler-third-gaps.csv)为 249.628 至 1,024.640 秒，结束时间与系统唤醒日志相差均小于 0.3 秒。电源日志精度为秒，差值仅用于对齐事件。原始轨迹已在工作副本 `tmp/issue33-recovery/third-failures` 另存并逐份核对 SHA-256，未将原始浏览器数据纳入交付。
+
+以 WEB-01 桌面用例为例，测试运行器在北京时间 07:51:40.946 至 07:59:25.226 间空档 464.280 秒。对应的浏览器 `1-trace.trace` 也有 464.268 秒空档，两份网络轨迹最后一次请求开始时间均早于 07:51:40。系统于 07:59:25 唤醒。该区间没有页面或请求持续活动的证据。
+
+恢复的返工与保存快照一致。第一次尝试在沙箱内启动 Chrome 收到 SIGABRT，未进入页面。随后在沙箱外从 apps/web 执行以下命令，另设证据目录，保留原超时、串行配置和行为断言。
+
+```sh
+PROXY_EVIDENCE="$PWD/../../tmp/issue33-recovery/probe" \
+CAREER_ATLAS_E2E_EVIDENCE_DIR="$PWD/../../tmp/issue33-recovery/chrome-services" \
+caffeinate -i node node_modules/@playwright/test/cli.js test \
+  -g 'WEB-01 在 desktop 承接 JS-02|整篇 JS-07 正文选读后恢复进度保存' \
+  --output=../../tmp/issue33-recovery/chrome-results --trace=on
+```
+
+[本次三项复跑摘要](evidence/js-07-proxy/same-page/recovery-probe.json)记录了真实 Chrome、隔离服务、各步 PATCH 和 SQLite 完成时间。运行期间确认防空闲睡眠断言生效，电源日志未出现睡眠事件。三项一次通过，耗时 1.8 分钟。WEB-01 最大空档降至 1.194 秒，两次创建考核均返回 HTTP 200。两条同篇选读均保持 79% 且无完成时间，回到整篇滚到底后才保存 100%。重新构建后体积检查通过，86 个 JS 共 8,386,602 字节，余量 2,006 字节。
+
+时间对照与定向复跑支持系统睡眠导致超时的判断，无法排除其他间歇性问题。本次未再修改阅读器或课程。此前 142 项通过的记录属于上一次开发复核，本次仅跑上述三项，完整验证由调度器在持续唤醒环境中重新执行。

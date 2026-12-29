@@ -20,7 +20,9 @@ const route = useRoute();
 const router = useRouter();
 // App 按 route.path 重建阅读器。离场动画中的旧实例不能以新路径报告就绪。
 const materialPath = route.path;
-const hasOrigin = history.state?.back?.startsWith('/knowledge/materials/');
+// 同篇跳转会复用实例。路由确认后、定位标题前，点击和历史导航都按当前片段切换阅读模式。
+const sectionVisit = computed(() => Boolean(route.hash));
+const hasOrigin = computed(() => route.hash && history.state?.back?.startsWith('/knowledge/materials/'));
 const routeChoice = ref<FrameworkChoice>();
 const loading = ref(true);
 const error = ref('');
@@ -41,7 +43,6 @@ const batchSwitch = ref<HTMLElement | null>(null);
 const readerRoot = ref<HTMLElement | null>(null);
 const activeHeading = ref('');
 const readingProgress = ref(0);
-const sectionVisit = ref(false);
 const tocOpen = ref(false);
 const copied = ref(false);
 const pronunciationFeedback = ref('');
@@ -114,7 +115,6 @@ async function load() {
   try {
     const guide = String(route.params.guide ?? '');
     const anchor = String(route.params.anchor ?? '');
-    sectionVisit.value = Boolean(route.hash);
     const [materialData, readingRecords] = await Promise.all([
       apiClient.getKnowledgeMaterial(guide, anchor, request.signal),
       pronunciationBatchByGuide.has(guide) ? apiClient.getMaterialReadingProgress(request.signal) : Promise.resolve([]),
@@ -142,7 +142,7 @@ async function load() {
 }
 
 function updateReadingProgress() {
-  if (loading.value || sectionVisit.value) return;
+  if (loading.value || route.path !== materialPath || sectionVisit.value) return;
   const root = readerRoot.value;
   const markdownRoot = root?.querySelector<HTMLElement>('.markdown-body');
   if (!root || !markdownRoot) return;
@@ -369,8 +369,7 @@ function handleReaderClick(event: MouseEvent) {
   if (!href.startsWith('/knowledge/materials/') && !href.startsWith('#')) return;
   event.preventDefault();
   void flushReadingProgressSave();
-  if (href.startsWith('#')) sectionVisit.value = true;
-  else if (link.closest('.reader-content')) {
+  if (link.closest('.reader-content')) {
     const links = readerRoot.value!.querySelectorAll('.reader-content a');
     history.replaceState({ ...history.state, readingLink: Array.from(links).indexOf(link), readingTop: window.scrollY }, '');
   }
@@ -404,7 +403,6 @@ function handleRendered() {
 function scrollToHeading(id: string) {
   const element = readerRoot.value?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
   if (!element) return;
-  sectionVisit.value = true;
   activeHeading.value = id;
   tocOpen.value = false;
   if (route.hash === `#${encodeURIComponent(id)}` || route.hash === `#${id}`) {
@@ -422,7 +420,6 @@ function returnToReading() {
 }
 
 function readFromStart() {
-  sectionVisit.value = false;
   window.scrollTo({ top: 0, behavior: 'instant' });
   void router.replace({ hash: '' });
 }

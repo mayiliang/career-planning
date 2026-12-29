@@ -100,6 +100,85 @@ for (const width of [1440, 390]) test('从 Vue 逐层查阅与返回 ' + width, 
   await save('after-' + width, { viewport, browser: browser.version(), chain, requests });
 });
 
+for (const [label, title] of [['Reflect 的接收对象', reflect], ['代理的不变量', invariant]] as const) {
+  test('整篇 JS-07 正文选读后恢复进度保存 · ' + label, async ({ page, browser }) => {
+    test.setTimeout(60000);
+    const viewport = { width: 1440, height: 1000 };
+    await page.setViewportSize(viewport);
+    const db = openTestDatabase();
+    const progress = () => db.prepare("SELECT * FROM material_reading_progress WHERE anchor='js-07'").get();
+    const writes: number[] = [];
+    page.on('request', request => {
+      if (request.method() === 'PATCH' && request.url().endsWith(js + '/progress')) {
+        writes.push(request.postDataJSON().progressPercent);
+      }
+    });
+    const note = page.locator('.section-visit-note');
+    const link = page.locator('.reader-content').getByRole('link', { name: label, exact: true });
+    const steps: unknown[] = [];
+    const name = title === reflect ? 'same-reflect' : 'same-invariant';
+    async function record(step: string) {
+      steps.push({ step, url: page.url(), y: await page.evaluate(() => scrollY), notes: await note.count(),
+        writes: [...writes], progress: progress() });
+      await save(name, { viewport, browser: browser.version(), steps });
+    }
+    try {
+      db.prepare("DELETE FROM material_reading_progress WHERE anchor='js-07'").run();
+      await page.goto(js);
+      await expect(page.locator('[data-reader-ready]')).toBeVisible();
+      await expect(link).toHaveAttribute('href', new RegExp('^' + js + '#'));
+      await link.evaluate(el => el.scrollIntoView({ block: 'center' }));
+      await expect(page.locator('.reading-save-feedback')).toContainText('阅读进度已保存到');
+      await page.waitForTimeout(800);
+      const before = progress();
+      const saved = [...writes];
+      expect(saved.length).toBeGreaterThan(0);
+      expect(before).toMatchObject({ progress_percent: saved.at(-1), completed: 0, completed_at: null });
+      const y = await page.evaluate(() => scrollY);
+      await record('整篇保存');
+      async function unchanged(step: string) {
+        // 等过阅读器的 650 ms 防抖窗口，检查请求和已落库记录。
+        await page.waitForTimeout(800);
+        await record(step);
+        expect(writes).toEqual(saved);
+        expect(progress()).toEqual(before);
+      }
+      async function restored() {
+        await expect(page).toHaveURL(js);
+        await expect(note).toHaveCount(0);
+        await expect(link).toBeFocused();
+        await expect(link).toBeInViewport();
+        await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, -1);
+        await unchanged('返回整篇');
+      }
+      await link.click();
+      await expect(page.locator('.reader-content h3:focus')).toHaveText(title);
+      await unchanged('正文跳转');
+      await landing(page, js, title);
+      await expect(page.getByRole('button', { name: back })).toBeVisible();
+      if (evidence) await page.screenshot({ path: join(evidence, name + '.png'), animations: 'disabled' });
+      await page.goBack();
+      await restored();
+      await page.goForward();
+      await expect(note).toHaveCount(1);
+      await expect(page.getByRole('heading', { name: title })).toBeInViewport();
+      await page.locator('.material-sheet footer').scrollIntoViewIfNeeded();
+      await unchanged('前进后到底');
+      await page.reload();
+      await landing(page, js, title);
+      await page.locator('.material-sheet footer').scrollIntoViewIfNeeded();
+      await unchanged('刷新后到底');
+      await page.getByRole('button', { name: back }).press('Enter');
+      await restored();
+      await page.locator('.material-sheet footer').scrollIntoViewIfNeeded();
+      await expect(page.locator('.reading-state')).toHaveAttribute('data-state', 'completed');
+      expect(writes.length).toBeGreaterThan(saved.length);
+      expect(progress()).toMatchObject({ completed: 1, completed_at: expect.any(String) });
+      await record('整篇到底');
+    } finally { db.close(); }
+  });
+}
+
 test('三个来源分别查阅未读、部分和已读讲义，只在主动从头阅读后保存', async ({ page }) => {
   test.setTimeout(150000);
   const db = openTestDatabase();

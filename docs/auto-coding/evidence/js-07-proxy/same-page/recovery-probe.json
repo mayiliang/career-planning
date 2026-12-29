@@ -1,0 +1,167 @@
+{
+  "services": {
+    "startedAt": "2026-12-29T00:06:24.087Z",
+    "endedAt": "2026-12-29T00:07:22.594Z",
+    "backendPort": 42730,
+    "frontendPort": 42731,
+    "nodeEnv": "test",
+    "autoBackup": false,
+    "realConfigLoaded": false
+  },
+  "workers": 1,
+  "passed": 3,
+  "tests": [
+    {
+      "name": "proxy-reading-整篇-JS-07-正文选读后恢复进度保存-·-Reflect-的接收对象",
+      "durationSeconds": 12.1,
+      "maxGapMs": 1342,
+      "steps": [
+        {
+          "step": "整篇保存",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 0
+        },
+        {
+          "step": "正文跳转",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 1
+        },
+        {
+          "step": "返回整篇",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 0
+        },
+        {
+          "step": "前进后到底",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 1
+        },
+        {
+          "step": "刷新后到底",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 1
+        },
+        {
+          "step": "返回整篇",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 0
+        },
+        {
+          "step": "整篇到底",
+          "writes": [
+            79,
+            100
+          ],
+          "percent": 100,
+          "completedAt": "2026-12-29T00:06:43.111Z",
+          "notes": 0
+        }
+      ]
+    },
+    {
+      "name": "proxy-reading-整篇-JS-07-正文选读后恢复进度保存-·-代理的不变量",
+      "durationSeconds": 11.0,
+      "maxGapMs": 909,
+      "steps": [
+        {
+          "step": "整篇保存",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 0
+        },
+        {
+          "step": "正文跳转",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 1
+        },
+        {
+          "step": "返回整篇",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 0
+        },
+        {
+          "step": "前进后到底",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 1
+        },
+        {
+          "step": "刷新后到底",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 1
+        },
+        {
+          "step": "返回整篇",
+          "writes": [
+            79
+          ],
+          "percent": 79,
+          "completedAt": null,
+          "notes": 0
+        },
+        {
+          "step": "整篇到底",
+          "writes": [
+            79,
+            100
+          ],
+          "percent": 100,
+          "completedAt": "2026-12-29T00:06:54.366Z",
+          "notes": 0
+        }
+      ]
+    },
+    {
+      "name": "web01-contract-WEB-01-在-desktop-承接-JS-02，按小节阅读并查看练习、挑战与历史",
+      "durationSeconds": 26.6,
+      "maxGapMs": 1194,
+      "assessmentPostStatus": [
+        200,
+        200
+      ]
+    }
+  ],
+  "browser": "159.0.8154.113"
+}

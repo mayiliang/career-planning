@@ -1,0 +1,86 @@
+[
+  {
+    "label": "Reflect 的接收对象",
+    "url": "http://127.0.0.1:42937/api/v1/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07/progress",
+    "request": {
+      "progressPercent": 79
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progressPercent": 79,
+        "completed": false,
+        "completedAt": null,
+        "updatedAt": "2026-12-28T04:21:00.079Z"
+      },
+      "meta": {
+        "requestId": "req-5"
+      }
+    }
+  },
+  {
+    "label": "Reflect 的接收对象",
+    "url": "http://127.0.0.1:42937/api/v1/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07/progress",
+    "request": {
+      "progressPercent": 82
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progressPercent": 82,
+        "completed": true,
+        "completedAt": "2026-12-28T04:21:01.482Z",
+        "updatedAt": "2026-12-28T04:21:01.482Z"
+      },
+      "meta": {
+        "requestId": "req-6"
+      }
+    }
+  },
+  {
+    "label": "代理的不变量",
+    "url": "http://127.0.0.1:42937/api/v1/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07/progress",
+    "request": {
+      "progressPercent": 79
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progressPercent": 79,
+        "completed": false,
+        "completedAt": null,
+        "updatedAt": "2026-12-28T04:21:09.387Z"
+      },
+      "meta": {
+        "requestId": "req-a"
+      }
+    }
+  },
+  {
+    "label": "代理的不变量",
+    "url": "http://127.0.0.1:42937/api/v1/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07/progress",
+    "request": {
+      "progressPercent": 91
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progressPercent": 91,
+        "completed": true,
+        "completedAt": "2026-12-28T04:21:10.582Z",
+        "updatedAt": "2026-12-28T04:21:10.582Z"
+      },
+      "meta": {
+        "requestId": "req-b"
+      }
+    }
+  }
+]
