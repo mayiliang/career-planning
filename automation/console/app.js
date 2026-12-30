@@ -299,7 +299,8 @@ function renderProgress(s) {
   const p=s.progress; if (!p) { visible('progress-warning', false); return text('progress-summary','等待调度器报告进展'); }
   const parts=[]; if (p.last_activity_at) parts.push(`${s.active?.awaiting_response ? '启动于' : '最近活动'} ${date(p.last_activity_at)}`);
   if (p.elapsed_seconds != null) parts.push(`${s.current_check ? '本项检查' : '本轮'}已持续 ${duration(p.elapsed_seconds)}`);
-  if (p.quiet_seconds != null) parts.push(`${p.quiet ? '暂无新活动' : '距上次活动'} ${duration(p.quiet_seconds)}`);
+  if (p.sleep_seconds > 0) parts.push(`其中休眠约 ${duration(p.sleep_seconds)}，清醒约 ${duration(p.awake_seconds)}`);
+  if (p.quiet_seconds != null) parts.push(`${p.sleep_seconds > 0 ? '扣除休眠后距上次活动' : p.quiet ? '暂无新活动' : '距上次活动'} ${duration(p.quiet_seconds)}`);
   text('progress-summary',parts.join(' · ') || '调度器尚未报告活动时间');
   const active = s.active || {}, error = active.last_transport_error;
   const running = s.runner_online && !s.paused && s.status.startsWith('running:');

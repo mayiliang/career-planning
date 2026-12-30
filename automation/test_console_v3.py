@@ -135,6 +135,17 @@ class SnapshotTests(unittest.TestCase):
         self.assertIsNone(self.snapshot()['current_check'])
         self.assertEqual(self.store.logs('checks')['entries'],[])
 
+    def test_sleep_does_not_count_as_idle_and_old_sleep_is_not_subtracted_twice(self):
+        active = {'started_at': 100, 'sleep_seconds': 9252, 'sleep_at_progress': 0, 'last_progress_at': 104}
+        result = console.progress_snapshot(self.root, active, 9578)
+        self.assertEqual(result['awake_seconds'], 226)
+        self.assertEqual(result['quiet_seconds'], 222)
+        self.assertFalse(result['quiet'])
+        active.update(last_progress_at=9578, sleep_at_progress=9252)
+        result = console.progress_snapshot(self.root, active, 10200)
+        self.assertEqual(result['quiet_seconds'], 622)
+        self.assertTrue(result['quiet'])
+
     def test_no_active_has_no_elapsed_or_quiet_claim(self):
         result = self.snapshot()
         self.assertIsNone(result['research'])

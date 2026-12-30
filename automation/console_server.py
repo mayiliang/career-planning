@@ -370,10 +370,18 @@ def progress_snapshot(runtime, active, current_time):
             signal = max(started or 0, path.stat().st_mtime)
     signal = signal if signal is not None else started
     result['last_activity_at'] = signal
+    sleep_since_progress = 0
     if started is not None:
         result['elapsed_seconds'] = max(0, current_time - started)
+        slept = active.get('sleep_seconds')
+        at_progress = active.get('sleep_at_progress', 0)
+        if (type(slept) in (int, float) and type(at_progress) in (int, float)
+                and slept > 0 and 0 <= at_progress <= slept):
+            result['sleep_seconds'] = min(slept, result['elapsed_seconds'])
+            result['awake_seconds'] = result['elapsed_seconds'] - result['sleep_seconds']
+            sleep_since_progress = min(result['sleep_seconds'], slept - at_progress)
     if signal is not None:
-        result['quiet_seconds'] = max(0, current_time - signal)
+        result['quiet_seconds'] = max(0, current_time - signal - sleep_since_progress)
         result['quiet'] = result['quiet_seconds'] > 600
     return result
 

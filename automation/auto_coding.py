@@ -114,7 +114,7 @@ def command(args, cwd=None, timeout=60):
 
 @contextlib.contextmanager
 def active_work_awake():
-    """Hold only an idle-system-sleep assertion while work is actually executing."""
+    """Keep the Mac awake for one continuous stretch of scheduled work."""
     guard = None
     if sys.platform == 'darwin':
         guard = subprocess.Popen(['/usr/bin/caffeinate', '-i', '-w', str(os.getpid())],
@@ -668,10 +668,6 @@ class Runner:
 
 
     def agent(self, phase, payload):
-        with active_work_awake():
-            return self._agent(phase, payload)
-
-    def _agent(self, phase, payload):
         active = self.state.get('active')
         if active and active['phase'] != phase:
             raise Attention('执行阶段与检查点不一致')
@@ -784,6 +780,8 @@ class Runner:
         active.setdefault('children', [])
         active['started_at'] = now()
         active['last_event_at'] = active['last_progress_at'] = time.time()
+        sleep_offset = time.time() - time.monotonic()
+        active['sleep_seconds'] = active['sleep_at_progress'] = 0
         active['protocol_idle_timeout_seconds'] = protocol_idle_timeout(self.config)
         active['first_response_timeout_seconds'] = min(180, active['protocol_idle_timeout_seconds'])
         watchdog = ProtocolWatchdog(active['protocol_idle_timeout_seconds'], active['first_response_timeout_seconds'])
@@ -802,7 +800,12 @@ class Runner:
                 while time.monotonic() < deadline:
                     if STOP.is_set() or (self.runtime / 'paused').exists():
                         raise Paused()
-                    if getattr(self, 'wake', None) and self.wake.remaining():
+                    if self.settling_after_sleep():
+                        offset = time.time() - time.monotonic()
+                        if offset - sleep_offset >= 10:
+                            active['sleep_seconds'] += offset - sleep_offset
+                            sleep_offset = offset
+                            self.save()
                         watchdog.settling_after_wake()
                     else:
                         watchdog.check()
@@ -847,6 +850,7 @@ class Runner:
                                     final_text = ''
                                 changed = active['awaiting_response'] or active['finalizing'] != watchdog.finalizing
                                 active['last_event_at'] = active['last_progress_at'] = watchdog.progress()
+                                active['sleep_at_progress'] = active['sleep_seconds']
                                 active.pop('last_transport_error', None)
                                 active['awaiting_response'] = False
                                 active['finalizing'] = watchdog.finalizing
@@ -1063,10 +1067,6 @@ class Runner:
         return commands
 
     def run_gate(self, args, path):
-        with active_work_awake():
-            return self._run_gate(args, path)
-
-    def _run_gate(self, args, path):
         with open(path, 'w') as output:
             process = subprocess.Popen(args, cwd=self.workspace, stdout=output, stderr=subprocess.STDOUT,
                                       env={**os.environ, 'CI': '1', 'GIT_TERMINAL_PROMPT': '0'},
@@ -1443,7 +1443,16 @@ class Runner:
         return True
 
     def run(self, once=False):
+        # Keep a single assertion across gates, git push, issue updates and
+        # the following agent. Releasing it between steps can sleep the Mac
+        # immediately if its idle timer expired during a long browser suite.
+        with contextlib.ExitStack() as awake:
+            return self._run_loop(once, awake)
+
+    def _run_loop(self, once, awake):
         labels_ready = False
+        holding = False
+        quota_grace_until = None
         while not STOP.is_set() and not (self.runtime / 'paused').exists():
             self.process_controls()
             if (self.runtime / 'paused').exists():
@@ -1462,6 +1471,9 @@ class Runner:
                 continue
             self.state.pop('next_run_at', None)
             try:
+                if not holding:
+                    awake.enter_context(active_work_awake())
+                    holding = True
                 # Startup I/O obeys the same backoff and authentication policy
                 # as regular steps. Never retry invalid credentials every 30s.
                 if not labels_ready and self.state['phase'] in ('plan', 'publish'):
@@ -1517,6 +1529,19 @@ class Runner:
                 self.close_server()
             if once:
                 return
+            status = self.state.get('status', '')
+            if status == 'waiting:quota_check':
+                # A concurrent local quota reader usually finishes within the
+                # next five-second poll. Do not hold indefinitely on a stuck lock.
+                if quota_grace_until is None:
+                    quota_grace_until = time.monotonic() + 60
+                if time.monotonic() < quota_grace_until:
+                    continue
+            else:
+                quota_grace_until = None
+            if status.startswith('waiting:'):
+                awake.close()
+                holding = False
         if self.state.get('status') != 'needs_attention':
             if self.state.get('status') not in ('paused', 'stopped'):
                 self.state['resume_status'] = self.state.get('status')

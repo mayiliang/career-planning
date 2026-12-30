@@ -64,7 +64,7 @@ class RunnerWatchdogTests(unittest.TestCase):
         self.runner.server=lambda:rpc
         self.runner.state.update(phase='plan',cycle=0)
         self.runner.github=Mock()
-        self.runner.step=lambda:self.runner._agent('plan', {})
+        self.runner.step=lambda:self.runner.agent('plan', {})
         self.clock_patch=patch.object(m.time,'time',side_effect=lambda:clock.wall)
         self.mono_patch=patch.object(m.time,'monotonic',side_effect=lambda:clock.mono)
         self.clock_patch.start();self.mono_patch.start()
@@ -116,8 +116,10 @@ class RunnerWatchdogTests(unittest.TestCase):
         _,rpc = self.clocked([(1,1,event('item/started',threadId='root',item={'type':'commandExecution'})),
                               (3600,2,None), (46,46,self.root_completion()[0]), (1,1,self.root_completion()[1])])
         self.runner.wake = m.WakeGuard()
-        self.assertEqual(self.runner._agent('plan', {}), {'from':'root'})
+        self.assertEqual(self.runner.agent('plan', {}), {'from':'root'})
         self.assertFalse(self.runner.state['active']['awaiting_response'])
+        self.assertEqual(self.runner.state['active']['sleep_seconds'], 3598)
+        self.assertEqual(self.runner.state['active']['sleep_at_progress'], 3598)
         self.assertFalse(rpc.closed)
 
     def test_long_command_keeps_full_execution_timeout_after_first_response(self):
@@ -156,14 +158,14 @@ class RunnerWatchdogTests(unittest.TestCase):
                       (80,80,event('item/agentMessage/delta',threadId='root',itemId='answer',delta='{')),
                       (70,70,None), (3600,1,None), (25,25,None), (1,1,message), (1,1,done)])
         self.runner.wake = m.WakeGuard()
-        self.assertEqual(self.runner._agent('plan', {}), {'from':'root'})
+        self.assertEqual(self.runner.agent('plan', {}), {'from':'root'})
 
     def test_tool_after_answer_switches_back_to_regular_timeout(self):
         self.runner.config['turn_timeout_seconds'] = 7200
         self.clocked([(1,1,self.final_start()),
                       (1,1,event('item/started', threadId='root',item={'type':'commandExecution'})),
                       (500,500,None), *[(1,1,e) for e in self.root_completion()]])
-        self.assertEqual(self.runner._agent('plan', {}), {'from':'root'})
+        self.assertEqual(self.runner.agent('plan', {}), {'from':'root'})
         self.assertFalse(self.runner.state['active']['finalizing'])
 
     def test_legitimate_parent_and_child_progress_reset_idle_and_clear_old_errors(self):
@@ -177,7 +179,7 @@ class RunnerWatchdogTests(unittest.TestCase):
             (1000,1,self.root_completion()[0]),(0,0,self.root_completion()[1]),
         ])
         self.runner.state['active']['last_transport_error']={'message':'obsolete'}
-        self.assertEqual(self.runner._agent('plan',{}),{'from':'root'})
+        self.assertEqual(self.runner.agent('plan',{}),{'from':'root'})
         self.assertNotIn('last_transport_error',self.runner.state['active'])
         self.assertGreater(self.runner.state['active']['last_event_at'],10000+1800)
         self.assertFalse(rpc.closed)
@@ -211,7 +213,7 @@ class RunnerWatchdogTests(unittest.TestCase):
         clock,rpc=self.clocked([(1801,1,m.Paused())])
         self.runner.state['quota']={'ordinaryUsageAllowed':False}
         self.runner.state['next_run_at']=123456
-        with self.assertRaises(m.Paused):self.runner._agent('plan',{})
+        with self.assertRaises(m.Paused):self.runner.agent('plan',{})
         self.assertEqual(self.runner.state['next_run_at'],123456)
         self.assertFalse(self.runner.state['quota']['ordinaryUsageAllowed'])
         self.assertTrue(rpc.sent)
@@ -233,7 +235,7 @@ class RunnerWatchdogTests(unittest.TestCase):
     def test_existing_monotonic_turn_limit_still_applies(self):
         _,rpc=self.clocked([(31,31,None)])
         with self.assertRaisesRegex(m.TurnFailure,'单轮超过'):
-            self.runner._agent('plan',{})
+            self.runner.agent('plan',{})
         self.assertTrue(rpc.sent)
 
 
@@ -260,7 +262,7 @@ class ReviewRecoveryTests(unittest.TestCase):
             self.addCleanup(clock_patch.stop)
         self.runner.state.update(phase='review', cycle=3)
         self.runner.github = Mock()
-        self.runner.step = lambda: self.runner._agent('review', self.payload)
+        self.runner.step = lambda: self.runner.agent('review', self.payload)
 
     def attempt(self, script):
         rpc = ScriptRPC(self.clock, script)
@@ -280,7 +282,7 @@ class ReviewRecoveryTests(unittest.TestCase):
         self.runner.state['phase'] = self.runner.state['active']['phase'] = 'plan'
         self.runner.state.pop('task')
         self.runner.changed_paths = Mock(return_value=[])
-        self.runner.step = lambda: self.runner._agent('plan', self.payload)
+        self.runner.step = lambda: self.runner.agent('plan', self.payload)
         for _ in range(2):
             self.stall()
             self.pass_backoff()
@@ -347,7 +349,7 @@ class ReviewRecoveryTests(unittest.TestCase):
         self.runner.state['task'] = {'issue_number': 14, 'base_sha': 'delivered-head', 'attempt': 0}
         (self.runner.runtime / 'roles/developer.md').write_text('Developer policy')
         self.runner.fingerprint = Mock(return_value=[('draft.ts', 'original-digest')])
-        self.runner.step = lambda: self.runner._agent('develop', self.payload)
+        self.runner.step = lambda: self.runner.agent('develop', self.payload)
 
     def test_development_handoff_preserves_partial_files_and_current_task(self):
         self.start_development()

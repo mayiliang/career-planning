@@ -192,7 +192,7 @@ class RunnerProtocolTests(unittest.TestCase):
         rpc = FakeRPC(self.root_completion(), resumed_turns=[{'id': 'previous', 'status': 'interrupted'}])
         self.runner.server = lambda: rpc
 
-        self.assertEqual(self.runner._agent('plan', current), {'from': 'root'})
+        self.assertEqual(self.runner.agent('plan', current), {'from': 'root'})
 
         prompt = rpc.requests[-1][1]['input'][0]['text']
         self.assertNotIn('原材料', prompt)
@@ -207,7 +207,7 @@ class RunnerProtocolTests(unittest.TestCase):
         rpc = FakeRPC(self.root_completion())
 
         self.runner.server = lambda: rpc
-        self.runner._agent('plan', {'issue': 'immutable original', 'latest': True})
+        self.runner.agent('plan', {'issue': 'immutable original', 'latest': True})
 
         prompt = rpc.requests[-1][1]['input'][0]['text']
         self.assertIn('ORIGINAL INTRO', prompt)
@@ -223,7 +223,7 @@ class RunnerProtocolTests(unittest.TestCase):
         rpc.listed_turns = [{'id': 'previous', 'status': 'interrupted'}]
         self.runner.server = lambda: rpc
 
-        self.runner._agent('plan', payload)
+        self.runner.agent('plan', payload)
 
         self.assertEqual([method for method, _ in rpc.requests],
                          ['thread/resume', 'thread/turns/list', 'turn/start'])
@@ -238,7 +238,7 @@ class RunnerProtocolTests(unittest.TestCase):
         rpc = FakeRPC(self.root_completion(), resumed_turns=[{'id': 'previous', 'status': 'interrupted'}])
         self.runner.server = lambda: rpc
 
-        self.runner._agent('plan', {key: value for key, value in current.items() if key != 'removed'})
+        self.runner.agent('plan', {key: value for key, value in current.items() if key != 'removed'})
 
         prompt = rpc.requests[-1][1]['input'][0]['text']
         self.assertNotIn('initial immutable material', prompt)

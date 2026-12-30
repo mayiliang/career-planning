@@ -211,7 +211,7 @@ class RepositoryTests(unittest.TestCase):
         process.poll.return_value = None
         with patch.object(m.subprocess, 'Popen', return_value=process), patch.object(m.STOP, 'wait', return_value=False), \
                 patch.object(m.time, 'monotonic', side_effect=[0, 601]), patch.object(m.os, 'killpg') as stop:
-            self.assertEqual(self.runner._run_gate(m.E2E_GATE, path), 124)
+            self.assertEqual(self.runner.run_gate(m.E2E_GATE, path), 124)
         stop.assert_called_once_with(123, m.signal.SIGTERM)
         self.assertIn('10 分钟没有测试输出', path.read_text())
 

@@ -153,6 +153,95 @@ class RecoveryTests(unittest.TestCase):
 
 
 class AwakeTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        m.atomic_json(root / 'config.json', {'workspace': str(root), 'repository':'owner/repo'})
+        self.runner = m.Runner(root)
+        self.runner.state.update(phase='validate', status='ready:validate')
+        self.runner.github = Mock()
+        self.runner.sync_quota_cache = Mock()
+        self.runner.checkpoint = self.runner.save
+        self.guard = Mock()
+        for p in [patch.object(m.sys, 'platform', 'darwin'), patch.object(m.subprocess, 'Popen', return_value=self.guard)]:
+            self.start = p.start()
+            self.addCleanup(p.stop)
+        m.STOP.clear()
+        self.addCleanup(m.STOP.clear)
+
+    def test_continuous_steps_and_short_quota_poll_share_one_assertion(self):
+        phases = []
+        def step():
+            self.guard.terminate.assert_not_called()
+            phases.append(self.runner.state['phase'])
+            if len(phases) == 1:
+                self.runner.state['phase'] = 'review'
+            elif len(phases) == 2:
+                raise m.QuotaCheckPending()
+            elif len(phases) == 3:
+                self.runner.state['phase'] = 'accept'
+            else:
+                (self.runner.runtime / 'paused').touch()
+        def poll(_):
+            self.guard.terminate.assert_not_called()
+            self.runner.state.pop('next_run_at')
+        self.runner.step = step
+        with patch.object(m.STOP, 'wait', side_effect=poll):
+            self.runner.run()
+        self.assertEqual(phases, ['validate','review','review','accept'])
+        self.start.assert_called_once()
+        self.guard.terminate.assert_called_once()
+        self.assertEqual(self.runner.state['status'], 'paused')
+
+    def test_release_before_waiting_and_do_not_reacquire_during_backoff(self):
+        for reason in ('quota', 'network', 'research'):
+            with self.subTest(reason=reason):
+                self.start.reset_mock()
+                m.STOP.clear()
+                self.runner.state = {'phase':'review'}
+                def step():
+                    if reason == 'quota':
+                        raise m.QuotaWait(time.time()+500)
+                    if reason == 'network':
+                        raise m.GitHubReadInterrupted('network')
+                    self.runner.state.update(status='waiting:research', next_run_at=time.time()+500)
+                def wait(_):
+                    self.guard.terminate.assert_called_once()
+                    m.STOP.set()
+                self.runner.step = step
+                with patch.object(m.STOP, 'wait', side_effect=wait):
+                    self.runner.run()
+                self.start.assert_called_once()
+                self.guard.terminate.assert_called_once()
+
+    def test_ongoing_quota_reader_cannot_prevent_sleep_indefinitely(self):
+        self.runner.step = Mock(side_effect=m.QuotaCheckPending())
+        ticks = [100]
+        self.runner.settling_after_sleep = lambda: False
+        def wait(_):
+            if ticks[0] == 100:
+                self.guard.terminate.assert_not_called()
+                ticks[0] += 61
+                self.runner.state.pop('next_run_at')
+            else:
+                self.guard.terminate.assert_called_once()
+                m.STOP.set()
+        with patch.object(m.time, 'monotonic', side_effect=lambda: ticks[0]), patch.object(m.STOP,'wait',side_effect=wait):
+            self.runner.run()
+        self.start.assert_called_once()
+        self.guard.terminate.assert_called_once()
+
+    def test_waiting_runner_never_acquires_and_once_always_releases(self):
+        self.runner.state['next_run_at'] = time.time() + 3600
+        self.runner.run(once=True)
+        self.start.assert_not_called()
+        self.runner.state.pop('next_run_at')
+        self.runner.step = Mock(side_effect=m.Paused())
+        self.runner.run(once=True)
+        self.start.assert_called_once()
+        self.guard.terminate.assert_called_once()
+
     def test_awake_guard_is_scoped_and_released_on_error(self):
         guard = Mock()
         with patch.object(m.sys, 'platform', 'darwin'), patch.object(m.subprocess, 'Popen', return_value=guard) as start:
