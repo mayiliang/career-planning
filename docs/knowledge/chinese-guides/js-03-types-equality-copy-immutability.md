@@ -524,7 +524,7 @@ clone.child → C3 (n=1)
 
 值、身份、复制和更新并不是四套孤立知识。判断一次修改会影响谁，先找共享引用；判断两份数据是否相同，先定义你要比较的是身份还是业务内容；需要副本时，再决定应该保留哪些类型与关系。
 
-理解对象身份和属性读取后，可以选读 JS-07。想知道循环怎样逐个取值，看看[可迭代对象和迭代器的分工](../chinese-guides/js-07-iteration-metaprogramming-resources.md#可迭代对象和迭代器分工不同)。想追踪一次属性读取经过了谁，可以看 [Proxy 怎样拦截操作](../chinese-guides/js-07-iteration-metaprogramming-resources.md#proxy-让普通操作经过一个入口)。
+理解对象身份和属性读取后，可以选读 JS-07。想知道循环怎样逐个取值，看看[可迭代对象和迭代器的分工](../chinese-guides/js-07-iteration-metaprogramming-resources.md#可迭代对象和迭代器分工不同)。能预测两个游标交替读出的页码，就可以返回。想追踪一次属性读取经过了谁，可以看 [Proxy 怎样拦截操作](../chinese-guides/js-07-iteration-metaprogramming-resources.md#proxy-让普通操作经过一个入口)。
 
 ### 参考与延伸阅读
 

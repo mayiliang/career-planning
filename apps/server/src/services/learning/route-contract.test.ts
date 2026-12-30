@@ -115,6 +115,8 @@ describe('生产规划器与隔离记录兼容', () => {
     const b01 = JSON.parse(readFileSync(resolve(projectRoot, 'docs/knowledge/materials/b01.json'), 'utf8'));
     expect(b01.chapters.find((c: { id: string }) => c.id === 'JS-03').prerequisites)
       .toEqual(['javascript-objects-properties-methods.md#prejs-03']);
+    expect(b01.chapters.find((c: { id: string }) => c.id === 'JS-07').prerequisites)
+      .toEqual(['javascript-exceptions-and-finally.md#prejs-06']);
     syncKnowledgeRelations();
     const incoming = rawDb.prepare(`SELECT s.code, e.type FROM knowledge_edges e
       JOIN knowledge_points s ON s.id=e.source_point_id JOIN knowledge_points t ON t.id=e.target_point_id
@@ -184,6 +186,17 @@ describe('生产规划器与隔离记录兼容', () => {
       expect(getLearningWorkspace().route).toEqual(route);
       expect((await getKnowledgeRecommendation()).route).toEqual(route);
       expect(getNextBranches('VUE-07').map(p => p.code)).toEqual(route.next ? [route.next.code] : []);
+    }
+  });
+  it.each(['REACT', 'VUE'] as const)('JS-07 三种状态都不改变 %s 入口和个人推荐', async choice => {
+    saveLearningPreferences(choice, 0);
+    rawDb.prepare("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code IN ('JS-01','JS-03','JS-02','WEB-01')").run();
+    const baseline = getLearningRoute();
+    expect(baseline.next?.code).toBe(choice + '-01');
+    for (const state of ['NOT_STARTED', 'DEFERRED', 'LEARNED']) {
+      rawDb.prepare("UPDATE knowledge_points SET learning_state=? WHERE code='JS-07'").run(state);
+      expect(getLearningRoute()).toEqual(baseline);
+      expect((await getKnowledgeRecommendation()).point?.code).toBe(choice + '-01');
     }
   });
   it('JS-07 三种学习状态都不阻塞 VUE-02，图谱保留选读边', () => {

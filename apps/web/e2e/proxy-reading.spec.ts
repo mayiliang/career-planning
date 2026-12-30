@@ -100,7 +100,13 @@ for (const width of [1440, 390]) test('从 Vue 逐层查阅与返回 ' + width, 
   await save('after-' + width, { viewport, browser: browser.version(), chain, requests });
 });
 
-for (const [label, title] of [['Reflect 的接收对象', reflect], ['代理的不变量', invariant]] as const) {
+// 分页实验加长了正文，代理入口已越过 80%。用前半篇的两个链接另外验证未完成记录。
+for (const [label, title, name, completed] of [
+  ['生成器的暂停位置', '生成器把暂停位置保存在函数里', 'same-generator', false],
+  ['分页与读取失败', 'next 出错和消费者退出不是一回事', 'same-pages', false],
+  ['Reflect 的接收对象', reflect, 'same-reflect', true],
+  ['代理的不变量', invariant, 'same-invariant', true],
+] as const) {
   test('整篇 JS-07 正文选读后恢复进度保存 · ' + label, async ({ page, browser }) => {
     test.setTimeout(60000);
     const viewport = { width: 1440, height: 1000 };
@@ -116,7 +122,6 @@ for (const [label, title] of [['Reflect 的接收对象', reflect], ['代理的�
     const note = page.locator('.section-visit-note');
     const link = page.locator('.reader-content').getByRole('link', { name: label, exact: true });
     const steps: unknown[] = [];
-    const name = title === reflect ? 'same-reflect' : 'same-invariant';
     async function record(step: string) {
       steps.push({ step, url: page.url(), y: await page.evaluate(() => scrollY), notes: await note.count(),
         writes: [...writes], progress: progress() });
@@ -128,12 +133,14 @@ for (const [label, title] of [['Reflect 的接收对象', reflect], ['代理的�
       await expect(page.locator('[data-reader-ready]')).toBeVisible();
       await expect(link).toHaveAttribute('href', new RegExp('^' + js + '#'));
       await link.evaluate(el => el.scrollIntoView({ block: 'center' }));
-      await expect(page.locator('.reading-save-feedback')).toContainText('阅读进度已保存到');
+      await expect(page.locator('.reading-save-feedback')).toContainText(completed ? '已自动标记为看完' : '阅读进度已保存到');
       await page.waitForTimeout(800);
       const before = progress();
       const saved = [...writes];
       expect(saved.length).toBeGreaterThan(0);
-      expect(before).toMatchObject({ progress_percent: saved.at(-1), completed: 0, completed_at: null });
+      expect(before).toMatchObject({
+        progress_percent: saved.at(-1), completed: Number(completed), completed_at: completed ? expect.any(String) : null,
+      });
       const y = await page.evaluate(() => scrollY);
       await record('整篇保存');
       async function unchanged(step: string) {
@@ -172,14 +179,18 @@ for (const [label, title] of [['Reflect 的接收对象', reflect], ['代理的�
       await restored();
       await page.locator('.material-sheet footer').scrollIntoViewIfNeeded();
       await expect(page.locator('.reading-state')).toHaveAttribute('data-state', 'completed');
-      expect(writes.length).toBeGreaterThan(saved.length);
+      if (completed) {
+        await unchanged('已看完的整篇到底');
+      } else {
+        expect(writes.length).toBeGreaterThan(saved.length);
+      }
       expect(progress()).toMatchObject({ completed: 1, completed_at: expect.any(String) });
       await record('整篇到底');
     } finally { db.close(); }
   });
 }
 
-test('三个来源分别查阅未读、部分和已读讲义，只在主动从头阅读后保存', async ({ page }) => {
+test('五个入口分别查阅未读、部分和已读讲义，只在主动从头阅读后保存', async ({ page }) => {
   test.setTimeout(150000);
   const db = openTestDatabase();
   const writes: string[] = [];
@@ -202,7 +213,10 @@ test('三个来源分别查阅未读、部分和已读讲义，只在主动从�
         progress_percent: percent, completed: Number(percent > 80),
       })] : []);
       for (const [source, label, title] of [[vue, 'JS-07 的页码实验，验证直接写原对象如何绕过代理', proxy],
-        [identity, 'Proxy 怎样拦截操作', proxy], [model, 'JS-07：Reflect 保留原本的读取关系', reflect]] as const) {
+        [identity, 'Proxy 怎样拦截操作', proxy],
+        [identity, '可迭代对象和迭代器的分工', '可迭代对象和迭代器分工不同'],
+        ['/knowledge/materials/js-01-execution-context-scope-closure.md/js-01',
+          'JS-07：让资源的打开和关闭待在一起', '让资源的打开和关闭待在一起'], [model, 'JS-07：Reflect 保留原本的读取关系', reflect]] as const) {
         await page.goto(source);
         const link = page.locator('.reader-content').getByRole('link', { name: label, exact: true });
         await link.evaluate(el => el.scrollIntoView({ block: 'center' }));

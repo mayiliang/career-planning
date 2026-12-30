@@ -59,15 +59,17 @@ export async function waitForUrl(url: string, processInfo: { child: ChildProcess
   let attempts = 0;
   const timing = () => `探测 ${attempts} 次，计时 ${Math.round(performance.now() - started)} ms，系统时间差 ${Date.now() - wallStart} ms`;
   let lastProbe = '尚未请求';
-  while (performance.now() < deadline) {
+  while (true) {
     const { exitCode, signalCode } = processInfo.child;
     if (exitCode !== null || signalCode !== null) {
       throw new Error(`端到端测试服务提前退出：${url} (${exitCode ?? signalCode})\n${processInfo.output.join('').trim()}`);
     }
+    // 轮询间隔可能因系统休眠跨过期限。恢复后只补一次有界探测，不重置启动预算。
+    const remaining = Math.ceil(deadline - performance.now());
+    const finalProbe = remaining <= 0;
     try {
       attempts++;
-      const remaining = Math.max(1, Math.ceil(deadline - performance.now()));
-      const response = await fetch(url, { signal: AbortSignal.timeout(remaining) });
+      const response = await fetch(url, { signal: AbortSignal.timeout(finalProbe ? 1000 : remaining) });
       lastProbe = `HTTP ${response.status}`;
       await response.body?.cancel();
       if (response.ok) {
@@ -77,7 +79,8 @@ export async function waitForUrl(url: string, processInfo: { child: ChildProcess
     } catch (error) {
       lastProbe = error instanceof Error ? String(error.cause ?? error.message) : String(error);
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
+    if (finalProbe) break;
+    if (performance.now() < deadline) await new Promise((resolve) => setTimeout(resolve, 100));
   }
   throw new Error(`端到端测试服务启动超时：${url}，${timing()}，最后结果 ${lastProbe}\n${processInfo.output.join('').trim()}`);
 }

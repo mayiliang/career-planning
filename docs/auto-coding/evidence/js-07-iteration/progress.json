@@ -1,0 +1,345 @@
+{
+  "records": [
+    {
+      "source": "/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#proxy-让普通操作经过一个入口",
+      "before": [],
+      "after": []
+    },
+    {
+      "source": "/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#proxy-让普通操作经过一个入口",
+      "before": [],
+      "after": []
+    },
+    {
+      "source": "/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#可迭代对象和迭代器分工不同",
+      "before": [],
+      "after": []
+    },
+    {
+      "source": "/knowledge/materials/js-01-execution-context-scope-closure.md/js-01",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#让资源的打开和关闭待在一起",
+      "before": [],
+      "after": []
+    },
+    {
+      "source": "/knowledge/materials/js-02-prototype-object-model-this.md/js-02",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#reflect-保留原本的读取关系",
+      "before": [],
+      "after": []
+    },
+    {
+      "source": "/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#proxy-让普通操作经过一个入口",
+      "before": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#proxy-让普通操作经过一个入口",
+      "before": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#可迭代对象和迭代器分工不同",
+      "before": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-01-execution-context-scope-closure.md/js-01",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#让资源的打开和关闭待在一起",
+      "before": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-02-prototype-object-model-this.md/js-02",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#reflect-保留原本的读取关系",
+      "before": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "e0a82c51-545e-475f-a3b1-aded1f6a3509",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 42,
+          "completed": 0,
+          "completed_at": null,
+          "created_at": "2026-12-29T14:40:18.668Z",
+          "updated_at": "2026-12-29T14:40:18.668Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/vue-02-ref-reactive-computed-boundaries.md/vue-02",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#proxy-让普通操作经过一个入口",
+      "before": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#proxy-让普通操作经过一个入口",
+      "before": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#可迭代对象和迭代器分工不同",
+      "before": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-01-execution-context-scope-closure.md/js-01",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#让资源的打开和关闭待在一起",
+      "before": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ]
+    },
+    {
+      "source": "/knowledge/materials/js-02-prototype-object-model-this.md/js-02",
+      "url": "http://127.0.0.1:42951/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#reflect-保留原本的读取关系",
+      "before": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ],
+      "after": [
+        {
+          "id": "9dc86847-e500-4298-b888-32d4c5dc9f93",
+          "guide": "js-07-iteration-metaprogramming-resources.md",
+          "anchor": "js-07",
+          "progress_percent": 95,
+          "completed": 1,
+          "completed_at": "2026-12-29T14:41:10.634Z",
+          "created_at": "2026-12-29T14:41:10.634Z",
+          "updated_at": "2026-12-29T14:41:10.634Z"
+        }
+      ]
+    }
+  ],
+  "preserved": [
+    "knowledge_points",
+    "knowledge_edges",
+    "knowledge_notes",
+    "knowledge_note_versions",
+    "learning_preferences",
+    "learning_route_choices",
+    "learning_practice_attempts",
+    "assessment_sessions",
+    "assessment_questions",
+    "assessment_results",
+    "assessment_answers",
+    "mastery_events",
+    "learning_checkins",
+    "learning_checkin_points"
+  ],
+  "fullReading": [
+    {
+      "id": "5dc613fb-0288-42e6-8621-123eb9cefa2b",
+      "guide": "js-07-iteration-metaprogramming-resources.md",
+      "anchor": "js-07",
+      "progress_percent": 100,
+      "completed": 1,
+      "completed_at": "2026-12-29T14:41:39.572Z",
+      "created_at": "2026-12-29T14:41:39.572Z",
+      "updated_at": "2026-12-29T14:41:39.572Z"
+    }
+  ],
+  "writes": [
+    "{\"progressPercent\":100}"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "js": [
+    "assets/index-CpwgscBZ.js",
+    "assets/vue-5j75kzbf.js"
+  ],
+  "css": [
+    "assets/index-Bue1ofbR.css"
+  ],
+  "initialJs": 281586,
+  "initialCss": 31142,
+  "deferred": [
+    "assets/KnowledgeMaterialPage-DRe8q-_B.js",
+    "assets/typescript-IIRtVQB-.js"
+  ],
+  "absent": [
+    "function run(mode, prefetch",
+    "function alternate(shared)",
+    "多读或漏读"
+  ],
+  "count": 86,
+  "total": 8386556,
+  "remaining": 2052
+}

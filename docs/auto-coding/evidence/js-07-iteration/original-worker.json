@@ -1,0 +1,223 @@
+{
+  "browser": "159.0.8154.113",
+  "runs": [
+    {
+      "pass": 1,
+      "id": "js07-builtins-original",
+      "log": [
+        "前端,设计",
+        "你,好",
+        "theme=浅色"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-iterator-original",
+      "log": [
+        "2",
+        "3",
+        "2",
+        "2,3,4",
+        "2,3,4"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-generator-original",
+      "log": [
+        "{\"value\":\"准备\",\"done\":false}",
+        "{\"value\":\"执行\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}",
+        "准备,执行"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-once-original",
+      "log": [
+        "甲,乙",
+        "0",
+        "甲,乙"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-next-value-original",
+      "log": [
+        "怎么称呼你",
+        "你好，小林"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-throw-original",
+      "log": [
+        "关闭 → 停止"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-cleanup-original",
+      "log": [
+        "打开 → 第一行 → 第二行 → 关闭",
+        "打开 → 第一行 → 关闭",
+        "打开 → 第一行 → 关闭 → 处理失败"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-next-error-original",
+      "log": [
+        "读取失败",
+        "0"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-return-yield-original",
+      "log": [
+        "{\"value\":\"清理中的暂停点\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-proxy-original",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2",
+        "3 无",
+        "3 get page"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-receiver-original",
+      "log": [
+        "true false 子对象",
+        "false true 目标对象",
+        "true false 子对象"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-invariant-original",
+      "log": [
+        "false false 7 7 7",
+        "false false 7 99 TypeError",
+        "true false 7 99 99"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-builtins-original",
+      "log": [
+        "前端,设计",
+        "你,好",
+        "theme=浅色"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-iterator-original",
+      "log": [
+        "2",
+        "3",
+        "2",
+        "2,3,4",
+        "2,3,4"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-generator-original",
+      "log": [
+        "{\"value\":\"准备\",\"done\":false}",
+        "{\"value\":\"执行\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}",
+        "准备,执行"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-once-original",
+      "log": [
+        "甲,乙",
+        "0",
+        "甲,乙"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-next-value-original",
+      "log": [
+        "怎么称呼你",
+        "你好，小林"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-throw-original",
+      "log": [
+        "关闭 → 停止"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-cleanup-original",
+      "log": [
+        "打开 → 第一行 → 第二行 → 关闭",
+        "打开 → 第一行 → 关闭",
+        "打开 → 第一行 → 关闭 → 处理失败"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-next-error-original",
+      "log": [
+        "读取失败",
+        "0"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-return-yield-original",
+      "log": [
+        "{\"value\":\"清理中的暂停点\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-proxy-original",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2",
+        "3 无",
+        "3 get page"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-receiver-original",
+      "log": [
+        "true false 子对象",
+        "false true 目标对象",
+        "true false 子对象"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-invariant-original",
+      "log": [
+        "false false 7 7 7",
+        "false false 7 99 TypeError",
+        "true false 7 99 99"
+      ]
+    }
+  ]
+}

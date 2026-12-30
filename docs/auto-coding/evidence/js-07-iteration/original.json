@@ -1,0 +1,99 @@
+[
+  {
+    "id": "js07-builtins",
+    "log": [
+      "前端,设计",
+      "你,好",
+      "theme=浅色"
+    ]
+  },
+  {
+    "id": "js07-iterator",
+    "log": [
+      "2",
+      "3",
+      "2",
+      "2,3,4",
+      "2,3,4"
+    ]
+  },
+  {
+    "id": "js07-generator",
+    "log": [
+      "{\"value\":\"准备\",\"done\":false}",
+      "{\"value\":\"执行\",\"done\":false}",
+      "{\"value\":\"结束\",\"done\":true}",
+      "准备,执行"
+    ]
+  },
+  {
+    "id": "js07-once",
+    "log": [
+      "甲,乙",
+      "0",
+      "甲,乙"
+    ]
+  },
+  {
+    "id": "js07-next-value",
+    "log": [
+      "怎么称呼你",
+      "你好，小林"
+    ]
+  },
+  {
+    "id": "js07-throw",
+    "log": [
+      "关闭 → 停止"
+    ]
+  },
+  {
+    "id": "js07-cleanup",
+    "log": [
+      "打开 → 第一行 → 第二行 → 关闭",
+      "打开 → 第一行 → 关闭",
+      "打开 → 第一行 → 关闭 → 处理失败"
+    ]
+  },
+  {
+    "id": "js07-next-error",
+    "log": [
+      "读取失败",
+      "0"
+    ]
+  },
+  {
+    "id": "js07-return-yield",
+    "log": [
+      "{\"value\":\"清理中的暂停点\",\"done\":false}",
+      "{\"value\":\"结束\",\"done\":true}"
+    ]
+  },
+  {
+    "id": "js07-proxy",
+    "log": [
+      "false",
+      "1 get page",
+      "1 无",
+      "2 set page=2",
+      "3 无",
+      "3 get page"
+    ]
+  },
+  {
+    "id": "js07-receiver",
+    "log": [
+      "true false 子对象",
+      "false true 目标对象",
+      "true false 子对象"
+    ]
+  },
+  {
+    "id": "js07-invariant",
+    "log": [
+      "false false 7 7 7",
+      "false false 7 99 TypeError",
+      "true false 7 99 99"
+    ]
+  }
+]

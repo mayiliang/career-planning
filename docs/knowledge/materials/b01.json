@@ -102,7 +102,7 @@
       "question": "对象怎样参与语言操作并正确结束工作？",
       "summary": "从逐项读取到提前关闭，再到代理转发，把对象协议与资源责任连接起来。",
       "outcomes": ["分清 iterable、iterator 和一次性生成器", "处理正常结束、提前停止和读取失败", "保留代理转发的 receiver 并遵守不变量"],
-      "prerequisites": ["javascript-property-descriptors.md#prejs-08", "javascript-exceptions-and-finally.md#prejs-06"],
+      "prerequisites": ["javascript-exceptions-and-finally.md#prejs-06"],
       "concepts": [
         { "id": "iterable", "heading": "for of 为什么能读取不同的数据结构" },
         { "id": "iterator", "heading": "可迭代对象和迭代器分工不同" },

@@ -1,0 +1,28 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "159.0.8154.113",
+  "source": "/knowledge/materials/js-01-execution-context-scope-closure.md/js-01",
+  "label": "JS-07：让资源的打开和关闭待在一起",
+  "title": "让资源的打开和关闭待在一起",
+  "url": "http://127.0.0.1:42731/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#让资源的打开和关闭待在一起",
+  "requests": [
+    [
+      "GET",
+      "http://127.0.0.1:42731/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "PATCH",
+      "http://127.0.0.1:42731/api/v1/knowledge/materials/js-01-execution-context-scope-closure.md/js-01/progress",
+      "{\"progressPercent\":58}"
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42731/api/v1/knowledge/material-progress",
+      null
+    ]
+  ]
+}

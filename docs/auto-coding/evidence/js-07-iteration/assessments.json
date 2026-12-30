@@ -1,0 +1,519 @@
+{
+  "01": {
+    "used": [
+      13998,
+      13998
+    ],
+    "sections": [
+      "从一次函数调用看起",
+      "名字沿源码的位置查找",
+      "声明之前为什么有时能读有时会报错",
+      "闭包让函数继续访问创建处的变量",
+      "闭包保存的是变量还是快照",
+      "两次创建会得到两份独立状态",
+      "循环中的回调为什么会读到同一个数",
+      "回调结束使用后要解除谁的引用",
+      "等三个回调到齐再核对",
+      "画出回调找到的变量",
+      "分开修复三处故障",
+      "从原版只改循环声明"
+    ],
+    "manifest": {
+      "version": "js01-binding-v1",
+      "blocks": {
+        "js01-call": "327ec1b2fff9d37aefc2c841fefe3b3699144727eb9fedc4f7ef283cf73a3055",
+        "js01-stack": "470f3ee77eaf29764f6511ccb8207057a5988d98bffffc13b0d8ad9718ec3175",
+        "js01-scope": "18c888449dff21c58f062266cfe6a103bd6aed86343781af3bea6c6fa812e246",
+        "js01-shadow": "571c6cb5a434967f286221a70c1568435a2eb860914649da08a016c3806a59d7",
+        "js01-initialization": "6d1a8b11a4e23a20799c342ed8c07fa6e09ab28f3b220d438a9b11ebf0538578",
+        "js01-tdz-shadow": "918efbd48248f97a0d1be571dc95f1b42db7292b263eb20e9727fdbf979fe137",
+        "js01-counter": "bb9b3cf9e9ade20f349d21d3f8ac3def344291ef02d98ce55b8b79e992d1727b",
+        "js01-live-binding": "2588c93e9c1c3d2226b5dff94b0b1c4988cb46aa57804aa542e18a1464125af8",
+        "js01-independent": "595b90b9974dc65c72ee00758bd15f7101ea76e643a408f32400b4b002cd13b0",
+        "js01-loop": "a22b523dedf9d97cf1e5781acee9051804e11fb8c599d89c612424f53ee86089",
+        "js01-cleanup": "16dff40740832b630055701ed63a8407d808cfa1f7f82ba6f7155677e380f229",
+        "js01-binding-v1": "ab150258d7a4fd7a46a797f771273fde8336ea96a89946f6d55a1aad20a4b814",
+        "js01-parameter": "38bc758eb7621ab66a0fb29880fb4c9cfcc492969b805aebceaca03fc1919589",
+        "js01-shared": "d232732c9b2021321535075587b5f20d6050e17479fa4bfd19eff1fde77ecb67",
+        "js01-wrong": "bb086b123c53fe9e5ad06ef9c125e6a86e3efe8c5f8ebad3abffc4e6040d58b2",
+        "js01-retest": "958cae1b4499cf4f38bcf12bf0d6f94743dde01a1d47a9190bf427bbb2eaa6a7"
+      }
+    },
+    "stages": {
+      "1": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-01",
+          "type": "FIRST",
+          "durationMinutes": 30,
+          "masteryStage": 1,
+          "challengeMode": "MIXED",
+          "challengeProfile": "AUTO"
+        },
+        "prompt": "固定输入为《等三个回调到齐再核对》的 js01-binding-v1，站内 JavaScript 等三次交付，记录原版 [3,3,3]，保留 var 用普通函数传参修复为 [0,1,2]。实现私有计数、撤销和订阅，分别订阅 A/B 从 (0,0) 开始，空撤销返回 false，A 加两次到 (2,0) 发 A=1、A=2，B 加一次到 (2,1) 发 B=1，A 撤销到 (1,1) 发 A=1，取消 B 两次后 B 加到 (1,2) 无通知，A 加到 (2",
+        "gradingExcerpt": "知识点：JS-01 - 执行上下文、作用域与闭包\n考核类型：FIRST\n\n评分规则（rubric）：\n首考题 1（资料定位）：只允许使用《中文主讲义：JS-01 执行上下文、作用域与闭包》、《等三个回调到齐再核对》、《画出回调找到的变量》、《分开修复三处故障》、《MDN 闭包》、《MDN 移除监听》，逐项写出资料名、小节名及用途，定位执行上下文、词法环境、循",
+        "blocks": [
+          "js01-call",
+          "js01-stack",
+          "js01-scope",
+          "js01-shadow",
+          "js01-initialization",
+          "js01-tdz-shadow",
+          "js01-counter",
+          "js01-live-binding",
+          "js01-independent",
+          "js01-loop",
+          "js01-cleanup",
+          "js01-binding-v1",
+          "js01-parameter",
+          "js01-shared",
+          "js01-wrong"
+        ]
+      },
+      "2": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-01",
+          "type": "FIRST",
+          "durationMinutes": 30,
+          "masteryStage": 2,
+          "challengeMode": "MIXED",
+          "challengeProfile": "CODING"
+        },
+        "prompt": "固定输入为《等三个回调到齐再核对》的 js01-binding-v1，站内 JavaScript 等三次交付，记录原版 [3,3,3]，保留 var 用普通函数传参修复为 [0,1,2]。实现私有计数、撤销和订阅，分别订阅 A/B 从 (0,0) 开始，空撤销返回 false，A 加两次到 (2,0) 发 A=1、A=2，B 加一次到 (2,1) 发 B=1，A 撤销到 (1,1) 发 A=1，取消 B 两次后 B 加到 (1,2) 无通知，A 加到 (2",
+        "gradingExcerpt": "知识点：JS-01 - 执行上下文、作用域与闭包\n考核类型：FIRST\n\n评分规则（rubric）：\n首考题 1（资料定位）：只允许使用《中文主讲义：JS-01 执行上下文、作用域与闭包》、《等三个回调到齐再核对》、《画出回调找到的变量》、《分开修复三处故障》、《MDN 闭包》、《MDN 移除监听》，逐项写出资料名、小节名及用途，定位执行上下文、词法环境、循",
+        "blocks": [
+          "js01-call",
+          "js01-stack",
+          "js01-scope",
+          "js01-shadow",
+          "js01-initialization",
+          "js01-tdz-shadow",
+          "js01-counter",
+          "js01-live-binding",
+          "js01-independent",
+          "js01-loop",
+          "js01-cleanup",
+          "js01-binding-v1",
+          "js01-parameter",
+          "js01-shared",
+          "js01-wrong"
+        ]
+      },
+      "3": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-01",
+          "type": "FIRST",
+          "durationMinutes": 30,
+          "masteryStage": 3,
+          "challengeMode": "MIXED",
+          "challengeProfile": "CODING"
+        },
+        "prompt": "固定输入为《等三个回调到齐再核对》的 js01-binding-v1，站内 JavaScript 等三次交付，记录原版 [3,3,3]，保留 var 用普通函数传参修复为 [0,1,2]。实现私有计数、撤销和订阅，分别订阅 A/B 从 (0,0) 开始，空撤销返回 false，A 加两次到 (2,0) 发 A=1、A=2，B 加一次到 (2,1) 发 B=1，A 撤销到 (1,1) 发 A=1，取消 B 两次后 B 加到 (1,2) 无通知，A 加到 (2",
+        "gradingExcerpt": "知识点：JS-01 - 执行上下文、作用域与闭包\n考核类型：FIRST\n\n评分规则（rubric）：\n首考题 1（资料定位）：只允许使用《中文主讲义：JS-01 执行上下文、作用域与闭包》、《等三个回调到齐再核对》、《画出回调找到的变量》、《分开修复三处故障》、《MDN 闭包》、《MDN 移除监听》，逐项写出资料名、小节名及用途，定位执行上下文、词法环境、循",
+        "blocks": [
+          "js01-call",
+          "js01-stack",
+          "js01-scope",
+          "js01-shadow",
+          "js01-initialization",
+          "js01-tdz-shadow",
+          "js01-counter",
+          "js01-live-binding",
+          "js01-independent",
+          "js01-loop",
+          "js01-cleanup",
+          "js01-binding-v1",
+          "js01-parameter",
+          "js01-shared",
+          "js01-wrong"
+        ]
+      },
+      "4": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-01",
+          "type": "RETEST",
+          "durationMinutes": 30,
+          "masteryStage": 4,
+          "challengeMode": "MIXED",
+          "challengeProfile": "CODING"
+        },
+        "prompt": "提交站内 JavaScript、单行差异、固定输入和边界输入的实际读数、通知和断言。复测变式依据：从 js01-binding-v1 原版仅应用 js01-retest，题源包含《从原版只改循环声明》，把 var 改为 let，不叠加参数修复，保持收集方法和计数操作不变。站内 JavaScript 等三次交付，预期 [0,1,2]，分别订阅 A/B 从 (0,0) 开始，空撤销返回 false，A 加两次到 (2,0) 发 A=1、A=2，B 加一次到 (",
+        "gradingExcerpt": "知识点：JS-01 - 执行上下文、作用域与闭包\n考核类型：RETEST\n\n评分规则（rubric）：\nM4 仅按保存的五题交付要求评分。复测变式：从 js01-binding-v1 原版仅应用 js01-retest，题源包含《从原版只改循环声明》，把 var 改为 let，不叠加参数修复，保持收集方法和计数操作不变。站内 JavaScript 等三次交付",
+        "blocks": [
+          "js01-call",
+          "js01-stack",
+          "js01-scope",
+          "js01-shadow",
+          "js01-initialization",
+          "js01-tdz-shadow",
+          "js01-counter",
+          "js01-live-binding",
+          "js01-independent",
+          "js01-loop",
+          "js01-cleanup",
+          "js01-binding-v1",
+          "js01-retest"
+        ]
+      }
+    },
+    "sectionsMatch": true,
+    "practice-request": {
+      "match": true,
+      "excerpt": "{\"challengeProfile\":\"CODING\",\"stage\":\"PRACTICE\",\"vetoItems\":[\"漏等回调、只改声明、全局泄漏、缺实例或取消后派发证据\",\"未保留首考题 3 的具体产出或首考题 4 的受限排错证据\",\"以资料外经验、空泛描述或预设 PASS/CONTROLLED 状态替代题目要求\"],\"requiredJson\":{\"passed\":\"boolean\",\"summary\":\"string\",\"c"
+    },
+    "legacy-regrade-request": {
+      "match": true,
+      "excerpt": "知识点：JS-01 - 执行上下文、作用域与闭包\n考核类型：FIRST\n\n评分规则（rubric）：\n挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：JS-01 执行上下文、作用域与闭包》《中文｜MDN 闭包》，分别定位执行上下文、词法环境、循环闭包、订阅清理和可达性边界；首考题 2（机制解释）：给定 `for(var i=0;i<3;i++) setTimeout(()=>out(i))` 与两个计数器，解释作"
+    },
+    "sqlite": {
+      "preservedRows": {
+        "knowledge_notes": 1,
+        "knowledge_note_versions": 2,
+        "material_reading_progress": 4,
+        "learning_practice_attempts": 2,
+        "learning_route_choices": 1,
+        "learning_checkins": 1,
+        "learning_checkin_points": 1,
+        "assessment_sessions": 5,
+        "assessment_questions": 21,
+        "assessment_answers": 21,
+        "assessment_results": 5,
+        "assessment_hint_events": 0,
+        "mastery_events": 9,
+        "checkins": 0,
+        "learning_preferences": 1,
+        "knowledge_edges": 403
+      },
+      "pointsCompared": 223,
+      "firstImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 1,
+        "skippedPoints": 222,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "repeatedImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 0,
+        "skippedPoints": 223,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "quickCheck": "ok",
+      "importFailureRolledBack": true,
+      "updatedBeforeFailure": true
+    },
+    "before": {
+      "contentDigest": "8d099d97cb3414b5becf4bff6194d9474cc521b6ce1a4c70dd7a885d93e6746a",
+      "cleanupExcerpt": "一个比当前操作活得更久的系统，都顺手确认撤销入口。完整的“正常结束、提前退出、发生异常”清理模型，见 [JS-07：让资源的打开和关闭待在一起](../chinese-guides/js-07-iteration-metaprogramming-resources.md#让资源的打开和关闭待在一起)。\n:::",
+      "stageDigests": [
+        "932ce3d790c04e1340b83986897e61bd32e6739ff67735b41cba01fe20628b2d",
+        "932ce3d790c04e1340b83986897e61bd32e6739ff67735b41cba01fe20628b2d",
+        "932ce3d790c04e1340b83986897e61bd32e6739ff67735b41cba01fe20628b2d",
+        "0b29598c179d90be976ef534a7b7a63c55aa64b44a9158e689fb1905a5b4695f"
+      ]
+    },
+    "final": {
+      "contentDigest": "830c30113c81d582d7671bfbd3d28d64835aa2771627d299cc02e62fec3369b6",
+      "cleanupExcerpt": "一个比当前操作活得更久的系统，都顺手确认撤销入口。选读 [JS-07：让资源的打开和关闭待在一起](../chinese-guides/js-07-iteration-metaprogramming-resources.md#让资源的打开和关闭待在一起)。读到能解释为什么只取一行也会关闭，就可以返回。\n:::",
+      "stageDigests": [
+        "761eab2d69021953a9a0e8981648cd9f00bd4a75f599b07c32d1e8d9f03a2bf2",
+        "761eab2d69021953a9a0e8981648cd9f00bd4a75f599b07c32d1e8d9f03a2bf2",
+        "761eab2d69021953a9a0e8981648cd9f00bd4a75f599b07c32d1e8d9f03a2bf2",
+        "77515988483a9a99eb698679a2c52970f69bbc5a7b8254de8b2e94509e864210"
+      ]
+    }
+  },
+  "03": {
+    "used": [
+      18931,
+      18931
+    ],
+    "sections": [
+      "学习前先确认",
+      "先区分原始值和对象",
+      "赋值之后谁和谁共用对象",
+      "先预测十五次比较",
+      "核对十五次比较",
+      "相等比较先决定你想比较什么",
+      "typeof 和真假判断各自能告诉你什么",
+      "转换类型时把意图写出来",
+      "浅拷贝只复制一层",
+      "structuredClone 能解决什么不能解决什么",
+      "不可变更新沿修改路径创建新对象",
+      "freeze 是保护措施不是更新策略",
+      "从共享对象到独立快照",
+      "分开排查串改和克隆异常",
+      "只改已有键的值"
+    ],
+    "manifest": {
+      "version": "js03-graph-v1",
+      "blocks": {
+        "js03-primitives": "20fc6ec1acae95c8bd193100b28395d14e5cb2d7ae03332cb50c3b6816a62f24",
+        "js03-alias": "e9b6c49bd966828f374079271c8d91eb636fee9952d837a7053aae7dfa79a711",
+        "js03-parameter": "8424eb1cd394a56fff638899107ab782867bf3b51aae8b9391fdf6df5ec3a8f3",
+        "js03-predict": "1d599828bed92b52a844b574b59dac25d3780c758d869e9cd13ba30a24beceec",
+        "js03-equality": "e9a036bda48a525d4d984a3b29e6c35071bd17cc2521258f88219f22935af8ae",
+        "js03-samevalue": "a6bb7a972819a22ea574196fc89ca682ce889455270b3fdd92e31908d4de4e96",
+        "js03-typeof": "b7e22209b5774af265b15c2b94e4e4f0e553a77c61a70592b5aca90cc450dbdd",
+        "js03-default": "adfb52aaaa182ee0a913173a917b42c57021501f3f882a2353c05c8d3991a005",
+        "js03-conversion": "5da3d418b28d02899936fd39fbd945e13454b9362c9d7013cae1cee0e4ac4c4a",
+        "js03-shallow": "9d5c2007d7aed7d4e2f273b8387bc3fddb6693b0a67f49a0b1928305607fe1b5",
+        "js03-getter-copy": "32c95a75b05a0f00d13f9bbc521c262b88fa899c40bc916bb1ba60a091f66303",
+        "js03-clone": "5d6f7f21b0c6e51cb6da4916d8604e8101b2581bb09621fa0c0578906af4d953",
+        "js03-clone-error": "806e68c571527750f797f8b0a7e72d996de8ffbba5d6dad7f77a63608d297629",
+        "js03-json": "70e54587ee7245e4970bcd46f4d52957c6fc77fd3b6347b4164e2d5a93cc9ccc",
+        "js03-update": "fe2840b26d452e0d08fe172ebdfd28ebcfe968cf952e2e8d0f1aad7e7aeee807",
+        "js03-freeze": "f79a689f72a72c769e4c6ca389017cfa7c03d9638c56dd3de50f08c592f034f8",
+        "js03-graph-v1": "d3effb3cf5568d3194418865ced8fa0ed09f2f7687d5e93ba71c547111c08759",
+        "js03-array": "0d5d6e191240124f18479b8a15280a6b3885fa00e8a2b65d89972be02f911d73",
+        "js03-shallow-b": "a9b6d7a8c190c2ee0877a7b081b0f7f4360b0941bcdd304351fa5366878f414a",
+        "js03-json-cycle": "838ebe01a384bc242df6cf0002bbed930b4703a53bd43538be59fc61b67cf014",
+        "js03-json-control": "e74400c6ba4ca13ccadf9fa8428db69fc795e9d766c9ad874d08739ce0e18658",
+        "js03-retest": "07f9bd0da327ad7442db4fee742d18115647b3623f55117b1f70c4c9dea0549d"
+      }
+    },
+    "stages": {
+      "1": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-03",
+          "type": "FIRST",
+          "durationMinutes": 30,
+          "masteryStage": 1,
+          "challengeMode": "MIXED",
+          "challengeProfile": "AUTO"
+        },
+        "prompt": "固定输入为《先预测十五次比较》的 15 项和《从共享对象到独立快照》的 js03-graph-v1。先在代码注释单独写 // 原始预测：后接 15 个连续大写 T/F，再交实际值和错项解释。用站内 JavaScript 克隆 date 为 new Date(0)、map 为 x→1、set 含 1、child.n 为 1、self 回指自身的 fixture，验证新根、类型、时间、成员、child 隔离、自引用、地址副本内部共享及函数拒绝。A、B 共享 f",
+        "gradingExcerpt": "知识点：JS-03 - 类型、相等、拷贝与不可变更新\n考核类型：FIRST\n\n评分规则（rubric）：\n首考题 1（资料定位）：只允许使用《中文主讲义：JS-03 类型、相等、拷贝与不可变更新》、《先预测十五次比较》、《核对十五次比较》、《从共享对象到独立快照》、《分开排查串改和克隆异常》、《MDN 数据类型》、《MDN 相等比较》、《MDN 结构化克隆》",
+        "blocks": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-shallow-b",
+          "js03-json-cycle",
+          "js03-json-control"
+        ]
+      },
+      "2": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-03",
+          "type": "FIRST",
+          "durationMinutes": 30,
+          "masteryStage": 2,
+          "challengeMode": "MIXED",
+          "challengeProfile": "CODING"
+        },
+        "prompt": "固定输入为《先预测十五次比较》的 15 项和《从共享对象到独立快照》的 js03-graph-v1。先在代码注释单独写 // 原始预测：后接 15 个连续大写 T/F，再交实际值和错项解释。用站内 JavaScript 克隆 date 为 new Date(0)、map 为 x→1、set 含 1、child.n 为 1、self 回指自身的 fixture，验证新根、类型、时间、成员、child 隔离、自引用、地址副本内部共享及函数拒绝。A、B 共享 f",
+        "gradingExcerpt": "知识点：JS-03 - 类型、相等、拷贝与不可变更新\n考核类型：FIRST\n\n评分规则（rubric）：\n首考题 1（资料定位）：只允许使用《中文主讲义：JS-03 类型、相等、拷贝与不可变更新》、《先预测十五次比较》、《核对十五次比较》、《从共享对象到独立快照》、《分开排查串改和克隆异常》、《MDN 数据类型》、《MDN 相等比较》、《MDN 结构化克隆》",
+        "blocks": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-shallow-b",
+          "js03-json-cycle",
+          "js03-json-control"
+        ]
+      },
+      "3": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-03",
+          "type": "FIRST",
+          "durationMinutes": 30,
+          "masteryStage": 3,
+          "challengeMode": "MIXED",
+          "challengeProfile": "CODING"
+        },
+        "prompt": "固定输入为《先预测十五次比较》的 15 项和《从共享对象到独立快照》的 js03-graph-v1。先在代码注释单独写 // 原始预测：后接 15 个连续大写 T/F，再交实际值和错项解释。用站内 JavaScript 克隆 date 为 new Date(0)、map 为 x→1、set 含 1、child.n 为 1、self 回指自身的 fixture，验证新根、类型、时间、成员、child 隔离、自引用、地址副本内部共享及函数拒绝。A、B 共享 f",
+        "gradingExcerpt": "知识点：JS-03 - 类型、相等、拷贝与不可变更新\n考核类型：FIRST\n\n评分规则（rubric）：\n首考题 1（资料定位）：只允许使用《中文主讲义：JS-03 类型、相等、拷贝与不可变更新》、《先预测十五次比较》、《核对十五次比较》、《从共享对象到独立快照》、《分开排查串改和克隆异常》、《MDN 数据类型》、《MDN 相等比较》、《MDN 结构化克隆》",
+        "blocks": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-shallow-b",
+          "js03-json-cycle",
+          "js03-json-control"
+        ]
+      },
+      "4": {
+        "generation": true,
+        "grading": true,
+        "regrade": true,
+        "request": {
+          "knowledgePointCode": "JS-03",
+          "type": "RETEST",
+          "durationMinutes": 30,
+          "masteryStage": 4,
+          "challengeMode": "MIXED",
+          "challengeProfile": "CODING"
+        },
+        "prompt": "提交站内 JavaScript、15 项原始预测及错项解释、克隆和状态与数组回归断言。复测变式依据：题源包含《只改已有键的值》，仅应用 js03-retest，将既有 Map 键 x 的值由 1 改为 fixture，保持 self、日期、Set、共享 child、A/B 和数组操作不变。预期 clone.map.get('x') === clone 且 clone.self === clone，两者都不指回原根。提交相同 15 项原始预测（第 3 题单独",
+        "gradingExcerpt": "知识点：JS-03 - 类型、相等、拷贝与不可变更新\n考核类型：RETEST\n\n评分规则（rubric）：\nM4 仅按保存的五题交付要求评分。复测变式：题源包含《只改已有键的值》，仅应用 js03-retest，将既有 Map 键 x 的值由 1 改为 fixture，保持 self、日期、Set、共享 child、A/B 和数组操作不变。预期 clone.",
+        "blocks": [
+          "js03-primitives",
+          "js03-alias",
+          "js03-parameter",
+          "js03-predict",
+          "js03-equality",
+          "js03-samevalue",
+          "js03-typeof",
+          "js03-default",
+          "js03-conversion",
+          "js03-shallow",
+          "js03-getter-copy",
+          "js03-clone",
+          "js03-clone-error",
+          "js03-json",
+          "js03-update",
+          "js03-freeze",
+          "js03-graph-v1",
+          "js03-array",
+          "js03-retest"
+        ]
+      }
+    },
+    "sectionsMatch": true,
+    "practice-request": {
+      "match": true,
+      "excerpt": "{\"challengeProfile\":\"CODING\",\"stage\":\"PRACTICE\",\"vetoItems\":[\"用输出代替预测、JSON 通用深拷贝、缺 A/B 隔离或数组回归\",\"未保留首考题 3 的具体产出或首考题 4 的受限排错证据\",\"以资料外经验、空泛描述或预设 PASS/CONTROLLED 状态替代题目要求\"],\"requiredJson\":{\"passed\":\"boolean\",\"summary\":\"stri"
+    },
+    "legacy-regrade-request": {
+      "match": true,
+      "excerpt": "知识点：JS-03 - 类型、相等、拷贝与不可变更新\n考核类型：FIRST\n\n评分规则（rubric）：\n挑战类型：CODING；首考题 1（资料定位）：只允许使用《中文主讲义：JS-03 类型、相等、拷贝与不可变更新》《中文｜MDN 数据类型》《中文｜MDN 相等比较》《中文｜structuredClone》，定位值/身份相等、浅拷贝路径、结构化克隆和循环引用边界；首考题 2（机制解释）：给定 `NaN`、`-0`、共享嵌套对象和循环"
+    },
+    "sqlite": {
+      "preservedRows": {
+        "knowledge_notes": 1,
+        "knowledge_note_versions": 2,
+        "material_reading_progress": 3,
+        "learning_practice_attempts": 2,
+        "learning_route_choices": 1,
+        "learning_checkins": 1,
+        "learning_checkin_points": 1,
+        "assessment_sessions": 5,
+        "assessment_questions": 21,
+        "assessment_answers": 21,
+        "assessment_results": 5,
+        "assessment_hint_events": 0,
+        "mastery_events": 7,
+        "checkins": 0,
+        "learning_preferences": 1,
+        "knowledge_edges": 403
+      },
+      "pointsCompared": 223,
+      "firstImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 1,
+        "skippedPoints": 222,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "repeatedImport": {
+        "importedDomains": 0,
+        "updatedDomains": 0,
+        "importedPoints": 0,
+        "updatedPoints": 0,
+        "skippedPoints": 223,
+        "deletedPoints": 0,
+        "deletedDomains": 0,
+        "totalPoints": 223
+      },
+      "quickCheck": "ok",
+      "importFailureRolledBack": true,
+      "updatedBeforeFailure": true
+    },
+    "before": {
+      "contentDigest": "db2c8abfbf2f2e3e35152f0c2e2a2469babd1a51c4c79321ad60da54535cbdc2",
+      "cleanupExcerpt": null,
+      "stageDigests": [
+        "f36901db265ace3ba6825e4ddfca174e5f721cf28b116f60bd8b329052159452",
+        "f36901db265ace3ba6825e4ddfca174e5f721cf28b116f60bd8b329052159452",
+        "f36901db265ace3ba6825e4ddfca174e5f721cf28b116f60bd8b329052159452",
+        "890a18d1e21a1ca8c0dcb6ca7161ee4f05125398cf0ad827dee653a7a5edbd6e"
+      ]
+    },
+    "final": {
+      "contentDigest": "db2c8abfbf2f2e3e35152f0c2e2a2469babd1a51c4c79321ad60da54535cbdc2",
+      "cleanupExcerpt": null,
+      "stageDigests": [
+        "f36901db265ace3ba6825e4ddfca174e5f721cf28b116f60bd8b329052159452",
+        "f36901db265ace3ba6825e4ddfca174e5f721cf28b116f60bd8b329052159452",
+        "f36901db265ace3ba6825e4ddfca174e5f721cf28b116f60bd8b329052159452",
+        "890a18d1e21a1ca8c0dcb6ca7161ee4f05125398cf0ad827dee653a7a5edbd6e"
+      ]
+    }
+  }
+}

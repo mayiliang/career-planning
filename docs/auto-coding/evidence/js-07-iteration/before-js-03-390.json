@@ -1,0 +1,23 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "browser": "159.0.8154.113",
+  "source": "/knowledge/materials/js-03-types-equality-copy-immutability.md/js-03",
+  "label": "可迭代对象和迭代器的分工",
+  "title": "可迭代对象和迭代器分工不同",
+  "url": "http://127.0.0.1:42731/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#可迭代对象和迭代器分工不同",
+  "requests": [
+    [
+      "GET",
+      "http://127.0.0.1:42731/api/v1/knowledge/material-progress",
+      null
+    ],
+    [
+      "GET",
+      "http://127.0.0.1:42731/api/v1/knowledge/material-progress",
+      null
+    ]
+  ]
+}

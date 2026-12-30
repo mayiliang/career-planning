@@ -8,9 +8,10 @@
 
 ### 学习前先确认
 
-- 直接前置：[属性描述符与对象不变量](../chinese-guides/javascript-property-descriptors.md#prejs-08)、[异常、try/catch 与 finally](../chinese-guides/javascript-exceptions-and-finally.md#prejs-06)。前者连接对象模型，后者解释清理代码何时执行。
+- 直接前置：[异常、try/catch 与 finally](../chinese-guides/javascript-exceptions-and-finally.md#prejs-06) 用在同步清理中。只想读游标，知道闭包能记住变量就够了。
+- 想理解异步等待和取消，再补 [Promise 与取消信号](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)。查代理的固定属性规则时，再看[属性描述符与对象不变量](../chinese-guides/javascript-property-descriptors.md#prejs-08)。
 
-异步小节才需要 [Promise、异步函数与取消信号](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)。首次阅读可以先走完同步迭代与 Proxy，再回来补异步部分。所有 JavaScript 示例相互独立；异步示例放在自带的异步函数中，`// =>` 标明输出。
+每个示例都可以单独运行，`// =>` 标出预期输出。
 
 ### for of 为什么能读取不同的数据结构
 
@@ -34,34 +35,45 @@ console.log([...new Map([['theme', '浅色']])][0].join('=')); // => theme=浅�
 
 **迭代器（iterator）**负责记住当前读到哪里。它提供 `next()`，每次返回一个结果对象：`value` 是产出的值，`done` 表示是否结束。可迭代对象则负责通过 `[Symbol.iterator]()` 提供迭代器。
 
-下面创建一个可重复读取的页码范围。它不预先生成数组，而是每次需要时才计算下一个数字。
+把页码范围当作一本共享的书。集合保存起止页码，每个读者有自己的书签，也就是**游标**。`next` 通过闭包记住书签，下次从那里往后读。结果对象只报告这一次读到了什么。
+
+让甲、乙按甲乙甲乙的顺序各读两次。两人都从第 2 页开始，乙第一次会拿到 2 还是 3？先把书签放在集合上，再把它移进创建迭代器的方法里。
 
 ```js example=js07-iterator
-function pageRange(start, end) {
+function pageRange(start, end, shared) {
+  let common = start;
   return {
     [Symbol.iterator]() {
-      let current = start;
+      let own = start;
       return {
         next() {
-          if (current > end) return { done: true };
-          return { value: current++, done: false };
+          const page = shared ? common++ : own++;
+          if (page > end) return { done: true };
+          return { value: page, done: false };
         },
       };
     },
   };
 }
-
-const pages = pageRange(2, 4);
-const first = pages[Symbol.iterator]();
-const second = pages[Symbol.iterator]();
-console.log(first.next().value); // => 2
-console.log(first.next().value); // => 3
-console.log(second.next().value); // => 2
+function alternate(shared) {
+  const pages = pageRange(2, 4, shared);
+  const a = pages[Symbol.iterator]();
+  const b = pages[Symbol.iterator]();
+  return [a, b, a, b].map(it => {
+    const result = it.next();
+    return result.done ? '完' : result.value;
+  }).join(',');
+}
+console.log(alternate(true)); // => 2,3,4,完
+console.log(alternate(false)); // => 2,2,3,3
+const pages = pageRange(2, 4, false);
 console.log([...pages].join(',')); // => 2,3,4
 console.log([...pages].join(',')); // => 2,3,4
 ```
 
-每次调用 `[Symbol.iterator]()` 都建立自己的 `current`，所以两次遍历互不干扰。这与 [JS-01 中多次创建独立状态](../chinese-guides/js-01-execution-context-scope-closure.md#两次创建会得到两份独立状态)完全相通：把状态放在创建迭代器的函数里，每次调用得到一份；把它放到更外层，则可能变成共享游标。
+`common` 只有一份，甲读走 2 后乙就只能拿到 3。切到 `false`，每次调用 `[Symbol.iterator]()` 都创建一份 `own`。两人共享范围，却互不推进对方的位置。每次重跑 `alternate` 都从新范围开始。还拿不准变量属于哪次调用，可以回看 [JS-01 中多次创建独立状态](../chinese-guides/js-01-execution-context-scope-closure.md#两次创建会得到两份独立状态)。
+
+从 JS-03 来的读者能解释第四次为什么读到“完”，就可以返回。想看同一个游标用两遍会怎样，接着读[生成器与一次性消费](../chinese-guides/js-07-iteration-metaprogramming-resources.md#生成器把暂停位置保存在函数里)。想知道为什么只显示第一页却多读一页，查[分页与读取失败](../chinese-guides/js-07-iteration-metaprogramming-resources.md#next-出错和消费者退出不是一回事)。遇到暂停处传值或抛错，再看[生成器控制](../chinese-guides/js-07-iteration-metaprogramming-resources.md#向暂停位置传值和抛错)。取页需要等待时，再看[异步取页](../chinese-guides/js-07-iteration-metaprogramming-resources.md#异步迭代把等待也纳入协议)。
 
 仅有 `next()` 的对象是迭代器，却不一定能直接交给 `for...of`；还要看它是否也提供 `[Symbol.iterator]()`。许多内置迭代器让这个方法返回自己，因此既是迭代器，也是可迭代对象。
 
@@ -141,7 +153,29 @@ console.log(events.join(' → ')); // => 关闭 → 停止
 
 ### 让资源的打开和关闭待在一起
 
-很多序列背后不只是内存数组，还可能有文件、数据库游标或订阅。消费者提前 `break` 时，这些资源不应该被留在原地。让生成器使用 `try/finally`，可以把资源的使用与关闭放在同一段代码中。
+在 JS-01 里，订阅事件的人拿到一个撤销函数。现在把订阅换成借用一个读取位置。谁借到它，谁就要安排好归还，即使调用者只想看第一行。
+
+先不用循环。猜一猜，`return` 已经选好了结果，调用者拿到它时，位置还在占用吗？
+
+```js example=js07-borrow
+function firstLine() {
+  const slots = new Set();
+  slots.add('读者');
+  try {
+    return '第一行';
+  } finally {
+    slots.delete('读者');
+    console.log(slots.size); // => 0
+  }
+}
+console.log(firstLine()); // => 第一行
+```
+
+离开 `try` 时先执行 `finally`，所以先看到 0。换成抛错也会经过这里。可回看 [PREJS-06 的异常与清理](../chinese-guides/javascript-exceptions-and-finally.md#prejs-06)。
+
+如果下一行要等读者开口再取，就需要能暂停的函数。`function*` 声明生成器函数，调用后得到一个迭代器。循环 `for...of` 每轮调用它的 `next()`，第一次才启动函数。`yield` 交出一行并停在原地，此时还占着位置。再调 `next()` 就继续，改调 `return()` 则请求提前结束，给函数机会执行清理。
+
+想逐步查看返回值，可以补读[生成器的暂停位置](../chinese-guides/js-07-iteration-metaprogramming-resources.md#生成器把暂停位置保存在函数里)或[迭代器的结果对象](../chinese-guides/js-07-iteration-metaprogramming-resources.md#可迭代对象和迭代器分工不同)。
 
 下面用内存记录模拟资源，不访问真实文件或网络。一次观察正常读完、主动停止和消费者处理失败三条路径。
 
@@ -179,32 +213,197 @@ console.log(inspect('error')); // => 打开 → 第一行 → 关闭 → 处理�
 
 因此，清理不等于吞掉失败。调用方仍应决定错误怎样呈现或恢复；生成器负责把自己取得的资源交还。真实的关闭操作可能失败，最好设计为可重复调用且不会重复释放，并避免在 `finally` 中随意 `return` 覆盖原始结果。基础规则见[异常与 finally](../chinese-guides/javascript-exceptions-and-finally.md#prejs-06)。
 
+从 JS-01 来的读者能指出后两次是谁通知关闭，就可以返回。想核对读取失败时谁收尾，继续看下一节。需要主动向暂停处送入错误，读[生成器的异常入口](../chinese-guides/js-07-iteration-metaprogramming-resources.md#向暂停位置传值和抛错)。只有取一页需要等待时，再读[异步迭代](../chinese-guides/js-07-iteration-metaprogramming-resources.md#异步迭代把等待也纳入协议)。
+
 ### next 出错和消费者退出不是一回事
 
-有一个边界不能省略：如果手写迭代器的 `next()` 自己抛错，循环不会保证再调用它的 `return()`。生产者必须在自己的失败路径上清理。正常返回 `done: true` 时，循环也不会额外调用 `return()`。
+读完第一页后，有两种错误很容易混淆。处理第 2 项失败，错误发生在循环体里，循环会找迭代器的 `return()`。请求第二页失败，错误来自 `next()`，循环不会再补调 `return()`。手写迭代器必须提供 `next`，可以另写 `return` 和 `throw`。下面只写前两个。
+
+#### 先查漏掉的归还
+
+读第一页时借走一个名额，第二页固定失败。如果把归还只放在 `return` 里，最后还有几个名额？把 `repair` 打开再试。再让循环提前退出，随后手动关闭一次，检查是否重复归还，保持输入和名额不变。
 
 ```js example=js07-next-error
-let closeCalls = 0;
-const broken = {
-  [Symbol.iterator]() { return this; },
-  next() { throw new Error('读取失败'); },
-  return() {
-    closeCalls += 1;
-    return { done: true };
-  },
-};
-
-try {
-  for (const value of broken) {
-    console.log(value);
+function inspect(mode, repair) {
+  const pages = [[1, 2], [3, 4]];
+  const events = [];
+  const failure = new Error('读取失败');
+  let free = 1, returns = 0, closeCount = 0;
+  let index = 0, held = false;
+  function release() {
+    if (repair && !held) return;
+    held = false;
+    free++;
+    closeCount++;
+    events.push('释放');
   }
-} catch (error) {
-  console.log(error.message); // => 读取失败
+  const cursor = {
+    [Symbol.iterator]() { return this; },
+    next() {
+      if (index === 0) {
+        free--;
+        held = true;
+        events.push('打开');
+      }
+      if (!held) return { done: true };
+      events.push('取' + (index + 1));
+      if (index === 1) {
+        events.push('读错');
+        if (repair) release();
+        throw failure;
+      }
+      return { value: pages[index++], done: false };
+    },
+    return() {
+      returns++;
+      events.push('return');
+      release();
+      return { done: true };
+    },
+  };
+  try {
+    for (const page of cursor) {
+      for (const item of page) events.push('用' + item);
+      if (mode === '重复') break;
+    }
+    if (mode === '重复') cursor.return();
+  } catch (error) {
+    if (error !== failure) throw error;
+    events.push(error.message);
+  }
+  console.log(events.join(' '), returns, closeCount, free);
 }
-console.log(closeCalls); // => 0
+inspect('失败', false); // => 打开 取1 用1 用2 取2 读错 读取失败 0 0 0
+inspect('失败', true); // => 打开 取1 用1 用2 取2 读错 释放 读取失败 0 1 1
+inspect('重复', false); // => 打开 取1 用1 用2 return 释放 return 释放 2 2 2
+inspect('重复', true); // => 打开 取1 用1 用2 return 释放 return 2 1 1
 ```
 
-这段代码故意展示了不完整的生产者：资源如果只在 `return()` 里关闭，`next()` 的报错路径就会遗漏。使用生成器时，把会失败的读取也放在自己的 `try/finally` 内，能让读取异常自然经过清理块。手写迭代器则要把正常耗尽、读取失败、消费者关闭等入口归到同一套清理逻辑。
+最后三列是调用 `return` 的次数、执行归还的次数、剩余名额。前两行都收到同一个读取错误，循环一次也没通知关闭。修复时在抛错前交还名额。后两行中，`break` 已通知一次，调用者又手动通知一次。故障版凭空多出一个名额，修复版用 `held` 拦住第二次归还。两组分别切回 `false` 就能重现故障。每次调用都会重新创建输入和名额。这个游标专门模拟第二页失败，正常耗尽看下一个实验。
+
+#### 再查多读的一页
+
+如果还不熟悉暂停与关闭，可以先读[只取一行的例子](../chinese-guides/js-07-iteration-metaprogramming-resources.md#让资源的打开和关闭待在一起)。下面仍用 `[[1,2],[3,4]]`。一次 `next()` 交出整页，消费者才逐项使用。预测一下，停在第 2 项之后，只凭“用1 用2”能判断有没有请求第二页吗？
+
+`take` 记录真正的取页动作，`yield` 交付一页。外面包一层游标，原样转发给生成器，顺便记下谁调用了 `return` 或 `throw`。释放时把借走的名额还到池中。每行末尾依次列出请求页码、return 次数和释放次数。
+
+```js example=js07-pages
+function run(mode, prefetch = false) {
+  const pages = [[1, 2], [3, 4]];
+  const pool = ['名额'];
+  const events = [], requests = [];
+  const failure = new Error(mode === '注入' ? 'stop' : '处理失败');
+  let returns = 0, closeCount = 0;
+  function take(page) {
+    requests.push(page);
+    events.push('取' + page);
+    return pages[page - 1];
+  }
+  function* read() {
+    const slot = pool.pop();
+    events.push('打开');
+    try {
+      const first = take(1);
+      const second = prefetch ? take(2) : null;
+      events.push('交1');
+      yield first;
+      const rest = second ?? take(2);
+      events.push('交2');
+      yield rest;
+    } finally {
+      pool.push(slot);
+      closeCount++;
+      events.push('释放');
+    }
+  }
+  const source = read();
+  const iterator = {
+    [Symbol.iterator]() { return this; },
+    next() { return source.next(); },
+    return() {
+      returns++;
+      events.push('return');
+      return source.return();
+    },
+    throw(error) {
+      events.push('throw');
+      return source.throw(error);
+    },
+  };
+  function consume(page) {
+    for (const item of page) events.push('用' + item);
+  }
+  try {
+    if (mode === '手动' || mode === '注入') {
+      consume(iterator.next().value);
+      if (mode === '注入') iterator.throw(failure);
+      iterator.return();
+      iterator.return();
+    } else {
+      for (const page of iterator) {
+        consume(page);
+        if (mode === '停止') break;
+        if (mode === '处理') throw failure;
+      }
+    }
+  } catch (error) {
+    if (error !== failure) throw error;
+    events.push(error.message);
+  }
+  if (closeCount !== 1 || pool.length !== 1 || pool[0] !== '名额') {
+    throw new Error('归还异常');
+  }
+  const requested = requests.join(',');
+  console.log(events.join(' '), requested, returns, closeCount);
+  if (requested !== (mode === '读完' ? '1,2' : '1')) {
+    throw new Error('多读或漏读');
+  }
+}
+run('读完'); // => 打开 取1 交1 用1 用2 取2 交2 用3 用4 释放 1,2 0 1
+run('停止'); // => 打开 取1 交1 用1 用2 return 释放 1 1 1
+run('处理'); // => 打开 取1 交1 用1 用2 return 释放 处理失败 1 1 1
+run('手动'); // => 打开 取1 交1 用1 用2 return 释放 return 1 2 1
+run('注入'); // => 打开 取1 交1 用1 用2 throw 释放 stop 1 0 1
+```
+
+把第二个调用改成 `run('停止', true)`。现在输出 `打开 取1 取2 交1 用1 用2 return 释放 1,2 1 1`，随后页码断言抛出“多读或漏读”。两次屏幕上都只有 1、2，但预取发生在第一次暂停之前，退出无法撤回已经做完的工作。删掉第二个参数再运行，取第二页的动作就留在第一次暂停之后。每次调用都新建数据、资源、游标和日志。
+
+**同一页之后，谁接手？**
+
+| 路径 | 下一步与归还时机 |
+| --- | --- |
+| 读完 | 循环再取一次，生成器归还后报告结束，无关闭通知 |
+| break | 循环调 return，生成器归还 |
+| 处理失败 | 循环调 return，归还后原错误传出 |
+| 读取失败 | 生产者在 next 内归还并抛错 |
+| 手动结束 | 调用者两次调 return，只首次进入清理 |
+| 注入异常 | 调用者调 throw，生成器归还后传出 stop |
+
+这里的 `failure` 在注入分支就是 `new Error('stop')`，提前保存它是为了核对传出的错误对象。这和直接写 `iterator.throw(new Error('stop'))` 的注入方式相同。调用者第一次推进后，生成器停在 `yield first`。循环体抛错会走关闭入口，直接调用 `iterator.throw(failure)` 才会在暂停处抛错。这里生成器没有捕获它，所以第二页没有被请求。若内部捕获后又产出值，调用者就要继续处理返回结果。只归还一次是这里的资源约定，普通迭代器不会自动替你保证。
+
+#### 最后排除重复消费
+
+如果第二次连第一页也没显示，先检查是否复用了已经读完的游标。这里记录实际取过的页码，逐次比较同一游标和新游标。
+
+```js example=js07-reuse
+function* open() {
+  const pages = [[1, 2], [3, 4]];
+  for (let i = 0; i < pages.length; i++) {
+    console.log('取' + (i + 1));
+    yield pages[i];
+  }
+}
+const cursor = open();
+console.log([...cursor].flat().join(',')); // => 取1
+// => 取2
+// => 1,2,3,4
+console.log([...cursor].length); // => 0
+console.log([...open()].flat().join(',')); // => 取1
+// => 取2
+// => 1,2,3,4
+```
+
+第二次展开没有任何取页记录。重新调用 `open()` 才会从第一页开始。预取的特征恰好不同，第一次消费还没结束就出现了多余的取页记录。
 
 另一个边界是直接调用 `next()` 的代码。如果调用者只取一个值，随后丢下迭代器，垃圾回收不会替它可靠调用 `return()`。手动读取也需要在自己的 `finally` 中主动关闭；资源释放不能寄希望于对象何时被回收。
 
@@ -445,6 +644,7 @@ B01 到这里可以串成一条完整的理解路径：作用域决定函数怎�
 ### 参考与延伸阅读
 
 - [MDN：Iteration protocols](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols)——重点查询 `next`、`return` 以及生产者报错时的清理边界。
+- [MDN：Generator.prototype.throw](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator/throw)——核对向暂停处注入异常与内部恢复。
 - [MDN：Generator.prototype.return](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator/return)——进一步理解 `finally` 中出现暂停时的控制流程。
 - [MDN：for await...of](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of)——查询异步消费、提前关闭与同步迭代适配；边界行为还应在目标运行时实测。
 - [MDN：Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)——查阅 trap、代理身份与内部槽限制。

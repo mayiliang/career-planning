@@ -6,6 +6,7 @@ import Database from 'better-sqlite3';
 import { ASSESSMENT_PENDING, ASSESSMENT_READY_CODES, AUDITED_PREREQUISITES, practiceActivityId, practiceRecordVersion } from '@career-atlas/shared';
 import { closeDatabase, rawDb } from '../src/db/index.js';
 import { config, projectRoot } from '../src/config/index.js';
+import { syncKnowledgeRelations } from '../src/services/knowledge-relations.service.js';
 import { executeImport } from '../src/services/import.service.js';
 import { getKnowledgePointByCode } from '../src/services/knowledge.service.js';
 import { buildAsyncPilotContext } from '../src/services/async-pilot-context.js';
@@ -342,9 +343,9 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         } else expect(payload.passCriteria).toContain('首考否决项');
         expect(payload.passCriteria).not.toMatch(/两次提交|复测否决项/);
         expect(payload.materialContext.some((section: { title: string }) => section.title === retestHeading)).toBe(false);
-        if (['JS-02', 'JS-03', 'VUE-02'].includes(code)) {
+        if (['JS-01', 'JS-02', 'JS-03', 'VUE-02'].includes(code)) {
           // 选节可以含跨课链接，目标实验不能进入练习正文或交付要求。
-          expect(body.messages[1].content).not.toMatch(/js07-(proxy|receiver|invariant)/);
+          expect(body.messages[1].content).not.toMatch(/js07-[a-z-]+/);
           expect(JSON.stringify([payload.task, payload.outputRequirements, payload.completionCriteria, payload.passCriteria]))
             .not.toMatch(/JS-07/i);
         }
@@ -450,8 +451,8 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
           const [grading, regrading] = network.mock.calls.map(call => JSON.parse(String(call[1]?.body)));
           expect(regrading).toEqual(grading);
           const message = grading.messages[1].content;
-          if (['JS-02', 'JS-03', 'VUE-02'].includes(code)) {
-            expect(message).not.toMatch(/js07-(proxy|receiver|invariant)/);
+          if (['JS-01', 'JS-02', 'JS-03', 'VUE-02'].includes(code)) {
+            expect(message).not.toMatch(/js07-[a-z-]+/);
             for (const question of parsed) {
               expect(JSON.stringify([question.prompt, question.stageContract, question.answerRequirements, question.vetoItems]))
                 .not.toMatch(/JS-07/i);
@@ -600,6 +601,12 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
         updateMaterialReadingProgress('javascript-functions-and-callbacks.md', 'prejs-02', 100);
         updateMaterialReadingProgress('javascript-scheduled-callbacks.md', 'prejs-04', 37);
       }
+      const iterationSource = code === 'JS-01' || code === 'JS-03';
+      if (iterationSource) {
+        syncKnowledgeRelations();
+        expect(rawDb.prepare('SELECT count(*) FROM knowledge_edges').pluck().get()).toBeGreaterThan(0);
+        updateMaterialReadingProgress('js-07-iteration-metaprogramming-resources.md', 'js-07', 95);
+      }
       rawDb.exec('UPDATE knowledge_points SET current_focus=0');
       rawDb.prepare('UPDATE learning_preferences SET framework_choice=?,revision=7').run(vue ? 'VUE' : 'REACT');
       rawDb.prepare("UPDATE knowledge_points SET current_focus=1,learning_state='LEARNED',mastery_level=3 WHERE code=?").run(code);
@@ -620,7 +627,8 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
       `);
       const historyTables = ['knowledge_notes', 'knowledge_note_versions', 'material_reading_progress', 'learning_practice_attempts',
         'learning_route_choices', 'learning_checkins', 'learning_checkin_points', 'assessment_sessions', 'assessment_questions',
-        'assessment_answers', 'assessment_results', 'assessment_hint_events', 'mastery_events', 'checkins', 'learning_preferences'];
+        'assessment_answers', 'assessment_results', 'assessment_hint_events', 'mastery_events', 'checkins', 'learning_preferences',
+        ...(iterationSource ? ['knowledge_edges'] : [])];
       const history = (database: Database.Database) => Object.fromEntries(historyTables.map(table =>
         [table, database.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()]));
       const states = (database: Database.Database) => database.prepare(`SELECT id,code,secondary_topic,topic_order,source_path,status,learning_state,current_focus,mastery_level,learned_at,mastered_at,deferred_at,defer_reason
@@ -668,7 +676,10 @@ export function registerComponentContractTests(code: 'REACT-03' | 'REACT-04' | '
           expect(before.learning_preferences).toEqual(expect.arrayContaining([expect.objectContaining({ framework_choice: vue ? 'VUE' : 'REACT', revision: 7 })]));
           expect(before.material_reading_progress).toEqual([expect.objectContaining({
             guide, anchor, progress_percent: 42, completed: 0,
-          }), ...(graph || receiver ? [expect.objectContaining({ anchor: 'prejs-03', progress_percent: 37 })] : js ? [expect.objectContaining({ anchor: 'prejs-02', completed: 1 }), expect.objectContaining({ anchor: 'prejs-04', progress_percent: 37 })] : [])]);
+          }), ...(graph || receiver ? [expect.objectContaining({ anchor: 'prejs-03', progress_percent: 37 })] : js ? [expect.objectContaining({ anchor: 'prejs-02', completed: 1 }), expect.objectContaining({ anchor: 'prejs-04', progress_percent: 37 })] : []),
+          ...(iterationSource ? [expect.objectContaining({
+            anchor: 'js-07', progress_percent: 95, completed: 1, completed_at: expect.any(String),
+          })] : [])]);
           expect(beforeDb.pragma('quick_check', { simple: true })).toBe('ok');
           expect(afterDb.pragma('quick_check', { simple: true })).toBe('ok');
           const pointState = states(afterDb).filter(row => [code, recovery ? 'VUE-06' : design ? 'VUE-05' : editor ? 'VUE-04' : vue ? 'VUE-03' : room ? 'REACT-05' : 'REACT-04'].includes((row as { code: string }).code));

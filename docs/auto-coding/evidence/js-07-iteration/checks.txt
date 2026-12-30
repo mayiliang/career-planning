@@ -1,0 +1,123 @@
+内容
+Tests  14 passed (14)
+B01～B35 学习资料结构检查通过：160 份资料，210 条直接前置，无环且无传递性重复。
+B01–B35 资料检查通过：149 篇主讲义，1672 个唯一概念入口，559 条知识连接，886 个正文内部引用，393 个通用示例输出一致（v22.14.0），JS-06 的 36 份源码与发布摘要一致。另登记 27 个浏览器示例、1 个 Node 示例、341 个页面、项目或终端片段，需按正文场景另行核对。
+JS-07 独立游标、分页、六条结束路径与三种故障恢复通过
+
+链接
+本地链接：1669 个，失效 0 个
+远程唯一链接：953 个
+可访问：950 个
+明确失效（404/410）：0 个
+网络环境下暂无法确认：3 个
+[暂无法确认] https://www.cac.gov.cn/2025-10/17/c_1762449728720008.htm（fetch failed）
+[暂无法确认] https://cn.vuejs.org/api/sfc-css-features.html（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm?s=08（fetch failed）
+
+静态检查
+模块边界检查通过：151 个源文件，无循环依赖或分层越界。
+packages/shared lint: Done
+packages/content-parser lint: Done
+apps/web lint: Done
+apps/server lint: Done
+
+单元测试
+Tests  18 passed (18)
+Tests  14 passed (14)
+Tests  343 passed (343)
+Tests  54 passed (54)
+
+两门来源课合同
+Tests  14 passed (14)
+
+初次回归，运行中调整了同篇样本，以下一批为准
+✓   1 [desktop-chrome] › e2e/b01-materials.spec.ts:8:1 › B01 正文全部示例在浏览器中的实际输出与讲义一致 (1.3s)
+✓   2 [desktop-chrome] › e2e/b01-materials.spec.ts:83:1 › B01 小节交叉引用保留完整正文，后退恢复原来的阅读位置 (4.0s)
+✓   3 [desktop-chrome] › e2e/b01-materials.spec.ts:116:1 › B01 旧小节入口和刷新都保留完整讲义与准确定位 (3.6s)
+✓   4 [desktop-chrome] › e2e/b01-materials.spec.ts:139:1 › B01 桌面与手机阅读、目录和代码复制可用 (3.8s)
+✓   5 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-01 在 desktop 承接 共同基础入口，按小节阅读并查看练习、挑战与历史 (39.9s)
+✓   6 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-01 在 narrow 承接 共同基础入口，按小节阅读并查看练习、挑战与历史 (46.4s)
+✓   7 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-03 在 desktop 承接 JS-01，按小节阅读并查看练习、挑战与历史 (1.0m)
+✓   8 [desktop-chrome] › e2e/component-contract-journey.ts:129:5 › JS-03 在 narrow 承接 JS-01，按小节阅读并查看练习、挑战与历史 (40.7s)
+✓   9 [desktop-chrome] › e2e/js03-contract.spec.ts:8:1 › JS-03 窄屏可查看预测末列，组合故障能逐个撤销 (6.1s)
+✓  10 [desktop-chrome] › e2e/js03-contract.spec.ts:64:1 › JS-03 编辑即撤下通过状态，迟到的语义通过不会触发完成通知 (5.1s)
+✓  11 [desktop-chrome] › e2e/material-navigation.spec.ts:16:3 › 目录相邻反例 1440 (8.1s)
+✓  12 [desktop-chrome] › e2e/material-navigation.spec.ts:16:3 › 目录相邻反例 390 (8.4s)
+✓  13 [desktop-chrome] › e2e/material-navigation.spec.ts:68:1 › 全部已审讲义与服务端建议一致，按课程链接走完各方向 (32.3s)
+✓  14 [desktop-chrome] › e2e/material-navigation.spec.ts:114:1 › 阅读不写方向或焦点，暂缓、失败重试和迟到结果独立于目录 (10.5s)
+✓  15 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 1440 (19.9s)
+✓  16 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 390 (19.7s)
+✓  17 [desktop-chrome] › e2e/material-navigation.spec.ts:202:1 › 缺少目标记录时保留正文、目录及当前练习 (2.3s)
+✓  18 [desktop-chrome] › e2e/material-navigation.spec.ts:222:1 › 从定时回调短文接到 Promise、JS-04 和 JS-05 (4.1s)
+✓  19 [desktop-chrome] › e2e/material-navigation.spec.ts:233:1 › 状态目录失败与重试不替换个人建议 (3.0s)
+✓  20 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 1440 (13.4s)
+✓  21 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 390 (10.6s)
+✘  22 [desktop-chrome] › e2e/proxy-reading.spec.ts:104:3 › 整篇 JS-07 正文选读后恢复进度保存 · Reflect 的接收对象 (7.4s)
+✓  23 [desktop-chrome] › e2e/proxy-reading.spec.ts:104:3 › 整篇 JS-07 正文选读后恢复进度保存 · 代理的不变量 (16.1s)
+✓  24 [desktop-chrome] › e2e/proxy-reading.spec.ts:182:1 › 五个入口分别查阅未读、部分和已读讲义，只在主动从头阅读后保存 (2.0m)
+✓  25 [desktop-chrome] › e2e/proxy-reading.spec.ts:243:1 › 从讲义提取三组对照在站内 Worker 重跑，并在 Chrome 执行 Vue 模块 (5.3s)
+✓  26 [desktop-chrome] › e2e/reading-hints.spec.ts:33:3 › 从个人建议补读再回到 JS-04 练习 1440 (10.1s)
+✓  27 [desktop-chrome] › e2e/reading-hints.spec.ts:33:3 › 从个人建议补读再回到 JS-04 练习 390 (9.3s)
+✓  28 [desktop-chrome] › e2e/reading-hints.spec.ts:83:1 › React 补学时整篇保存延迟，快速后退后忽略迟到的旧路线 (9.6s)
+✓  29 [desktop-chrome] › e2e/reading-hints.spec.ts:125:1 › 小节不推进进度，失败后仍提示，继续滚动重试成功才移除 (11.1s)
+✓  30 [desktop-chrome] › e2e/reading-hints.spec.ts:156:1 › 返回已显示的个人建议后才保存成功，保留未提交的方向选择 (9.0s)
+Expected substring: "阅读进度已保存到"
+Received string:    "阅读超过 80%，已自动标记为看完"
+1 failed
+29 passed (10.4m)
+
+最终稿定向复跑
+✓   1 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 让资源的打开和关闭待在一起1440 (12.7s)
+✓   2 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 可迭代对象和迭代器分工不同1440 (14.2s)
+✓   3 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 让资源的打开和关闭待在一起390 (12.9s)
+✓   4 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 可迭代对象和迭代器分工不同390 (22.0s)
+✓   5 [desktop-chrome] › e2e/iteration-reading.spec.ts:96:1 › 同步讲义逐例在站内 Worker 连跑两轮，预取触发页码断言 (33.2s)
+✓   6 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · 生成器的暂停位置 (15.1s)
+✓   7 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · 分页与读取失败 (13.5s)
+✓   8 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · Reflect 的接收对象 (13.1s)
+✓   9 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · 代理的不变量 (12.6s)
+✓  10 [desktop-chrome] › e2e/proxy-reading.spec.ts:193:1 › 五个入口分别查阅未读、部分和已读讲义，只在主动从头阅读后保存 (2.1m)
+10 passed (4.8m)
+
+
+2026-12-30 启动复验
+node --experimental-strip-types --test apps/web/scripts/e2e-readiness.test.mjs
+TAP version 13
+# (node:85245) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 系统时间前跳不会跳过第二次就绪探测
+ok 1 - 系统时间前跳不会跳过第二次就绪探测
+  ---
+  duration_ms: 165.697209
+  ...
+# Subtest: 轮询暂停跨过期限后重新探测已就绪服务，不沿用暂停前的连接拒绝
+ok 2 - 轮询暂停跨过期限后重新探测已就绪服务，不沿用暂停前的连接拒绝
+  ---
+  duration_ms: 2.225083
+  ...
+# Subtest: 启动预算耗尽后只补一次限时请求，仍失败则保留最后状态与服务日志
+ok 3 - 启动预算耗尽后只补一次限时请求，仍失败则保留最后状态与服务日志
+  ---
+  duration_ms: 3.44775
+  ...
+# Subtest: 子进程被信号终止时立即失败
+ok 4 - 子进程被信号终止时立即失败
+  ---
+  duration_ms: 0.473416
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 460.163666
+
+apps/web 下使用仓库默认 globalSetup
+caffeinate -i node node_modules/@playwright/test/cli.js test iteration-reading --grep '让资源的打开和关闭待在一起1440'
+就绪 http://127.0.0.1:42730/api/v1/system/health，探测 23 次，计时 2384 ms，系统时间差 2384 ms
+就绪 http://127.0.0.1:42731，探测 33 次，计时 3351 ms，系统时间差 3351 ms
+✓  1 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 让资源的打开和关闭待在一起1440 (8.1s)
+1 passed (1.3m)
