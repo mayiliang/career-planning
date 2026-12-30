@@ -8,8 +8,12 @@
 
 ### 学习前先确认
 
-- 直接前置：[PREJS-07 Promise 与 await 入门](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)。先认识 Promise 表示什么、怎样得到结果。
-- 直接前置：[JS-01 执行上下文、作用域与闭包](../chinese-guides/js-01-execution-context-scope-closure.md#js-01)。回调仍然遵守普通函数的调用与变量查找规则。
+- 知识点基础：[JS-01 执行上下文、作用域与闭包](../chinese-guides/js-01-execution-context-scope-closure.md#js-01)。回调稍后才执行，它从哪里找到创建时用到的变量？这里会用到闭包和作用域。
+
+用两个问题判断要不要补读。都能回答，就直接看下面的执行顺序示例。
+
+- 调用 `setTimeout` 时，哪一步登记回调，哪一步执行回调？拿不准时看 [PREJS-04 定时器、事件与稍后执行的回调](../chinese-guides/javascript-scheduled-callbacks.md#prejs-04)。
+- 按需补读：[PREJS-07 Promise 与 await 入门](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)。如果 `result` 是一个将兑现为用户对象的 Promise，`await result` 得到的是什么？能直接用 `result.name` 读姓名吗？
 
 带 `await` 的示例可在现代桌面浏览器开发者工具的 Console 中逐段运行。每段示例都定义了自己需要的变量，输出用注释标在对应位置。先预测一次，再运行核对，重点看“哪个动作安排了下一步”。
 

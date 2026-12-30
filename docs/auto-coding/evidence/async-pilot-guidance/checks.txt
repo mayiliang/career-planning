@@ -1,0 +1,27 @@
+pnpm content:check
+      Tests  14 passed (14)
+B01～B35 学习资料结构检查通过：160 份资料，210 条直接前置，无环且无传递性重复。
+B01–B35 资料检查通过：149 篇主讲义，1672 个唯一概念入口，559 条知识连接，888 个正文内部引用，393 个通用示例输出一致（v22.14.0），JS-06 的 36 份源码与发布摘要一致。另登记 27 个浏览器示例、1 个 Node 示例、341 个页面、项目或终端片段，需按正文场景另行核对。
+JS-01 原十一例及十组实验通过
+JS-02 原十一例、八组故障组合与复测恢复通过
+JS-03 原十五例、比较表、无环对照和八组实验通过
+JS-07 独立游标、分页、六条结束路径与三种故障恢复通过
+pnpm lint
+模块边界检查通过：151 个源文件，无循环依赖或分层越界。
+packages/shared lint: Done
+packages/content-parser lint: Done
+apps/web lint: Done
+apps/server lint: Done
+pnpm test
+      Tests  18 passed (18)
+ ✓ src/domain/async-pilot.test.ts (11 tests) 59ms
+      Tests  21 passed (21)
+ ✓ src/services/async-pilot.test.ts (11 tests) 3090ms
+ ✓ src/services/async-guidance.test.ts (4 tests) 3072ms
+ ✓ src/services/learning/reading-hints.test.ts (4 tests) 1572ms
+      Tests  347 passed (347)
+      Tests  54 passed (54)
+pnpm build
+(!) Some chunks are larger than 500 kB after minification. Consider:
+✓ built in 1m 8s
+体积预算通过：首屏 JS 275.0 KiB，首屏 CSS 30.4 KiB，全部 JS 8.00 MiB。

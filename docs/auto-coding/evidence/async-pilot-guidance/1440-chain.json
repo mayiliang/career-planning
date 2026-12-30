@@ -1,0 +1,39 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "steps": [
+    {
+      "name": "detail",
+      "url": "http://127.0.0.1:42731/knowledge/JS-04",
+      "scrollY": 700
+    },
+    {
+      "name": "callbacks",
+      "url": "http://127.0.0.1:42731/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04",
+      "scrollY": 1839
+    },
+    {
+      "name": "promises",
+      "url": "http://127.0.0.1:42731/knowledge/materials/javascript-promises-and-cancellation.md/prejs-07",
+      "scrollY": 2987
+    },
+    {
+      "name": "lecture",
+      "url": "http://127.0.0.1:42731/knowledge/materials/js-04-async-promise-browser-event-loop.md/js-04",
+      "scrollY": 1264
+    },
+    {
+      "name": "practice",
+      "url": "http://127.0.0.1:42731/knowledge/JS-04",
+      "scrollY": 1861
+    },
+    {
+      "name": "review",
+      "url": "http://127.0.0.1:42731/knowledge/JS-05",
+      "scrollY": 472
+    }
+  ]
+}

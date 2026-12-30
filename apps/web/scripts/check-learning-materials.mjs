@@ -20,7 +20,7 @@ function directPrerequisites(markdown, guideName) {
   const suffix = markdown.slice(start + '### 学习前先确认'.length);
   const nextHeading = suffix.search(/^###\s+/m);
   const section = nextHeading >= 0 ? suffix.slice(0, nextHeading) : suffix;
-  const directLines = section.split(/\r?\n/).filter((line) => /^-\s*直接前置[：:]/u.test(line));
+  const directLines = section.split(/\r?\n/).filter((line) => /^-\s*(?:直接前置|知识点基础|按需补读)[：:]/u.test(line));
   const prerequisites = directLines.flatMap((line) => Array.from(
     line.matchAll(/\.\.\/chinese-guides\/([a-z0-9][a-z0-9.-]*\.md)#[\p{L}\p{N}_-]+/giu),
     (match) => match[1],

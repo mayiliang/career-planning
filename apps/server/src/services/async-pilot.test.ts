@@ -32,7 +32,12 @@ describe('异步试点的合同与兼容', () => {
     const relations = buildRelationDefinitions().filter(r => r.type === 'PREREQUISITE');
     for (const node of ASYNC_PILOT_NODES.filter(n => ['PREJS-07', 'JS-04', 'JS-05'].includes(n.code))) {
       const direct = guide(node.guide).split('### 学习前先确认')[1]!.split(/\n### /)[0]!;
-      const codes = [...direct.matchAll(/^- 直接前置：\[([A-Z]+-\d+)/gm)].map(m => m[1]);
+      const links = [...direct.matchAll(/^- (直接前置|知识点基础|按需补读)：\[([A-Z]+-\d+)/gm)];
+      const codes = links.map(m => m[2]);
+      if (node.code !== 'JS-05') {
+        expect(links.filter(m => m[1] === '知识点基础').map(m => m[2])).toEqual(node.kind === 'POINT' ? ['JS-01'] : []);
+        expect(links.filter(m => m[1] === '按需补读').map(m => m[2])).toEqual([node.kind === 'POINT' ? 'PREJS-07' : 'PREJS-04']);
+      }
       expect(codes).toEqual(node.prerequisites);
       if (node.kind === 'POINT') {
         const batch = node.code === 'JS-04' ? 'b02' : 'b03';

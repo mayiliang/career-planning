@@ -77,7 +77,7 @@ for (const chapter of chapters) {
   for (const field of ['title', 'question', 'summary']) assert(chapter[field]?.trim(), `${chapter.id} 缺少 ${field}`);
   assert(chapter.outcomes.length > 0);
   const prerequisiteSection = markdown.split('### 学习前先确认')[1]?.split(/\n### /)[0] ?? '';
-  const actualPrerequisites = [...prerequisiteSection.matchAll(/^- 直接前置：(.*)$/gm)]
+  const actualPrerequisites = [...prerequisiteSection.matchAll(/^- (?:直接前置|知识点基础|按需补读)：(.*)$/gm)]
     .flatMap((match) => [...match[1].matchAll(/\.\.\/chinese-guides\/([^\s)]+)/g)].map((link) => link[1]));
   assert.deepEqual(actualPrerequisites, chapter.prerequisites, `${chapter.id} 的目录与正文直接前置不一致`);
   for (const concept of chapter.concepts) {

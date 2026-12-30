@@ -1,0 +1,45 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "159.0.8154.113",
+  "pages": [
+    {
+      "name": "plan",
+      "url": "http://127.0.0.1:42731/plan",
+      "focus": null,
+      "scrollY": 0
+    },
+    {
+      "name": "read-0",
+      "url": "http://127.0.0.1:42731/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04",
+      "focus": null,
+      "scrollY": 1807
+    },
+    {
+      "name": "return-0",
+      "url": "http://127.0.0.1:42731/plan",
+      "focus": "/knowledge/materials/javascript-promises-and-cancellation.md/prejs-07",
+      "scrollY": 0
+    },
+    {
+      "name": "read-1",
+      "url": "http://127.0.0.1:42731/knowledge/materials/javascript-promises-and-cancellation.md/prejs-07",
+      "focus": null,
+      "scrollY": 2954
+    },
+    {
+      "name": "return-1",
+      "url": "http://127.0.0.1:42731/plan",
+      "focus": "/knowledge/JS-04",
+      "scrollY": 0
+    },
+    {
+      "name": "practice",
+      "url": "http://127.0.0.1:42731/knowledge/JS-04",
+      "focus": null,
+      "scrollY": 1861
+    }
+  ]
+}

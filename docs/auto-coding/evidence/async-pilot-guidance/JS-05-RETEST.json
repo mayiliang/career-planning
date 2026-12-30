@@ -1,0 +1,35 @@
+{
+  "simulated": true,
+  "type": "RETEST",
+  "version": "async-v2",
+  "digest": "903276513e3130344dcb2608800e439c7f3333f78c68c82ff5d1bc1ad1f1937a",
+  "used": 17549,
+  "sections": [
+    "调用方等待的究竟是哪一件事",
+    "return 和 return await 的区别出现在错误边界内",
+    "catch 的位置决定它能处理哪些失败",
+    "错误要保留原因也要补上当前语境",
+    "HTTP 失败和 Promise 拒绝需要分别判断",
+    "两种 finally 的返回值不要混在一起",
+    "一组工作需要先约定怎样算完成",
+    "可取消的等待需要处理开始前和结束后的情况",
+    "把领取取消和结果槽位放进同一个协议",
+    "取消之后仍要判断结果是否过期",
+    "新请求开始后旧请求的清理也可能过期",
+    "区分取消与需要告知用户的失败",
+    "重试前先问上一次可能已经做成了吗",
+    "超时结束等待并不代表远端撤销"
+  ],
+  "prompts": [
+    "4a63d2fac21cfcafd4286740a9268bff80db6fc4d71df93cdd96f344cd773372",
+    "fdb7e9211a03f19d3e6bf0eb277e9aa72755854091959c9a00baa9ac9aea6923",
+    "47f1eedf66cf68714413715b2b863a8f3f16c6ce86b83613cd152ecd9a10cc1d",
+    "9e3f3dad80e46ccafc8a9c695edd055eeaef3e9d104dc2df5c3688efe1be884f",
+    "3b77c004f329bda5013a9eedc6196ab2a88b783f53114a5bae54fc1b94cd8015"
+  ],
+  "stage": "M4 稳定掌握：独立完成该点已配置的延迟复测变式，不提供题目帮助。变式：任务组保持五项输入、并发上限2与结果槽位协议不变，先依次完成 1、2，让 3 普通失败、完成 5，每次等待消费者恢复，再取消；预期启动 1,2,3,4,5，结果 [fulfilled,fulfilled,rejected,cancelled,fulfilled]；搜索只将 abc 改为网络失败，最终显示最新网络错误且 a 仍不得提交",
+  "hint": "",
+  "rubric": "b57f3886f4b10e8878b1faac8bab4330dfcba9e9e6206a760a88ed0f4943312b",
+  "grading": "aa84971724f0f615e8170c37443ae47b01373902a62c4cc18ccc24744c8aaa33",
+  "regrading": "aa84971724f0f615e8170c37443ae47b01373902a62c4cc18ccc24744c8aaa33"
+}

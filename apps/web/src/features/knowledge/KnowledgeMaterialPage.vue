@@ -32,8 +32,7 @@ const batch = computed(() => findLearningBatch(material.value?.guide ?? ''));
 const connections = computed(() => chapter.value ? chapterConnections(chapter.value) : []);
 const chapterIndex = computed(() => batch.value?.chapters.findIndex((item) => item.guide === chapter.value?.guide) ?? -1);
 const pilot = computed(() => pilotNode(material.value?.anchor.toUpperCase() ?? ''));
-// 把异步入口已有的辅助短文接在试点链前，不把它变成学完门槛。
-const readingChain = [...(pilotNode(ASYNC_PILOT_CHAIN[0])?.prerequisites.filter(id => pilotNode(id)?.kind === 'READING') ?? []), ...ASYNC_PILOT_CHAIN];
+const readingChain = ASYNC_PILOT_CHAIN;
 const pilotIndex = computed(() => readingChain.findIndex(code => code === pilot.value?.code));
 const pilotPrevious = computed(() => pilotNode(readingChain[pilotIndex.value - 1] ?? ''));
 const pilotNext = computed(() => pilotNode(readingChain[pilotIndex.value + 1] ?? ''));
@@ -90,19 +89,34 @@ const currentReading = computed<MaterialReading>(() => {
     updatedAt: null,
   };
 });
-const readingStateLabel = computed(() => currentReading.value.completed
+const recordsReady = ref(false);
+const readingUnknown = computed(() => !recordsReady.value && !currentReading.value.updatedAt);
+const readingStateLabel = computed(() => readingUnknown.value ? '状态未知' : currentReading.value.completed
   ? '已看完'
   : currentReading.value.progressPercent > 0
     ? `已读 ${currentReading.value.progressPercent}%`
     : '未读');
-const materialDescription = computed(() => chapter.value?.summary ?? (isAtomicPrerequisite.value
+const materialDescription = computed(() => pilot.value?.kind === 'READING' ? pilot.value.reason : chapter.value?.summary ?? (isAtomicPrerequisite.value
   ? '这是一份只解释一个前置概念的短文。读懂后可按文末链接返回相关知识点，不会把多个领域术语混在一起。'
   : isScopedMainGuide.value
     ? '这份讲义围绕知识点本身展开；所需前置在正文头部按需列出，练习与挑战不决定讲义结构。'
     : '当前页只呈现这个知识点对应的 Markdown 章节，资料、练习与掌握挑战使用同一学习边界。'));
-const materialKind = computed(() => isBeginnerGuide.value ? '阅读辅助' : isAtomicPrerequisite.value ? '前置知识短文' : '知识点主讲义');
+const materialKind = computed(() => pilot.value?.kind === 'READING' ? '可选短文' : isBeginnerGuide.value ? '阅读辅助' : isAtomicPrerequisite.value ? '前置知识短文' : '知识点主讲义');
+
+function applyReadings(readingRecords: MaterialReading[]) {
+  recordsReady.value = true;
+  for (const record of readingRecords) {
+    const key = `${record.guide}#${record.anchor}`;
+    if ((materialReadingByKey.value[key]?.progressPercent ?? -1) <= record.progressPercent) {
+      materialReadingByKey.value[key] = record;
+    }
+  }
+  readingProgress.value = Math.max(readingProgress.value, currentReading.value.progressPercent);
+  decorateMaterialReadingStatuses();
+}
 
 async function load() {
+  recordsReady.value = false;
   const request = latestLoad.start();
   readerRoot.value?.removeAttribute('data-reader-ready');
   void flushReadingProgressSave();
@@ -117,15 +131,11 @@ async function load() {
     const anchor = String(route.params.anchor ?? '');
     const [materialData, readingRecords] = await Promise.all([
       apiClient.getKnowledgeMaterial(guide, anchor, request.signal),
-      pronunciationBatchByGuide.has(guide) ? apiClient.getMaterialReadingProgress(request.signal) : Promise.resolve([]),
+      ASYNC_PILOT_CHAIN.some(code => code === anchor.toUpperCase()) ? undefined
+        : pronunciationBatchByGuide.has(guide) ? apiClient.getMaterialReadingProgress(request.signal) : [],
     ]);
     if (!request.isCurrent()) return;
-    for (const record of readingRecords) {
-      const key = `${record.guide}#${record.anchor}`;
-      if ((materialReadingByKey.value[key]?.progressPercent ?? -1) <= record.progressPercent) {
-        materialReadingByKey.value[key] = record;
-      }
-    }
+    if (readingRecords) applyReadings(readingRecords);
     material.value = materialData;
     readingProgress.value = materialReadingByKey.value[`${materialData.guide}#${materialData.anchor}`]?.progressPercent ?? 0;
   } catch (reason) {
@@ -218,7 +228,7 @@ function materialReadingFromHref(href: string): MaterialReading | null {
 }
 
 function decorateMaterialReadingStatuses() {
-  if (!tracksReadingProgress.value) return;
+  if (!tracksReadingProgress.value || !recordsReady.value) return;
   const markdownRoot = readerRoot.value?.querySelector<HTMLElement>('.markdown-body');
   if (!markdownRoot) return;
   for (const link of markdownRoot.querySelectorAll<HTMLAnchorElement>('a[href^="/knowledge/materials/"]')) {
@@ -496,7 +506,7 @@ onBeforeUnmount(() => {
         </ol>
       </nav>
       <FrameworkEntry v-if="chapter && ['REACT-01', 'VUE-01'].includes(chapter.id)" :code="chapter.id" />
-      <AsyncPilotRoute v-if="ASYNC_PILOT_CHAIN.some(code => code === pilot?.code)" :current-code="pilot?.code" />
+      <AsyncPilotRoute v-if="ASYNC_PILOT_CHAIN.some(code => code === pilot?.code)" :current-code="pilot?.code" @records="applyReadings" />
       <header class="material-hero">
         <div>
           <p>{{ chapter && batch ? `${batch.batch} · 第 ${chapterIndex + 1} / ${batch.chapters.length} 篇` : '站内中文讲义' }} <span>·</span> {{ material.anchor.toUpperCase() }}</p>
@@ -507,7 +517,7 @@ onBeforeUnmount(() => {
           <div><dt>预计阅读</dt><dd>{{ readingMinutes }} 分钟</dd></div>
           <div v-if="!chapter"><dt>正文规模</dt><dd>{{ characterCount.toLocaleString('zh-CN') }} 字</dd></div>
           <div v-if="!chapter"><dt>内容定位</dt><dd>{{ materialKind }}</dd></div>
-          <div v-if="tracksReadingProgress" class="reading-state" :data-state="currentReading.completed ? 'completed' : currentReading.progressPercent > 0 ? 'reading' : 'unread'"><dt>阅读状态</dt><dd>{{ readingStateLabel }}</dd></div>
+          <div v-if="tracksReadingProgress" class="reading-state" :data-state="readingUnknown ? 'unknown' : currentReading.completed ? 'completed' : currentReading.progressPercent > 0 ? 'reading' : 'unread'"><dt>阅读状态</dt><dd>{{ readingStateLabel }}</dd></div>
         </dl>
       </header>
 

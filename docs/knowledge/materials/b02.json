@@ -98,8 +98,8 @@
         "限制成功任务的启动数量，并按输入槽位保留结果"
       ],
       "prerequisites": [
-        "javascript-promises-and-cancellation.md#prejs-07",
-        "js-01-execution-context-scope-closure.md#js-01"
+        "js-01-execution-context-scope-closure.md#js-01",
+        "javascript-promises-and-cancellation.md#prejs-07"
       ],
       "concepts": [
         {

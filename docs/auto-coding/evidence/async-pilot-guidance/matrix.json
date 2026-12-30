@@ -1,0 +1,362 @@
+[
+  {
+    "choice": "NONE",
+    "percentages": [
+      0,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "START"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "NONE",
+    "percentages": [
+      42,
+      80
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "START"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "NONE",
+    "percentages": [
+      81,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "START"
+    },
+    "local": [
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "NONE",
+    "percentages": [
+      0,
+      81
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "START"
+    },
+    "local": [
+      "PREJS-04"
+    ],
+    "personal": [
+      "PREJS-04"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "NONE",
+    "percentages": [
+      100,
+      100
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "START"
+    },
+    "local": [],
+    "personal": [],
+    "writes": 0
+  },
+  {
+    "choice": "REACT",
+    "percentages": [
+      0,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "REACT",
+    "percentages": [
+      42,
+      80
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "REACT",
+    "percentages": [
+      81,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "REACT",
+    "percentages": [
+      0,
+      81
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-04"
+    ],
+    "personal": [
+      "PREJS-04"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "REACT",
+    "percentages": [
+      100,
+      100
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [],
+    "personal": [],
+    "writes": 0
+  },
+  {
+    "choice": "VUE",
+    "percentages": [
+      0,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "VUE",
+    "percentages": [
+      42,
+      80
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "VUE",
+    "percentages": [
+      81,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "VUE",
+    "percentages": [
+      0,
+      81
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [
+      "PREJS-04"
+    ],
+    "personal": [
+      "PREJS-04"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "VUE",
+    "percentages": [
+      100,
+      100
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "PREREQUISITE"
+    },
+    "local": [],
+    "personal": [],
+    "writes": 0
+  },
+  {
+    "choice": "FOCUS",
+    "percentages": [
+      0,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "CONTINUE"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "FOCUS",
+    "percentages": [
+      42,
+      80
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "CONTINUE"
+    },
+    "local": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-04",
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "FOCUS",
+    "percentages": [
+      81,
+      0
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "CONTINUE"
+    },
+    "local": [
+      "PREJS-07"
+    ],
+    "personal": [
+      "PREJS-07"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "FOCUS",
+    "percentages": [
+      0,
+      81
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "CONTINUE"
+    },
+    "local": [
+      "PREJS-04"
+    ],
+    "personal": [
+      "PREJS-04"
+    ],
+    "writes": 0
+  },
+  {
+    "choice": "FOCUS",
+    "percentages": [
+      100,
+      100
+    ],
+    "next": {
+      "code": "JS-04",
+      "kind": "CONTINUE"
+    },
+    "local": [],
+    "personal": [],
+    "writes": 0
+  }
+]

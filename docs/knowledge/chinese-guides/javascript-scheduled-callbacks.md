@@ -39,6 +39,8 @@ events.dispatchEvent(new Event('change')); // 不再输出
 
 事件监听还要保存准确的登记条件。`removeEventListener` 的移除匹配看事件类型、同一个函数对象和 `capture` 值；`once`、`passive` 会改变监听行为，却不参与这次移除匹配。工程上常把“登记”和“清理”写在相邻位置，或让登记函数返回清理函数，这比依赖记忆在另一个生命周期钩子中重写参数更可靠。支持 `signal` 的事件监听还可以把清理归到一个 `AbortController`，让一组监听共享明确的生命周期。
 
+熟悉登记和执行的区别后，可以接着读 [PREJS-07 Promise 与 await 入门](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)，看看怎样等待结果。已经会用 `await`，也可以直接进入 JS-04。
+
 继续阅读：
 
 - 回调函数本身： [函数、参数、返回值与回调](../chinese-guides/javascript-functions-and-callbacks.md#prejs-02)。

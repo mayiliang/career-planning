@@ -40,9 +40,11 @@ async function save() {
   } catch (reason) { await load(); if (!error.value) error.value = `${reason instanceof Error ? reason.message : '保存失败'} 已重新读取偏好，请确认后再保存。`; }
   finally { saving.value = false; }
 }
-watch(asyncReadingRevision, async () => {
-  if (!route.value) return load();
-  if (!readings.value.length) return;
+async function refreshReadings() {
+  if (!preference.value) return load();
+  if (route.value && !readings.value.length) return;
+  route.value = null;
+  error.value = '';
   const own = ++generation;
   try {
     const next = await apiClient.getLearningRoute();
@@ -50,7 +52,8 @@ watch(asyncReadingRevision, async () => {
   } catch {
     if (own === generation) error.value = '补读建议刷新失败';
   }
-});
+}
+watch(asyncReadingRevision, refreshReadings);
 // 已看完的链接会消失，键盘用户可从另一篇或知识点入口继续。
 watch(route, value => {
   if (!value || !returnHint || document.activeElement !== document.body) return;
@@ -73,7 +76,7 @@ onBeforeUnmount(() => generation++);
     <p class="muted">选择只影响推荐，不改变当前学习点、暂缓状态或阅读进度。</p>
     <p v-if="plan && route?.frameworkChoice === 'UNDECIDED'">暂不进入框架也能沿共同基础学习。未选择时仍可浏览所有方向。</p>
     <p v-if="!route && !error" role="status">正在读取个人建议…</p>
-    <p v-if="error" role="alert">{{ error }} <button type="button" @click="load">重试</button></p>
+    <p v-if="error" role="alert">{{ error }} <button type="button" @click="preference && !route ? refreshReadings() : load()">重试</button></p>
     <template v-if="route">
       <p v-if="!plan || !route.next" role="status">{{ ROUTE_OUTCOME_TEXT[route.outcome] }}</p>
       <RouterLink v-if="route.next" class="next" :to="`/knowledge/${route.next.code}`">{{ route.next.code === readingCode ? '继续本篇练习' : route.next.kind === 'CONTINUE' ? '继续学习' : route.next.kind === 'PREREQUISITE' ? '补齐基础' : '查看下一步' }} · {{ route.next.code }} <slot name="point" :code="route.next.code" />→</RouterLink>

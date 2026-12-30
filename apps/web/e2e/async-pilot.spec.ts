@@ -157,7 +157,8 @@ test('前置暂缓只解释状态，浏览资料不改变用户当前点', async
   await page.getByRole('region', { name: '我的下一步', exact: true }).locator('ul a[href="/knowledge/JS-04"]').click();
   await expect(page).toHaveURL('/knowledge/JS-04');
   const before = await point(page, 'JS-04');
-  await page.getByRole('region', { name: '异步学习链试点' }).getByRole('link', { name: '阅读讲义' }).nth(1).click();
+  await page.getByRole('region', { name: '异步学习链试点' }).locator('ol a[href="' + js04 + '"]').click();
+  await expect(page).toHaveURL(js04);
   await ready(page);
   await expect.poll(async () => (await point(page, 'JS-04')).learningState).toBe('DEFERRED');
   expect((await point(page, 'JS-04')).deferReason).toBe(before.deferReason);

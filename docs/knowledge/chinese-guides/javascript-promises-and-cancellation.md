@@ -4,7 +4,7 @@
 
 ### 学习前先确认
 
-- 直接前置：[PREJS-04 定时器、事件与稍后执行的回调](../chinese-guides/javascript-scheduled-callbacks.md#prejs-04)。先能区分调用一个函数和把函数交给别人稍后调用。
+- 按需补读：[PREJS-04 定时器、事件与稍后执行的回调](../chinese-guides/javascript-scheduled-callbacks.md#prejs-04)。如果你已经能区分登记回调和执行回调，可以跳过这篇短文。
 
 ### 拿到的是结果的凭据
 

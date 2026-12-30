@@ -1,0 +1,31 @@
+{
+  "simulated": true,
+  "type": "FIRST",
+  "version": "async-v2",
+  "digest": "f4f9a1d1745c38b9da9dea4567e1cee464c0e666fedd485aba740bb8bace9dc6",
+  "used": 10442,
+  "sections": [
+    "先区分现在调用和以后回调",
+    "Promise 的执行器现在就会运行",
+    "状态已决定和结果已到手不是同一件事",
+    "链上的返回值决定下一步收到什么",
+    "用调用栈任务和微任务推演顺序",
+    "await 暂停的是当前异步函数",
+    "微任务执行完不等于浏览器已经绘制",
+    "并发从启动动作开始",
+    "组合 Promise 不会自动取消工作",
+    "限制并发需要推迟启动"
+  ],
+  "prompts": [
+    "aa7e4dffcf32133fac5bb4050b8c7ec502af20298b4821ade6d65abfd6dc570a",
+    "c5bfeb3da3b4b0b63610cc0d30e2a71cd86991d7f58cdb2d193c2ec5d6983acb",
+    "5ca87e2255bf015f2c82479cbe463fedec657889b93f1bfc1484f7006d35f897",
+    "0a7d1eefe1e776627024d53a2889fbd0cd136a0ad98b6b791899614cb7026b64",
+    "c5178b992fb0636571a806d336761e8fafa69f2e9d43644f2272539a38cfa5a2"
+  ],
+  "stage": "M1 理解：按首考合同完成；最多可请求“提纲”级帮助（等级 4），认证上限为 M1。",
+  "hint": "知识点：JS-04 异步、Promise 与事件循环\n\n题目：只允许使用《中文核心讲义：JS-04》《中文｜MDN 微任务指南》，英文资料不得作为独立首考题源；定位结果链、任务、微任务、渲染机会与并发领取；\n\n【本次挑战合同】知识点：JS-04 异步、Promise 与事件循环。M1 理解：按首考合同完成；最多可请求“提纲”级帮助（等级 4），认证上限为 M1。\n只能使用：《中文核心讲义：JS-04》、《MDN 微任务指南》、《MDN 英文组合段落》、《DOM 取消标准》。请保留给定输入、必须输",
+  "rubric": "bdb0a2df320dd94915c47b43924dd2c654e0bf3dbbca1c19d9a9b330f9bd07e2",
+  "grading": "c879ef86632e04c44ecd9e54c5f120efff74c61e38da3c9952daf2eac237966b",
+  "regrading": "c879ef86632e04c44ecd9e54c5f120efff74c61e38da3c9952daf2eac237966b"
+}

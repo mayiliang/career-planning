@@ -23,7 +23,11 @@ let pageGeneration = 0;
 let disposed = false;
 const point = ref<KnowledgePointDetail | null>(null);
 type MaterialReading = Awaited<ReturnType<typeof apiClient.getMaterialReadingProgress>>[number];
-const materialReadingByKey = ref<Record<string, MaterialReading>>({});
+const materialReadingByKey = ref<Record<string, MaterialReading>>();
+function applyReadings(records: MaterialReading[]) {
+  materialReadingByKey.value = Object.fromEntries(records.map(record => [`${record.guide}#${record.anchor}`, record]));
+  decorateMaterialReadingStatuses();
+}
 const materialsRoot = ref<HTMLElement | null>(null);
 const branches = ref<LearningBranch[]>([]);
 const routeRefreshRevision = ref(0);
@@ -93,13 +97,15 @@ async function load() {
   error.value = '';
   try {
     const [pointData, noteData, branchData, materialReading] = await Promise.all([
-      apiClient.getKnowledgePoint(targetCode, request.signal), apiClient.getNote(targetCode, request.signal), apiClient.getNextBranches(targetCode, request.signal), apiClient.getMaterialReadingProgress(request.signal),
+      apiClient.getKnowledgePoint(targetCode, request.signal), apiClient.getNote(targetCode, request.signal), apiClient.getNextBranches(targetCode, request.signal),
+      ['JS-04', 'JS-05'].includes(targetCode) ? undefined : apiClient.getMaterialReadingProgress(request.signal),
     ]);
     if (!request.isCurrent()) return;
     point.value = pointData;
     noteEditor.initialize(pointData.code, noteData, pointData.summary ?? '');
     branches.value = branchData;
-    materialReadingByKey.value = Object.fromEntries(materialReading.map((record) => [`${record.guide}#${record.anchor}`, record]));
+    materialReadingByKey.value = undefined;
+    if (materialReading) applyReadings(materialReading);
     selectedStage.value = Math.min(4, Math.max(1, pointData.masteryLevel + 1));
     challengeMode.value = recommendedChallengeMode(pointData.challengeProfile);
     if (['materials', 'notes', 'mastery'].includes(String(route.query.tab))) activeTab.value = String(route.query.tab) as typeof activeTab.value;
@@ -136,7 +142,7 @@ function decorateMaterialReadingStatuses() {
   if (!usesLinkedPrerequisites.value) return;
   void nextTick(() => {
     const markdownRoot = materialsRoot.value?.querySelector<HTMLElement>('.markdown-body');
-    if (!markdownRoot) return;
+    if (!markdownRoot || !materialReadingByKey.value) return;
     for (const link of markdownRoot.querySelectorAll<HTMLAnchorElement>('a[href^="/knowledge/materials/"]')) {
       const match = (link.getAttribute('href') ?? '').match(/^\/knowledge\/materials\/([^/]+)\/([^/#?]+)/u);
       if (!match?.[1] || !match[2]) continue;
@@ -301,7 +307,7 @@ onBeforeUnmount(() => {
       <RouterLink v-if="route.query.entryReturn === 'VUE-05' && ['JS-05', 'VUE-04'].includes(point.code)" to="/knowledge/VUE-05">← 返回 VUE-05 资料工作区</RouterLink>
       <RouterLink v-if="route.query.entryReturn === 'REACT-04' && ['JS-05', 'REACT-03'].includes(point.code)" to="/knowledge/REACT-04">← 返回 REACT-04 房间实验</RouterLink>
       <FrameworkEntry v-if="['REACT-01', 'VUE-01'].includes(point.code)" :code="point.code" :refresh-key="point.learningState" />
-      <AsyncPilotRoute v-if="['JS-04', 'JS-05'].includes(point.code)" :current-code="point.code" :refresh-key="point.learningState" />
+      <AsyncPilotRoute v-if="['JS-04', 'JS-05'].includes(point.code)" :current-code="point.code" :refresh-key="point.learningState" @records="applyReadings" />
 
       <details class="learning-guide">
         <summary><span><small>推荐学习方式</small><strong>{{ profileText }}</strong></span><em>展开规则与预计投入</em><i aria-hidden="true"></i></summary>

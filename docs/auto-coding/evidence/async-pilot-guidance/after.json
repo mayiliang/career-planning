@@ -1,0 +1,48 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "plan": {
+    "target": "JS-04",
+    "foundations": [],
+    "unknown": [],
+    "readings": [
+      {
+        "code": "PREJS-04",
+        "title": "定时器、事件与稍后执行的回调",
+        "kind": "READING",
+        "guide": "javascript-scheduled-callbacks.md",
+        "anchor": "prejs-04",
+        "prerequisites": [],
+        "reason": "区分登记回调和实际执行回调的时机。"
+      }
+    ]
+  },
+  "next": {
+    "code": "JS-04",
+    "kind": "START"
+  },
+  "blockers": [
+    {
+      "code": "PREJS-04",
+      "state": "READING_HINT",
+      "reason": "区分登记回调和实际执行回调的时机。",
+      "href": "/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04",
+      "kind": "READING"
+    }
+  ],
+  "pages": [
+    {
+      "url": "http://127.0.0.1:42731/knowledge/JS-04",
+      "personal": "我的下一步\n查看学习路线\n框架方向 \n尚未选择\nReact\nVue\n暂不进入框架\n保存方向\n\n选择只影响推荐，不改变当前学习点、暂缓状态或阅读进度。\n\n按当前偏好与学习记录推荐；可自由查阅其他资料。\n\n查看下一步 · JS-04 →\n\n按需补读 · 也可以直接学 JS-04\n\n定时器、事件与稍后执行的回调\n区分登记回调和实际执行回调的时机。\n本次已审范围：共同基础与一个可选框架方向\n浏览全部资料",
+      "local": "异步学习链\n\n这里展示课程顺序。熟悉回调和等待结果的用法，可以跳过两篇短文直接学 JS-04。查阅资料不会切换当前学习点。\n\nPREJS-04 · 定时器、事件与稍后执行的回调\n可选短文 · 尚未看完\n阅读短文\nPREJS-07 · Promise 与 await 入门\n可选短文 · 已看完\n复习短文\nJS-04 · Promise 与事件循环\n未开始\n阅读讲义\n查看详情与练习\nJS-05 · 异步错误与控制流\n未开始\n阅读讲义\n查看详情与练习\nJS-04 的知识点基础\n\nJS-01 · 作用域与闭包 （已学完）异步回调仍按普通函数规则查找变量。\n\n按需补读\n定时器、事件与稍后执行的回调 · 区分登记回调和实际执行回调的时机。"
+    },
+    {
+      "url": "http://127.0.0.1:42731/knowledge/materials/js-04-async-promise-browser-event-loop.md/js-04",
+      "personal": "我的下一步\n查看学习路线\n框架方向 \n尚未选择\nReact\nVue\n暂不进入框架\n保存方向\n\n选择只影响推荐，不改变当前学习点、暂缓状态或阅读进度。\n\n按当前偏好与学习记录推荐；可自由查阅其他资料。\n\n继续本篇练习 · JS-04 →\n\n按需补读 · 也可以直接学 JS-04\n\n定时器、事件与稍后执行的回调\n区分登记回调和实际执行回调的时机。\n本次已审范围：共同基础与一个可选框架方向\n浏览全部资料",
+      "local": "异步学习链\n\n这里展示课程顺序。熟悉回调和等待结果的用法，可以跳过两篇短文直接学 JS-04。查阅资料不会切换当前学习点。\n\nPREJS-04 · 定时器、事件与稍后执行的回调\n可选短文 · 尚未看完\n阅读短文\nPREJS-07 · Promise 与 await 入门\n可选短文 · 已看完\n复习短文\nJS-04 · Promise 与事件循环\n未开始\n阅读讲义\n查看详情与练习\nJS-05 · 异步错误与控制流\n未开始\n阅读讲义\n查看详情与练习\nJS-04 的知识点基础\n\nJS-01 · 作用域与闭包 （已学完）异步回调仍按普通函数规则查找变量。\n\n按需补读\n定时器、事件与稍后执行的回调 · 区分登记回调和实际执行回调的时机。"
+    }
+  ]
+}

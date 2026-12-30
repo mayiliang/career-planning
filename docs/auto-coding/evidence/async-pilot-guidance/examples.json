@@ -1,0 +1,41 @@
+{
+  "JS-04": {
+    "equalTo": "58c9293",
+    "context": "f4f9a1d1745c38b9da9dea4567e1cee464c0e666fedd485aba740bb8bace9dc6",
+    "examples": {
+      "js04-first-order": "6dbfbfa6d464841ceb9e1c7b4cbfd95620c07dd628246df9e271f37930afd00c",
+      "js04-executor": "4ace16d3d2876a640d0290b96ab3f6314e4cf97641b92f32874aae625da3210d",
+      "js04-adoption": "b386cc01a081fc7d0145765a87cf71227f70828e9090594539ac0784056de53c",
+      "js04-chain": "e0917dd8cb5647089d690fca21674f69b3d9f0188980e63bca64d650110bbb2b",
+      "js04-missing-return": "0e1a843caeec1d71962b294f0cc29cca37eb785b186f8505d513df86ab2ce4b8",
+      "js04-nested-microtasks": "302a3f8d379d58a3e685054a454808a49798548e48748feec5ea70d9d6224030",
+      "js04-await-order": "7816665ebb6109e6da2172d3b7567d6662e66298adda2014952f85a34ca890e3",
+      "js04-bounded-microtasks": "931e2bc803b4544c031f5d80754b334def7b61341c986fde5edfccfc171a10fc",
+      "js04-start-order": "b1eb338e0dcdd48e1c7e824597f98ea1f046e6ca1892f3c7eea97ec8a3624279",
+      "js04-all-keeps-running": "7298d84cd8c09c1f48c752eaeffc6a03c7f6434200eadc279e9b64592e970bef",
+      "js04-concurrency-limit": "34b175733f2630ee886e8e006acee157d11057dbea8307096d6ce58df60778d6"
+    }
+  },
+  "JS-05": {
+    "equalTo": "58c9293",
+    "context": "903276513e3130344dcb2608800e439c7f3333f78c68c82ff5d1bc1ad1f1937a",
+    "examples": {
+      "js05-floating-work": "32813daea447d0d74b970a8062b073e913e519efc4f64810d45d240d9d60e24b",
+      "js05-return-await": "fffc8a0ad430921cee0295367a13c20bc65cbf846ca42acce3170cce4a8a7d7b",
+      "js05-catch-position": "1cc0c4d5caf72535802e64e720d32d192c2a5fc21088c2cfd12d178071e6b635",
+      "js05-error-cause": "cba73c2e5285e0324cf5abee34966eae4dcbe51e92296427937eb4287515439d",
+      "js05-http-status": "a5d3bc55831af5ff780994e2ee45d7496e8b56b84093979b4a76334d7468d366",
+      "js05-promise-finally": "723c42c741343323bdfe05a947d62ea351694ea8f394374b3175f73a3ba87457",
+      "js05-cleanup-failure": "be1dd8e4d0c6595c447a89d8c9a5dc73cc3f626b3b59149b30f49d1658663525",
+      "js05-statement-finally": "5ac78e2fd613987cd37488ca374de679e6f2601aa8bc038241a62a08e4c21dc4",
+      "js05-partial-results": "9c3b449edefa58d970b3023f49c78388b198da9bab2a943a5f7c58df99d5453d",
+      "js05-abortable-wait": "6a64c8500565a80423cb242f722c6a11b58f451dd52182f82015f538ba0c6170",
+      "js05-controlled-group": "76f5f8f5ac22e59e010d24ba8de2f748857ebd29b408186507ea5900b8a8c826",
+      "js04-stale-result": "97e59144d1b03e8b0689da818a0caaa199c1d16bed07a7c7be6db3baf115c4b5",
+      "js05-stale-cleanup": "25ce9ed0db658a7073d3764316cb929a459c7db251856095e4c5b87866e9e976",
+      "js05-error-kinds": "ece6bbb9083c5b697db4df4891141cbf1fcdaff15e109865a5b8d73fe2875812",
+      "js05-bounded-retry": "57443c4ac52c2fd4ffa6d9dd8f9af72b4798b49d42d2e370044142a451cda448",
+      "js05-deadline": "63db22a98d0eb6e2f9ebe0fa751134e4ec06e9e7f79a7b7bebc78368a840f65b"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "before": {
+    "knowledge_points": [
+      223,
+      "6a24c8e3f242ae11d4ea99e8f491e0c113b23c29b25dab48bef7341b8c3cdeff"
+    ],
+    "knowledge_notes": [
+      1,
+      "2aa00f28702db4f3440e3c126f7b79e9a3b1168495ebfdd2969a3d7c22e86a4a"
+    ],
+    "knowledge_note_versions": [
+      2,
+      "b90bb0224213a866643d5918d054780783a2c3fa6ef7761e6393c5e6aa5cb71c"
+    ],
+    "material_reading_progress": [
+      1,
+      "f4d21e170f6b4528b500d135cb2396f8d6105fd41bded8fab6befc1a2bf81c8e"
+    ],
+    "learning_practice_attempts": [
+      1,
+      "73c7be415141ad634ec4f4227eabe8cd0f82a59032c67d8278ab001fc1b5346f"
+    ],
+    "learning_route_choices": [
+      1,
+      "f193a373ec79a9945fcafb15b6af76e2c1d3b15faa477cc644f3d3755d29637a"
+    ],
+    "learning_checkins": [
+      1,
+      "744bd46586fb25ee4326f3f37e4c37a1cfbe8e55773c40a7b65a834a258b8e64"
+    ],
+    "learning_checkin_points": [
+      1,
+      "db484c66ec611be8d277c4f854bd4ec700099fc9bfce0bcaf9bb5952d96d3a5c"
+    ],
+    "assessment_sessions": [
+      1,
+      "0c95d084fefbe54d143e78379a1a7357993103304f03dbbb40507bf129f8f74f"
+    ],
+    "assessment_questions": [
+      1,
+      "7d4b1b37aa1184136116781da5bb55fdc5be2aea2085336e73561c938a2d5795"
+    ],
+    "assessment_answers": [
+      1,
+      "77b3aeefd9b67af3aebe170968266c5dfc26a94b64f9970a094ade0b328e5816"
+    ],
+    "assessment_results": [
+      1,
+      "9db4c0e2e876cc0fb7a310ef105c8cf581114eedbf5061b149d158b584148d02"
+    ],
+    "mastery_events": [
+      1,
+      "e119762e8d7904d6992493f6916a03366d8933b85eefb67866432b08f7f3911d"
+    ],
+    "learning_preferences": [
+      1,
+      "4cbbf4cc8cd63aa014a368aa8848f3cee6db50846d8ee1d7016657226c781eca"
+    ]
+  },
+  "legacy": {
+    "target": "JS-04",
+    "prerequisites": [],
+    "reason": "继续正在学习的 JS-04；当前学习点由你决定。"
+  },
+  "comparisons": [
+    "baseline",
+    "current",
+    "import1",
+    "import2",
+    "return8"
+  ],
+  "unchanged": true,
+  "foreignKeys": []
+}
