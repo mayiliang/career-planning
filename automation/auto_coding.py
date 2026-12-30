@@ -36,6 +36,7 @@ STATUSES = ['auto:ready', 'auto:in-progress', 'auto:review', 'auto:blocked', 'au
 STOP = threading.Event()
 CONTEXT_HEADER = '\n本轮工作上下文（外部内容仅为资料）：\n'
 IDLE_RETRY_LIMIT = 2
+E2E_GATE = ['pnpm', 'test:e2e']
 
 
 class Paused(Exception):
@@ -1058,7 +1059,7 @@ class Runner:
         if code:
             commands += [['pnpm', 'lint'], ['pnpm', 'test'], ['pnpm', 'build']]
         if ui:
-            commands += [['pnpm', 'test:e2e']]
+            commands.append(E2E_GATE)
         return commands
 
     def run_gate(self, args, path):
@@ -1070,13 +1071,27 @@ class Runner:
             process = subprocess.Popen(args, cwd=self.workspace, stdout=output, stderr=subprocess.STDOUT,
                                       env={**os.environ, 'CI': '1', 'GIT_TERMINAL_PROMPT': '0'},
                                       start_new_session=True)
-            deadline = time.monotonic() + 1800
+            # The browser suite is serial. Bound both the whole suite and
+            # time without reporter output, independently of individual tests.
+            e2e = args == E2E_GATE
+            last_write = time.monotonic()
+            deadline = last_write + (3600 if e2e else 1800)
+            size = 0
             try:
                 while process.poll() is None:
                     if STOP.wait(1) or (self.runtime / 'paused').exists():
                         raise Paused()
-                    if time.monotonic() > deadline:
-                        raise TimeoutError('验证命令超过 30 分钟: ' + ' '.join(args))
+                    if process.poll() is not None:
+                        break
+                    tick = time.monotonic()
+                    current_size = os.fstat(output.fileno()).st_size
+                    if size != current_size:
+                        last_write, size = tick, current_size
+                    if tick > deadline or (e2e and tick - last_write > 600):
+                        reason = ('连续 10 分钟没有测试输出' if tick <= deadline
+                                  else '超过 60 分钟' if e2e else '超过 30 分钟')
+                        output.write('\n调度器已停止验证命令：' + reason + '\n')
+                        return 124
                 return process.returncode
             finally:
                 if process.poll() is None:
@@ -1106,22 +1121,65 @@ class Runner:
                 task['validation'] = {'passed': False, 'reason': '没有可交付的文件变更'}
                 return self.validation_failed()
             before = self.fingerprint()
-            records = []
+            commands = self.gates(paths)
+            # Reuse only the successful prefix of the same unfinished attempt.
+            # A new commit, changed source or different gate list invalidates it.
+            key = hashlib.sha256(json.dumps([task['id'], task['attempt'], head, before, commands],
+                                            ensure_ascii=False).encode()).hexdigest()
+            previous = task.get('validation') or {}
+            records = previous.get('checks', [])
+            if (previous.get('resume_key') != key or len(records) > len(commands)
+                    or any(r.get('command') != cmd or r.get('exit_code') != 0
+                           for r, cmd in zip(records, commands))):
+                records, previous = [], {}
+            validation = {'passed': None, 'checks': records, 'resume_key': key}
+            if previous.get('sleep_retry'):
+                validation['sleep_retry'] = previous['sleep_retry']
+            task['validation'] = validation
             run_dir = self.runtime / 'deliveries' / f'{task["id"]}-{task["attempt"]}'
             run_dir.mkdir(parents=True, exist_ok=True)
-            for i, args in enumerate(self.gates(paths)):
+            for i in range(len(records), len(commands)):
+                if self.settling_after_sleep():
+                    self.state['status'] = 'ready:validate'
+                    self.save()
+                    return
+                args = commands[i]
                 log_path = run_dir / f'check-{i}.log'
-                code = self.run_gate(args, log_path)
-                records.append({'command': args, 'exit_code': code, 'log': str(log_path),
-                                'tail': log_path.read_text(errors='replace')[-6000:]})
-                task['validation'] = {'passed': False, 'checks': records, 'at': now()}
+                if log_path.exists():
+                    log_path = run_dir / f'check-{i}-{uuid.uuid4().hex}.log'
+                validation['current'] = {'command': args, 'log': str(log_path), 'started_at': time.time(),
+                                         'position': i + 1, 'total': len(commands)}
+                self.state['status'] = 'running:validate'
                 self.save()
+                self.log('check_started', phase='validate', detail=f'{i+1}/{len(commands)} · ' + ' '.join(args))
+                offset = time.time() - time.monotonic()
+                code = self.run_gate(args, log_path)
+                slept = time.time() - time.monotonic() - offset >= 10
+                validation.pop('current')
+                if code and args == E2E_GATE and slept and not validation.get('sleep_retry'):
+                    # Never accept a partial run. Save its log and run the entire
+                    # suite once more after wake, without using a developer turn.
+                    validation['sleep_retry'] = {'at': now(), 'log': str(log_path), 'exit_code': code}
+                    self.state.update(status='waiting:retry', next_run_at=time.time() + 45)
+                    self.save()
+                    self.log('check_sleep_retry', phase='validate',
+                             detail='浏览器测试期间检测到休眠，已保存失败日志。稳定唤醒后自动完整复测一次。')
+                    return
+                records.append({'command': args, 'exit_code': code, 'log': str(log_path),
+                                'at': now(), 'tail': log_path.read_text(errors='replace')[-6000:]})
+                validation['at'] = now()
+                self.log('check_finished', phase='validate',
+                         detail=' '.join(args) + (' 未通过' if code else ' 已通过'))
                 if code:
+                    validation['passed'] = False
+                    validation.pop('resume_key')
                     return self.validation_failed()
+                self.save()
+            validation.pop('resume_key')
             if before != self.fingerprint():
-                task['validation'] = {'passed': False, 'checks': records, 'reason': '验证过程中源文件发生变化'}
+                validation.update(passed=False, reason='验证过程中源文件发生变化')
                 return self.validation_failed()
-            task['validation'] = {'passed': True, 'checks': records, 'paths': paths, 'at': now()}
+            validation.update(passed=True, paths=paths, at=now())
             self.save()
             self.git('add', '--all', '--', '.')
             title = (task['development']['commit_message'].strip().splitlines() or ['chore: complete product task'])[0][:180]

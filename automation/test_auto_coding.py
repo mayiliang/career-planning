@@ -144,6 +144,77 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual(self.runner.state['phase'], 'develop')
         self.assertFalse(task['validation']['passed'])
 
+    def test_sleep_failure_retries_full_suite_only_once_without_losing_successful_checks(self):
+        task = self.task()
+        (self.work / 'new.md').write_text('draft')
+        self.runner.gates = lambda paths: [['build'], m.E2E_GATE]
+        calls, logs = [], []
+        def run(args, path):
+            current = m.read_json(self.runner.state_path)['task']['validation']['current']
+            self.assertEqual(current['total'], 2)
+            self.assertEqual(current['command'], args)
+            self.assertEqual(current['log'], str(path))
+            calls.append(args)
+            path.write_text('log')
+            logs.append(path)
+            if args == m.E2E_GATE:
+                wall[0] += 300
+                return 1
+            return 0
+        wall = [10000]
+        self.runner.run_gate = run
+        with patch.object(m.time, 'time', side_effect=lambda: wall[0]):
+            self.runner.wake = m.WakeGuard()
+            self.runner.validate_and_deliver()
+            self.assertEqual(self.runner.state['status'], 'waiting:retry')
+            self.assertEqual(self.runner.state['phase'], 'validate')
+            self.assertNotIn('current', task['validation'])
+            self.assertEqual(task['validation']['sleep_retry']['log'], str(logs[1]))
+            self.runner.wake = m.WakeGuard()  # restart after wake
+            self.runner.validate_and_deliver()
+        self.assertEqual(calls, [['build'], m.E2E_GATE, m.E2E_GATE])
+        self.assertNotEqual(logs[1], logs[2])
+        self.assertEqual(logs[1].read_text(), 'log')
+        self.assertEqual(self.runner.state['phase'], 'develop')
+        self.assertEqual(self.git('rev-parse', 'HEAD'), task['base_sha'])
+        self.assertEqual(self.runner.github.writes, [])
+
+    def test_paused_gate_resumes_only_if_sources_and_commands_are_unchanged(self):
+        self.task()
+        draft = self.work / 'new.md'
+        draft.write_text('draft')
+        commands = [['build'], m.E2E_GATE]
+        calls = []
+        def run(args, path):
+            calls.append(args)
+            path.write_text('progress')
+            if args == m.E2E_GATE:
+                raise m.Paused()
+            return 0
+        for change, expected in [('initial', 2), ('resume', 1), ('edit', 2), ('command', 2)]:
+            if change == 'edit':
+                draft.write_text('edited')
+            if change == 'command':
+                commands[0] = ['new-build']
+            self.runner.gates = lambda paths: commands
+            self.runner.run_gate = run
+            calls.clear()
+            with self.assertRaises(m.Paused):
+                self.runner.validate_and_deliver()
+            self.assertEqual(len(calls), expected)
+            self.assertEqual(calls[-1], m.E2E_GATE)
+            self.runner = m.Runner(self.runtime)
+
+    def test_e2e_without_output_is_bounded_and_process_stopped(self):
+        path = self.runtime / 'gate.log'
+        process = Mock(pid=123, returncode=None)
+        process.poll.return_value = None
+        with patch.object(m.subprocess, 'Popen', return_value=process), patch.object(m.STOP, 'wait', return_value=False), \
+                patch.object(m.time, 'monotonic', side_effect=[0, 601]), patch.object(m.os, 'killpg') as stop:
+            self.assertEqual(self.runner._run_gate(m.E2E_GATE, path), 124)
+        stop.assert_called_once_with(123, m.signal.SIGTERM)
+        self.assertIn('10 分钟没有测试输出', path.read_text())
+
     def test_commit_recovered_after_checkpoint_loss(self):
         task = self.task()
         task['validation'] = {'passed': True, 'checks': []}

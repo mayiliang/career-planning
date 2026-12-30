@@ -21,6 +21,12 @@ function describeStatus(s) {
   if (s.status === 'needs_attention') return {title: '需要处理后继续', meta: '检查点已保存', tone: 'error'};
   if (s.paused) return {title: s.status.startsWith('running:') ? '正在暂停' : '流程已暂停', meta: '当前任务保留', tone: 'paused'};
   if (s.wake_ready_at && s.status !== 'waiting:quota') return {title:'等待 Mac 稳定唤醒', meta:'保留当前任务', tone:'warning'};
+  if (s.retrying_after_sleep) return {title:'等待完整复测', meta:'上次测试遇到休眠', tone:'warning'};
+  if (s.current_check) {
+    const c = s.current_check;
+    return {title: c.tests ? (c.sleep_retry ? '正在复测浏览器用例' : '正在运行浏览器测试') : '正在验证交付',
+      meta:`第 ${c.position} / ${c.total} 项 · ${c.command}`, tone:''};
+  }
   if (s.status.startsWith('running:') && s.active?.awaiting_response) return {title:'等待模型响应', meta:phaseName(s.phase), tone:'warning'};
   if (s.status.startsWith('running:') && s.active?.finalizing) return {title:'正在生成' + ({plan:'规划', develop:'开发', review:'验收'}[s.phase] || '本轮') + '结果', meta:roleName(s.phase), tone:''};
   if (s.status === 'waiting:research' && s.blockers?.length) return {title:'存在暂缓任务', meta:'等待恢复或下次复查', tone:'warning'};
@@ -84,7 +90,8 @@ function render(s) {
   visible('task-details', !!task?.body);
   if (task?.body !== lastBody) { renderMarkdown($('task-body'), task?.body || ''); lastBody = task?.body; }
   text('task-attempt', task?.recovery?.status ? `恢复状态：${{pending:'等待恢复', applying:'正在恢复', applied:'成果已恢复', completed:'恢复完成'}[task.recovery.status] || '等待调度器报告'}` : task?.attempt ? `已完成 ${task.attempt} 轮实现检查` : s.phase === 'develop' ? '当前为第 1 轮开发' : '尚未开始开发');
-  text('state-updated', s.updated_at ? `进度记录于 ${date(s.updated_at)}` : '尚无进度记录');
+  const updated = s.current_check?.last_progress_at || s.updated_at;
+  text('state-updated', updated ? `进度记录于 ${date(updated)}` : '尚无进度记录');
   renderControls(s); renderBlockers(s); renderResearch(s); renderProgress(s); acceptQuota(s.quota); renderQuota(); renderRoles(s); renderActivity(s); renderHistory(s); renderDiagnostics(s.diagnostics);
   text('history-count', s.history.length); text('completed-count', s.counts ? `已验收 ${s.counts.accepted} · 已暂缓 ${s.counts.deferred}` : `已归档 ${s.cycle} 项任务`);
   text('service-state', s.runner_online ? '调度器在线' : '调度器离线'); $('service-led').classList.toggle('online', s.runner_online);
@@ -112,6 +119,8 @@ function updateCountdown() {
   else if (s.status === 'waiting:quota_check') next = '正在查询额度，等待调度器确认结果。';
   else if (s.status === 'waiting:quota') next = quotaWaitNext(s, quotaData);
   else if (s.wake_ready_at) next = `Mac 刚从睡眠中唤醒，${countdown(s.wake_ready_at)}后重新检查运行条件。`;
+  else if (s.retrying_after_sleep) next = `上次失败日志已保留。${countdown(s.next_run_at)}后重新运行全部浏览器测试，工作区未变时保留已通过的检查。`;
+  else if (s.current_check) next = checkDescription(s.current_check);
   else if (s.status.startsWith('running:') && s.active?.awaiting_response) next = `任务已发给模型。若 ${duration(s.active.first_response_timeout_seconds || 180)}内没有收到工作进展，调度器会保留现场并安排重连。`;
   else if (s.status.startsWith('running:') && s.active?.finalizing) next = `正在接收结果。连续 ${s.active.final_response_timeout_seconds || 90} 秒没有新输出时，调度器会保留现场并安排重连。休眠时间不计入等待。`;
   else if (s.status === 'waiting:retry' && s.next_run_at) next = s.next_run_at > Date.now()/1000
@@ -126,8 +135,8 @@ function updateCountdown() {
 let shownCheckpoint = null;
 function renderCheckpoint(snapshot) {
   const saved = snapshot.checkpoint;
-  visible('run-facts', !!saved || !!snapshot.active?.last_progress_at);
-  text('last-progress', snapshot.active?.awaiting_response ? '本轮尚无进展' : date(snapshot.active?.last_progress_at));
+  visible('run-facts', !!saved || !!snapshot.current_check || !!snapshot.active?.last_progress_at);
+  text('last-progress', snapshot.active?.awaiting_response ? '本轮尚无进展' : date(snapshot.current_check?.last_progress_at || snapshot.active?.last_progress_at));
   text('checkpoint-time', saved ? date(saved.at) : '尚未记录');
   text('show-files', saved?.count ? `${saved.count} 个文件  ↗` : saved ? '暂无改动' : '尚未记录');
   $('show-files').disabled = !saved?.count;
@@ -277,10 +286,19 @@ function renderResearch(s) {
   visible('research-details', !!r.body); if (r.body !== researchBody) { renderMarkdown($('research-body'), r.body || ''); researchBody = r.body; }
 }
 function duration(seconds) { if (seconds == null) return null; seconds = Math.max(0, Math.floor(seconds)); return seconds >= 3600 ? `${Math.floor(seconds/3600)} 小时 ${Math.floor(seconds%3600/60)} 分钟` : seconds >= 60 ? `${Math.floor(seconds/60)} 分钟` : `${seconds} 秒`; }
+function checkDescription(check) {
+  const tests = check.tests;
+  const prefix = `前 ${check.position - 1} 项检查已通过。`;
+  if (!tests) return (check.position > 1 ? prefix : '') + `正在执行 ${check.command}，可在运行日志查看输出。`;
+  const counts = [`通过 ${tests.reported - tests.failed - tests.skipped} 项`];
+  if (tests.failed) counts.push(`失败 ${tests.failed} 项`);
+  if (tests.skipped) counts.push(`跳过 ${tests.skipped} 项`);
+  return `已报告 ${tests.reported} / ${tests.total} 个用例，${counts.join('，')}。整套测试结束后确认结果。`;
+}
 function renderProgress(s) {
   const p=s.progress; if (!p) { visible('progress-warning', false); return text('progress-summary','等待调度器报告进展'); }
   const parts=[]; if (p.last_activity_at) parts.push(`${s.active?.awaiting_response ? '启动于' : '最近活动'} ${date(p.last_activity_at)}`);
-  if (p.elapsed_seconds != null) parts.push(`本轮已持续 ${duration(p.elapsed_seconds)}`);
+  if (p.elapsed_seconds != null) parts.push(`${s.current_check ? '本项检查' : '本轮'}已持续 ${duration(p.elapsed_seconds)}`);
   if (p.quiet_seconds != null) parts.push(`${p.quiet ? '暂无新活动' : '距上次活动'} ${duration(p.quiet_seconds)}`);
   text('progress-summary',parts.join(' · ') || '调度器尚未报告活动时间');
   const active = s.active || {}, error = active.last_transport_error;
@@ -290,7 +308,8 @@ function renderProgress(s) {
   const timeoutLabel = active.finalizing ? `${timeout} 秒` : duration(timeout);
   const quiet = p.quiet_seconds != null && p.quiet;
   let warning = '';
-  if (running && error && error.will_retry === true) warning = `模型连接中断，正在尝试重连。${error.message || ''}`;
+  if (s.current_check && quiet) warning = '这项检查已有较长时间没有新输出。可在运行日志的「验证结果」中查看最近记录。';
+  else if (running && error && error.will_retry === true) warning = `模型连接中断，正在尝试重连。${error.message || ''}`;
   else if (running && error) warning = `模型连接出现问题${error.will_retry === false ? '，未报告将重连' : '，重连状态未知'}。${error.message || ''}`;
   else if (running && quiet) warning = timeout
     ? `本轮已有 ${duration(p.quiet_seconds)} 未收到活动。清醒期间连续 ${timeoutLabel} 无响应后，调度器会保留进度并安排重试。`
@@ -423,12 +442,13 @@ function renderRoles(s) {
   text('business-stage', `业务阶段：${phaseName(s.phase)} · ${roleName(s.phase)}`);
 }
 
-const eventTitles = {turn_started:'开始执行', quota_wait:'等待额度恢复', retry:'等待重试', startup_failure:'启动检查未通过', needs_attention:'需要处理', turn_failed:'本轮未完成', task_completed:'任务已验收', task_deferred:'任务已暂缓', research_wait:'进入定期研究', operator_control:'控制操作'};
+const eventTitles = {check_started:'开始验证', check_finished:'检查结束', check_sleep_retry:'休眠后复测', turn_started:'开始执行', quota_wait:'等待额度恢复', retry:'等待重试', startup_failure:'启动检查未通过', needs_attention:'需要处理', turn_failed:'本轮未完成', task_completed:'任务已验收', task_deferred:'任务已暂缓', research_wait:'进入定期研究', operator_control:'控制操作'};
 function eventText(e) { return e.detail || e.summary || e.title || (e.phase ? `${roleName(e.phase)}开始${phaseName(e.phase)}。` : e.until ? `计划于 ${date(e.until)}重新检查。` : e.issue ? `Issue #${e.issue}` : '状态已记录。'); }
 function renderActivity(s) {
   const messages = s.activity.filter(x => x.kind === 'message').slice(-3).reverse().map(x => ({title:`${roleName(s.active.phase || s.phase)}的已记录进展`, message:x.text}));
   const events = [...s.events].reverse().slice(0, Math.max(2, 5-messages.length)).map(x => ({title:(eventTitles[x.event] || '流程更新') + (x.count > 1 ? `（重复 ${x.count} 次）` : ''), message:eventText(x), at:x.last_at || x.at, first:x.count > 1 ? x.first_at : null}));
-  const data = [...messages,...events]; const signature = JSON.stringify(data); if (signature === lastActivity) return; lastActivity = signature;
+  const data = s.phase === 'validate' ? [...events,...messages] : [...messages,...events];
+  const signature = JSON.stringify(data); if (signature === lastActivity) return; lastActivity = signature;
   $('activity').replaceChildren();
   if (!data.length) return $('activity').append(empty('运行记录即将出现在这里', '调度器开始工作后，会自动记录每个阶段的变化。'));
   for (const item of data) { const row = element('div','activity-entry'); const content = element('div'); content.append(element('strong','',item.title),element('p','',item.message)); if(item.at) content.append(element('time','',`记录于 ${date(item.at)}${item.first ? `，首次 ${date(item.first)}` : ''}`)); row.append(element('span','event-dot'),content); $('activity').append(row); }
@@ -562,7 +582,7 @@ function logRows() {
   return logData.map(e=>{
     if(logSource==='events')return{title:(eventTitles[e.event]||'流程更新') + (e.count > 1 ? `（重复 ${e.count} 次）` : ''),at:e.last_at || e.at,text:eventText(e) + (e.count > 1 && e.first_at ? `\n首次记录：${date(e.first_at)}` : ''),kind:'message'};
     if(logSource==='agent')return{title:e.kind==='command'?'执行命令':'角色进展',text:e.text,kind:e.kind};
-    if(logSource==='checks')return{title:`${e.command} · ${e.exit_code===0?'通过':'未通过'}`,text:e.text};
+    if(logSource==='checks')return{title:`${e.command} · ${e.exit_code==null?'执行中':e.exit_code===0?'通过':'未通过'}`,text:e.text};
     return{title:e.name,text:e.text};
   }).filter(e=>e.text).reverse().filter(e=>(e.title+' '+e.text).toLowerCase().includes($('log-search').value.trim().toLowerCase()));
 }

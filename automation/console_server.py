@@ -317,6 +317,37 @@ def research_snapshot(state, events):
             'wait_count': stored_count if isinstance(stored_count, int) and stored_count >= 0 else count}
 
 
+def current_check(runtime, state):
+    if state.get('phase') != 'validate' or state.get('status') != 'running:validate':
+        return None
+    validation = (state.get('task') or {}).get('validation') or {}
+    check = validation.get('current') or {}
+    if not check.get('log') or not check.get('command'):
+        return None
+    path = Path(check['log']).resolve()
+    if not path.is_relative_to((runtime / 'deliveries').resolve()):
+        return None
+    started = check.get('started_at')
+    result = {'command': redact(' '.join(check['command'])), 'position': check.get('position'),
+              'total': check.get('total'), 'started_at': started, 'last_progress_at': started,
+              'sleep_retry': bool(validation.get('sleep_retry'))}
+    with contextlib.suppress(OSError):
+        result['last_progress_at'] = path.stat().st_mtime
+        if check['command'] == ['pnpm', 'test:e2e']:
+            lines = tail_lines(path, 2500, 512000)
+            report = '\n'.join(lines)
+            count = re.search(r'(?m)^Running (\d+) tests? using ', report)
+            if count:
+                # Playwright's list reporter also numbers skipped cases.
+                # Do not describe them as successful assertions.
+                outcomes = {int(n): mark for mark, n in re.findall(
+                    r'(?m)^[ \t]*([✓✘-])[ \t]+(\d+)[ \t]+\[', report)}
+                result['tests'] = {'total': int(count[1]), 'reported': len(outcomes),
+                                   'failed': list(outcomes.values()).count('✘'),
+                                   'skipped': list(outcomes.values()).count('-')}
+    return result
+
+
 def progress_snapshot(runtime, active, current_time):
     result = {'last_activity_at': None, 'elapsed_seconds': None, 'quiet_seconds': None, 'quiet': False}
     if not isinstance(active, dict) or not active:
@@ -464,6 +495,8 @@ class ControlStore:
         events = json_lines(self.runtime / 'events.jsonl', 160)
         current_time = time.time()
         team_data = team_snapshot(state)
+        check = current_check(self.runtime, state) if online and not paused else None
+        sleep_retry = ((state.get('task') or {}).get('validation') or {}).get('sleep_retry')
         return {
             'server_time': current_time, 'status': state.get('status', 'starting'),
             'phase': state.get('phase', 'plan'), 'paused': (self.runtime / 'paused').exists(),
@@ -478,7 +511,10 @@ class ControlStore:
             'repository_url': f'https://github.com/{repo}/tree/auto_coding' if repo else None,
             'task': summarize_task(state.get('task'), repo), 'history': history[:40],
             'research': research_snapshot(state, events), 'blockers': blockers, 'recovery_allowed': recovery_allowed,
-            'progress': progress_snapshot(self.runtime, state.get('active'), current_time),
+            'current_check': check,
+            'retrying_after_sleep': bool(sleep_retry and state.get('phase') == 'validate'
+                                         and state.get('status') == 'waiting:retry' and not state.get('last_error')),
+            'progress': progress_snapshot(self.runtime, check or state.get('active'), current_time),
             'counts': {'accepted': sum(task['review']['verdict'] == 'accept' for _, task, _ in archives),
                        'deferred': len(blockers)},
             'quota': self.quota.get(fallback=quota, fallback_at=state.get('quota_checked_at')),
@@ -527,7 +563,13 @@ class ControlStore:
         if source == 'agent':
             return {'source': source, 'entries': self.agent_activity(state)}
         if source == 'checks':
-            checks = (state.get('task') or {}).get('validation', {}).get('checks', [])
+            validation = (state.get('task') or {}).get('validation') or {}
+            checks = list(validation.get('checks', []))
+            if validation.get('sleep_retry'):
+                checks.append({**validation['sleep_retry'], 'command': ['pnpm', 'test:e2e', '（休眠期间）']})
+            if (runner_online(self.runtime) and not (self.runtime / 'paused').exists()
+                    and current_check(self.runtime, state)):
+                checks.append(validation['current'])
             result = []
             root = (self.runtime / 'deliveries').resolve()
             for check in checks[-12:]:

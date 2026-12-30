@@ -111,6 +111,30 @@ class SnapshotTests(unittest.TestCase):
         self.assertTrue(active['finalizing'])
         self.assertEqual(active['final_response_timeout_seconds'], 90)
 
+    def test_running_check_reads_live_report_without_publishing_its_path(self):
+        path = self.root / 'deliveries' / 'run-2' / 'check-6.log'
+        path.parent.mkdir(parents=True)
+        path.write_text('Running 149 tests using 1 worker\n  ✓   1 [desktop] › a\n  ✘  2 [desktop] › b\n  - 3 [desktop] › c\n')
+        current = {'command':['pnpm', 'test:e2e'], 'position':7, 'total':7,
+                   'started_at':time.time()-60, 'log':str(path)}
+        self.state.update(phase='validate',status='running:validate',task={'validation':{'current':current}})
+        status = self.snapshot()
+        self.assertNotIn('log', status['current_check'])
+        self.assertEqual(status['current_check']['tests'], {'total':149,'reported':3,'failed':1,'skipped':1})
+        self.assertEqual(status['progress']['last_activity_at'],path.stat().st_mtime)
+        entry = self.store.logs('checks')['entries'][-1]
+        self.assertIsNone(entry['exit_code'])
+        self.assertIn('desktop',entry['text'])
+        with path.open('a') as output:
+            output.write('  ✓   4 [desktop] › d\n')
+        self.assertEqual(self.snapshot()['current_check']['tests']['reported'],4)
+        self.state['status']='paused'
+        self.assertIsNone(self.snapshot()['current_check'])
+        self.state['status']='running:validate'
+        current['log']=str(self.root/'config.json')
+        self.assertIsNone(self.snapshot()['current_check'])
+        self.assertEqual(self.store.logs('checks')['entries'],[])
+
     def test_no_active_has_no_elapsed_or_quiet_claim(self):
         result = self.snapshot()
         self.assertIsNone(result['research'])
