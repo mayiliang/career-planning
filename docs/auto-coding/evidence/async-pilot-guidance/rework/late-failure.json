@@ -1,0 +1,16 @@
+{
+  "browser": "159.0.8154.113",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "url": "http://127.0.0.1:42731/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04",
+  "feedback": "阅读超过 80%，已自动标记为看完",
+  "lecture": "http://127.0.0.1:42731/knowledge/materials/js-04-async-promise-browser-event-loop.md/js-04",
+  "personal": [
+    "Promise 与 await 入门"
+  ],
+  "local": [
+    "Promise 与 await 入门"
+  ]
+}

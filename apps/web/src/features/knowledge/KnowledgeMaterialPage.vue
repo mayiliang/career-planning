@@ -103,8 +103,9 @@ const materialDescription = computed(() => pilot.value?.kind === 'READING' ? pil
     : '当前页只呈现这个知识点对应的 Markdown 章节，资料、练习与掌握挑战使用同一学习边界。'));
 const materialKind = computed(() => pilot.value?.kind === 'READING' ? '可选短文' : isBeginnerGuide.value ? '阅读辅助' : isAtomicPrerequisite.value ? '前置知识短文' : '知识点主讲义');
 
-function applyReadings(readingRecords: MaterialReading[]) {
-  recordsReady.value = true;
+function applyReadings(readingRecords?: MaterialReading[]) {
+  recordsReady.value = Boolean(readingRecords);
+  if (!readingRecords) return decorateMaterialReadingStatuses();
   for (const record of readingRecords) {
     const key = `${record.guide}#${record.anchor}`;
     if ((materialReadingByKey.value[key]?.progressPercent ?? -1) <= record.progressPercent) {
@@ -202,7 +203,8 @@ async function flushReadingProgressSave() {
     readingSaveFeedback.value = saved.completed ? '阅读超过 80%，已自动标记为看完' : `阅读进度已保存到 ${saved.progressPercent}%`;
     decorateMaterialReadingStatuses();
   } catch {
-    if (!disposed && material.value?.guide === pending.guide && material.value.anchor === pending.anchor) {
+    if (!disposed && material.value?.guide === pending.guide && material.value.anchor === pending.anchor
+      && !currentReading.value.completed && currentReading.value.progressPercent < pending.progressPercent) {
       readingSaveFeedback.value = '阅读进度暂时没有保存，继续阅读时会重试';
     }
   }
@@ -228,13 +230,14 @@ function materialReadingFromHref(href: string): MaterialReading | null {
 }
 
 function decorateMaterialReadingStatuses() {
-  if (!tracksReadingProgress.value || !recordsReady.value) return;
+  if (!tracksReadingProgress.value) return;
   const markdownRoot = readerRoot.value?.querySelector<HTMLElement>('.markdown-body');
   if (!markdownRoot) return;
   for (const link of markdownRoot.querySelectorAll<HTMLAnchorElement>('a[href^="/knowledge/materials/"]')) {
+    link.querySelector('.material-reading-badge')?.remove();
+    if (!recordsReady.value) continue;
     const reading = materialReadingFromHref(link.getAttribute('href') ?? '');
     if (!reading) continue;
-    link.querySelector('.material-reading-badge')?.remove();
     const badge = document.createElement('span');
     badge.className = 'material-reading-badge';
     badge.dataset.state = reading.completed ? 'completed' : reading.progressPercent > 0 ? 'reading' : 'unread';

@@ -1,0 +1,10 @@
+  1) [desktop-chrome] › e2e/reading-hints.spec.ts:413:1 › 较早的进度保存迟到失败，不覆盖已看完反馈和补读建议 ────────────────
+    Locator: locator('.reading-save-feedback[aria-live="polite"]')
+    Expected substring: "已自动标记为看完"
+    Received string:    "阅读进度暂时没有保存，继续阅读时会重试"
+           - unexpected value "阅读进度暂时没有保存，继续阅读时会重试"
+  2) [desktop-chrome] › e2e/reading-hints.spec.ts:445:1 › 返回原文后保存迟到，刷新失败时撤下旧徽标，重试后恢复 ───────────────
+    Locator:  locator('.markdown-body a[href="/knowledge/materials/javascript-scheduled-callbacks.md/prejs-04"]').first().locator('.material-reading-badge')
+    Expected: 0
+    Received: 1
+           - unexpected value "1"

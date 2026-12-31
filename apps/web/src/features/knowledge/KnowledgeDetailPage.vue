@@ -24,8 +24,8 @@ let disposed = false;
 const point = ref<KnowledgePointDetail | null>(null);
 type MaterialReading = Awaited<ReturnType<typeof apiClient.getMaterialReadingProgress>>[number];
 const materialReadingByKey = ref<Record<string, MaterialReading>>();
-function applyReadings(records: MaterialReading[]) {
-  materialReadingByKey.value = Object.fromEntries(records.map(record => [`${record.guide}#${record.anchor}`, record]));
+function applyReadings(records?: MaterialReading[]) {
+  materialReadingByKey.value = records && Object.fromEntries(records.map(record => [`${record.guide}#${record.anchor}`, record]));
   decorateMaterialReadingStatuses();
 }
 const materialsRoot = ref<HTMLElement | null>(null);
@@ -142,7 +142,9 @@ function decorateMaterialReadingStatuses() {
   if (!usesLinkedPrerequisites.value) return;
   void nextTick(() => {
     const markdownRoot = materialsRoot.value?.querySelector<HTMLElement>('.markdown-body');
-    if (!markdownRoot || !materialReadingByKey.value) return;
+    if (!markdownRoot) return;
+    markdownRoot.querySelectorAll('.material-reading-badge').forEach(badge => badge.remove());
+    if (!materialReadingByKey.value) return;
     for (const link of markdownRoot.querySelectorAll<HTMLAnchorElement>('a[href^="/knowledge/materials/"]')) {
       const match = (link.getAttribute('href') ?? '').match(/^\/knowledge\/materials\/([^/]+)\/([^/#?]+)/u);
       if (!match?.[1] || !match[2]) continue;
@@ -153,7 +155,6 @@ function decorateMaterialReadingStatuses() {
         anchor = decodeURIComponent(match[2]).toLocaleLowerCase('en-US');
       } catch { continue; }
       const reading = materialReadingByKey.value[`${guide}#${anchor}`];
-      link.querySelector('.material-reading-badge')?.remove();
       const badge = document.createElement('span');
       badge.className = 'material-reading-badge';
       badge.dataset.state = reading?.completed ? 'completed' : (reading?.progressPercent ?? 0) > 0 ? 'reading' : 'unread';

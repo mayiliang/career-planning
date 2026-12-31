@@ -55,3 +55,16 @@
 - 只检查 Chrome 桌面和模拟窄屏，没有测试实体触屏、其他浏览器、跨标签实时同步或学习效果。没有改变 JS-07 或扩大已发布考核范围。
 
 [命令结果节选](evidence/async-pilot-guidance/checks.txt)和[浏览器分组记录](evidence/async-pilot-guidance/playwright.txt)保留实际检查范围。Playwright 在 42750/42751 跑导航和路线 24 项，42730/42731 跑阅读提示 12 项、异步链和体验 8 项。另复查连续阅读两种宽度，等待过渡结束后截图。加上最终构建生成后完成的 WEB-01 两项图示检查，共 46 个不同用例通过。中间在 42740/42741 复查时仍使用旧的正文等待条件，后续以带目标路径断言的用例为准。未运行全站所有端到端用例。
+
+## 2026-12-31 返工复测
+
+使用 bbe24d9 上次交付的预览包，运行新增的两项 Playwright 用例。[两项断言均失败](evidence/async-pilot-guidance/rework/before.txt)。本轮仍在 42730、42731 使用隔离 SQLite 与 Chrome 159.0.8154.113，新增场景视口为 1280 × 720。
+
+1. 在 PREJS-04 拦住不超过 80% 的首次 PATCH，滚到文末并等到看完提示后，再让旧请求返回 503。修复后阅读状态保持已看完，课程入口为“复习短文”。[实时反馈及两处建议](evidence/async-pilot-guidance/rework/late-failure.json)记录了页面地址和实际文本。短文页只展示课程顺序，因此从课程入口进入 JS-04 讲义，核对个人路线和局部列表都只剩 Promise 短文。检查了 aria-live 文本，未测试读屏软件语音。
+2. 从 PREJS-07 正文按 Enter 打开 PREJS-04，在文末挂起保存，后退到原文后才放行，并中断随后的进度读取。对照同一条链接，[旧版仍标未读](evidence/async-pilot-guidance/rework/before.png)，[新版保留链接并撤下徽标](evidence/async-pilot-guidance/rework/refresh-failed.png)，[重试后显示已看完](evidence/async-pilot-guidance/rework/refresh-retried.png)。三张图均截取实际链接所在列表项。
+
+本轮 `pnpm content:check`、`pnpm content:links`、`pnpm lint`、`pnpm test`（440 项）和 `pnpm build` 通过。[链接检查](evidence/async-pilot-guidance/rework/links.txt)有 4 个远程地址暂无法确认。[生产清单复核](evidence/async-pilot-guidance/rework/bundle.json)首屏 JS 281,586 字节，全部 JS 8,387,298 字节，余 1,310 字节，五个动态入口仍按需加载。沿用上一轮的考核和数据兼容证据，本次未重新生成各阶段数据库摘要。
+
+JS-04 详情正文实际链接到主讲义。初测错误地在正文查找 PREJS-07，按实际入口修正断言后，验证了迟到保存触发刷新失败时主讲义链接仍可见、旧徽标撤下，重试后恢复原标记。两处建议只剩回调短文，未提交的 Vue 选择仍保留。
+
+[浏览器分组记录](evidence/async-pilot-guidance/rework/playwright.txt)覆盖异步链、核心路线、框架路线、材料导航和阅读提示。一次预览启动超时。随后 34 项中 26 项直接通过，5 项超时后重试通过，3 项仍超时。运行期间系统时间多次大幅跳变，部分超时用例计时超过 15 分钟。保持相同生产包和原超时设置，单独复跑这 3 项和本轮 3 项时序测试，6 项均首次通过。未重跑全站端到端测试。

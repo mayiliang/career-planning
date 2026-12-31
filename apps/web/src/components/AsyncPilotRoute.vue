@@ -5,7 +5,7 @@ import { asyncReadingRevision } from '@/utils/async-reading';
 import { apiClient } from '@/api/client';
 
 const props = defineProps<{ currentCode?: string; refreshKey?: string }>();
-const emit = defineEmits<{ records: [records: Awaited<ReturnType<typeof apiClient.getMaterialReadingProgress>>] }>();
+const emit = defineEmits<{ records: [records: Awaited<ReturnType<typeof apiClient.getMaterialReadingProgress>> | undefined] }>();
 const course = ASYNC_PILOT_CHAIN.map(code => pilotNode(code)!);
 const progress = ref<{ states: Map<string, PilotState>; read: Set<string> }>();
 const failed = ref(false);
@@ -24,6 +24,7 @@ function stateLabel(code: string) {
 async function load() {
   const own = ++generation;
   progress.value = undefined;
+  emit('records', undefined);
   failed.value = false;
   try {
     const [points, records] = await Promise.all([apiClient.getKnowledgePoints(), apiClient.getMaterialReadingProgress()]);

@@ -176,7 +176,18 @@ test('返回已显示的个人建议后才保存成功，保留未提交的方�
   await expect(hints(page)).toHaveCount(2);
   const select = panel(page).locator('select');
   await select.selectOption('VUE');
+  const link = page.locator('.material-reader a[href="' + lecture + '"]').first();
+  const badge = link.locator('.material-reading-badge');
+  await expect(badge).toBeVisible();
+  const previous = await badge.innerText();
+  await page.route('**/api/v1/knowledge/material-progress', route => route.abort(), { times: 1 });
   release();
+  const local = page.locator('.async-pilot');
+  await expect(local.getByRole('alert')).toContainText('未知');
+  await expect(link).toBeVisible();
+  await expect(badge).toHaveCount(0);
+  await local.getByRole('button', { name: '重试' }).click();
+  await expect(badge).toHaveText(previous);
   await expect(hints(page)).toHaveText(['定时器、事件与稍后执行的回调']);
   await expect(localHints(page)).toHaveText(['定时器、事件与稍后执行的回调']);
   await expect(select).toHaveValue('VUE');
@@ -408,4 +419,76 @@ test('讲义进度不可用时可读正文，重试后恢复短文标记及原�
   await ready(page, lecture);
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
+});
+
+test('较早的进度保存迟到失败，不覆盖已看完反馈和补读建议', async ({ page, browser }) => {
+  await prepare(page);
+  const endpoint = '**/api/v1' + callbacks + '/progress';
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route(endpoint, async route => {
+    await held;
+    await route.fulfill({ status: 503, json: {} });
+  }, { times: 1 });
+  const first = page.waitForRequest(endpoint);
+  await page.goto(callbacks);
+  await ready(page, callbacks);
+  await page.locator('.reader-content .markdown-body').evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    window.scrollBy(0, rect.top + rect.height / 2 - innerHeight);
+  });
+  expect((await first).postDataJSON().progressPercent).toBeLessThanOrEqual(80);
+  await end(page);
+  const feedback = page.locator('.reading-save-feedback[aria-live="polite"]');
+  await expect(feedback).toContainText('已自动标记为看完');
+  const late = page.waitForResponse(res => res.url().endsWith(callbacks + '/progress') && res.status() === 503);
+  release();
+  await (await late).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(feedback).toContainText('已自动标记为看完');
+  await expect(page.locator('.reading-state')).toHaveAttribute('data-state', 'completed');
+  await expect(page.locator('.async-pilot ol a[href="' + callbacks + '"]')).toHaveText('复习短文');
+  const result = { browser: browser.version(), viewport: page.viewportSize(), url: page.url(), feedback: await feedback.textContent() };
+  await page.locator('.async-pilot ol a[href="' + lecture + '"]').click();
+  await ready(page, lecture);
+  for (const links of [hints(page), localHints(page)]) await expect(links).toHaveText(['Promise 与 await 入门']);
+  if (evidence) await writeFile(join(evidence, 'late-failure.json'), JSON.stringify({
+    ...result, lecture: page.url(), personal: await hints(page).allTextContents(), local: await localHints(page).allTextContents(),
+  }, null, 2));
+});
+
+test('返回原文后保存迟到，刷新失败时撤下旧徽标，重试后恢复', async ({ page }) => {
+  await prepare(page);
+  await page.goto(promises);
+  await ready(page, promises);
+  const link = page.locator('.markdown-body a[href="' + callbacks + '"]').first();
+  const badge = link.locator('.material-reading-badge');
+  await expect(badge).toHaveText('未读');
+  let release!: () => void;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route('**/api/v1' + callbacks + '/progress', async route => {
+    await held;
+    await route.continue();
+  });
+  await link.press('Enter');
+  await ready(page, callbacks);
+  const pending = page.waitForRequest(req => req.url().endsWith(callbacks + '/progress') && req.postDataJSON().progressPercent > 80);
+  await end(page);
+  await pending;
+  await page.goBack();
+  await ready(page, promises);
+  await expect(badge).toHaveText('未读');
+  await page.route('**/api/v1/knowledge/material-progress', route => route.abort());
+  release();
+  const local = page.locator('.async-pilot');
+  await expect(local.getByRole('alert')).toContainText('未知');
+  await expect(link).toBeInViewport();
+  if (evidence) await link.locator('..').screenshot({ path: join(evidence, 'refresh-failed.png') });
+  await expect(badge).toHaveCount(0);
+  await page.unroute('**/api/v1/knowledge/material-progress');
+  await local.getByRole('button', { name: '重试' }).click();
+  await expect(local.locator('ol a[href="' + callbacks + '"]')).toHaveText('复习短文');
+  await expect(badge).toHaveText('已看完');
+  await expect(badge).toBeVisible();
+  if (evidence) await link.locator('..').screenshot({ path: join(evidence, 'refresh-retried.png') });
 });

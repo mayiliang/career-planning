@@ -1,0 +1,13 @@
+{
+  "js": 281586,
+  "css": 31142,
+  "total": 8387298,
+  "remaining": 1310,
+  "lazy": [
+    "_typescript-D1SaLHc1.js",
+    "src/features/calendar/CalendarPage.vue",
+    "src/features/knowledge/KnowledgeDetailPage.vue",
+    "src/features/knowledge/KnowledgeGraphPage.vue",
+    "src/features/knowledge/KnowledgeMaterialPage.vue"
+  ]
+}
