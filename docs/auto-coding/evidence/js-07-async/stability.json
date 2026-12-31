@@ -1,0 +1,86 @@
+{
+  "01": {
+    "path": "docs/knowledge/chinese-guides/js-01-execution-context-scope-closure.md",
+    "originalHeadings": 16,
+    "originalExamples": [
+      "js01-call",
+      "js01-stack",
+      "js01-scope",
+      "js01-shadow",
+      "js01-initialization",
+      "js01-tdz-shadow",
+      "js01-counter",
+      "js01-live-binding",
+      "js01-independent",
+      "js01-loop",
+      "js01-cleanup",
+      "js01-binding-v1",
+      "js01-parameter",
+      "js01-shared",
+      "js01-wrong",
+      "js01-retest"
+    ],
+    "addedHeadings": [],
+    "addedExamples": []
+  },
+  "05": {
+    "path": "docs/knowledge/chinese-guides/js-05-promise-errors-async-control-flow.md",
+    "originalHeadings": 18,
+    "originalExamples": [
+      "js05-floating-work",
+      "js05-return-await",
+      "js05-catch-position",
+      "js05-error-cause",
+      "js05-http-status",
+      "js05-promise-finally",
+      "js05-cleanup-failure",
+      "js05-statement-finally",
+      "js05-partial-results",
+      "js05-abortable-wait",
+      "js05-controlled-group",
+      "js04-stale-result",
+      "js05-stale-cleanup",
+      "js05-error-kinds",
+      "js05-bounded-retry",
+      "js05-deadline"
+    ],
+    "addedHeadings": [
+      "选读：离开列表时第二页还在读取"
+    ],
+    "addedExamples": []
+  },
+  "07": {
+    "path": "docs/knowledge/chinese-guides/js-07-iteration-metaprogramming-resources.md",
+    "originalHeadings": 19,
+    "originalExamples": [
+      "js07-builtins",
+      "js07-iterator",
+      "js07-generator",
+      "js07-once",
+      "js07-next-value",
+      "js07-throw",
+      "js07-borrow",
+      "js07-cleanup",
+      "js07-next-error",
+      "js07-pages",
+      "js07-reuse",
+      "js07-return-yield",
+      "js07-async",
+      "js07-cancellation",
+      "js07-proxy",
+      "js07-receiver",
+      "js07-invariant"
+    ],
+    "addedHeadings": [
+      "先数交付的页，再数使用的项",
+      "谁发出关闭请求，谁等到归还",
+      "等第二页确实开始再离开",
+      "每次只改一处再恢复"
+    ],
+    "addedExamples": [
+      "js07-one-page",
+      "js07-page-close",
+      "js07-pending"
+    ]
+  }
+}

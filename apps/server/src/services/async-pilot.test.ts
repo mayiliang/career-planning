@@ -13,7 +13,8 @@ import { savePointNote, saveCheckin, getNoteByCode } from './learning.service.js
 import { updateMaterialReadingProgress, listMaterialReadingProgress } from './knowledge-material-progress.service.js';
 import { buildRelationDefinitions, syncKnowledgeRelations } from './knowledge-relations.service.js';
 import { planLearningRoute } from './learning/routes.js';
-import { createAssessmentSession, getAssessmentSession } from './assessment.service.js';
+import { createAssessmentSession, getAssessmentSession, startAssessmentSession, saveAnswer, submitAssessmentSession } from './assessment.service.js';
+import { gradeAssessment, regradeAssessment } from './grading.service.js';
 import { asyncGradingSources } from './async-pilot-contract.js';
 import { PRACTICE_SECTION_HEADINGS } from './learning-content.service.js';
 
@@ -63,6 +64,7 @@ describe('异步试点的合同与兼容', () => {
       const point = (await getKnowledgePointByCode(code))!;
       for (const stage of [undefined, 'FIRST', 'RETEST'] as const) {
         const context = buildAsyncPilotContext(code, point.studyMaterialMd, 24_000, stage)!;
+        if (code === 'JS-05') expect(JSON.stringify(context)).not.toMatch(/js-07-iteration|异步生成器/);
         expect(context.complete).toBe(true);
         expect(context.used).toBeLessThanOrEqual(context.budget);
         expect(context.sections.map(section => section.content).join('\n')).not.toContain(extension);
@@ -243,5 +245,90 @@ describe('异步试点的合同与兼容', () => {
       const dir = resolve(projectRoot, 'tmp/async-pilot-evidence'); mkdirSync(dir, { recursive: true });
       writeFileSync(resolve(dir, 'practice-request-mock.json'), JSON.stringify({ mode: '模拟响应；仅检查真实构造的请求体', body }, null, 2));
     } finally { config.DEEPSEEK_API_KEY = key; mock.mockRestore(); }
+  });
+  it('JS-05 首考与复测按创建时题目评分，重复导入不改变历史', async () => {
+    const code = 'JS-05';
+    const dir = resolve(projectRoot, 'tmp/async-pilot-evidence');
+    mkdirSync(dir, { recursive: true });
+    const completion = (value: unknown) => new Response('data: ' + JSON.stringify({
+      choices: [{ delta: { content: JSON.stringify(value) }, finish_reason: 'stop' }],
+    }) + '\n\ndata: [DONE]\n\n');
+    const key = config.DEEPSEEK_API_KEY;
+    vi.stubEnv('DEEPSEEK_API_KEY', 'isolated-test-placeholder');
+    config.DEEPSEEK_API_KEY = 'isolated-test-placeholder';
+    const mock = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => completion('模拟提示'));
+    try {
+      for (const masteryStage of [1, 4] as const) {
+        const type = masteryStage === 1 ? 'FIRST' : 'RETEST';
+        rawDb.prepare("UPDATE knowledge_points SET mastery_level=3, mastered_at='2026-01-01', learning_state='LEARNED' WHERE code=?").run(code);
+        mock.mockClear();
+        const { session } = await createAssessmentSession({ knowledgePointCode: code, type, masteryStage,
+          durationMinutes: 30, challengeMode: 'PRACTICE', challengeProfile: 'AUTO' });
+        const { questions } = await getAssessmentSession(session.id);
+        expect(mock).not.toHaveBeenCalled();
+        const generated = questions.map(q => JSON.parse(q.questionContent));
+        expect(generated).toHaveLength(5);
+        for (const question of generated) {
+          expect(question.contractVersion).toBe('async-v2');
+          expect(question.contractSource).toBe(type === 'FIRST' ? 'FIRST_ASSESSMENT' : 'RETEST_VARIANT');
+          expect(question.stageContract).toContain('M' + masteryStage);
+          if (type === 'FIRST') expect(question.prompt).not.toContain('任务组保持五项输入');
+          else expect(question.prompt).toContain('不要求重做首考题');
+        }
+        const snapshot = generated.find(q => q.contractSnapshot).contractSnapshot;
+        const point = (await getKnowledgePointByCode(code))!;
+        expect(snapshot.materialContext).toEqual(buildAsyncPilotContext(code, point.studyMaterialMd, 24_000, type));
+        expect(snapshot.materialContext.sections).toHaveLength(14);
+        expect(JSON.stringify(generated)).not.toMatch(/js07-|js-07-iteration|异步生成器/);
+        await startAssessmentSession(session.id);
+        for (const q of questions) await saveAnswer(session.id, q.id, '隔离测试的模拟答卷');
+        await submitAssessmentSession(session.id);
+        mock.mockImplementation(async () => completion({
+          schemaVersion: '1.0', knowledgePointId: code, assessmentType: type,
+          dimensionScores: { principlesAndBoundaries: 25, practice: 35, troubleshootingAndDesign: 25, projectCommunication: 15 },
+          findings: [], criticalFailures: [], weaknesses: [], confidence: 0.99, recommendedVerdict: 'PASS',
+          feedback: { summary: '模拟评分', whatWasStrong: [], whatMustImprove: [], suggestedRetestFocus: [],
+            questionReviews: questions.map(q => ({ questionId: q.id, score: q.maxScore, maxScore: q.maxScore,
+              correctParts: [], incorrectParts: [], missingParts: [], referenceAnswer: '', sourceBasis: [], nextAction: '模拟重评' })) },
+        }));
+        await gradeAssessment({ sessionId: session.id, provider: 'deepseek' });
+        rawDb.prepare("UPDATE knowledge_points SET assessment_spec_md='NEW_ONLY',source_hash='old' WHERE code=?").run(code);
+        await regradeAssessment(session.id);
+        expect(mock).toHaveBeenCalledTimes(2);
+        const [grading, again] = mock.mock.calls.map(call => JSON.parse(String(call[1]?.body)));
+        expect(again).toEqual(grading);
+        expect(grading.messages[1].content).toContain(generated[2].contractSource);
+        expect(grading.messages[1].content).toContain('js05-abortable-wait');
+        expect(JSON.stringify(grading)).not.toMatch(/NEW_ONLY|js07-|js-07-iteration|异步生成器/);
+        writeFileSync(resolve(dir, type + '.json'), JSON.stringify({ generated, grading }));
+        await executeImport();
+      }
+      rawDb.prepare("UPDATE knowledge_points SET learning_state='DEFERRED', defer_reason='稍后读分页' WHERE code='JS-07'").run();
+      updateMaterialReadingProgress('js-01-execution-context-scope-closure.md', 'js-01', 27);
+      updateMaterialReadingProgress('js-05-promise-errors-async-control-flow.md', 'js-05', 48);
+      updateMaterialReadingProgress('js-07-iteration-metaprogramming-resources.md', 'js-07', 95);
+      rawDb.prepare("UPDATE learning_preferences SET framework_choice='REACT', revision=7").run();
+      rawDb.prepare(`INSERT INTO learning_route_choices
+        (id,source_code,target_code,state,scope,reason,created_at,updated_at)
+        VALUES ('pilot-choice','JS-05','JS-06','SELECTED','POINT','旧选择','old','old')`).run();
+      savePointNote('JS-07', '第一页');
+      savePointNote('JS-07', '第二页');
+      syncKnowledgeRelations();
+      const rows = () => Object.fromEntries(['knowledge_points', 'knowledge_edges', 'knowledge_notes',
+        'knowledge_note_versions', 'learning_preferences', 'learning_route_choices', 'learning_practice_attempts',
+        'assessment_sessions', 'assessment_questions', 'assessment_results', 'assessment_answers', 'mastery_events',
+        'learning_checkins', 'learning_checkin_points', 'material_reading_progress'].map(table =>
+        [table, rawDb.prepare('SELECT * FROM ' + table + ' ORDER BY rowid').all()]));
+      const before = rows();
+      for (let i = 0; i < 2; i++) {
+        await executeImport();
+        expect(rows()).toEqual(before);
+      }
+      writeFileSync(resolve(dir, 'rows.json'), JSON.stringify(Object.fromEntries(Object.entries(before).map(([k,v]) => [k,v.length]))));
+    } finally {
+      mock.mockRestore();
+      vi.unstubAllEnvs();
+      config.DEEPSEEK_API_KEY = key;
+    }
   });
 });

@@ -433,6 +433,10 @@ console.log(JSON.stringify(iterator.next())); // => {"value":"结束","done":tru
 
 **异步迭代器（async iterator）**把“取下一个结果”变成可以等待的操作。入口是 `[Symbol.asyncIterator]()`，`next()` 返回的结果可通过 Promise 提供。`for await...of` 按次等待结果，很适合逐页、逐块消费数据。
 
+从 JS-05 或同步清理跳到这里，可以直接做下面两组实验。每次调用 `next()` 是一次推进。等待它兑现后，`done: false` 表示有数据可交付，`done: true` 表示已经结束。下面一次交一页。停止领取后还要等清理完成，才能把借来的名额给别人用。
+
+按需补读[同步游标](../chinese-guides/js-07-iteration-metaprogramming-resources.md#可迭代对象和迭代器分工不同)、[生成器停在哪里](../chinese-guides/js-07-iteration-metaprogramming-resources.md#生成器把暂停位置保存在函数里)或 [PREJS-07 的等待过程](../chinese-guides/javascript-promises-and-cancellation.md#暂停函数不等于暂停页面)。不用先读代理和属性描述符。
+
 下面仍用内存模拟异步读取，避免把网络状态混入语言概念。`async function*` 同时提供异步等待和生成器的暂停能力。
 
 ```js example=js07-async
@@ -465,7 +469,117 @@ await inspectPages();
 
 这种消费方式会依次等待下一项，但不意味着生产者背后必然只有一个请求。生产者可能预取或并发工作。是否预取、预取多少、停止以后如何处理已启动工作，都需要 API 自己约定，循环语法不会替业务作出决定。
 
+#### 先数交付的页，再数使用的项
+
+旧题里的 `Promise.resolve([5])` 单独跑。猜一猜，第一次推进拿到的是数字 5，还是一页？第二次还会拿到 5 吗？
+
+```js example=js07-one-page
+async function* single() {
+  yield await Promise.resolve([5]);
+}
+const it = single();
+const first = await it.next();
+console.log(JSON.stringify(first)); // => {"value":[5],"done":false}
+for (const item of first.value) console.log(item); // => 5
+console.log((await it.next()).done); // => true
+```
+
+`await` 等到数组，`yield` 把整个数组交给调用者。拆开这一页的是内层循环。下面换回同步实验的两页，仍在用完 1、2 后决定是否停止，不把 5 追加为第三页。
+
+#### 谁发出关闭请求，谁等到归还
+
+先只看末尾五次调用。预测哪几行有“请关”，哪几行有“取2”。再运行整段，对照 `// =>`。每次调用都重新借一个名额。外层游标记录关闭通知，生成器负责归还。第二页由实验决定兑现或拒绝，清理也要跨过一次等待。
+
+```js example=js07-page-close
+async function trace(mode) {
+  const data = [[1, 2], [3, 4]];
+  const pool = ['名额'], log = [];
+  const readError = new Error('读取失败');
+  const useError = new Error('处理失败');
+  let closeCount = 0;
+  async function* pages() {
+    const slot = pool.pop();
+    log.push('借');
+    try {
+      for (const [i, page] of data.entries()) {
+        log.push('取' + (i + 1));
+        yield await new Promise((resolve, reject) => {
+          if (i === 1 && mode === '读错') reject(readError);
+          else resolve(page);
+        });
+      }
+    } finally {
+      log.push('清理开始');
+      await Promise.resolve();
+      pool.push(slot);
+      closeCount++;
+      log.push('清理结束');
+    }
+  }
+  const source = pages();
+  const cursor = {
+    [Symbol.asyncIterator]() { return this; },
+    next() { return source.next(); },
+    return(value) {
+      log.push('请关');
+      return source.return(value);
+    }
+  };
+  function use(page) {
+    log.push('交' + page.join(','));
+    for (const item of page) log.push('用' + item);
+  }
+  try {
+    if (mode === '手动') {
+      const step = await cursor.next();
+      use(step.value);
+      log.push('停', String(step.done));
+      const end = await cursor.return('结束');
+      log.push(end.value + end.done);
+    } else {
+      for await (const page of cursor) {
+        use(page);
+        if (mode === '早退') { log.push('停'); break; }
+        if (mode === '用错') { log.push('停'); throw useError; }
+      }
+      log.push('循环后');
+    }
+  } catch (error) {
+    if (error !== readError && error !== useError) throw error;
+    log.push(error.message);
+  }
+  if (pool.length !== 1 || pool[0] !== '名额' || closeCount !== 1) {
+    throw new Error('归还不符');
+  }
+  console.log(mode, log.join(' '), closeCount);
+}
+await trace('读完');
+// => 读完 借 取1 交1,2 用1 用2 取2 交3,4 用3 用4 清理开始 清理结束 循环后 1
+await trace('早退');
+// => 早退 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 循环后 1
+await trace('用错');
+// => 用错 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 处理失败 1
+await trace('读错');
+// => 读错 借 取1 交1,2 用1 用2 取2 清理开始 清理结束 读取失败 1
+await trace('手动');
+// => 手动 借 取1 交1,2 用1 用2 停 false 请关 清理开始 清理结束 结束true 1
+```
+
+| 停在哪里 | 谁继续执行，还要等什么 |
+| --- | --- |
+| 两页用完 | 循环再推进一次，生产者归还后才报告耗尽 |
+| 提前退出 | 循环请求关闭，清理结束才走到循环后 |
+| 处理失败 | 循环通知关闭，清理后外层接到处理错误 |
+| 读取失败 | 生产者清理，推进拒绝后外层接到读取错误 |
+| 手动结束 | 调用者请求关闭，归还后才拿到结束值 |
+
+“读错”没有“请关”。等待 `next()` 就失败了，循环体根本没拿到第二页。这里靠生成器自己的 `finally` 收尾。“手动”的 `false` 是第一页的 `done`，此时停在 `yield`，没有在读第二页。只想核对同步清理的读者现在可以返回。
+
+如果第二次推进已经发出，还能靠同一个方法打断等待吗？继续做[第二页等待中的取消实验](../chinese-guides/js-07-iteration-metaprogramming-resources.md#取消请求和停止消费需要合作)。
+
 ### 取消请求和停止消费需要合作
+
+直接来查取消时，先区分两个位置。下面的例子停在两项之间，后一项还没开始。下一组实验则先确认第二页已经在读，再尝试停止。想先看一次推进如何交出整页，可以回到[异步分页的关闭顺序](../chinese-guides/js-07-iteration-metaprogramming-resources.md#异步迭代把等待也纳入协议)。
 
 Promise 没有内置的取消状态。`AbortController` 负责发出取消信号，真正执行工作的代码需要观察这个信号。调用生成器的 `return()` 也不会神奇地打断一项完全不支持取消的网络操作。
 
@@ -501,6 +615,140 @@ await inspectCancellation();
 这个例子在读取每一项之前检查信号，因此第一项后发出的取消，会在下一次推进时被发现。真实 `fetch` 应接收同一个 `signal`，由它响应等待过程中的取消；如果只是发出信号，却没传给实际工作，也没有主动检查，就不能承诺立即停止。
 
 要分清三件事：消费者不再需要结果，生产者停止尚在进行的工作，以及双方关闭已经取得的资源。它们相互关联，却不自动等价。对于流，还需区分释放 reader 的锁与取消底层流，两种操作也不一定承担相同责任。进一步的异步背景见 [Promise 与取消信号](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)。
+
+#### 等第二页确实开始再离开
+
+设想你看完第一页后打开了另一份列表。旧列表刚发出第二次 `next()`。现在有两个决定要做：能否让读取停下来？如果仍收到一页，能否写到屏幕上？
+
+先看下面的 `await started`。只有登记好第二页的完成入口，读取函数才通知外面“已经开始”。`finish()` 模拟数据到达，传入错误则模拟读取失败。取消时也走同一个出口，移除监听、结束工作、拒绝等待。即使漏传信号，实验最后仍会主动放行，不靠猜测延时。
+
+预测“漏传”“响应”“排队”三行中，停止后谁还在读，谁会交出 3、4。每行的“在读”是发出指令后、手动放行前的读数。末尾依次是屏幕内容、工作数、监听数、归还次数和可用名额。
+
+```js example=js07-pending
+async function inspect(mode) {
+  const controller = new AbortController();
+  const { signal } = controller;
+  const reason = new Error('离开');
+  const failure = new Error('读取失败');
+  const data = [[1, 2], [3, 4]];
+  const pool = ['名额'], screen = [], log = [];
+  let active = 0, listeners = 0, closes = 0;
+  let current = true;
+  let markStarted, finish;
+  const started = new Promise(resolve => { markStarted = resolve; });
+
+  function readSecond(token) {
+    return new Promise((resolve, reject) => {
+      token?.throwIfAborted();
+      active++;
+      log.push('取2');
+      const stop = () => finish(token.reason);
+      finish = error => {
+        if (!active) return;
+        active--;
+        if (token) {
+          token.removeEventListener('abort', stop);
+          listeners--;
+        }
+        if (error !== undefined) reject(error);
+        else resolve(data[1]);
+      };
+      if (token) {
+        token.addEventListener('abort', stop);
+        listeners++;
+      }
+      markStarted();
+    });
+  }
+
+  async function* pages() {
+    signal.throwIfAborted();
+    const slot = pool.pop();
+    log.push('借', '取1');
+    try {
+      yield data[0];
+      signal.throwIfAborted();
+      yield await readSecond(mode === '漏传' ? undefined : signal);
+    } finally {
+      log.push('清理开始');
+      await Promise.resolve();
+      pool.push(slot);
+      closes++;
+      log.push('清理结束');
+    }
+  }
+
+  const it = pages();
+  function receive(step) {
+    log.push('交' + step.value.join(',') + '/' + step.done);
+    if (current) screen.push(...step.value);
+  }
+  if (mode === '预取消') controller.abort(reason);
+  try {
+    receive(await it.next());
+    const pending = it.next();
+    await started;
+    if (mode === '正常') finish();
+    else if (mode === '读错') finish(failure);
+    else {
+      current = false;
+      log.push('停');
+      if (mode === '排队') {
+        log.push('请关');
+        const closing = it.return('结束');
+        log.push('在读' + active);
+        finish();
+        receive(await pending);
+        const end = await closing;
+        log.push(end.value + '/' + end.done);
+      } else {
+        controller.abort(reason);
+        log.push('在读' + active);
+        finish();
+      }
+    }
+    if (mode !== '排队') receive(await pending);
+  } catch (error) {
+    if (error !== reason && error !== failure) throw error;
+    log.push(error.message);
+  }
+  for (const label of ['关', '再关']) {
+    const end = await it.return(label);
+    log.push(end.value + '/' + end.done);
+  }
+  console.log(mode, log.join(' '), screen.join(',') || '空',
+    active, listeners, closes, pool.length);
+  if (active || listeners || pool[0] !== '名额' || pool.length !== 1 ||
+      closes !== Number(mode !== '预取消')) throw new Error('资源不符');
+  if (!current && screen.length !== 2) throw new Error('迟到写入');
+  return { log, screen, active, listeners, closes, pool };
+}
+for (const mode of ['预取消', '正常', '读错', '漏传', '响应', '排队']) {
+  await inspect(mode);
+}
+// => 预取消 离开 关/true 再关/true 空 0 0 0 1
+// => 正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1
+// => 读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1
+// => 漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1
+// => 响应 借 取1 交1,2/false 取2 停 在读0 清理开始 清理结束 离开 关/true 再关/true 1,2 0 0 1 1
+// => 排队 借 取1 交1,2/false 取2 停 请关 在读1 交3,4/false 清理开始 清理结束 结束/true 关/true 再关/true 1,2 0 0 1 1
+```
+
+从输出中找“取2”，沿着这一行往右读。
+
+- **漏传**时，外面的信号已经取消，里面仍有一份工作。直到手动放行，推进才兑现。调用者收到整页，但列表已经过期，屏幕仍是 1、2。随后第一次“关”才让暂停的生成器清理。
+- **响应**时，监听函数先把工作数降到 0。后来的 `finish()` 已经无事可做。第二次推进等生成器清理完才以原来的“离开”拒绝。对照“读错”，两者都没交付第二页，但错误对象不同。这里用两个已知的 Error 对象核对身份，陌生错误继续抛出。
+- **排队**时，没有发取消信号。异步生成器按顺序处理请求，`return('结束')` 排在未完成的推进后。放行前仍在读，放行后推进给出第二页，关闭请求最终给出 `{ value: '结束', done: true }`。如果先等关闭再放行，两边都会一直等。这里记录的是调用者读到结果的顺序，生成器可以在调用者恢复前就开始收尾。
+
+“预取消”连借用都没发生，所以归还为 0。“正常”拿完两页后主动关，和上一节再推进到耗尽的做法不同。每行最后都再次请求结束，核对可用名额仍为 1。只还一次靠这段代码把归还集中在一个出口，其他迭代器要另查实现。
+
+#### 每次只改一处再恢复
+
+1. 把 `readSecond(mode === '漏传' ? undefined : signal)` 改成 `readSecond()`。现在“响应”也会显示“在读1”并交付第二页。恢复参数后重跑，应重新看到“在读0”和“离开”。
+2. 去掉 `if (current)`，保留写入。观察“漏传”的屏幕变成 1、2、3、4，随后报“迟到写入”。恢复判断。真实页面可用[JS-05 的版本判断](../chinese-guides/js-05-promise-errors-async-control-flow.md#新请求开始后旧请求的清理也可能过期)保护数据和加载状态。
+3. 在 `closes++` 后再写一次 `pool.push(slot)`。正常行最后两数变成 1、2，计数器漏记了额外归还，名额检查仍会报错。删掉多余一行。
+
+每次重新运行整段，信号、等待、名额和计数都会重建。如果能说出停止后还有谁在工作、谁可以更新屏幕、哪一步说明资源已经归还，就可以用“返回原文位置”逐层返回。要复习如何移除监听，回看 [JS-05 的可取消等待](../chinese-guides/js-05-promise-errors-async-control-flow.md#可取消的等待需要处理开始前和结束后的情况)。
 
 ### Proxy 让普通操作经过一个入口
 

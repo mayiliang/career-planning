@@ -1,0 +1,23 @@
+{
+  "js": [
+    "assets/index-CCKesHdq.js",
+    "assets/vue-5j75kzbf.js"
+  ],
+  "css": [
+    "assets/index-Bue1ofbR.css"
+  ],
+  "initialJs": 281586,
+  "initialCss": 31142,
+  "deferred": [
+    "assets/KnowledgeMaterialPage-C9FNgg56.js",
+    "assets/typescript-D1SaLHc1.js"
+  ],
+  "absent": [
+    "js07-pending",
+    "function readSecond(token)",
+    "第二页等待中的取消实验"
+  ],
+  "count": 86,
+  "total": 8387298,
+  "remaining": 1310
+}

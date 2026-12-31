@@ -190,7 +190,7 @@ for (const [label, title, name, completed] of [
   });
 }
 
-test('五个入口分别查阅未读、部分和已读讲义，只在主动从头阅读后保存', async ({ page }) => {
+test('六个入口分别查阅未读、部分和已读讲义，只在主动从头阅读后保存', async ({ page }) => {
   test.setTimeout(150000);
   const db = openTestDatabase();
   const writes: string[] = [];
@@ -212,7 +212,10 @@ test('五个入口分别查阅未读、部分和已读讲义，只在主动从�
       expect(before).toEqual(percent ? [expect.objectContaining({
         progress_percent: percent, completed: Number(percent > 80),
       })] : []);
-      for (const [source, label, title] of [[vue, 'JS-07 的页码实验，验证直接写原对象如何绕过代理', proxy],
+      for (const [source, label, title] of [
+        ['/knowledge/materials/js-05-promise-errors-async-control-flow.md/js-05#可取消的等待需要处理开始前和结束后的情况',
+          'JS-07 的异步分页', '异步迭代把等待也纳入协议'],
+        [vue, 'JS-07 的页码实验，验证直接写原对象如何绕过代理', proxy],
         [identity, 'Proxy 怎样拦截操作', proxy],
         [identity, '可迭代对象和迭代器的分工', '可迭代对象和迭代器分工不同'],
         ['/knowledge/materials/js-01-execution-context-scope-closure.md/js-01',
@@ -224,10 +227,11 @@ test('五个入口分别查阅未读、部分和已读讲义，只在主动从�
         await landing(page, js, title);
         const url = decodeURI(page.url());
         await page.locator('.material-sheet footer').scrollIntoViewIfNeeded();
-        await page.locator('.toc-rail').getByRole('button', { name: invariant }).click();
-        await landing(page, js, invariant);
+        const target = source.includes('js-05-') ? '取消请求和停止消费需要合作' : invariant;
+        await page.locator('.toc-rail').getByRole('button', { name: target }).click();
+        await landing(page, js, target);
         await page.reload();
-        await landing(page, js, invariant);
+        await landing(page, js, target);
         await page.getByRole('button', { name: back }).press('Enter');
         await expect(link).toBeFocused();
         await expect(link).toBeInViewport();

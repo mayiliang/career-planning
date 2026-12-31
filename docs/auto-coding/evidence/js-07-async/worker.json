@@ -1,0 +1,405 @@
+{
+  "browser": "159.0.8154.113",
+  "runs": [
+    {
+      "pass": 1,
+      "id": "js07-builtins",
+      "log": [
+        "前端,设计",
+        "你,好",
+        "theme=浅色"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-iterator",
+      "log": [
+        "2,3,4,完",
+        "2,2,3,3",
+        "2,3,4",
+        "2,3,4"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-generator",
+      "log": [
+        "{\"value\":\"准备\",\"done\":false}",
+        "{\"value\":\"执行\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}",
+        "准备,执行"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-once",
+      "log": [
+        "甲,乙",
+        "0",
+        "甲,乙"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-next-value",
+      "log": [
+        "怎么称呼你",
+        "你好，小林"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-throw",
+      "log": [
+        "关闭 → 停止"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-borrow",
+      "log": [
+        "0",
+        "第一行"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-cleanup",
+      "log": [
+        "打开 → 第一行 → 第二行 → 关闭",
+        "打开 → 第一行 → 关闭",
+        "打开 → 第一行 → 关闭 → 处理失败"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-next-error",
+      "log": [
+        "打开 取1 用1 用2 取2 读错 读取失败 0 0 0",
+        "打开 取1 用1 用2 取2 读错 释放 读取失败 0 1 1",
+        "打开 取1 用1 用2 return 释放 return 释放 2 2 2",
+        "打开 取1 用1 用2 return 释放 return 2 1 1"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-pages",
+      "fault": "打开 取1 交1 用1 用2 取2 交2 用3 用4 释放 1,2 0 1\n打开 取1 取2 交1 用1 用2 return 释放 1,2 1 1\nError: 多读或漏读"
+    },
+    {
+      "pass": 1,
+      "id": "js07-pages",
+      "log": [
+        "打开 取1 交1 用1 用2 取2 交2 用3 用4 释放 1,2 0 1",
+        "打开 取1 交1 用1 用2 return 释放 1 1 1",
+        "打开 取1 交1 用1 用2 return 释放 处理失败 1 1 1",
+        "打开 取1 交1 用1 用2 return 释放 return 1 2 1",
+        "打开 取1 交1 用1 用2 throw 释放 stop 1 0 1"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-reuse",
+      "log": [
+        "取1",
+        "取2",
+        "1,2,3,4",
+        "0",
+        "取1",
+        "取2",
+        "1,2,3,4"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-return-yield",
+      "log": [
+        "{\"value\":\"清理中的暂停点\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-async",
+      "log": [
+        "打开 → 第一页 → 关闭 → 循环之后"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-one-page",
+      "log": [
+        "{\"value\":[5],\"done\":false}",
+        "5",
+        "true"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-page-close",
+      "log": [
+        "读完 借 取1 交1,2 用1 用2 取2 交3,4 用3 用4 清理开始 清理结束 循环后 1",
+        "早退 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 循环后 1",
+        "用错 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 处理失败 1",
+        "读错 借 取1 交1,2 用1 用2 取2 清理开始 清理结束 读取失败 1",
+        "手动 借 取1 交1,2 用1 用2 停 false 请关 清理开始 清理结束 结束true 1"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-cancellation",
+      "log": [
+        "打开 → 甲 → 关闭 → AbortError"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-pending",
+      "missed": "预取消 离开 关/true 再关/true 空 0 0 0 1\n正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1\n读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1\n漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1\n响应 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1\n排队 借 取1 交1,2/false 取2 停 请关 在读1 交3,4/false 清理开始 清理结束 结束/true 关/true 再关/true 1,2 0 0 1 1",
+      "late": "预取消 离开 关/true 再关/true 空 0 0 0 1\n正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1\n读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1\n漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1\nError: 迟到写入",
+      "twice": "预取消 离开 关/true 再关/true 空 0 0 0 1\n正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 2\nError: 资源不符"
+    },
+    {
+      "pass": 1,
+      "id": "js07-pending",
+      "log": [
+        "预取消 离开 关/true 再关/true 空 0 0 0 1",
+        "正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1",
+        "读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1",
+        "漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1",
+        "响应 借 取1 交1,2/false 取2 停 在读0 清理开始 清理结束 离开 关/true 再关/true 1,2 0 0 1 1",
+        "排队 借 取1 交1,2/false 取2 停 请关 在读1 交3,4/false 清理开始 清理结束 结束/true 关/true 再关/true 1,2 0 0 1 1"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-proxy",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2",
+        "3 无",
+        "3 get page"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-receiver",
+      "log": [
+        "true false 子对象",
+        "false true 目标对象",
+        "true false 子对象"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-invariant",
+      "log": [
+        "false false 7 7 7",
+        "false false 7 99 TypeError",
+        "true false 7 99 99"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-builtins",
+      "log": [
+        "前端,设计",
+        "你,好",
+        "theme=浅色"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-iterator",
+      "log": [
+        "2,3,4,完",
+        "2,2,3,3",
+        "2,3,4",
+        "2,3,4"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-generator",
+      "log": [
+        "{\"value\":\"准备\",\"done\":false}",
+        "{\"value\":\"执行\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}",
+        "准备,执行"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-once",
+      "log": [
+        "甲,乙",
+        "0",
+        "甲,乙"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-next-value",
+      "log": [
+        "怎么称呼你",
+        "你好，小林"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-throw",
+      "log": [
+        "关闭 → 停止"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-borrow",
+      "log": [
+        "0",
+        "第一行"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-cleanup",
+      "log": [
+        "打开 → 第一行 → 第二行 → 关闭",
+        "打开 → 第一行 → 关闭",
+        "打开 → 第一行 → 关闭 → 处理失败"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-next-error",
+      "log": [
+        "打开 取1 用1 用2 取2 读错 读取失败 0 0 0",
+        "打开 取1 用1 用2 取2 读错 释放 读取失败 0 1 1",
+        "打开 取1 用1 用2 return 释放 return 释放 2 2 2",
+        "打开 取1 用1 用2 return 释放 return 2 1 1"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-pages",
+      "fault": "打开 取1 交1 用1 用2 取2 交2 用3 用4 释放 1,2 0 1\n打开 取1 取2 交1 用1 用2 return 释放 1,2 1 1\nError: 多读或漏读"
+    },
+    {
+      "pass": 2,
+      "id": "js07-pages",
+      "log": [
+        "打开 取1 交1 用1 用2 取2 交2 用3 用4 释放 1,2 0 1",
+        "打开 取1 交1 用1 用2 return 释放 1 1 1",
+        "打开 取1 交1 用1 用2 return 释放 处理失败 1 1 1",
+        "打开 取1 交1 用1 用2 return 释放 return 1 2 1",
+        "打开 取1 交1 用1 用2 throw 释放 stop 1 0 1"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-reuse",
+      "log": [
+        "取1",
+        "取2",
+        "1,2,3,4",
+        "0",
+        "取1",
+        "取2",
+        "1,2,3,4"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-return-yield",
+      "log": [
+        "{\"value\":\"清理中的暂停点\",\"done\":false}",
+        "{\"value\":\"结束\",\"done\":true}"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-async",
+      "log": [
+        "打开 → 第一页 → 关闭 → 循环之后"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-one-page",
+      "log": [
+        "{\"value\":[5],\"done\":false}",
+        "5",
+        "true"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-page-close",
+      "log": [
+        "读完 借 取1 交1,2 用1 用2 取2 交3,4 用3 用4 清理开始 清理结束 循环后 1",
+        "早退 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 循环后 1",
+        "用错 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 处理失败 1",
+        "读错 借 取1 交1,2 用1 用2 取2 清理开始 清理结束 读取失败 1",
+        "手动 借 取1 交1,2 用1 用2 停 false 请关 清理开始 清理结束 结束true 1"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-cancellation",
+      "log": [
+        "打开 → 甲 → 关闭 → AbortError"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-pending",
+      "missed": "预取消 离开 关/true 再关/true 空 0 0 0 1\n正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1\n读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1\n漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1\n响应 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1\n排队 借 取1 交1,2/false 取2 停 请关 在读1 交3,4/false 清理开始 清理结束 结束/true 关/true 再关/true 1,2 0 0 1 1",
+      "late": "预取消 离开 关/true 再关/true 空 0 0 0 1\n正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1\n读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1\n漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1\nError: 迟到写入",
+      "twice": "预取消 离开 关/true 再关/true 空 0 0 0 1\n正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 2\nError: 资源不符"
+    },
+    {
+      "pass": 2,
+      "id": "js07-pending",
+      "log": [
+        "预取消 离开 关/true 再关/true 空 0 0 0 1",
+        "正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1",
+        "读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1",
+        "漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1",
+        "响应 借 取1 交1,2/false 取2 停 在读0 清理开始 清理结束 离开 关/true 再关/true 1,2 0 0 1 1",
+        "排队 借 取1 交1,2/false 取2 停 请关 在读1 交3,4/false 清理开始 清理结束 结束/true 关/true 再关/true 1,2 0 0 1 1"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-proxy",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2",
+        "3 无",
+        "3 get page"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-receiver",
+      "log": [
+        "true false 子对象",
+        "false true 目标对象",
+        "true false 子对象"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-invariant",
+      "log": [
+        "false false 7 7 7",
+        "false false 7 99 TypeError",
+        "true false 7 99 99"
+      ]
+    }
+  ]
+}

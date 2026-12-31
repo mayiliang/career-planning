@@ -93,10 +93,10 @@ for (const width of [1440, 390]) for (const [source, label, title] of paths) {
   });
 }
 
-test('同步讲义逐例在站内 Worker 连跑两轮，预取触发页码断言', async ({ page, browser }) => {
+test('迭代讲义逐例在站内 Worker 连跑两轮，预取触发页码断言', async ({ page, browser }) => {
   test.setTimeout(120000);
   const examples = (await readB01Examples()).filter(({ id }: { id: string }) =>
-    id.startsWith('js07-') && !['js07-async', 'js07-cancellation'].includes(id));
+    id.startsWith('js07-'));
   const db = openTestDatabase();
   const snapshot = () => ['knowledge_points', 'learning_preferences', 'mastery_events', 'material_reading_progress']
     .map(table => db.prepare('SELECT * FROM ' + table).all());
@@ -115,6 +115,15 @@ test('同步讲义逐例在站内 Worker 连跑两轮，预取触发页码断言
       return (await output.locator('pre').innerText()).trim().replace(/\n\n\[运行耗时 \d+ms\]$/, '');
     }
     for (const pass of [1, 2]) for (const { id, code, expected } of examples) {
+      if (id === 'js07-pending') {
+        const missed = await execute(code.replace("mode === '漏传' ? undefined : signal", 'undefined'), 'SUCCESS');
+        expect(missed).toContain('响应 借 取1 交1,2/false 取2 停 在读1 交3,4/false');
+        const late = await execute(code.replace('if (current) ', ''), 'ERROR');
+        expect(late).toContain('迟到写入');
+        const twice = await execute(code.replace('closes++;', 'closes++; pool.push(slot);'), 'ERROR');
+        expect(twice).toContain('资源不符');
+        runs.push({ pass, id, missed, late: late.split('\n    at ')[0], twice: twice.split('\n    at ')[0] });
+      }
       if (id === 'js07-pages') {
         const fault = await execute(code.replace("run('停止');", "run('停止', true);"), 'ERROR');
         expect(fault).toContain('多读或漏读');
