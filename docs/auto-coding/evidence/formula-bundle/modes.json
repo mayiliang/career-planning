@@ -1,0 +1,78 @@
+{
+  "before": "0.16.47",
+  "after": "0.18.10",
+  "records": [
+    {
+      "output": "mathml",
+      "source": "O(n)",
+      "sameMarkupOrError": true,
+      "sameAfterPrefix": true,
+      "old": 209,
+      "current": 209,
+      "result": "rendered"
+    },
+    {
+      "output": "mathml",
+      "source": "\\frac{x_1^2}{2}",
+      "sameMarkupOrError": true,
+      "sameAfterPrefix": true,
+      "old": 209,
+      "current": 209,
+      "result": "rendered"
+    },
+    {
+      "output": "mathml",
+      "source": "\\sum_{i=1}^{n} i",
+      "sameMarkupOrError": true,
+      "sameAfterPrefix": true,
+      "old": 233,
+      "current": 233,
+      "result": "rendered"
+    },
+    {
+      "output": "mathml",
+      "source": "\\frac{1}",
+      "sameMarkupOrError": true,
+      "sameAfterPrefix": true,
+      "old": 10,
+      "current": 10,
+      "result": "ParseError"
+    },
+    {
+      "output": "htmlAndMathml",
+      "source": "O(n)",
+      "sameMarkupOrError": false,
+      "sameAfterPrefix": true,
+      "old": 589,
+      "current": 601,
+      "result": "rendered"
+    },
+    {
+      "output": "htmlAndMathml",
+      "source": "\\frac{x_1^2}{2}",
+      "sameMarkupOrError": false,
+      "sameAfterPrefix": true,
+      "old": 1940,
+      "current": 1964,
+      "result": "rendered"
+    },
+    {
+      "output": "htmlAndMathml",
+      "source": "\\sum_{i=1}^{n} i",
+      "sameMarkupOrError": false,
+      "sameAfterPrefix": true,
+      "old": 1507,
+      "current": 1531,
+      "result": "rendered"
+    },
+    {
+      "output": "htmlAndMathml",
+      "source": "\\frac{1}",
+      "sameMarkupOrError": true,
+      "sameAfterPrefix": true,
+      "old": 10,
+      "current": 10,
+      "result": "ParseError"
+    }
+  ]
+}

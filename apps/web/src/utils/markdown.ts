@@ -176,6 +176,8 @@ for (const kind of ['tip', 'note', 'warning', 'danger']) {
 const defaultFence = markdown.renderer.rules.fence!;
 const fenceRule: RenderRule = (tokens, index, options, env, renderer) => {
   const token = tokens[index];
+  // 与 @mdit/plugin-tex 的精确匹配保持一致，数学围栏没有可复制的 pre/code。
+  if (token?.info.trim() === 'math') return defaultFence(tokens, index, options, env, renderer);
   const language = token?.info.trim().split(/\s+/)[0]?.toLowerCase() ?? '';
   if (language === 'mermaid') {
     return `<div class="mermaid-diagram" data-mermaid-state="pending"><pre class="mermaid-source"><code>${markdown.utils.escapeHtml(token?.content ?? '')}</code></pre><p class="mermaid-status">正在绘制图形…</p></div>`;

@@ -1,0 +1,101 @@
+{
+  "total": {
+    "count": 86,
+    "bytes": 8388233,
+    "gzip": 2495384
+  },
+  "remaining": 375,
+  "initialJs": {
+    "count": 2,
+    "bytes": 281586,
+    "gzip": 92733
+  },
+  "initialCss": {
+    "count": 1,
+    "bytes": 31142,
+    "gzip": 7176
+  },
+  "largest": [
+    690855,
+    "assets/cynefin-OW5HDTMX-Yq1Al4D2.js"
+  ],
+  "modules": [
+    {
+      "id": "katex@0.16.47/node_modules/katex/dist/katex.mjs",
+      "file": "assets/katex-C5jXJg4s.js",
+      "importers": [],
+      "dynamic": [
+        "mermaid@11.17.2/node_modules/mermaid/dist/chunks/mermaid.core/chunk-DU6HZSFF.mjs"
+      ]
+    },
+    {
+      "id": "typescript@5.7.3/node_modules/typescript/lib/typescript.js",
+      "file": "assets/typescript-CA7DvO6f.js",
+      "importers": [
+        "typescript@5.7.3/node_modules/typescript/lib/typescript.js?commonjs-es-import"
+      ],
+      "dynamic": []
+    },
+    {
+      "id": "katex@0.18.10/node_modules/katex/dist/katex.mjs",
+      "file": "assets/MarkdownRenderer-JhotnTWQ.js",
+      "importers": [
+        "@mdit+plugin-katex@1.1.3_markdown-it@15.0.2/node_modules/@mdit/plugin-katex/dist/index.js"
+      ],
+      "dynamic": []
+    },
+    {
+      "id": "katex@0.18.10/node_modules/katex/dist/katex.min.css",
+      "file": "assets/MarkdownRenderer-JhotnTWQ.js",
+      "importers": [
+        "src/components/MarkdownRenderer.vue?vue&type=script&setup=true&lang.ts"
+      ],
+      "dynamic": []
+    },
+    {
+      "id": "mermaid@11.17.2/node_modules/mermaid/dist/mermaid.core.mjs",
+      "file": "assets/mermaid.core-Blvc1SB2.js",
+      "importers": [],
+      "dynamic": [
+        "src/components/MarkdownRenderer.vue?vue&type=script&setup=true&lang.ts"
+      ]
+    }
+  ],
+  "related": [
+    {
+      "file": "assets/MarkdownRenderer-COgdIQgn.css",
+      "count": 1,
+      "bytes": 40777,
+      "gzip": 10958
+    },
+    {
+      "file": "assets/MarkdownRenderer-JhotnTWQ.js",
+      "count": 1,
+      "bytes": 491707,
+      "gzip": 163868
+    },
+    {
+      "file": "assets/katex-C5jXJg4s.js",
+      "count": 1,
+      "bytes": 261329,
+      "gzip": 77574
+    },
+    {
+      "file": "assets/mermaid.core-Blvc1SB2.js",
+      "count": 1,
+      "bytes": 666976,
+      "gzip": 160824
+    },
+    {
+      "file": "assets/typescript-CA7DvO6f.js",
+      "count": 1,
+      "bytes": 3570839,
+      "gzip": 1022286
+    }
+  ],
+  "fonts": {
+    "count": 59,
+    "bytes": 1072948,
+    "gzip": 869213
+  }
+}

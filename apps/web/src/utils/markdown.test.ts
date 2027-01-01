@@ -3,6 +3,14 @@ import { clearMarkdownRenderCache, extractMarkdownHeadings, getMarkdownRenderCac
 import { canonicalMaterialHref, learningMaterialCatalog } from '@/content/learning-material-catalog';
 
 describe('学习资料 Markdown 渲染', () => {
+  it('数学围栏使用正文背景，普通代码里的美元符号仍按原文显示', () => {
+    const html = renderMarkdown('```math\n\\frac{1}{2}\n```\n\n```js\nconst text = "$x$";\n```');
+    expect(html).toMatch(/^<p class=['"]katex-block['"]>/);
+    expect(html).toContain('<mfrac>');
+    expect(html.match(/class="code-copy"/g)).toHaveLength(1);
+    expect(html).toContain('$x$');
+  });
+
   it('代码内的注释和嵌套围栏不占用正文目录与标题锚点', () => {
     const source = ['## 起点', '````powershell', '# 代码注释', '```', '## 仍在代码中', '````', '~~~text', '## 示例标题', '~~~', '### 后文'].join('\n');
     expect(extractMarkdownHeadings(source).map(({ title }) => title)).toEqual(['起点', '后文']);

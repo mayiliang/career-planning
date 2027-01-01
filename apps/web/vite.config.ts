@@ -5,12 +5,14 @@ import Components from 'unplugin-vue-components/vite';
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers';
 import { resolve } from 'path';
 import { compactLearningCatalogs } from './scripts/compact-learning-catalog';
+import { checkFormulaBundle } from './scripts/check-formula-bundle';
 
 // Vite 配置：Vue 3 项目开发与构建
 export default defineConfig({
   plugins: [
     vue(),
     compactLearningCatalogs(),
+    checkFormulaBundle(),
     // 自动导入 Vue、Vue Router、Pinia 等 API
     AutoImport({
       imports: ['vue', 'vue-router', 'pinia', '@vueuse/core'],
@@ -23,6 +25,8 @@ export default defineConfig({
     }),
   ],
   resolve: {
+    // 仅 Web 端共享正文使用的 KaTeX，图内两种输出的核验见 formula-bundle-validation.md。
+    dedupe: ['katex'],
     alias: {
       '@': resolve(__dirname, 'src'),
     },
