@@ -11,6 +11,12 @@
 - 直接前置：[异常、try/catch 与 finally](../chinese-guides/javascript-exceptions-and-finally.md#prejs-06) 用在同步清理中。只想读游标，知道闭包能记住变量就够了。
 - 想理解异步等待和取消，再补 [Promise 与取消信号](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)。查代理的固定属性规则时，再看[属性描述符与对象不变量](../chinese-guides/javascript-property-descriptors.md#prejs-08)。
 
+只来选读时，解决原课程的问题就可以返回。想做完整选修练习，先试着回答三个问题。缺哪一项就补哪一项，不检查阅读记录。
+
+- 两个读者有各自的[游标](../chinese-guides/js-07-iteration-metaprogramming-resources.md#可迭代对象和迭代器分工不同)吗？生成器在哪里暂停，谁消费，谁归还？见[让资源的打开和关闭待在一起](../chinese-guides/js-07-iteration-metaprogramming-resources.md#让资源的打开和关闭待在一起)。
+- 等待中谁收到取消信号，结果还属于当前列表吗？见[取消请求和停止消费需要合作](../chinese-guides/js-07-iteration-metaprogramming-resources.md#取消请求和停止消费需要合作)和 [JS-05 的过期判断](../chinese-guides/js-05-promise-errors-async-control-flow.md#取消之后仍要判断结果是否过期)。
+- 原对象和代理是同一个对象吗？getter 用谁做接收对象，哪些属性不能改报？见[Reflect 保留原本的读取关系](../chinese-guides/js-07-iteration-metaprogramming-resources.md#reflect-保留原本的读取关系)，可补读 [JS-02 的 getter](../chinese-guides/js-02-prototype-object-model-this.md#getter-为什么也要关心接收对象)和 [JS-03 的对象身份](../chinese-guides/js-03-types-equality-copy-immutability.md#赋值之后谁和谁共用对象)。
+
 每个示例都可以单独运行，`// =>` 标出预期输出。
 
 ### for of 为什么能读取不同的数据结构
@@ -471,7 +477,7 @@ await inspectPages();
 
 #### 先数交付的页，再数使用的项
 
-旧题里的 `Promise.resolve([5])` 单独跑。猜一猜，第一次推进拿到的是数字 5，还是一页？第二次还会拿到 5 吗？
+把 `Promise.resolve([5])` 单独跑。猜一猜，第一次推进拿到的是数字 5，还是一页？第二次还会拿到 5 吗？
 
 ```js example=js07-one-page
 async function* single() {
@@ -888,6 +894,101 @@ probe(true, true); // => true false 7 99 99
 | 失败由谁负责 | 生产者失败与消费者失败分别处理 | 报告真实失败并遵守不变量 |
 
 B01 到这里可以串成一条完整的理解路径：作用域决定函数怎样找到变量；对象与原型决定属性怎样被找到；相等和复制决定状态是否共享；协议则让这些对象参与循环、代理和资源管理。需要回看时，沿正文中的小节链接补充对应概念，再返回当前阅读位置即可，不必每次重新通读整篇。
+
+### 在同一次运行中分开核对三个故障
+
+从别的课程来查一个问题，解开疑问就可以返回原文。想参加 JS-07 专项选修考核，再用下面的脚本搭起同步基线。把它复制到 JS-07 详情里的练习区，先预测第一行。在这个任务中，哪怕第二页最后被丢弃，也不允许提前取它。
+
+```js example=js07-audit runtime=project
+const fixedInput = [[1, 2], [3, 4]];
+const faults = [];
+const pool = ['A'], events = [], loans = [], paid = [], used = [];
+let starts = 0, returns = 0, closeCount = 0;
+function* open() {
+  const slot = pool.pop();
+  loans.push(slot);
+  const take = n => {
+    events.push('取' + n);
+    return fixedInput[n - 1];
+  };
+  function release() {
+    pool.push(slot);
+    paid.push(slot);
+    closeCount++;
+  }
+  try {
+    const first = take(1);
+    const next = faults.includes('预取') ? take(2) : null;
+    yield first;
+    yield next ?? take(2);
+  } finally {
+    release();
+    if (faults.includes('重复')) release();
+  }
+}
+const source = open();
+const iterator = {
+  [Symbol.iterator]() { return this; },
+  next() {
+    events.push('推进');
+    return source.next();
+  },
+  return() {
+    returns++;
+    return source.return();
+  },
+  throw(error) { return source.throw(error); },
+};
+function consume(page) {
+  events.push('交' + page.join(','));
+  used.push(...page);
+}
+starts++;
+for (const page of iterator) {
+  consume(page);
+  break;
+}
+const target = Object.defineProperty({}, 'id', {
+  value: 7, configurable: false, writable: false,
+});
+const proxy = new Proxy(target, {
+  get(t, key, receiver) {
+    return faults.includes('伪造') ? 99 : Reflect.get(t, key, receiver);
+  },
+});
+let result;
+try {
+  result = proxy.id;
+} catch (error) {
+  if (!(error instanceof TypeError)) throw error;
+  result = error.name;
+}
+const expected = ['推进 取1 交1,2', '1,2', 1, 1, 'A', 'A', 1, 'A', 7];
+const actual = [events.join(' '), used.join(), starts, returns,
+  loans.join(), paid.join(), closeCount, pool.join(), result];
+console.log('fixedInput', JSON.stringify(fixedInput));
+console.log('expected', JSON.stringify(expected));
+console.log('actual', JSON.stringify(actual));
+// => fixedInput [[1,2],[3,4]]
+// => expected ["推进 取1 交1,2","1,2",1,1,"A","A",1,"A",7]
+// => actual ["推进 取1 交1,2","1,2",1,1,"A","A",1,"A",7]
+console.assert(JSON.stringify(actual) === JSON.stringify(expected), 'contract-normal');
+console.assert(paid.length === 1 && paid[0] === loans[0] &&
+  pool.length === 1 && pool[0] === loans[0], 'contract-boundary');
+```
+
+从左到右读实际值，依次是推进与交付顺序、使用的数字、启动次数、关闭通知次数、借到和还回的标识、实际归还次数、池中标识、代理读取结果。这里只有一个游标，循环推进它一次，生成器在第一次 yield 暂停。循环退出时通知它结束，生成器在 finally 中归还。没有借用就不用归还。显式管理资源意味着约定谁取得、何时释放、出错时如何收尾。它需要额外的清理代码，却让下一个借用者知道何时可以开始。
+
+### 逐项撤销分页故障
+
+每次只改上面脚本的 faults 数组，重跑整段就能重置池与游标。失败的断言是观察入口，先看 actual 各列。
+
+- 放入 `'预取'`。第二次取页在第一次交付前，且只启动一次、只有一个推进。若记录没有顺序，再给每次启动和游标分配编号，区分另开循环和同一游标又推进了一次。
+- 换成 `'重复'`。一次通知却还了两次 A。沿两处 release 调用检查，删掉多余出口。若允许重试，还要像“先查漏掉的归还”那样记录是否仍持有名额。
+- 换成 `'伪造'`。读取抛出的 TypeError 留在最后一列。恢复转发，另用固定属性实验只改可写条件。getter 读错名字则查接收对象。
+- 同时放入三项，按上面顺序每次删一项。第一次只恢复取页顺序，第二次池中只剩一个 A，最后读到 7。异步故障另跑“等第二页确实开始再离开”，不要用延时猜取消位置。
+
+完整练习还要补齐异常和异步对照。把独立片段放入各自的花括号，等所有异步工作结束再汇总断言。两条自检分别核对正常与边界结果。提交时标明自己改过的行，并把失败时的原始记录放在验证栏。
 
 ### 参考与延伸阅读
 

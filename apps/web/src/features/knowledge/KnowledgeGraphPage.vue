@@ -150,7 +150,10 @@ watch([code, filter, inspector, nodes, graph.isError], async (_, [previousCode, 
     if (!code.value) return;
     // 主动筛选会清空当前条目的阅读记录。后退时即使筛选框仍有焦点，也应恢复目标条目。
     const filtering = previousCode === code.value && previousFilter !== filter.value;
-    if (filtering && document.activeElement === statusFilter.value && !history.state?.graphReading) return;
+    // 等待画布更新期间，键盘用户可能已从筛选框移到搜索框或结果按钮。
+    const focused = document.activeElement;
+    if (filtering && !history.state?.graphReading &&
+        (focused === statusFilter.value || focused?.closest('.graph-search'))) return;
     resumeReading(inspector.value);
   });
   cleanup(() => cancelAnimationFrame(frame));

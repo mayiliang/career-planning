@@ -11,6 +11,7 @@ export const AUDITED_PREREQUISITES: Readonly<Record<string, readonly string[]>> 
   'VUE-01': ['WEB-01'], 'VUE-02': ['VUE-01'], 'VUE-03': ['VUE-02'], 'VUE-04': ['VUE-03'], 'VUE-05': ['VUE-04', 'JS-05'],
 };
 export const ASSESSMENT_PENDING: Readonly<Record<string, string>> = {};
+/** 只统计已审路线内的考核。专项选修由 assessmentContractVersion 单独查询。 */
 export const ASSESSMENT_READY_CODES = ['JS-01', 'JS-03', 'JS-02', 'WEB-01', 'REACT-02', 'REACT-03', 'REACT-04', 'REACT-01', 'VUE-01', 'VUE-02', 'VUE-03', 'VUE-04', 'VUE-05', 'JS-04', 'JS-05', 'JS-06'];
 export type RouteState = 'NOT_STARTED' | 'LEARNING' | 'LEARNED' | 'DEFERRED';
 export type RouteOutcome = 'STEP' | 'CHOOSE_FRAMEWORK' | 'PAUSED_PREREQUISITE' | 'PAUSED_POINT' | 'AUDITED_CHAIN_COMPLETE' | 'NO_RECOMMENDATION' | 'DATA_GAP';

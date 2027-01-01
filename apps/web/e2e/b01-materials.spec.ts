@@ -73,7 +73,9 @@ test('B01 正文全部示例在浏览器中的实际输出与讲义一致', asyn
     : result)).toEqual(examples.filter(({ id }: { id: string }) => !verified.has(id)).map(({ id, expected }: { id: string; expected: string[] }) => ({
     id,
     output: id === baselineId ? [baseline] : expected,
-    assertions: id === baselineId
+    assertions: id === 'js07-audit'
+      ? [{ id: 'contract-normal', ok: true }, { id: 'contract-boundary', ok: true }]
+      : id === baselineId
       ? [{ id: 'contract-normal', ok: false }, { id: 'contract-boundary', ok: true }]
       : [],
     error: '',

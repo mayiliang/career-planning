@@ -1,4 +1,4 @@
-import { JS02_ASSESSMENT_VERSION, JS06_ASSESSMENT_VERSION, JS03_ASSESSMENT_VERSION, JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
+import { JS07_ASSESSMENT_VERSION, JS02_ASSESSMENT_VERSION, JS06_ASSESSMENT_VERSION, JS03_ASSESSMENT_VERSION, JS01_ASSESSMENT_VERSION, WEB01_ASSESSMENT_VERSION, VUE05_ASSESSMENT_VERSION, VUE04_ASSESSMENT_VERSION, VUE03_ASSESSMENT_VERSION, VUE02_ASSESSMENT_VERSION, pilotNode, frameworkEntry, assessmentContractVersion, REACT04_ASSESSMENT_VERSION, REACT03_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -6,8 +6,9 @@ import { projectRoot } from '../config/index.js';
 import { extractMaterialHeadings } from './knowledge-material.service.js';
 import { moduleDebugHeadings, moduleRetestHeading } from './assessment/module-project.js';
 
-// 按已审读的任务—机制关系选择整个三级小节，不按词频猜测，不切开示例。
+// 按已审读的任务—机制关系选择完整小节（JS-07 也选独立的四级实验），不按词频猜测，不切开示例。
 const mechanisms: Record<string, string[]> = {
+  'JS-07': ['可迭代对象和迭代器分工不同', '生成器把暂停位置保存在函数里', '向暂停位置传值和抛错', '先查漏掉的归还', '再查多读的一页', '先数交付的页，再数使用的项', '谁发出关闭请求，谁等到归还', '等第二页确实开始再离开', '每次只改一处再恢复', 'Reflect 保留原本的读取关系', '代理必须尊重目标已经固定的事实', '在同一次运行中分开核对三个故障', '逐项撤销分页故障'],
   'JS-06': [
     '学习前先确认', '用两个文件建立公开入口', '先找到模块再连接导入导出',
     '模块图不是把代码按文字顺序粘起来', '实时绑定让读取跟着导出方变化', '循环依赖为什么会读到尚未初始化的变量',
@@ -24,6 +25,9 @@ const mechanisms: Record<string, string[]> = {
 // 同一个阶段范围用于题面链接、模型正文和夹具摘要。
 export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
   if (!stage) return [];
+  if (code === 'JS-07') return stage === 'FIRST' ? ['再查多读的一页']
+    : ['异步迭代把等待也纳入协议', '取消请求和停止消费需要合作',
+      ...mechanisms[code]!.filter(title => !['向暂停位置传值和抛错', '生成器把暂停位置保存在函数里', '再查多读的一页', '在同一次运行中分开核对三个故障'].includes(title))];
   if (code === 'JS-06') return stage === 'FIRST' ? [moduleRetestHeading] : moduleDebugHeadings;
   if (code === 'JS-02') return [stage === 'FIRST' ? '只替换登记的监听函数' : '分别修复三处调用故障'];
   if (code === 'JS-03') return [stage === 'FIRST' ? '只改已有键的值' : '分开排查串改和克隆异常'];
@@ -89,6 +93,7 @@ const frameworkMechanisms: Record<string, string[]> = {
   ]
 };
 const foundationGuides: Record<string, { guide: string; anchor: string }> = {
+  'JS-07': { guide: 'js-07-iteration-metaprogramming-resources.md', anchor: 'js-07' },
   'JS-06': { guide: 'js-06-es-modules-module-boundaries.md', anchor: 'js-06' },
   'JS-02': { guide: 'js-02-prototype-object-model-this.md', anchor: 'js-02' },
   'JS-03': { guide: 'js-03-types-equality-copy-immutability.md', anchor: 'js-03' },
@@ -103,6 +108,7 @@ const foundationGuides: Record<string, { guide: string; anchor: string }> = {
 };
 
 const verifiedFixtures: Record<string, { version: string; blocks: string[]; multiFile?: boolean }> = {
+  'JS-07': { version: JS07_ASSESSMENT_VERSION, blocks: ['js07-generator', 'js07-once', 'js07-next-value', 'js07-throw', 'js07-next-error', 'js07-pages', 'js07-iterator', 'js07-one-page', 'js07-page-close', 'js07-pending', 'js07-receiver', 'js07-invariant', 'js07-audit'] },
   'JS-06': { version: JS06_ASSESSMENT_VERSION, multiFile: true, blocks: [
     'js06-exports:money.mjs', 'js06-exports:main.mjs', 'js06-evaluation:settings.mjs', 'js06-evaluation:main.mjs',
     'js06-live-binding:counter.mjs', 'js06-live-binding:main.mjs', 'js06-cycle:a.mjs', 'js06-cycle:b.mjs', 'js06-cycle:main.mjs',
@@ -156,11 +162,15 @@ export function buildAsyncPilotContext(code: string, studyMaterialMd: string, bu
   }
   const headings = extractMaterialHeadings(lines);
   for (const title of required) {
-    const index = headings.findIndex(heading => heading.level === 3 && heading.title === title);
+    const index = headings.findIndex(heading => (heading.level === 3 || (code === 'JS-07' && heading.level === 4)) && heading.title === title);
     const heading = headings[index];
     if (!heading) { omitted.push({ title, reason: '必需机制小节缺失' }); continue; }
-    const end = headings.slice(index + 1).find(next => next.level <= 3)?.line ?? lines.length;
+    const end = headings.slice(index + 1).find(next => next.level <= heading.level)?.line ?? lines.length;
     const content = lines.slice(heading.line, end).join('\n').trim();
+    if (code === 'JS-07' && (!content.includes('\n') || headings.filter(h => h.title === title).length !== 1)) {
+      omitted.push({ title, reason: '必需机制正文为空或标题重复' });
+      continue;
+    }
     const anchor = title.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s+/g, '-');
     const source = `${node.guide}#${anchor}`;
     const cost = content.length + title.length + source.length;
@@ -179,6 +189,12 @@ export function buildAsyncPilotContext(code: string, studyMaterialMd: string, bu
       }
       const body = sections.map(section => section.content).join('\n');
       const blocks = readFixtureBlocks(body, fixture.multiFile);
+      if (code === 'JS-07') {
+        const all = readFixtureBlocks(lines.join('\n'));
+        if (fixture.blocks.some(id => all.filter(block => block.id === id).length !== 1)) {
+          omitted.push({ title: code, reason: '必需示例 ID 缺失或重复' });
+        }
+      }
       for (const [id, digest] of Object.entries(fixtureManifest!.blocks)) {
         const matches = blocks.filter(block => block.id === id);
         if (matches.length !== 1 || createHash('sha256').update(matches[0]!.body).digest('hex') !== digest) {

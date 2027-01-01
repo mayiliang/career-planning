@@ -1,0 +1,161 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "159.0.8154.113",
+  "steps": [
+    {
+      "step": "整篇保存",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+      "y": 27981,
+      "notes": 0,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    },
+    {
+      "step": "正文跳转",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#reflect-%E4%BF%9D%E7%95%99%E5%8E%9F%E6%9C%AC%E7%9A%84%E8%AF%BB%E5%8F%96%E5%85%B3%E7%B3%BB",
+      "y": 28449,
+      "notes": 1,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    },
+    {
+      "step": "返回整篇",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+      "y": 27981,
+      "notes": 0,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    },
+    {
+      "step": "前进后到底",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#reflect-%E4%BF%9D%E7%95%99%E5%8E%9F%E6%9C%AC%E7%9A%84%E8%AF%BB%E5%8F%96%E5%85%B3%E7%B3%BB",
+      "y": 35317,
+      "notes": 1,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    },
+    {
+      "step": "刷新后到底",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#reflect-%E4%BF%9D%E7%95%99%E5%8E%9F%E6%9C%AC%E7%9A%84%E8%AF%BB%E5%8F%96%E5%85%B3%E7%B3%BB",
+      "y": 35317,
+      "notes": 1,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    },
+    {
+      "step": "返回整篇",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+      "y": 27981,
+      "notes": 0,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    },
+    {
+      "step": "已看完的整篇到底",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+      "y": 35317,
+      "notes": 0,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    },
+    {
+      "step": "整篇到底",
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+      "y": 35317,
+      "notes": 0,
+      "writes": [
+        81
+      ],
+      "progress": {
+        "id": "22d9c8ba-206a-4015-abde-d017a3ca92cb",
+        "guide": "js-07-iteration-metaprogramming-resources.md",
+        "anchor": "js-07",
+        "progress_percent": 81,
+        "completed": 1,
+        "completed_at": "2027-01-01T01:06:29.329Z",
+        "created_at": "2027-01-01T01:06:29.329Z",
+        "updated_at": "2027-01-01T01:06:29.329Z"
+      }
+    }
+  ]
+}

@@ -199,6 +199,24 @@ describe('生产规划器与隔离记录兼容', () => {
       expect((await getKnowledgeRecommendation()).point?.code).toBe(choice + '-01');
     }
   });
+  it('主动学习 JS-07 只延续焦点，发布独立考核不改变已审数量', async () => {
+    saveLearningPreferences('VUE', 0);
+    const before = getLearningRoute();
+    expect(before.reviewScope.assessmentReadyCodes).not.toContain('JS-07');
+    expect(before.reviewScope.assessmentReadyCodes.length).toBe(before.reviewScope.auditedCodes.length);
+    expect((await getKnowledgePointByCode('JS-07'))?.learningActivities.map(item => item.id))
+      .toContain('strict-practice@js07-iteration-v1');
+    rawDb.exec("UPDATE knowledge_points SET learning_state='LEARNING', current_focus=1 WHERE code='JS-07'");
+    expect(getLearningRoute()).toMatchObject({
+      next: { code: 'JS-07', kind: 'CONTINUE' }, current: { code: 'JS-07', audited: false, outsideSelectedTrack: true },
+      reviewScope: before.reviewScope,
+    });
+    rawDb.exec("UPDATE knowledge_points SET current_focus=0 WHERE code='JS-07'");
+    // 没有显式焦点时，已有协议仍可继续唯一在学项。
+    expect(getLearningRoute().next).toEqual({ code: 'JS-07', kind: 'CONTINUE' });
+    rawDb.exec("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code='JS-07'");
+    expect(getLearningRoute()).toEqual(before);
+  });
   it('JS-07 三种学习状态都不阻塞 VUE-02，图谱保留选读边', () => {
     saveLearningPreferences('VUE', 0);
     rawDb.exec("UPDATE knowledge_points SET learning_state='LEARNED' WHERE code IN ('WEB-01','VUE-01')");

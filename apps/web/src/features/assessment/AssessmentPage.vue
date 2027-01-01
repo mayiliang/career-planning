@@ -27,7 +27,7 @@ const hasContractSnapshot = computed(() => detail.value?.questions.some(question
   try { return Boolean(JSON.parse(question.questionContent).contractSnapshot); } catch { return false; }
 }));
 const historicalBasisLimited = computed(() => Boolean(detail.value
-  && FOUNDATION_HISTORY_CODES.includes(detail.value.session.knowledgePointCode)
+  && (detail.value.session.knowledgePointCode === 'JS-07' || FOUNDATION_HISTORY_CODES.includes(detail.value.session.knowledgePointCode))
   && !hasContractSnapshot.value));
 const usesBrowserEvidence = computed(() => detail.value && usesProjectCode(detail.value.session.knowledgePointCode)
   && hasContractSnapshot.value);

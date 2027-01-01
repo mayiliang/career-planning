@@ -1,0 +1,194 @@
+{
+  "firstImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 1,
+    "skippedPoints": 222,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "repeatedImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 0,
+    "skippedPoints": 223,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "deferredImport": {
+    "importedDomains": 0,
+    "updatedDomains": 0,
+    "importedPoints": 0,
+    "updatedPoints": 0,
+    "skippedPoints": 223,
+    "deletedPoints": 0,
+    "deletedDomains": 0,
+    "totalPoints": 223
+  },
+  "quickCheck": "ok",
+  "foreignKeyCheck": "ok",
+  "pointsCompared": 223,
+  "historyDigest": "5b9508764fc4cd7ecc6cbeea1aaed7ece1e1cd19bd48c7ee134176e2d5710145",
+  "preservedRows": {
+    "learning_practice_attempts": 2,
+    "assessment_sessions": 5,
+    "assessment_questions": 21,
+    "assessment_answers": 21,
+    "assessment_results": 5,
+    "mastery_events": 6,
+    "knowledge_notes": 1,
+    "knowledge_note_versions": 2,
+    "material_reading_progress": 1,
+    "learning_route_choices": 1,
+    "learning_preferences": 1,
+    "assessment_hint_events": 1,
+    "learning_checkins": 1,
+    "learning_checkin_points": 2,
+    "checkins": 0
+  },
+  "activityVersions": [
+    {
+      "id": "strict-practice@js07-iteration-v1",
+      "version": "js07-iteration-v1",
+      "readOnly": false
+    },
+    {
+      "id": "strict-practice",
+      "version": "js07-legacy",
+      "readOnly": true
+    }
+  ],
+  "learned": [
+    {
+      "id": "b6e03f4c-efb9-4a24-ade1-8029b57b31b9",
+      "code": "JS-01",
+      "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+      "secondary_topic": "JavaScript 语言模型",
+      "topic_order": 0,
+      "status": "NOT_STARTED",
+      "current_focus": 0,
+      "learning_state": "LEARNED",
+      "mastery_level": 3,
+      "learned_at": "2026-10-05",
+      "mastered_at": "2026-10-08",
+      "deferred_at": null,
+      "defer_reason": null
+    },
+    {
+      "id": "1db1dace-736c-4258-ad18-00059ce2b0a9",
+      "code": "JS-03",
+      "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+      "secondary_topic": "JavaScript 语言模型",
+      "topic_order": 0,
+      "status": "NOT_STARTED",
+      "current_focus": 0,
+      "learning_state": "LEARNED",
+      "mastery_level": 3,
+      "learned_at": "2026-10-05",
+      "mastered_at": "2026-10-08",
+      "deferred_at": null,
+      "defer_reason": null
+    },
+    {
+      "id": "f0834dc7-dcd6-402d-89e8-2ac610723c81",
+      "code": "JS-04",
+      "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+      "secondary_topic": "异步、模块与宿主运行时",
+      "topic_order": 2,
+      "status": "NOT_STARTED",
+      "current_focus": 0,
+      "learning_state": "LEARNED",
+      "mastery_level": 3,
+      "learned_at": "2026-10-05",
+      "mastered_at": "2026-10-08",
+      "deferred_at": null,
+      "defer_reason": null
+    },
+    {
+      "id": "04e950c8-6021-42e1-9c4e-556fe64b9fa8",
+      "code": "JS-05",
+      "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+      "secondary_topic": "异步、模块与宿主运行时",
+      "topic_order": 2,
+      "status": "NOT_STARTED",
+      "current_focus": 0,
+      "learning_state": "LEARNED",
+      "mastery_level": 3,
+      "learned_at": "2026-10-05",
+      "mastered_at": "2026-10-08",
+      "deferred_at": null,
+      "defer_reason": null
+    },
+    {
+      "id": "d47716ab-fb57-419c-af8c-5c53a0dcad0c",
+      "code": "JS-07",
+      "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+      "secondary_topic": "JavaScript 语言模型",
+      "topic_order": 0,
+      "status": "MASTERED",
+      "current_focus": 1,
+      "learning_state": "LEARNED",
+      "mastery_level": 3,
+      "learned_at": "2026-10-05",
+      "mastered_at": "2026-10-08",
+      "deferred_at": null,
+      "defer_reason": null
+    },
+    {
+      "id": "6a17e8c9-2b45-4029-834c-93a9f1f97d43",
+      "code": "WEB-01",
+      "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+      "secondary_topic": "Web 标准与可访问性",
+      "topic_order": 3,
+      "status": "NOT_STARTED",
+      "current_focus": 0,
+      "learning_state": "LEARNED",
+      "mastery_level": 3,
+      "learned_at": "2026-10-05",
+      "mastered_at": "2026-10-08",
+      "deferred_at": null,
+      "defer_reason": null
+    }
+  ],
+  "deferred": {
+    "id": "d47716ab-fb57-419c-af8c-5c53a0dcad0c",
+    "code": "JS-07",
+    "source_path": "docs/knowledge/knowledge-base/01-javascript-browser.md",
+    "secondary_topic": "JavaScript 语言模型",
+    "topic_order": 0,
+    "status": "MASTERED",
+    "current_focus": 1,
+    "learning_state": "DEFERRED",
+    "mastery_level": 3,
+    "learned_at": "2026-10-05",
+    "mastered_at": "2026-10-08",
+    "deferred_at": "2026-11-04",
+    "defer_reason": "先继续旧路线"
+  },
+  "routes": [
+    {
+      "id": "js07-legacy-choice",
+      "source_code": "JS-05",
+      "target_code": "JS-07",
+      "state": "SELECTED",
+      "scope": "POINT",
+      "reason": "保留发布前选择",
+      "created_at": "old",
+      "updated_at": "old"
+    }
+  ],
+  "preferences": [
+    {
+      "id": "local",
+      "framework_choice": "VUE",
+      "revision": 7,
+      "updated_at": "2027-01-01T01:03:57.697Z"
+    }
+  ],
+  "legacyRubricDigest": "5a1fc9f85b584eb66997c7cbe47114b63c291d5bda3fa32e72c1e4c2c6b0988c",
+  "legacySnapshotLimit": "历史合同：仅使用已保存题目中的 sourceBasis；不加载更新后的讲义。旧题的已记录歧义应人工复核，不按新版重新解释。"
+}

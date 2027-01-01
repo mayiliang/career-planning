@@ -13,6 +13,7 @@ export function firstAssessmentPassCriteria(code: string, passCriteria: string):
 }
 
 export function practicePassCriteria(code: string, passCriteria: string): string {
+  if (code === 'JS-07') return '只评题 3、4。逐步对照源码与客户端输出，核对请求与交付顺序、游标身份、原错误、关闭通知、同一借用的归还记录和池状态、取消时工作与提交、监听清理及代理描述符。故障版保留原始失败。练习否决项：修复后仍预取、重复归还、吞错、迟到写入或误判固定属性，缺反证、组合回归或只有预写日志。';
   if (code === 'JS-06') return '只评题 3、4。核对按相对路径标记的浏览器与 Node 源码、依赖图、循环初始化失败和修复、实时绑定与快照、顶层等待、动态导入拒绝和 DOM 降级、资源清理及包公开表面。三项候选逐项留支持或排除证据，单项修复后再做组合回归。练习否决项：延时或全局变量掩盖循环、吞拒绝、绕过包导出、只交草稿或缺实际记录。故障版的报错是复现证据。不得声称看过未提供的截图、录像或运行记录。';
   if (code === 'JS-02') return '只评题 3、4。核对五次调用的身份与结果、原型图和 getter、绑定监听读 Ada 与移除、普通简化 bind、简化 new 四类返回及原生绑定构造。练习否决项：遗漏脱离异常、三项反证或组合回归，混淆监听与独立调用。客户端结果不可信，须与源码逐行核对。';
   if (code === 'JS-03') return '只评题 3、4。原始预测至少 13/15，核对错项解释。另查 Date 时间、Map 的 x 为数字 1、Set 成员、循环与共享、函数拒绝、A 更新与 B 独立排错、数组值与身份。练习否决项：用运行结果代替预测、JSON 通用深拷贝、缺 A/B 隔离、无环对照或组合修复回归。客户端输出不可信，逐项与源码核对。';
@@ -38,7 +39,7 @@ export function componentRetestPassCriteria(passCriteria: string): string {
 
 export function legacyAsyncContract(code: string): string | null {
   if (!assessmentContractVersion(code)) return null;
-  const archive = FOUNDATION_HISTORY_CODES.includes(code) ? 'framework-foundation-legacy'
+  const archive = code === 'JS-07' ? 'js07-legacy' : FOUNDATION_HISTORY_CODES.includes(code) ? 'framework-foundation-legacy'
     : frameworkEntry(code) ? 'framework-entry-v1' : 'async-v1';
   const contracts = JSON.parse(readFileSync(resolve(projectRoot, `docs/knowledge/assessment-contracts/${archive}.json`), 'utf8')) as Record<string, string>;
   return contracts[code] ?? null;

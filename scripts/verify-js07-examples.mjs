@@ -94,8 +94,59 @@ for (const mode of ['预取消', '正常', '读错', '漏传', '响应', '排队
 const missed = await probe('响应', pending.replace("mode === '漏传' ? undefined : signal", 'undefined'));
 assert.deepEqual(missed.states[1], ['停止', 1, 0, 0]);
 assert(missed.log.includes('交3,4/false'));
+// 信号已传入且监听已安装，但处理器没有停止工作。和漏传区别在于停止时仍有监听。
+const ignored = await probe('响应', pending.replace('const stop = () => finish(token.reason);', 'const stop = () => {};'));
+assert.deepEqual(ignored.states[1], ['停止', 1, 0, 1]);
+assert(ignored.log.includes('交3,4/false'));
+assert.deepEqual(ignored.screen, [1, 2]);
 await assert.rejects(probe('漏传', pending.replace('if (current) ', '')), /迟到写入/);
 await assert.rejects(probe('正常', pending.replace('closes++;', 'closes++; pool.push(slot);')), /资源不符/);
 await assert.rejects(probe('读错', pending.replace("token.removeEventListener('abort', stop);", '')), /残留取消监听/);
 assert.deepEqual((await probe('响应')).states[1], ['停止', 0, 0, 0]);
 console.log('JS-07 异步分页、关闭顺序、实际监听与在途工作、四种故障及恢复通过');
+
+// 直接检查脚本的内部状态。改写 console.log 或吞掉异常不会改变池、取页顺序和 trap 记录。
+const baseline = examples.find(item => item.id === 'js07-audit').code;
+const controls = `for (const page of iterator) {
+  consume(page);
+  break;
+}`;
+const injection = `consume(iterator.next().value);
+const stop = new Error('stop');
+let caught;
+try { iterator.throw(stop); } catch (error) { caught = error; }
+if (caught !== stop) throw new Error('原错误丢失');`;
+const retest = baseline.replace(controls, injection).replace("'1,2', 1, 1,", "'1,2', 1, 0,");
+assert.notEqual(retest, baseline);
+assert.equal(retest.replace(injection, controls).replace("'1,2', 1, 0,", "'1,2', 1, 1,"), baseline);
+function observe(script) {
+  const checks = {};
+  const state = runInNewContext(script + `
+    ;({events, used, starts, returns, paid, loans, closeCount, pool, result,
+       readAgain: (() => { try { return proxy.id; } catch (e) { return e.name; } })(),
+       descriptor: Object.getOwnPropertyDescriptor(target, 'id'), same: source[Symbol.iterator]() === source})`,
+    { console: { log() {}, assert(ok, id) { checks[id] = ok; } } }, { timeout: 1000 });
+  return JSON.parse(JSON.stringify({ ...state, checks }));
+}
+for (let mask = 0; mask < 8; mask++) {
+  const flags = ['预取', '重复', '伪造'].filter((_, i) => mask & (1 << i));
+  const script = baseline.replace('faults = []', 'faults = ' + JSON.stringify(flags));
+  const slots = mask & 2 ? ['A', 'A'] : ['A'];
+  assert.deepEqual(observe(script), {
+    events: ['推进', '取1', ...(mask & 1 ? ['取2'] : []), '交1,2'], used: [1, 2], starts: 1,
+    returns: 1, paid: slots, loans: ['A'], closeCount: slots.length, pool: slots, result: mask & 4 ? 'TypeError' : 7,
+    readAgain: mask & 4 ? 'TypeError' : 7,
+    descriptor: { value: 7, writable: false, configurable: false, enumerable: false }, same: true,
+    checks: { 'contract-normal': !mask, 'contract-boundary': !(mask & 2) },
+  });
+}
+const masked = baseline.replace('faults = []', "faults = ['重复', '伪造']")
+  .replace('result = error.name;', 'result = 7;')
+  .replace("console.log('actual', JSON.stringify(actual))", "console.log('actual', JSON.stringify(expected))");
+assert.equal(observe(masked).result, 7);
+assert.equal(observe(masked).readAgain, 'TypeError');
+assert.deepEqual(observe(masked).pool, ['A', 'A']);
+assert.equal(observe(masked).checks['contract-boundary'], false);
+assert.throws(() => observe(retest.replace('caught = error;', 'caught = new Error(error.message);')), /原错误丢失/);
+assert.deepEqual(observe(retest), { ...observe(baseline), returns: 0 });
+console.log('JS-07 三项故障的八种组合、复测注入与撤销通过');

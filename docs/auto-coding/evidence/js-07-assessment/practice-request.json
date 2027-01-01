@@ -1,0 +1,216 @@
+{
+  "simulatedModel": true,
+  "activityId": "strict-practice@js07-iteration-v1",
+  "payload": {
+    "challengeProfile": "CODING",
+    "stage": "PRACTICE",
+    "vetoItems": [
+      "修复后仍预取、重复归还、吞错、迟到写入或误判固定属性，缺源码、反证或回归",
+      "未保留首考题 3 的具体产出或首考题 4 的受限排错证据",
+      "以资料外经验、空泛描述或预设 PASS/CONTROLLED 状态替代题目要求"
+    ],
+    "requiredJson": {
+      "passed": "boolean",
+      "summary": "string",
+      "checks": [
+        {
+          "label": "string",
+          "passed": "boolean"
+        }
+      ],
+      "nextAction": "string",
+      "mode": "AI"
+    },
+    "knowledgePoint": "JS-07 迭代协议、元编程与资源生命周期",
+    "task": "在站内 Worker 交独立 JavaScript，可分段复用讲义的包装器和可控等待，标明自改部分。每组交输入、预测、实际、原因、断言和重置方法。①用生成器和 finally 按需读 [[1,2],[3,4]]，禁止预取，一次一页，用完 1、2 后 break，核对启动与游标身份、推进、请求页码和交付顺序。②对照耗尽、消费者异常、读取失败和手动两次结束，核对原错误对象、return 通知次数、借用标识、实际归还次数 closeCount 和池状态，借到才还且只还一次。③异步生成器交出 Promise.resolve([5]) 的兑现值，分别记页和数字。④第二页通知已开始再取消，对照漏传和响应信号，核对在途工作、提交归属、监听清理与归还。⑤读目标自有数据属性 id = 7（writable: false、configurable: false），对照正常转发、返回 99 和只改为可写。保留 fixedInput、expected、actual 和 contract-normal、contract-boundary 两条 console.assert",
+    "input": "首考题 3（最小产出）原文：在站内 Worker 交独立 JavaScript，可分段复用讲义的包装器和可控等待，标明自改部分。每组交输入、预测、实际、原因、断言和重置方法。①用生成器和 finally 按需读 [[1,2],[3,4]]，禁止预取，一次一页，用完 1、2 后 break，核对启动与游标身份、推进、请求页码和交付顺序。②对照耗尽、消费者异常、读取失败和手动两次结束，核对原错误对象、return 通知次数、借用标识、实际归还次数 closeCount 和池状态，借到才还且只还一次。③异步生成器交出 Promise.resolve([5]) 的兑现值，分别记页和数字。④第二页通知已开始再取消，对照漏传和响应信号，核对在途工作、提交归属、监听清理与归还。⑤读目标自有数据属性 id = 7（writable: false、configurable: false），对照正常转发、返回 99 和只改为可写。保留 fixedInput、expected、actual 和 contract-normal、contract-boundary 两条 console.assert\n\n首考题 4（受限排错）原文：沿用题 3 输入，按《逐项撤销分页故障》分别启用故障。①只查启动、推进和取页，按游标身份、启动次数和首次交付前后的请求排查预取、重复消费、额外推进。②只查结束与归还，对照同一借用标识、通知、归还记录和池状态，检查重复结束、多个清理出口、缺少重复保护。③单独在第二页开始后取消，只查信号传递、读取响应和提交判断，分别验证工作停止与迟到写入。④只查 id 描述符与 get 转发，核对错误返回、可写条件和 getter 接收对象。再组合①②④逐项撤销，记录剩余问题。各组交症状、候选、反证、根因、最小修复及回归，证据不足可列待补观察\n\n仅可依据 《中文主讲义：JS-07 迭代协议、元编程与资源生命周期》、《在同一次运行中分开核对三个故障》、《逐项撤销分页故障》、《向暂停位置传值和抛错》、《异步迭代把等待也纳入协议》、《取消请求和停止消费需要合作》、《Reflect 保留原本的读取关系》、《代理必须尊重目标已经固定的事实》、《MDN 迭代协议》、《MDN Proxy》、《MDN Reflect》 和本点通过标准完成；不得用通用 PASS/CONTROLLED 模板替换题目给定的输入、预期或异常。",
+    "outputRequirements": [
+      "站内脚本与五组实验的预测、实测、原因和断言",
+      "请求、通知、借还、取消和属性条件的独立证据",
+      "四组反证、最小修复及组合回归"
+    ],
+    "completionCriteria": [
+      "首考题 3 和首考题 4 原文均已绑定到本练习",
+      "提交模板的每个固定栏目都已填写",
+      "固定输入、预期、实际和验证证据均可定位",
+      "站内脚本与五组实验的预测、实测、原因和断言",
+      "请求、通知、借还、取消和属性条件的独立证据",
+      "四组反证、最小修复及组合回归",
+      "代码包含固定输入、expected、actual 与 console.assert，并已成功执行"
+    ],
+    "materialReferences": [
+      {
+        "title": "中文主讲义：JS-07 迭代协议、元编程与资源生命周期",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+        "locator": "打开后定位到“js 07”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "在同一次运行中分开核对三个故障",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/%E5%9C%A8%E5%90%8C%E4%B8%80%E6%AC%A1%E8%BF%90%E8%A1%8C%E4%B8%AD%E5%88%86%E5%BC%80%E6%A0%B8%E5%AF%B9%E4%B8%89%E4%B8%AA%E6%95%85%E9%9A%9C",
+        "locator": "打开后定位到“在同一次运行中分开核对三个故障”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "逐项撤销分页故障",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/%E9%80%90%E9%A1%B9%E6%92%A4%E9%94%80%E5%88%86%E9%A1%B5%E6%95%85%E9%9A%9C",
+        "locator": "打开后定位到“逐项撤销分页故障”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "向暂停位置传值和抛错",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/%E5%90%91%E6%9A%82%E5%81%9C%E4%BD%8D%E7%BD%AE%E4%BC%A0%E5%80%BC%E5%92%8C%E6%8A%9B%E9%94%99",
+        "locator": "打开后定位到“向暂停位置传值和抛错”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "异步迭代把等待也纳入协议",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/%E5%BC%82%E6%AD%A5%E8%BF%AD%E4%BB%A3%E6%8A%8A%E7%AD%89%E5%BE%85%E4%B9%9F%E7%BA%B3%E5%85%A5%E5%8D%8F%E8%AE%AE",
+        "locator": "打开后定位到“异步迭代把等待也纳入协议”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "取消请求和停止消费需要合作",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/%E5%8F%96%E6%B6%88%E8%AF%B7%E6%B1%82%E5%92%8C%E5%81%9C%E6%AD%A2%E6%B6%88%E8%B4%B9%E9%9C%80%E8%A6%81%E5%90%88%E4%BD%9C",
+        "locator": "打开后定位到“取消请求和停止消费需要合作”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "Reflect 保留原本的读取关系",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/reflect-%E4%BF%9D%E7%95%99%E5%8E%9F%E6%9C%AC%E7%9A%84%E8%AF%BB%E5%8F%96%E5%85%B3%E7%B3%BB",
+        "locator": "打开后定位到“reflect 保留原本的读取关系”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "代理必须尊重目标已经固定的事实",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/%E4%BB%A3%E7%90%86%E5%BF%85%E9%A1%BB%E5%B0%8A%E9%87%8D%E7%9B%AE%E6%A0%87%E5%B7%B2%E7%BB%8F%E5%9B%BA%E5%AE%9A%E7%9A%84%E4%BA%8B%E5%AE%9E",
+        "locator": "打开后定位到“代理必须尊重目标已经固定的事实”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "MDN 迭代协议",
+        "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Iteration_protocols",
+        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "MDN Proxy",
+        "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Proxy",
+        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "MDN Reflect",
+        "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Reflect",
+        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
+        "focus": "迭代协议、元编程、资源生命周期"
+      }
+    ],
+    "materialContext": [
+      {
+        "title": "可迭代对象和迭代器分工不同",
+        "source": "js-07-iteration-metaprogramming-resources.md#可迭代对象和迭代器分工不同",
+        "content": "### 可迭代对象和迭代器分工不同\n\n**迭代器（iterator）**负责记住当前读到哪里。它提供 `next()`，每次返回一个结果对象：`value` 是产出的值，`done` 表示是否结束。可迭代对象则负责通过 `[Symbol.iterator]()` 提供迭代器。\n\n把页码范围当作一本共享的书。集合保存起止页码，每个读者有自己的书签，也就是**游标**。`next` 通过闭包记住书签，下次从那里往后读。结果对象只报告这一次读到了什么。\n\n让甲、乙按甲乙甲乙的顺序各读两次。两人都从第 2 页开始，乙第一次会拿到 2 还是 3？先把书签放在集合上，再把它移进创建迭代器的方法里。\n\n```js example=js07-iterator\nfunction pageRange(start, end, shared) {\n  let common = start;\n  return {\n    [Symbol.iterator]() {\n      let own = start;\n      return {\n        next() {\n          const page = shared ? common++ : own++;\n          if (page > end) return { done: true };\n          return { value: page, done: false };\n        },\n      };\n    },\n  };\n}\nfunction alternate(shared) {\n  const pages = pageRange(2, 4, shared);\n  const a = pages[Symbol.iterator]();\n  const b = pages[Symbol.iterator]();\n  return [a, b, a, b].map(it => {\n    const result = it.next();\n    return result.done ? '完' : result.value;\n  }).join(',');\n}\nconsole.log(alternate(true)); // => 2,3,4,完\nconsole.log(alternate(false)); // => 2,2,3,3\nconst pages = pageRange(2, 4, false);\nconsole.log([...pages].join(',')); // => 2,3,4\nconsole.log([...pages].join(',')); // => 2,3,4\n```\n\n`common` 只有一份，甲读走 2 后乙就只能拿到 3。切到 `false`，每次调用 `[Symbol.iterator]()` 都创建一份 `own`。两人共享范围，却互不推进对方的位置。每次重跑 `alternate` 都从新范围开始。还拿不准变量属于哪次调用，可以回看 [JS-01 中多次创建独立状态](../chinese-guides/js-01-execution-context-scope-closure.md#两次创建会得到两份独立状态)。\n\n从 JS-03 来的读者能解释第四次为什么读到“完”，就可以返回。想看同一个游标用两遍会怎样，接着读[生成器与一次性消费](../chinese-guides/js-07-iteration-metaprogramming-resources.md#生成器把暂停位置保存在函数里)。想知道为什么只显示第一页却多读一页，查[分页与读取失败](../chinese-guides/js-07-iteration-metaprogramming-resources.md#next-出错和消费者退出不是一回事)。遇到暂停处传值或抛错，再看[生成器控制](../chinese-guides/js-07-iteration-metaprogramming-resources.md#向暂停位置传值和抛错)。取页需要等待时，再看[异步取页](../chinese-guides/js-07-iteration-metaprogramming-resources.md#异步迭代把等待也纳入协议)。\n\n仅有 `next()` 的对象是迭代器，却不一定能直接交给 `for...of`；还要看它是否也提供 `[Symbol.iterator]()`。许多内置迭代器让这个方法返回自己，因此既是迭代器，也是可迭代对象。\n\n协议也有基本形状要求。`[Symbol.iterator]` 必须可调用并返回对象，`next` 必须是函数，`next()` 必须返回对象，不能只返回一个数字。`done: true` 的结果可以携带最终返回值，但 `for...of` 不会把这个最终值当作普通元素再处理一次。",
+        "truncated": false
+      },
+      {
+        "title": "生成器把暂停位置保存在函数里",
+        "source": "js-07-iteration-metaprogramming-resources.md#生成器把暂停位置保存在函数里",
+        "content": "### 生成器把暂停位置保存在函数里\n\n**生成器（generator）**让我们用普通控制流程编写迭代器，不必手动维护所有状态。函数名之前的 `*` 声明生成器函数；调用它得到生成器对象，真正的函数体要等到 `next()` 才开始执行。\n\n```js example=js07-generator\nfunction* steps() {\n  yield '准备';\n  yield '执行';\n  return '结束';\n}\n\nconst iterator = steps();\nconsole.log(JSON.stringify(iterator.next())); // => {\"value\":\"准备\",\"done\":false}\nconsole.log(JSON.stringify(iterator.next())); // => {\"value\":\"执行\",\"done\":false}\nconsole.log(JSON.stringify(iterator.next())); // => {\"value\":\"结束\",\"done\":true}\nconsole.log([...steps()].join(',')); // => 准备,执行\n```\n\n`yield` 产出一个值，并暂停在当前位置。下一次 `next()` 从暂停处继续，局部变量和控制流程也继续保留。`return` 则结束生成器；正如上面的输出所示，展开结果包含两次 `yield`，不包含最终 `return` 的值。\n\n一个生成器对象通常只有一条前进的轨迹，读完不会自动倒带。需要再次遍历时，应再次调用生成器函数，得到新的对象。\n\n```js example=js07-once\nfunction* letters() {\n  yield '甲';\n  yield '乙';\n}\nconst iterator = letters();\nconsole.log([...iterator].join(',')); // => 甲,乙\nconsole.log([...iterator].length); // => 0\nconsole.log([...letters()].join(',')); // => 甲,乙\n```\n\n这也是“可迭代”不等于“可重复遍历”的原因。设计 API 时应说明传入的是可重复产生迭代器的集合，还是已经开始读取的一次性游标。否则，为了计算长度先展开一次，正式处理时可能已经没有数据了。\n\n`yield*` 可以把一段迭代委托给另一个可迭代对象。它不是普通的函数调用，也不仅仅等同于复制一段 `for` 循环，迭代控制方法也会参与委托。首次使用时先理解值从哪里产出；需要双向通信或复杂组合时，再查询完整协议。",
+        "truncated": false
+      },
+      {
+        "title": "向暂停位置传值和抛错",
+        "source": "js-07-iteration-metaprogramming-resources.md#向暂停位置传值和抛错",
+        "content": "### 向暂停位置传值和抛错\n\n生成器不只向外产出值，调用者也可以把值传回暂停位置。第一次 `next()` 负责启动生成器，此时还没有暂停的 `yield` 可接收参数；之后传给 `next(value)` 的值，会成为上一次 `yield` 表达式的结果。\n\n```js example=js07-next-value\nfunction* askName() {\n  const name = yield '怎么称呼你';\n  return `你好，${name}`;\n}\nconst iterator = askName();\nconsole.log(iterator.next().value); // => 怎么称呼你\nconsole.log(iterator.next('小林').value); // => 你好，小林\n```\n\n`iterator.throw(error)` 则像在当前暂停的 `yield` 处抛出异常。生成器内部可以捕获并继续，也可以让异常向外传播；它并不保证每次都结束生成器。需要测试失败清理时，应确认异常具体从哪里进入，以及内部有没有恢复逻辑。\n\n```js example=js07-throw\nconst events = [];\nfunction* read() {\n  try {\n    yield '第一项';\n  } finally {\n    events.push('关闭');\n  }\n}\nconst iterator = read();\niterator.next();\ntry {\n  iterator.throw(new Error('停止'));\n} catch (error) {\n  events.push(error.message);\n}\nconsole.log(events.join(' → ')); // => 关闭 → 停止\n```",
+        "truncated": false
+      },
+      {
+        "title": "先查漏掉的归还",
+        "source": "js-07-iteration-metaprogramming-resources.md#先查漏掉的归还",
+        "content": "#### 先查漏掉的归还\n\n读第一页时借走一个名额，第二页固定失败。如果把归还只放在 `return` 里，最后还有几个名额？把 `repair` 打开再试。再让循环提前退出，随后手动关闭一次，检查是否重复归还，保持输入和名额不变。\n\n```js example=js07-next-error\nfunction inspect(mode, repair) {\n  const pages = [[1, 2], [3, 4]];\n  const events = [];\n  const failure = new Error('读取失败');\n  let free = 1, returns = 0, closeCount = 0;\n  let index = 0, held = false;\n  function release() {\n    if (repair && !held) return;\n    held = false;\n    free++;\n    closeCount++;\n    events.push('释放');\n  }\n  const cursor = {\n    [Symbol.iterator]() { return this; },\n    next() {\n      if (index === 0) {\n        free--;\n        held = true;\n        events.push('打开');\n      }\n      if (!held) return { done: true };\n      events.push('取' + (index + 1));\n      if (index === 1) {\n        events.push('读错');\n        if (repair) release();\n        throw failure;\n      }\n      return { value: pages[index++], done: false };\n    },\n    return() {\n      returns++;\n      events.push('return');\n      release();\n      return { done: true };\n    },\n  };\n  try {\n    for (const page of cursor) {\n      for (const item of page) events.push('用' + item);\n      if (mode === '重复') break;\n    }\n    if (mode === '重复') cursor.return();\n  } catch (error) {\n    if (error !== failure) throw error;\n    events.push(error.message);\n  }\n  console.log(events.join(' '), returns, closeCount, free);\n}\ninspect('失败', false); // => 打开 取1 用1 用2 取2 读错 读取失败 0 0 0\ninspect('失败', true); // => 打开 取1 用1 用2 取2 读错 释放 读取失败 0 1 1\ninspect('重复', false); // => 打开 取1 用1 用2 return 释放 return 释放 2 2 2\ninspect('重复', true); // => 打开 取1 用1 用2 return 释放 return 2 1 1\n```\n\n最后三列是调用 `return` 的次数、执行归还的次数、剩余名额。前两行都收到同一个读取错误，循环一次也没通知关闭。修复时在抛错前交还名额。后两行中，`break` 已通知一次，调用者又手动通知一次。故障版凭空多出一个名额，修复版用 `held` 拦住第二次归还。两组分别切回 `false` 就能重现故障。每次调用都会重新创建输入和名额。这个游标专门模拟第二页失败，正常耗尽看下一个实验。",
+        "truncated": false
+      },
+      {
+        "title": "先数交付的页，再数使用的项",
+        "source": "js-07-iteration-metaprogramming-resources.md#先数交付的页再数使用的项",
+        "content": "#### 先数交付的页，再数使用的项\n\n把 `Promise.resolve([5])` 单独跑。猜一猜，第一次推进拿到的是数字 5，还是一页？第二次还会拿到 5 吗？\n\n```js example=js07-one-page\nasync function* single() {\n  yield await Promise.resolve([5]);\n}\nconst it = single();\nconst first = await it.next();\nconsole.log(JSON.stringify(first)); // => {\"value\":[5],\"done\":false}\nfor (const item of first.value) console.log(item); // => 5\nconsole.log((await it.next()).done); // => true\n```\n\n`await` 等到数组，`yield` 把整个数组交给调用者。拆开这一页的是内层循环。下面换回同步实验的两页，仍在用完 1、2 后决定是否停止，不把 5 追加为第三页。",
+        "truncated": false
+      },
+      {
+        "title": "谁发出关闭请求，谁等到归还",
+        "source": "js-07-iteration-metaprogramming-resources.md#谁发出关闭请求谁等到归还",
+        "content": "#### 谁发出关闭请求，谁等到归还\n\n先只看末尾五次调用。预测哪几行有“请关”，哪几行有“取2”。再运行整段，对照 `// =>`。每次调用都重新借一个名额。外层游标记录关闭通知，生成器负责归还。第二页由实验决定兑现或拒绝，清理也要跨过一次等待。\n\n```js example=js07-page-close\nasync function trace(mode) {\n  const data = [[1, 2], [3, 4]];\n  const pool = ['名额'], log = [];\n  const readError = new Error('读取失败');\n  const useError = new Error('处理失败');\n  let closeCount = 0;\n  async function* pages() {\n    const slot = pool.pop();\n    log.push('借');\n    try {\n      for (const [i, page] of data.entries()) {\n        log.push('取' + (i + 1));\n        yield await new Promise((resolve, reject) => {\n          if (i === 1 && mode === '读错') reject(readError);\n          else resolve(page);\n        });\n      }\n    } finally {\n      log.push('清理开始');\n      await Promise.resolve();\n      pool.push(slot);\n      closeCount++;\n      log.push('清理结束');\n    }\n  }\n  const source = pages();\n  const cursor = {\n    [Symbol.asyncIterator]() { return this; },\n    next() { return source.next(); },\n    return(value) {\n      log.push('请关');\n      return source.return(value);\n    }\n  };\n  function use(page) {\n    log.push('交' + page.join(','));\n    for (const item of page) log.push('用' + item);\n  }\n  try {\n    if (mode === '手动') {\n      const step = await cursor.next();\n      use(step.value);\n      log.push('停', String(step.done));\n      const end = await cursor.return('结束');\n      log.push(end.value + end.done);\n    } else {\n      for await (const page of cursor) {\n        use(page);\n        if (mode === '早退') { log.push('停'); break; }\n        if (mode === '用错') { log.push('停'); throw useError; }\n      }\n      log.push('循环后');\n    }\n  } catch (error) {\n    if (error !== readError && error !== useError) throw error;\n    log.push(error.message);\n  }\n  if (pool.length !== 1 || pool[0] !== '名额' || closeCount !== 1) {\n    throw new Error('归还不符');\n  }\n  console.log(mode, log.join(' '), closeCount);\n}\nawait trace('读完');\n// => 读完 借 取1 交1,2 用1 用2 取2 交3,4 用3 用4 清理开始 清理结束 循环后 1\nawait trace('早退');\n// => 早退 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 循环后 1\nawait trace('用错');\n// => 用错 借 取1 交1,2 用1 用2 停 请关 清理开始 清理结束 处理失败 1\nawait trace('读错');\n// => 读错 借 取1 交1,2 用1 用2 取2 清理开始 清理结束 读取失败 1\nawait trace('手动');\n// => 手动 借 取1 交1,2 用1 用2 停 false 请关 清理开始 清理结束 结束true 1\n```\n\n| 停在哪里 | 谁继续执行，还要等什么 |\n| --- | --- |\n| 两页用完 | 循环再推进一次，生产者归还后才报告耗尽 |\n| 提前退出 | 循环请求关闭，清理结束才走到循环后 |\n| 处理失败 | 循环通知关闭，清理后外层接到处理错误 |\n| 读取失败 | 生产者清理，推进拒绝后外层接到读取错误 |\n| 手动结束 | 调用者请求关闭，归还后才拿到结束值 |\n\n“读错”没有“请关”。等待 `next()` 就失败了，循环体根本没拿到第二页。这里靠生成器自己的 `finally` 收尾。“手动”的 `false` 是第一页的 `done`，此时停在 `yield`，没有在读第二页。只想核对同步清理的读者现在可以返回。\n\n如果第二次推进已经发出，还能靠同一个方法打断等待吗？继续做[第二页等待中的取消实验](../chinese-guides/js-07-iteration-metaprogramming-resources.md#取消请求和停止消费需要合作)。",
+        "truncated": false
+      },
+      {
+        "title": "等第二页确实开始再离开",
+        "source": "js-07-iteration-metaprogramming-resources.md#等第二页确实开始再离开",
+        "content": "#### 等第二页确实开始再离开\n\n设想你看完第一页后打开了另一份列表。旧列表刚发出第二次 `next()`。现在有两个决定要做：能否让读取停下来？如果仍收到一页，能否写到屏幕上？\n\n先看下面的 `await started`。只有登记好第二页的完成入口，读取函数才通知外面“已经开始”。`finish()` 模拟数据到达，传入错误则模拟读取失败。取消时也走同一个出口，移除监听、结束工作、拒绝等待。即使漏传信号，实验最后仍会主动放行，不靠猜测延时。\n\n预测“漏传”“响应”“排队”三行中，停止后谁还在读，谁会交出 3、4。每行的“在读”是发出指令后、手动放行前的读数。末尾依次是屏幕内容、工作数、监听数、归还次数和可用名额。\n\n```js example=js07-pending\nasync function inspect(mode) {\n  const controller = new AbortController();\n  const { signal } = controller;\n  const reason = new Error('离开');\n  const failure = new Error('读取失败');\n  const data = [[1, 2], [3, 4]];\n  const pool = ['名额'], screen = [], log = [];\n  let active = 0, listeners = 0, closes = 0;\n  let current = true;\n  let markStarted, finish;\n  const started = new Promise(resolve => { markStarted = resolve; });\n\n  function readSecond(token) {\n    return new Promise((resolve, reject) => {\n      token?.throwIfAborted();\n      active++;\n      log.push('取2');\n      const stop = () => finish(token.reason);\n      finish = error => {\n        if (!active) return;\n        active--;\n        if (token) {\n          token.removeEventListener('abort', stop);\n          listeners--;\n        }\n        if (error !== undefined) reject(error);\n        else resolve(data[1]);\n      };\n      if (token) {\n        token.addEventListener('abort', stop);\n        listeners++;\n      }\n      markStarted();\n    });\n  }\n\n  async function* pages() {\n    signal.throwIfAborted();\n    const slot = pool.pop();\n    log.push('借', '取1');\n    try {\n      yield data[0];\n      signal.throwIfAborted();\n      yield await readSecond(mode === '漏传' ? undefined : signal);\n    } finally {\n      log.push('清理开始');\n      await Promise.resolve();\n      pool.push(slot);\n      closes++;\n      log.push('清理结束');\n    }\n  }\n\n  const it = pages();\n  function receive(step) {\n    log.push('交' + step.value.join(',') + '/' + step.done);\n    if (current) screen.push(...step.value);\n  }\n  if (mode === '预取消') controller.abort(reason);\n  try {\n    receive(await it.next());\n    const pending = it.next();\n    await started;\n    if (mode === '正常') finish();\n    else if (mode === '读错') finish(failure);\n    else {\n      current = false;\n      log.push('停');\n      if (mode === '排队') {\n        log.push('请关');\n        const closing = it.return('结束');\n        log.push('在读' + active);\n        finish();\n        receive(await pending);\n        const end = await closing;\n        log.push(end.value + '/' + end.done);\n      } else {\n        controller.abort(reason);\n        log.push('在读' + active);\n        finish();\n      }\n    }\n    if (mode !== '排队') receive(await pending);\n  } catch (error) {\n    if (error !== reason && error !== failure) throw error;\n    log.push(error.message);\n  }\n  for (const label of ['关', '再关']) {\n    const end = await it.return(label);\n    log.push(end.value + '/' + end.done);\n  }\n  console.log(mode, log.join(' '), screen.join(',') || '空',\n    active, listeners, closes, pool.length);\n  if (active || listeners || pool[0] !== '名额' || pool.length !== 1 ||\n      closes !== Number(mode !== '预取消')) throw new Error('资源不符');\n  if (!current && screen.length !== 2) throw new Error('迟到写入');\n  return { log, screen, active, listeners, closes, pool };\n}\nfor (const mode of ['预取消', '正常', '读错', '漏传', '响应', '排队']) {\n  await inspect(mode);\n}\n// => 预取消 离开 关/true 再关/true 空 0 0 0 1\n// => 正常 借 取1 交1,2/false 取2 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2,3,4 0 0 1 1\n// => 读错 借 取1 交1,2/false 取2 清理开始 清理结束 读取失败 关/true 再关/true 1,2 0 0 1 1\n// => 漏传 借 取1 交1,2/false 取2 停 在读1 交3,4/false 清理开始 清理结束 关/true 再关/true 1,2 0 0 1 1\n// => 响应 借 取1 交1,2/false 取2 停 在读0 清理开始 清理结束 离开 关/true 再关/true 1,2 0 0 1 1\n// => 排队 借 取1 交1,2/false 取2 停 请关 在读1 交3,4/false 清理开始 清理结束 结束/true 关/true 再关/true 1,2 0 0 1 1\n```\n\n从输出中找“取2”，沿着这一行往右读。\n\n- **漏传**时，外面的信号已经取消，里面仍有一份工作。直到手动放行，推进才兑现。调用者收到整页，但列表已经过期，屏幕仍是 1、2。随后第一次“关”才让暂停的生成器清理。\n- **响应**时，监听函数先把工作数降到 0。后来的 `finish()` 已经无事可做。第二次推进等生成器清理完才以原来的“离开”拒绝。对照“读错”，两者都没交付第二页，但错误对象不同。这里用两个已知的 Error 对象核对身份，陌生错误继续抛出。\n- **排队**时，没有发取消信号。异步生成器按顺序处理请求，`return('结束')` 排在未完成的推进后。放行前仍在读，放行后推进给出第二页，关闭请求最终给出 `{ value: '结束', done: true }`。如果先等关闭再放行，两边都会一直等。这里记录的是调用者读到结果的顺序，生成器可以在调用者恢复前就开始收尾。\n\n“预取消”连借用都没发生，所以归还为 0。“正常”拿完两页后主动关，和上一节再推进到耗尽的做法不同。每行最后都再次请求结束，核对可用名额仍为 1。只还一次靠这段代码把归还集中在一个出口，其他迭代器要另查实现。",
+        "truncated": false
+      },
+      {
+        "title": "每次只改一处再恢复",
+        "source": "js-07-iteration-metaprogramming-resources.md#每次只改一处再恢复",
+        "content": "#### 每次只改一处再恢复\n\n1. 把 `readSecond(mode === '漏传' ? undefined : signal)` 改成 `readSecond()`。现在“响应”也会显示“在读1”并交付第二页。恢复参数后重跑，应重新看到“在读0”和“离开”。\n2. 去掉 `if (current)`，保留写入。观察“漏传”的屏幕变成 1、2、3、4，随后报“迟到写入”。恢复判断。真实页面可用[JS-05 的版本判断](../chinese-guides/js-05-promise-errors-async-control-flow.md#新请求开始后旧请求的清理也可能过期)保护数据和加载状态。\n3. 在 `closes++` 后再写一次 `pool.push(slot)`。正常行最后两数变成 1、2，计数器漏记了额外归还，名额检查仍会报错。删掉多余一行。\n\n每次重新运行整段，信号、等待、名额和计数都会重建。如果能说出停止后还有谁在工作、谁可以更新屏幕、哪一步说明资源已经归还，就可以用“返回原文位置”逐层返回。要复习如何移除监听，回看 [JS-05 的可取消等待](../chinese-guides/js-05-promise-errors-async-control-flow.md#可取消的等待需要处理开始前和结束后的情况)。",
+        "truncated": false
+      },
+      {
+        "title": "Reflect 保留原本的读取关系",
+        "source": "js-07-iteration-metaprogramming-resources.md#reflect-保留原本的读取关系",
+        "content": "### Reflect 保留原本的读取关系\n\n读取 `child.label` 时，先找子对象自己的属性，找不到才沿原型继续找。本例把代理 `proxy` 设为子对象的原型。代理的 `get` 拦截这次读取，目标对象上的 `get label()` 则是读取属性时才执行的函数，叫 getter。两处都有 `get`，职责不同。\n\n先猜 getter 里的 `this.name` 会取谁的名字。`Reflect.get(object, key, receiver)` 从 `object` 开始找属性，把 `receiver` 作为 getter 的 `this`。这个接收对象就是最初发起读取的 `child`。下面固定同一个子对象、原型和读取表达式，只切换转发方式。\n\n```js example=js07-receiver\nlet keepReceiver = true;\nlet seen;\nconst target = {\n  name: '目标对象',\n  get label() {\n    seen = this;\n    return this.name;\n  },\n};\nconst proxy = new Proxy(target, {\n  get(object, key, receiver) {\n    return keepReceiver ? Reflect.get(object, key, receiver) : object[key];\n  },\n});\nconst child = Object.create(proxy);\nchild.name = '子对象';\nfunction read() {\n  seen = undefined;\n  const name = child.label;\n  console.log(seen === child, seen === target, name);\n}\nread(); // => true false 子对象\nkeepReceiver = false;\nread(); // => false true 目标对象\nkeepReceiver = true;\nread(); // => true false 子对象\n```\n\n两列布尔值直接核对 getter 中的 `this` 是否依次等于子对象、目标对象。中间那次 `object[key]` 从目标重新发起读取，等同于省略第三个参数的 `Reflect.get(object, key)`。目标自己成了接收对象。恢复第三个参数，名字也随之恢复。能解释中间一行就可以返回。若还分不清属性在哪、谁在读，可回看 [JS-02 的 getter 接收对象](../chinese-guides/js-02-prototype-object-model-this.md#getter-为什么也要关心接收对象)。\n\n把代理自己作为 `Reflect.get` 的第一个参数会再次进入拦截函数，可能无限递归。写入也要保留接收对象，用 `return Reflect.set(object, key, value, receiver)` 传回成功与否。直接返回 `true` 并不会替你写入，返回 `false` 时严格模式下的赋值会抛出 TypeError。",
+        "truncated": false
+      },
+      {
+        "title": "代理必须尊重目标已经固定的事实",
+        "source": "js-07-iteration-metaprogramming-resources.md#代理必须尊重目标已经固定的事实",
+        "content": "### 代理必须尊重目标已经固定的事实\n\n**不变量（invariant）**是代理必须遵守的目标对象约束。先只看目标自己的数据属性 `id`。它的值为 7，不能写入（`writable: false`），也不能重新配置（`configurable: false`）。这两个条件同时成立时，代理读取必须报告与目标相同的值。需要了解这些开关时，选读 [PREJS-08 属性描述符](../chinese-guides/javascript-property-descriptors.md#prejs-08)。\n\n先正常转发，再让拦截函数返回 99。第三次保留 99，只把可写开关改成 `true`。预测哪次读不到结果。每次新建目标，因为已经锁定的属性不能直接改回可写。\n\n```js example=js07-invariant\nfunction probe(writable, fake) {\n  const target = {};\n  Object.defineProperty(target, 'id', {\n    value: 7, writable, configurable: false,\n  });\n  const descriptor = Object.getOwnPropertyDescriptor(target, 'id');\n  let offered;\n  const proxy = new Proxy(target, {\n    get(object, key, receiver) {\n      offered = fake ? 99 : Reflect.get(object, key, receiver);\n      return offered;\n    },\n  });\n  let result;\n  try {\n    result = proxy.id;\n  } catch (error) {\n    if (!(error instanceof TypeError)) throw error;\n    result = error.name;\n  }\n  console.log(descriptor.writable, descriptor.configurable,\n    target.id, offered, result);\n}\nprobe(false, false); // => false false 7 7 7\nprobe(false, true); // => false false 7 99 TypeError\nprobe(true, true); // => true false 7 99 99\n```\n\n每行依次是可写、可配置、目标实际值、拦截函数交出的值和调用者得到的结果。第二行证明函数已交出 99，但引擎检查时发现它与固定的 7 冲突，读取才抛错。第三行仍不可配置，却允许读到 99，目标也仍然是 7。要修复第二行，撤销伪造，按第一行转发即可。\n\n其他属性要查各自的规则。例如不可配置的自有访问器属性若没有 getter，代理读取必须返回 `undefined`。枚举键、报告描述符和扩展对象也各有约束。\n\n还有一类错误来自方法对接收对象的要求。Map、Date 的方法可能需要内部槽，类的方法也可能访问私有字段。代理自身未必拥有这些状态，即使没有拦截函数，调用也可能失败。统一用 `bind(target)` 又会改变方法身份和接收对象，应按实际方法验证。读到这里即可返回原课程。",
+        "truncated": false
+      },
+      {
+        "title": "在同一次运行中分开核对三个故障",
+        "source": "js-07-iteration-metaprogramming-resources.md#在同一次运行中分开核对三个故障",
+        "content": "### 在同一次运行中分开核对三个故障\n\n从别的课程来查一个问题，解开疑问就可以返回原文。想参加 JS-07 专项选修考核，再用下面的脚本搭起同步基线。把它复制到 JS-07 详情里的练习区，先预测第一行。在这个任务中，哪怕第二页最后被丢弃，也不允许提前取它。\n\n```js example=js07-audit runtime=project\nconst fixedInput = [[1, 2], [3, 4]];\nconst faults = [];\nconst pool = ['A'], events = [], loans = [], paid = [], used = [];\nlet starts = 0, returns = 0, closeCount = 0;\nfunction* open() {\n  const slot = pool.pop();\n  loans.push(slot);\n  const take = n => {\n    events.push('取' + n);\n    return fixedInput[n - 1];\n  };\n  function release() {\n    pool.push(slot);\n    paid.push(slot);\n    closeCount++;\n  }\n  try {\n    const first = take(1);\n    const next = faults.includes('预取') ? take(2) : null;\n    yield first;\n    yield next ?? take(2);\n  } finally {\n    release();\n    if (faults.includes('重复')) release();\n  }\n}\nconst source = open();\nconst iterator = {\n  [Symbol.iterator]() { return this; },\n  next() {\n    events.push('推进');\n    return source.next();\n  },\n  return() {\n    returns++;\n    return source.return();\n  },\n  throw(error) { return source.throw(error); },\n};\nfunction consume(page) {\n  events.push('交' + page.join(','));\n  used.push(...page);\n}\nstarts++;\nfor (const page of iterator) {\n  consume(page);\n  break;\n}\nconst target = Object.defineProperty({}, 'id', {\n  value: 7, configurable: false, writable: false,\n});\nconst proxy = new Proxy(target, {\n  get(t, key, receiver) {\n    return faults.includes('伪造') ? 99 : Reflect.get(t, key, receiver);\n  },\n});\nlet result;\ntry {\n  result = proxy.id;\n} catch (error) {\n  if (!(error instanceof TypeError)) throw error;\n  result = error.name;\n}\nconst expected = ['推进 取1 交1,2', '1,2', 1, 1, 'A', 'A', 1, 'A', 7];\nconst actual = [events.join(' '), used.join(), starts, returns,\n  loans.join(), paid.join(), closeCount, pool.join(), result];\nconsole.log('fixedInput', JSON.stringify(fixedInput));\nconsole.log('expected', JSON.stringify(expected));\nconsole.log('actual', JSON.stringify(actual));\n// => fixedInput [[1,2],[3,4]]\n// => expected [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\n// => actual [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\nconsole.assert(JSON.stringify(actual) === JSON.stringify(expected), 'contract-normal');\nconsole.assert(paid.length === 1 && paid[0] === loans[0] &&\n  pool.length === 1 && pool[0] === loans[0], 'contract-boundary');\n```\n\n从左到右读实际值，依次是推进与交付顺序、使用的数字、启动次数、关闭通知次数、借到和还回的标识、实际归还次数、池中标识、代理读取结果。这里只有一个游标，循环推进它一次，生成器在第一次 yield 暂停。循环退出时通知它结束，生成器在 finally 中归还。没有借用就不用归还。显式管理资源意味着约定谁取得、何时释放、出错时如何收尾。它需要额外的清理代码，却让下一个借用者知道何时可以开始。",
+        "truncated": false
+      },
+      {
+        "title": "逐项撤销分页故障",
+        "source": "js-07-iteration-metaprogramming-resources.md#逐项撤销分页故障",
+        "content": "### 逐项撤销分页故障\n\n每次只改上面脚本的 faults 数组，重跑整段就能重置池与游标。失败的断言是观察入口，先看 actual 各列。\n\n- 放入 `'预取'`。第二次取页在第一次交付前，且只启动一次、只有一个推进。若记录没有顺序，再给每次启动和游标分配编号，区分另开循环和同一游标又推进了一次。\n- 换成 `'重复'`。一次通知却还了两次 A。沿两处 release 调用检查，删掉多余出口。若允许重试，还要像“先查漏掉的归还”那样记录是否仍持有名额。\n- 换成 `'伪造'`。读取抛出的 TypeError 留在最后一列。恢复转发，另用固定属性实验只改可写条件。getter 读错名字则查接收对象。\n- 同时放入三项，按上面顺序每次删一项。第一次只恢复取页顺序，第二次池中只剩一个 A，最后读到 7。异步故障另跑“等第二页确实开始再离开”，不要用延时猜取消位置。\n\n完整练习还要补齐异常和异步对照。把独立片段放入各自的花括号，等所有异步工作结束再汇总断言。两条自检分别核对正常与边界结果。提交时标明自己改过的行，并把失败时的原始记录放在验证栏。",
+        "truncated": false
+      }
+    ],
+    "contextCoverage": {
+      "fixtureManifest": {
+        "version": "js07-iteration-v1",
+        "blocks": {
+          "js07-generator": "4854e862edc61a73fe9d27996370cd1e6fc8b598ad07ccd6546b72e886cbd47d",
+          "js07-once": "5c268df842d062bbde479aab009ac4d974fc039ff020103a71d32f629947a8cc",
+          "js07-next-value": "92b971e1915a007318b264e6934d09daa42294659f8b2047498b167d86ec8dfc",
+          "js07-throw": "f8fcfed5e533a498c36d6ecfbb978cb474a1afb13763bd612f6bf6cfe55be7c1",
+          "js07-next-error": "776295f57870a265448070f5b02a4f2b1520ebe1d5912b41bf9840ba090d76c8",
+          "js07-one-page": "036a306aee5f6fea6d9053a8c0df43b3fc212100b7a31059fe731500359aacc3",
+          "js07-page-close": "f3ea22c318e022f29d1a9ff9ae7a13e9b81454490736df63bbcd70032f57e6d9",
+          "js07-pending": "109233ea2230258745ec72ffc833a4b021cfcf700f3c39958f5300c31d7efeaf",
+          "js07-receiver": "6ede68fbc592f996ab01cb7c771cf016c8e4726308ea30225d6c05b905d81578",
+          "js07-invariant": "3d760df65f08b0b82fa604dbc75ef51375268c1d0b718ba081c081e6f000b55b",
+          "js07-audit": "48cbafd670f2f9f620683412cf14514dd2a7e82c786819d073b61cfe4b5dabe6",
+          "js07-iterator": "db08ccafc6fd56b46989809b7c89fc6651457027d39c878819ad0c8364111928"
+        }
+      },
+      "contentDigest": "7384b900edb8f8f1852fa27b47f87dc36a8582bcf984d8a49b0a5eb239a0857e",
+      "contractVersion": "js07-iteration-v1",
+      "budget": 24000,
+      "used": 20489,
+      "releaseUsed": 23708,
+      "omitted": [],
+      "complete": true,
+      "scope": "仅覆盖当前版本已审读的任务机制；外链为参考元数据，未作为已发送正文。"
+    },
+    "passCriteria": "只评题 3、4。逐步对照源码与客户端输出，核对请求与交付顺序、游标身份、原错误、关闭通知、同一借用的归还记录和池状态、取消时工作与提交、监听清理及代理描述符。故障版保留原始失败。练习否决项：修复后仍预取、重复归还、吞错、迟到写入或误判固定属性，缺反证、组合回归或只有预写日志。",
+    "submissionMd": "# 首考题 3：实现说明\n仅用于验证模型请求边界的模拟提交。\n\n# 固定输入\n仅用于验证模型请求边界的模拟提交。\n\n# 预期输出\n仅用于验证模型请求边界的模拟提交。\n\n# 实际输出\n仅用于验证模型请求边界的模拟提交。\n\n# 首考题 4：异常、根因与修复\n仅用于验证模型请求边界的模拟提交。\n\n# 资料机制映射\n仅用于验证模型请求边界的模拟提交。\n\n# 验证证据\n仅用于验证模型请求边界的模拟提交。\n",
+    "code": "const fixedInput = [[1, 2], [3, 4]];\nconst faults = [];\nconst pool = ['A'], events = [], loans = [], paid = [], used = [];\nlet starts = 0, returns = 0, closeCount = 0;\nfunction* open() {\n  const slot = pool.pop();\n  loans.push(slot);\n  const take = n => {\n    events.push('取' + n);\n    return fixedInput[n - 1];\n  };\n  function release() {\n    pool.push(slot);\n    paid.push(slot);\n    closeCount++;\n  }\n  try {\n    const first = take(1);\n    const next = faults.includes('预取') ? take(2) : null;\n    yield first;\n    yield next ?? take(2);\n  } finally {\n    release();\n    if (faults.includes('重复')) release();\n  }\n}\nconst source = open();\nconst iterator = {\n  [Symbol.iterator]() { return this; },\n  next() {\n    events.push('推进');\n    return source.next();\n  },\n  return() {\n    returns++;\n    return source.return();\n  },\n  throw(error) { return source.throw(error); },\n};\nfunction consume(page) {\n  events.push('交' + page.join(','));\n  used.push(...page);\n}\nstarts++;\nfor (const page of iterator) {\n  consume(page);\n  break;\n}\nconst target = Object.defineProperty({}, 'id', {\n  value: 7, configurable: false, writable: false,\n});\nconst proxy = new Proxy(target, {\n  get(t, key, receiver) {\n    return faults.includes('伪造') ? 99 : Reflect.get(t, key, receiver);\n  },\n});\nlet result;\ntry {\n  result = proxy.id;\n} catch (error) {\n  if (!(error instanceof TypeError)) throw error;\n  result = error.name;\n}\nconst expected = ['推进 取1 交1,2', '1,2', 1, 1, 'A', 'A', 1, 'A', 7];\nconst actual = [events.join(' '), used.join(), starts, returns,\n  loans.join(), paid.join(), closeCount, pool.join(), result];\nconsole.log('fixedInput', JSON.stringify(fixedInput));\nconsole.log('expected', JSON.stringify(expected));\nconsole.log('actual', JSON.stringify(actual));\n// => fixedInput [[1,2],[3,4]]\n// => expected [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\n// => actual [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\nconsole.assert(JSON.stringify(actual) === JSON.stringify(expected), 'contract-normal');\nconsole.assert(paid.length === 1 && paid[0] === loans[0] &&\n  pool.length === 1 && pool[0] === loans[0], 'contract-boundary');",
+    "executionOutput": "fixedInput expected actual\n[ASSERT PASS] contract-normal\n[ASSERT PASS] contract-boundary",
+    "executionStatus": "SUCCESS"
+  }
+}

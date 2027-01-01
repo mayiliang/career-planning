@@ -131,7 +131,8 @@ test('迭代讲义逐例在站内 Worker 连跑两轮，预取触发页码断言
         runs.push({ pass, id, fault: fault.split('\n    at ')[0] });
       }
       const log = (await execute(code, 'SUCCESS')).split('\n');
-      expect(log, id).toEqual(expected);
+      expect(log, id).toEqual(id === 'js07-audit'
+        ? [...expected, '[ASSERT PASS] contract-normal', '[ASSERT PASS] contract-boundary'] : expected);
       runs.push({ pass, id, log });
     }
     expect(snapshot()).toEqual(before);

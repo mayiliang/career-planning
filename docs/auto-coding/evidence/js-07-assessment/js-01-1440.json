@@ -1,0 +1,24 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "159.0.8154.113",
+  "steps": [
+    {
+      "label": "JS-07：让资源的打开和关闭待在一起",
+      "y": 9614,
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-01-execution-context-scope-closure.md/js-01",
+      "title": "让资源的打开和关闭待在一起",
+      "target": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#%E8%AE%A9%E8%B5%84%E6%BA%90%E7%9A%84%E6%89%93%E5%BC%80%E5%92%8C%E5%85%B3%E9%97%AD%E5%BE%85%E5%9C%A8%E4%B8%80%E8%B5%B7"
+    },
+    {
+      "label": "异步迭代",
+      "y": 8094,
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#%E8%AE%A9%E8%B5%84%E6%BA%90%E7%9A%84%E6%89%93%E5%BC%80%E5%92%8C%E5%85%B3%E9%97%AD%E5%BE%85%E5%9C%A8%E4%B8%80%E8%B5%B7",
+      "title": "异步迭代把等待也纳入协议",
+      "target": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#%E5%BC%82%E6%AD%A5%E8%BF%AD%E4%BB%A3%E6%8A%8A%E7%AD%89%E5%BE%85%E4%B9%9F%E7%BA%B3%E5%85%A5%E5%8D%8F%E8%AE%AE"
+    }
+  ],
+  "writes": []
+}

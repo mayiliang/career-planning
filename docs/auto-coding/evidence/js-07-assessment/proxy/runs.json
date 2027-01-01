@@ -1,0 +1,82 @@
+{
+  "browser": "159.0.8154.113",
+  "version": "3.5.43",
+  "runs": [
+    {
+      "pass": 1,
+      "id": "js07-proxy",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2",
+        "3 无",
+        "3 get page"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-receiver",
+      "log": [
+        "true false 子对象",
+        "false true 目标对象",
+        "true false 子对象"
+      ]
+    },
+    {
+      "pass": 1,
+      "id": "js07-invariant",
+      "log": [
+        "false false 7 7 7",
+        "false false 7 99 TypeError",
+        "true false 7 99 99"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-proxy",
+      "log": [
+        "false",
+        "1 get page",
+        "1 无",
+        "2 set page=2",
+        "3 无",
+        "3 get page"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-receiver",
+      "log": [
+        "true false 子对象",
+        "false true 目标对象",
+        "true false 子对象"
+      ]
+    },
+    {
+      "pass": 2,
+      "id": "js07-invariant",
+      "log": [
+        "false false 7 7 7",
+        "false false 7 99 TypeError",
+        "true false 7 99 99"
+      ]
+    },
+    {
+      "id": "vue02-proxy",
+      "log": [
+        "false true",
+        "第 1 页",
+        "第 2 页"
+      ]
+    },
+    {
+      "id": "vue02-raw-write",
+      "log": [
+        "0",
+        "1 0",
+        "4"
+      ]
+    }
+  ]
+}

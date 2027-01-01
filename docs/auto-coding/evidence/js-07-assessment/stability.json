@@ -1,0 +1,37 @@
+{
+  "base": "246d781",
+  "guide": "docs/knowledge/chinese-guides/js-07-iteration-metaprogramming-resources.md",
+  "preservedHeadings": 23,
+  "unchangedBlocks": 20,
+  "unchanged": [
+    "docs/knowledge/chinese-guides/js-01-execution-context-scope-closure.md",
+    "docs/knowledge/chinese-guides/js-02-prototype-object-model-this.md",
+    "docs/knowledge/chinese-guides/js-03-types-equality-copy-immutability.md",
+    "docs/knowledge/chinese-guides/js-05-promise-errors-async-control-flow.md",
+    "docs/knowledge/chinese-guides/vue-02-ref-reactive-computed-boundaries.md"
+  ],
+  "workerRuns": 42,
+  "examples": [
+    "js07-builtins",
+    "js07-iterator",
+    "js07-generator",
+    "js07-once",
+    "js07-next-value",
+    "js07-throw",
+    "js07-borrow",
+    "js07-cleanup",
+    "js07-next-error",
+    "js07-pages",
+    "js07-reuse",
+    "js07-return-yield",
+    "js07-async",
+    "js07-one-page",
+    "js07-page-close",
+    "js07-cancellation",
+    "js07-pending",
+    "js07-proxy",
+    "js07-receiver",
+    "js07-invariant",
+    "js07-audit"
+  ]
+}

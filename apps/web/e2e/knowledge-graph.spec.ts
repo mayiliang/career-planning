@@ -98,6 +98,28 @@ for (const width of [1440, 390]) test('图谱跨域键盘往返 ' + width, async
   await writeFile(join(evidence, width + '.json'), JSON.stringify({ browser: browser.version(), viewport: page.viewportSize(), paths }, null, 2));
 });
 
+test('图谱筛选后的画布更新保留刚移入搜索结果的焦点', async ({ page }) => {
+  await page.goto(path + '?domain=11&point=VUE-05');
+  await expect(page.locator('.graph-inspector')).toBeFocused();
+  await page.getByLabel('定位知识点').fill('VUE-04');
+  const result = page.locator('.search-results button').filter({ hasText: 'VUE-04' }).first();
+  await expect(result).toBeVisible();
+  // 在同一帧内完成筛选和焦点移动，稳定覆盖画布回调晚于搜索操作的顺序。
+  await result.evaluate(button => {
+    const filter = document.querySelector<HTMLSelectElement>('[aria-label="筛选知识状态"]')!;
+    filter.focus();
+    filter.value = 'MASTERED';
+    filter.dispatchEvent(new Event('change', { bubbles: true }));
+    button.focus();
+  });
+  await expect(page).toHaveURL(/status=MASTERED/);
+  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+  await expect(result).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.graph-inspector > strong')).toContainText('VUE-04');
+  await expect(page.getByLabel('筛选知识状态')).toHaveValue('ALL');
+});
+
 test('图谱筛选、隐藏目标、迟到请求、缺失与失败重试', async ({ page }) => {
   expect((await page.request.post('/api/v1/import/reset-learning-progress', { data: {} })).ok()).toBe(true);
   const panel = page.locator('.graph-inspector');

@@ -1,0 +1,156 @@
+{
+  "activityId": "strict-practice",
+  "result": {
+    "contractVersion": null,
+    "contractSnapshot": null,
+    "readOnly": false,
+    "id": "70dbd2cf-08b0-4610-91d5-fc2cb771d3ba",
+    "knowledgePointCode": "JS-07",
+    "activityId": "strict-practice",
+    "submissionMd": "# 首考题 3：实现说明\n仅用于验证模型请求边界的模拟提交。\n\n# 固定输入\n仅用于验证模型请求边界的模拟提交。\n\n# 预期输出\n仅用于验证模型请求边界的模拟提交。\n\n# 实际输出\n仅用于验证模型请求边界的模拟提交。\n\n# 首考题 4：异常、根因与修复\n仅用于验证模型请求边界的模拟提交。\n\n# 资料机制映射\n仅用于验证模型请求边界的模拟提交。\n\n# 验证证据\n仅用于验证模型请求边界的模拟提交。\n",
+    "code": "const fixedInput=[],expected=[],actual=[]; console.assert(true);",
+    "language": null,
+    "executionOutput": "fixedInput expected actual\n[ASSERT PASS] contract-normal\n[ASSERT PASS] contract-boundary",
+    "executionStatus": "SUCCESS",
+    "validationJson": "{\"passed\":false,\"summary\":\"模拟\",\"checks\":[{\"label\":\"首考题 3 原文已绑定到任务\",\"passed\":true},{\"label\":\"首考题 4 受限排错原文已绑定到任务\",\"passed\":true},{\"label\":\"已填写固定栏目：首考题 3：实现说明\",\"passed\":true},{\"label\":\"已填写固定栏目：固定输入\",\"passed\":true},{\"label\":\"已填写固定栏目：预期输出\",\"passed\":true},{\"label\":\"已填写固定栏目：实际输出\",\"passed\":true},{\"label\":\"已填写固定栏目：首考题 4：异常、根因与修复\",\"passed\":true},{\"label\":\"已填写固定栏目：资料机制映射\",\"passed\":true},{\"label\":\"已填写固定栏目：验证证据\",\"passed\":true},{\"label\":\"固定输入、预期、实际和验证证据均已保留\",\"passed\":true},{\"label\":\"代码保留 fixedInput、expected 与 actual\",\"passed\":true},{\"label\":\"代码包含针对具体预期的断言\",\"passed\":true},{\"label\":\"脚本已在站内执行成功\",\"passed\":true},{\"label\":\"执行输出保留固定输入、预期和实际值\",\"passed\":true}],\"nextAction\":\"补充\",\"mode\":\"AI\",\"validationLevel\":\"SEMANTIC\"}",
+    "status": "DRAFT",
+    "createdAt": "2026-12-31T11:36:38.436Z",
+    "updatedAt": "2026-12-31T11:36:38.490Z",
+    "validation": {
+      "passed": false,
+      "summary": "模拟",
+      "checks": [
+        {
+          "label": "首考题 3 原文已绑定到任务",
+          "passed": true
+        },
+        {
+          "label": "首考题 4 受限排错原文已绑定到任务",
+          "passed": true
+        },
+        {
+          "label": "已填写固定栏目：首考题 3：实现说明",
+          "passed": true
+        },
+        {
+          "label": "已填写固定栏目：固定输入",
+          "passed": true
+        },
+        {
+          "label": "已填写固定栏目：预期输出",
+          "passed": true
+        },
+        {
+          "label": "已填写固定栏目：实际输出",
+          "passed": true
+        },
+        {
+          "label": "已填写固定栏目：首考题 4：异常、根因与修复",
+          "passed": true
+        },
+        {
+          "label": "已填写固定栏目：资料机制映射",
+          "passed": true
+        },
+        {
+          "label": "已填写固定栏目：验证证据",
+          "passed": true
+        },
+        {
+          "label": "固定输入、预期、实际和验证证据均已保留",
+          "passed": true
+        },
+        {
+          "label": "代码保留 fixedInput、expected 与 actual",
+          "passed": true
+        },
+        {
+          "label": "代码包含针对具体预期的断言",
+          "passed": true
+        },
+        {
+          "label": "脚本已在站内执行成功",
+          "passed": true
+        },
+        {
+          "label": "执行输出保留固定输入、预期和实际值",
+          "passed": true
+        }
+      ],
+      "nextAction": "补充",
+      "mode": "AI",
+      "validationLevel": "SEMANTIC"
+    }
+  },
+  "request": {
+    "challengeProfile": "CODING",
+    "requiredJson": {
+      "passed": "boolean",
+      "summary": "string",
+      "checks": [
+        {
+          "label": "string",
+          "passed": "boolean"
+        }
+      ],
+      "nextAction": "string",
+      "mode": "AI"
+    },
+    "knowledgePoint": "JS-07 迭代协议、元编程与资源生命周期",
+    "task": "固定 fixture 为页码 `[[1,2],[3,4]]`、第二页前 `break`、异步页 `Promise.resolve([5])` 和资源 `closeCount`；实现惰性迭代器、异步生成器及资源包装器，交付消费输出、`return/throw` 清理测试、`closeCount===1` 断言与代理不变量记录",
+    "input": "首考题 3（最小产出）原文：固定 fixture 为页码 `[[1,2],[3,4]]`、第二页前 `break`、异步页 `Promise.resolve([5])` 和资源 `closeCount`；实现惰性迭代器、异步生成器及资源包装器，交付消费输出、`return/throw` 清理测试、`closeCount===1` 断言与代理不变量记录\n\n首考题 4（受限排错）原文：给定异常“`break` 后仍拉取第二页，`closeCount=2`，代理读取 non-configurable 属性报错”；仅在迭代器 `return`、重复消费、Proxy/Reflect 不变量三项中排查，提交证伪日志、根因修复和成功/异常/取消回归\n\n仅可依据 《中文主讲义：JS-07 迭代协议、元编程与资源生命周期》、《MDN 迭代协议》、《MDN Proxy》、《MDN Reflect》 和本点通过标准完成；不得用通用 PASS/CONTROLLED 模板替换题目给定的输入、预期或异常。",
+    "outputRequirements": [
+      "题 3 的可执行实现",
+      "固定输入、预期、实际输出与断言",
+      "题 4 的异常、根因、修复和回归证据"
+    ],
+    "completionCriteria": [
+      "首考题 3 和首考题 4 原文均已绑定到本练习",
+      "提交模板的每个固定栏目都已填写",
+      "固定输入、预期、实际和验证证据均可定位",
+      "代码保留固定输入、预期输出、实际输出和断言",
+      "题 4 异常有根因、修复与回归证据",
+      "代码包含固定输入、expected、actual 与 console.assert，并已成功执行"
+    ],
+    "materialReferences": [
+      {
+        "title": "中文主讲义：JS-07 迭代协议、元编程与资源生命周期",
+        "url": "/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07",
+        "locator": "打开后定位到“js 07”章节",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "MDN 迭代协议",
+        "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Iteration_protocols",
+        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "MDN Proxy",
+        "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Proxy",
+        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
+        "focus": "迭代协议、元编程、资源生命周期"
+      },
+      {
+        "title": "MDN Reflect",
+        "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Reflect",
+        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
+        "focus": "迭代协议、元编程、资源生命周期"
+      }
+    ],
+    "materialContext": [
+      {
+        "title": "中文主讲义：JS-07 迭代协议、元编程与资源生命周期",
+        "source": "js-07-iteration-metaprogramming-resources.md#js-07",
+        "content": "## JS-07 迭代协议、元编程与资源生命周期\n\n数组、Set 和生成器都能放进 `for...of`，它们并不是同一种对象，却能被同一段循环使用。Proxy 也有类似的思路：读取属性、写入属性这些普通操作，可以由对象提供不同的实现。\n\n这一篇关注“对象如何参与语言规定的操作”。先从逐项读取数据开始，再看中途停止时谁负责关闭资源，最后理解 Proxy 和 Reflect 怎样介入属性访问。前几篇讲过的闭包、`this`、对象身份和属性规则，会在这里汇合。\n\n### 学习前先确认\n\n- 直接前置：[异常、try/catch 与 finally](../chinese-guides/javascript-exceptions-and-finally.md#prejs-06) 用在同步清理中。只想读游标，知道闭包能记住变量就够了。\n- 想理解异步等待和取消，再补 [Promise 与取消信号](../chinese-guides/javascript-promises-and-cancellation.md#prejs-07)。查代理的固定属性规则时，再看[属性描述符与对象不变量](../chinese-guides/javascript-property-descriptors.md#prejs-08)。\n\n每个示例都可以单独运行，`// =>` 标出预期输出。\n\n### for of 为什么能读取不同的数据结构\n\n`for...of` 并不要求输入必须是数组。它需要对象提供一条标准入口，告诉它如何逐个取得值。这个约定叫**可迭代协议（iterable protocol）**，入口是 `[Symbol.iterator]()`。\n\n```js example=js07-builtins\nconsole.log([...new Set(['前端', '前端', '设计'])].join(',')); // => 前端,设计\nconsole.log([...'你好'].join(',')); // => 你,好\nconsole.log([...new Map([['theme', '浅色']])][0].join('=')); // => theme=浅色\n```\n\n这些对象各自决定产出什么：Set 产出元素，字符串产出按 Unicode 码点迭代的字符串片段，Map 产出键值对。字符串迭代不等于按用户感知的完整字形切分，组合字符与复杂 emoji 可能由多个码点组成；需要按字形处理时，应使用相应的文本分段 API。\n\n数组展开、数组解构等语法也会消费可迭代对象。但对象展开 `{ ...source }` 走的是自有可枚举属性复制规则，不读取迭代协议。这两种展开长得很像，实际入口不同，属性复制规则见 [JS-03：浅拷贝只复制一层](../chinese-guides/js-03-types-equality-copy-immutability.md#浅拷贝只复制一层)。\n\n`for...in` 也不是 `for...of` 的别名。它枚举可枚举的字符串属性名，可能包含继承属性；`for...of` 消费迭代器提供的值。遍历数组元素时，一般先考虑后者或数组方法，不要用属性枚举来猜测元素顺序和范围。\n\n这里的 `Symbol.iterator` 是语言约定的 Symbol 属性键。普通 Symbol 可以创建彼此不同的键，即使描述字符串相同，也不会因此成为同一个键；而这些 well-known Symbol 则是语言预先约定好的入口。它们不是私有属性，也不是防止别人访问的安全机制。使用协议时应取 `Symbol.iterator` 本身，不能用字符串 `'Symbol.iterator'` 代替。\n\n### 可迭代对象和迭代器分工不同\n\n**迭代器（iterator）**负责记住当前读到哪里。它提供 `next()`，每次返回一个结果对象：`value` 是产出的值，`done` 表示是否结束。可迭代对象则负责通过 `[Symbol.iterator]()` 提供迭代器。\n\n把页码范围当作一本共享的书。集合保存起止页码，每个读者有自己的书签，也就是**游标**。`next` 通过闭包记住书签，下次从那里往后读。结果对象只报告这一次读到了什么。\n\n让甲、乙按甲乙甲乙的顺序各读两次。两人都从第 2 页开始，乙第一次会拿到 2 还是 3？先把书签放在集合上，再把它移进创建迭代器的方法里。\n\n```js example=js07-iterator\nfunction pageRange(start, end, shared) {\n  let common = start;\n  return {\n    [Symbol.iterator]() {\n      let own = start;\n      return {\n        next() {\n          const page = shared ? common++ : own++;\n          if (page > end) return { done: true };\n          return { value: page, done: false };\n        },\n      };\n    },\n  };\n}\nfunction alternate(shared) {\n  const pages = pageRange(2, 4, shared);\n  const a = pages[Symbol.iterator]();\n  const b = pages[Symbol.iterator]();\n  return [a, b, a, b].map(it => {\n    const result = it.next();\n    return result.done ? '完' : result.value;\n  }).join(',');\n}\nconsole.log(alternate(true)); // => 2,3,4,完\nconsole.log(alternate(false)); // => 2,2,3,3\nconst pages = pageRange(2, 4, false);\nconsole.log([...pages].join(',')); // => 2,3,4\nconsole.log([...pages].join(',')); // => 2,3,4\n```\n\n`common` 只有一份，甲读走 2 后乙就只能拿到 3。切到 `false`，每次调用 `[Symbol.iterator]()` 都创建一份 `own`。两人共享范围，却互不推进对方的位置。每次重跑 `alternate` 都从新范围开始。还拿不准变量属于哪次调用，可以回看 [JS-01 中多次创建独立状态](../chinese-guides/js-01-execution-context-scope-closure.md#两次创建会得到两份独立状态)。\n\n从 JS-03 来的读者能解释第四次为什么读到“完”，就可以返回。想看同一个游标用两遍会怎样，接着读[生成器与一次性消费](../chinese-guides/js-07-iteration-metaprogramming-resources.md#生成器把暂停位置保存在函数里)。想知道为什么只显示第一页却多读一页，查[分页与读取失败](../chinese-guides/js-07-iteration-metaprogramming-resources.md#next-出错和消费者退出不是一回事)。遇到暂停处传值或抛错，再看[生成器控制](../chinese-guides/js-07-iteration-metaprogramming-resources.md#向暂停位置传值和抛错)。取页需要等待时，再看[异步取页](../chinese-guides/js-07-iteration-metaprogramming-resources.md#异步迭代把等待也纳入协议)。\n\n仅有 `next()` 的对象是迭代器，却不一定能直接交给 `for...of`；还要看它是否也提供 `[Symbol.iterator]()`。许多内置迭代器让这个方法返回自己，因此既是迭代器，也是可迭代对象。\n\n协议也有基本形状要求。`[Symbol.iterator]` 必须可调用并返回对象，`next` 必须是函数，`next()` 必须返回对象，不能只返回一个数字。`done: true` 的结果可以携带最终返回值，但 `for...of` 不会把这个最终值当作普通元素再处理一次。\n\n### 生成器把暂停位置保存在函数里\n\n**生成器（generator）**让我们用普通控制流程编写迭代器，不必手动维护所有状态。函数名之前的 `*` 声明生成器函数；调用它得到生成器对象，真正的函数体要等到 `next()` 才开始执行。\n\n```js example=js07-generator\nfunction* steps() {\n  yield '准备';\n  yield '执行';\n  return '结束';\n}\n\nconst iterator = steps();\nconsole.log(JSON.stringify(iterator.next())); // => {\"value\":\"准备\",\"done\":false}\nconsole.log(JSON.stringify(iterator.next())); // => {\"value\":\"执行\",\"done\":false}\nconsole.log(JSON.stringify(iterator.next())); // => {\"value\":\"结束\",\"done\":true}\nconsole.log([...steps()].join(',')); // => 准备,执行\n```\n\n`yield` 产出一个值，并暂停在当前位置。下一次 `next()` 从暂停处继续，局部变量和控制流程也继续保留。`return` 则结束生成器；正如上面的输出所示，展开结果包含两次 `yield`，不包含最终 `return` 的值。\n\n一个生成器对象通常只有一条前进的轨迹，读完不会自动倒带。需要再次遍历时，应再次调用生成器函数，得到新的对象。\n\n```js example=js07-once\nfunction* letters() {\n  yield '甲';\n  yield '乙';\n}\nconst iterator = letters();\nconsole.log([...iterator].join(',')); // => 甲,乙\nconsole.log([...iterator].length); // => 0\nconsole.log([...letters()].join(',')); // => 甲,乙\n```\n\n这也是“可迭代”不等于“可重复遍历”的原因。设计 API 时应说明传入的是可重复产生迭代器的集合，还是已经开始读取的一次性游标。否则，为了计算长度先展开一次，正式处理时可能已经没有数据了。\n\n`yield*` 可以把一段迭代委托给另一个可迭代对象。它不是普通的函数调用，也不仅仅等同于复制一段 `for` 循环，迭代控制方法也会参与委托。首次使用时先理解值从哪里产出；需要双向通信或复杂组合时，再查询完整协议。\n\n### 向暂停位置传值和抛错\n\n生成器不只向外产出值，调用者也可以把值传回暂停位置。第一次 `next()` 负责启动生成器，此时还没有暂停的 `yield` 可接收参数；之后传给 `next(value)` 的值，会成为上一次 `yield` 表达式的结果。\n\n```js example=js07-next-value\nfunction* askName() {\n  const name = yield '怎么称呼你';\n  return `你好，${name}`;\n}\nconst iterator = askName();\nconsole.log(iterator.next().value); // => 怎么称呼你\nconsole.log(iterator.next('小林').value); // => 你好，小林\n```\n\n`iterator.throw(error)` 则像在当前暂停的 `yield` 处抛出异常。生成器内部可以捕获并继续，也可以让异常向外传播；它并不保证每次都结束生成器。需要测试失败清理时，应确认异常具体从哪里进入，以及内部有没有恢复逻辑。\n\n```js example=js07-throw\nconst events = [];\nfunction* read() {\n  try {\n    yield '第一项';\n  } finally {\n    events.push('关闭');\n  }\n}\nconst iterator = read();\niterator.next();\ntry {\n  iterator.throw(new Error('停止'));\n} catch (error) {\n  events.push(error.message);\n}\nconsole.log(events.join(' → ')); // => 关闭 → 停止\n```\n\n### 让资源的打开和关闭待在一起\n\n在 JS-01 里，订阅事件的人拿到一个撤销函数。现在把订阅换成借用一个读取位置。谁借到它，谁就要安排好归还，即使调用者只想看第一行。\n\n先不用循环。猜一猜，`return` 已经选好了结果，调用者拿到它时，位置还在占用吗？\n\n```js example=js07-borrow\nfunction firstLine() {\n  const slots = new Set();\n  slots.add('读者');\n  try {\n    return '第一行';\n  } finally {\n    slots.delete('读者');\n    console.log(slots.size); // => 0\n  }\n}\nconsole.log(firstLine()",
+        "truncated": true,
+        "originalChars": 31185
+      }
+    ],
+    "passCriteria": "迭代输出、关闭计数、代理断言和异常回归可复核；资源三条路径均只释放一次。否决项：只展示生成器正常路径、未给出 `return/throw` 清理证据，或把 Proxy 当通用状态管理。评估边界：不评估未给定的显式资源管理提案语法。",
+    "submissionMd": "# 首考题 3：实现说明\n仅用于验证模型请求边界的模拟提交。\n\n# 固定输入\n仅用于验证模型请求边界的模拟提交。\n\n# 预期输出\n仅用于验证模型请求边界的模拟提交。\n\n# 实际输出\n仅用于验证模型请求边界的模拟提交。\n\n# 首考题 4：异常、根因与修复\n仅用于验证模型请求边界的模拟提交。\n\n# 资料机制映射\n仅用于验证模型请求边界的模拟提交。\n\n# 验证证据\n仅用于验证模型请求边界的模拟提交。\n",
+    "code": "const fixedInput=[],expected=[],actual=[]; console.assert(true);",
+    "executionOutput": "fixedInput expected actual\n[ASSERT PASS] contract-normal\n[ASSERT PASS] contract-boundary",
+    "executionStatus": "SUCCESS"
+  }
+}

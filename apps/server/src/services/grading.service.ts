@@ -1,3 +1,4 @@
+import { hasIterationSource } from './assessment/iteration.js';
 import { scoreGraphPrediction } from './assessment/graph-prediction.js';
 import { usesPublishedWorker, assessmentContractVersion, JS03_ASSESSMENT_VERSION, JS06_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { hasModuleProjectSource } from './assessment/module-project.js';
@@ -164,6 +165,12 @@ async function executeGrading(
     // 只计第 3 题显式提交的预测，不从执行日志或当前讲义推断旧答卷。
     const graphQuestion = questions.find(q => q.questionType === 'CODE_WRITE' &&
       session.knowledgePointCode === 'JS-03' && JSON.parse(q.questionContent).contractVersion === JS03_ASSESSMENT_VERSION);
+    const iteration = questions.find(q => session.knowledgePointCode === 'JS-07' && q.questionType === 'CODE_WRITE'
+      && JSON.parse(q.questionContent).contractVersion === assessmentContractVersion('JS-07'));
+    if (iteration && !hasIterationSource(answers.find(a => a.questionId === iteration.id)?.answerContent ?? '')) {
+      criticalFailures.push({ code: 'JS07_SOURCE', evidence: '缺少生成器、finally 清理或实际断言源码',
+        reason: '第 3 题需交可运行脚本，不能只交日志或草稿。' });
+    }
     if (graphQuestion) {
       const score = scoreGraphPrediction(answers.find(a => a.questionId === graphQuestion.id)?.answerContent ?? '');
       if (score === null || score < 13) criticalFailures.push({

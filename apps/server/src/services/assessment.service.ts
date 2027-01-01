@@ -160,9 +160,10 @@ export async function revealAssessmentHintStream(
   const point = await db.query.knowledgePoints.findFirst({ where: eq(knowledgePoints.code, session.knowledgePointCode) });
   if (!point) throw new Error('知识点不存在');
   const existingAnswer = await db.query.assessmentAnswers.findFirst({ where: and(eq(assessmentAnswers.sessionId, sessionId), eq(assessmentAnswers.questionId, questionId)) });
-  const criteria = publishedAssessmentProfile(point.code)
-    ? asyncGradingSources(point.code, db.select().from(assessmentQuestions).where(eq(assessmentQuestions.sessionId, sessionId)).all())!.passCriteria
-    : point.passCriteriaMd;
+  const savedSources = publishedAssessmentProfile(point.code)
+    ? asyncGradingSources(point.code, db.select().from(assessmentQuestions).where(eq(assessmentQuestions.sessionId, sessionId)).all())
+    : null;
+  const criteria = savedSources?.passCriteria ?? point.passCriteriaMd;
   const localHint = buildQuestionAwareHint(kind, content, point.title);
   const aiHint = await requestQuestionAwareHint({
     kind,
@@ -171,6 +172,7 @@ export async function revealAssessmentHintStream(
     question: content.question || content.prompt || '',
     sourceHint: content.sourceHint || '',
     sourceBasis: content.sourceBasis ?? [],
+    mechanism: point.code === 'JS-07' ? savedSources?.studyMaterial : undefined,
     referenceAnswer: content.referenceAnswer || '',
     passCriteria: criteria,
     currentAnswer: existingAnswer?.answerContent || '',
@@ -226,7 +228,7 @@ export function buildQuestionAwareHint(
 
 async function requestQuestionAwareHint(input: {
   kind: HintKind; pointCode: string; pointTitle: string; question: string; sourceHint: string;
-  sourceBasis: string[]; referenceAnswer: string; passCriteria: string; currentAnswer: string;
+  sourceBasis: string[]; mechanism?: string; referenceAnswer: string; passCriteria: string; currentAnswer: string;
   materialReferences: LearningMaterialReference[]; derivationGuide?: DerivationGuide;
 }, onDelta: (delta: string) => void, onThinking: (delta: string) => void, signal?: AbortSignal) {
   if (!config.DEEPSEEK_API_KEY) return null;
@@ -264,6 +266,7 @@ async function requestQuestionAwareHint(input: {
             `可直接翻阅的资料定位：${input.materialReferences.map((item) => `${item.title}：${item.locator}；重点：${item.focus}；链接：${item.url ?? '当前页面资料'}`).join('\n')}`,
             `若需推导：${input.derivationGuide?.required ? `${input.derivationGuide.basis}\n${input.derivationGuide.steps.join('\n')}` : '不需要举一反三，可从资料直接定位'}`,
             `参考依据：${input.sourceBasis.join('\n').slice(0, 5000)}`,
+            ...(input.mechanism ? [input.mechanism] : []),
             `通过标准：${input.passCriteria.slice(0, 1800)}`,
             `系统参考方向：${input.referenceAnswer.slice(0, 1600)}`,
             `用户目前写了：${input.currentAnswer.slice(0, 1800) || '尚未作答'}`,

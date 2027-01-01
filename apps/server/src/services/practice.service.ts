@@ -1,3 +1,4 @@
+import { hasIterationSource } from './assessment/iteration.js';
 import { scoreGraphPrediction } from './assessment/graph-prediction.js';
 import { hasModuleProjectSource } from './assessment/module-project.js';
 import { usesPublishedWorker, publishedAssessmentProfile, componentProfile, usesComponentCode, practiceActivityId, ASSESSMENT_PENDING, practiceRecordVersion } from '@career-atlas/shared';
@@ -94,7 +95,7 @@ export async function validatePracticeAttempt(
   const saved = writeDraft(code, activityId, input);
   const localChecks = buildLocalContractChecks(activity, input, point.challengeProfile as PracticeProfile, code);
   const locallyReady = localChecks.every((item) => item.passed);
-  const requiresSemanticReview = code === 'JS-03' || code === 'JS-06';
+  const requiresSemanticReview = code === 'JS-07' || code === 'JS-03' || code === 'JS-06';
   onProgress(ASSESSMENT_PENDING[code] ? '练习合同待修订，仅进行结构检查与草稿保存' : locallyReady ? '本地必备项已通过，正在依据学习资料进行 AI 核对' : '本地必备项尚未齐全，正在生成明确的补充要求');
   let review: PracticeReview | null = locallyReady && !ASSESSMENT_PENDING[code] ? await requestAiPracticeReview(point, activity, input, coverage, onProgress, signal) : null;
   if (!review) {
@@ -111,7 +112,7 @@ export async function validatePracticeAttempt(
   }
   const merged = {
     ...review,
-    passed: locallyReady && review.passed && (code !== 'JS-06' || review.mode === 'AI'),
+    passed: locallyReady && review.passed && ((code !== 'JS-06' && code !== 'JS-07') || review.mode === 'AI'),
     checks: mergePracticeChecks(localChecks, review.checks ?? []),
     mode: review.mode ?? 'AI',
     validationLevel: review.mode === 'AI' ? 'SEMANTIC' as const : 'STRUCTURE_ONLY' as const,
@@ -159,6 +160,9 @@ function buildLocalContractChecks(activity: WorkspaceActivity, input: PracticeAt
     checks.push({ label: '已提交组件源码，实际 DOM 与日志证据由语义核对确认', passed: source.length > 0 });
   } else if (activity.workspaceMode === 'CODE') {
     const source = input.code ?? '';
+    if (code === 'JS-07') {
+      checks.push({ label: '提交生成器、finally 清理与实际断言源码', passed: hasIterationSource(source) });
+    }
     if (code === 'JS-03') {
       const prediction = scoreGraphPrediction(markdown + '\n' + source);
       checks.push({ label: prediction === null ? '单独写一行原始预测：后接 15 个大写 T/F' : '原始预测 ' + prediction + '/15，至少答对 13 项', passed: prediction !== null && prediction >= 13 });

@@ -1,0 +1,31 @@
+{
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "159.0.8154.113",
+  "steps": [
+    {
+      "label": "JS-07 的异步分页",
+      "y": 8939,
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-05-promise-errors-async-control-flow.md/js-05#%E5%8F%AF%E5%8F%96%E6%B6%88%E7%9A%84%E7%AD%89%E5%BE%85%E9%9C%80%E8%A6%81%E5%A4%84%E7%90%86%E5%BC%80%E5%A7%8B%E5%89%8D%E5%92%8C%E7%BB%93%E6%9D%9F%E5%90%8E%E7%9A%84%E6%83%85%E5%86%B5",
+      "title": "异步迭代把等待也纳入协议",
+      "target": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#%E5%BC%82%E6%AD%A5%E8%BF%AD%E4%BB%A3%E6%8A%8A%E7%AD%89%E5%BE%85%E4%B9%9F%E7%BA%B3%E5%85%A5%E5%8D%8F%E8%AE%AE"
+    },
+    {
+      "label": "第二页等待中的取消实验",
+      "y": 20310,
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#%E5%BC%82%E6%AD%A5%E8%BF%AD%E4%BB%A3%E6%8A%8A%E7%AD%89%E5%BE%85%E4%B9%9F%E7%BA%B3%E5%85%A5%E5%8D%8F%E8%AE%AE",
+      "title": "取消请求和停止消费需要合作",
+      "target": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#%E5%8F%96%E6%B6%88%E8%AF%B7%E6%B1%82%E5%92%8C%E5%81%9C%E6%AD%A2%E6%B6%88%E8%B4%B9%E9%9C%80%E8%A6%81%E5%90%88%E4%BD%9C"
+    },
+    {
+      "label": "JS-05 的可取消等待",
+      "y": 26249,
+      "url": "http://127.0.0.1:42931/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#%E5%8F%96%E6%B6%88%E8%AF%B7%E6%B1%82%E5%92%8C%E5%81%9C%E6%AD%A2%E6%B6%88%E8%B4%B9%E9%9C%80%E8%A6%81%E5%90%88%E4%BD%9C",
+      "title": "可取消的等待需要处理开始前和结束后的情况",
+      "target": "http://127.0.0.1:42931/knowledge/materials/js-05-promise-errors-async-control-flow.md/js-05#%E5%8F%AF%E5%8F%96%E6%B6%88%E7%9A%84%E7%AD%89%E5%BE%85%E9%9C%80%E8%A6%81%E5%A4%84%E7%90%86%E5%BC%80%E5%A7%8B%E5%89%8D%E5%92%8C%E7%BB%93%E6%9D%9F%E5%90%8E%E7%9A%84%E6%83%85%E5%86%B5"
+    }
+  ],
+  "writes": []
+}

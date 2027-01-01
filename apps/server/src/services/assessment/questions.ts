@@ -100,6 +100,8 @@ export function buildAssessmentQuestions(
     : compactMarkdown(knowledgePoint.studyMaterialMd, 1600);
   const pilotContext = buildAsyncPilotContext(knowledgePoint.code, knowledgePoint.studyMaterialMd, undefined, stage);
   if ((fixedProfile || pilotContext) && !pilotContext?.complete) throw new Error('当前合同必需机制正文不足，暂不能创建语义挑战；可继续阅读或保存练习草稿。');
+  const snapshotSpec = knowledgePoint.code !== 'JS-07' ? knowledgePoint.assessmentSpecMd
+    : firstStage ? knowledgePoint.assessmentSpecMd.split('复测变式：')[0]! : '复测变式：' + retestVariant;
   const localMaterialContext = (pilotContext?.sections ?? extractLocalMaterialContext(knowledgePoint.studyMaterialMd))
     .map((item) => `【${item.title}｜${item.source}】\n${item.content}`);
   const directGuide = buildDerivationGuide(knowledgePoint.title, materialReferences, false);
@@ -137,8 +139,8 @@ export function buildAssessmentQuestions(
       orderIndex: index,
       createdAt: now,
       questionContent: JSON.stringify({
-        contractSnapshot: pilotContext && index === 0 ? { assessmentSpecMd: knowledgePoint.assessmentSpecMd,
-          passCriteriaMd: knowledgePoint.passCriteriaMd,
+        contractSnapshot: pilotContext && index === 0 ? { assessmentSpecMd: snapshotSpec,
+          passCriteriaMd: knowledgePoint.code === 'JS-07' ? stagePassCriteria : knowledgePoint.passCriteriaMd,
           gradingSpecMd: hasStageRubric
             ? firstStage
               ? firstQuestions.map(q => `首考题 ${q.number}（${q.label}）：${q.body}`).join('\n')
@@ -146,7 +148,7 @@ export function buildAssessmentQuestions(
               : `M4 仅按保存的五题交付要求评分。复测变式：${retestVariant}`
             : undefined,
           gradingPassCriteriaMd: hasStageRubric ? stagePassCriteria : undefined,
-          studyMaterialMd: knowledgePoint.studyMaterialMd, gradingStudyMaterialMd: fixedProfile ? studySource : undefined, materialContext: pilotContext } : undefined,
+          studyMaterialMd: knowledgePoint.code === 'JS-07' ? studySource : knowledgePoint.studyMaterialMd, gradingStudyMaterialMd: fixedProfile ? studySource : undefined, materialContext: pilotContext } : undefined,
         contractVersion: pilotContext?.contractVersion,
         contextCoverage: pilotContext ? { ...pilotContext, sections: undefined } : undefined,
         level: source.label,
@@ -195,6 +197,7 @@ export function buildAssessmentQuestions(
 
 function componentEvidence(code: string) {
   switch (code) {
+    case 'JS-07': return '站内脚本逐项断言请求与交付顺序、通知与归还、原错误、取消归属和属性描述符，客户端输出须与源码核对';
     case 'JS-06': return '在浏览器和 Node 分别运行，粘贴按相对路径标记的源码、依赖图、实际 DOM 与日志、包入口断言';
     case 'JS-02': return '站内 JavaScript，提交五次调用、原型图、绑定监听与清理、简化实现及原生构造断言';
     case 'JS-03': return '站内 JavaScript，原始预测至少 13/15，独立提交克隆、A/B 与数组身份及旧值断言';
@@ -420,6 +423,15 @@ function buildM4VariantContract(
         failure: '使用 react04-room-failure-v1，B 在切换时立即失败。' };
     }
   }
+  if (code === 'JS-07') {
+    const outputs = ['定位暂停处抛错和分页两节，说明各自可核对的记录', '对比循环体抛错与向暂停位置注入异常的控制路径',
+      '交可运行的同步脚本、可逆逐行差异、推进和异常对象身份记录，断言未取第二页、通知次数、同一借用只还一次与池状态，保留 contract-normal 和 contract-boundary 两条自检',
+      '用新记录排除额外推进和消费者抛错，再撤销差异验证原来的 break', '用三分钟解释谁发起结束、谁归还、为何其他实验保持不变'];
+    for (const [index, output] of outputs.entries()) {
+      roles[index] = { task: output + '。' + shared + trace, input: shared, output, format: '## 控制差异\n## 实际记录与依据',
+        boundary: '撤销差异，复核原来的 break。', failure: '只对照注入与原来的退出，不添加其他故障。' };
+    }
+  }
   if (code === 'JS-06') {
     const outputs = [
       '定位《动态导入让可选功能有自己的失败入口》和《' + moduleRetestHeading + '》，分别对应拒绝和文件差异的证据',
@@ -533,6 +545,7 @@ function buildM4VariantContract(
     failureFixture: role.failure ?? base.failureFixture,
     vetoItems: code === 'REACT-02' && source.number === 4
       ? ['缺少固定回归实际证据或两个判断的反证。', '用未定义故障替代已教双面板回归。']
+      : code === 'JS-07' ? ['复测否决项：改变其他输入、混同循环体抛错与注入、缺差异或实际记录。']
       : code === 'JS-06' ? ['复测否决项：删除 chart.mjs 之外还改变其他输入，或缺少本题要求的实测、源码或恢复证据。']
       : code === 'JS-02' ? ['复测否决项：改变其他输入、混淆监听与独立调用、遗漏移除或恢复记录。']
       : code === 'JS-03' ? ['复测否决项：改变其他输入、双回指错误或缺少恢复记录。', '原始预测不足 13/15、JSON 通用深拷贝、缺 A/B 或数组回归。']

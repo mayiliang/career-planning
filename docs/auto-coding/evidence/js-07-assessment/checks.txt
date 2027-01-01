@@ -1,0 +1,99 @@
+      Tests  14 passed (14)
+B01–B35 资料检查通过：149 篇主讲义，1672 个唯一概念入口，559 条知识连接，903 个正文内部引用，396 个通用示例输出一致（v22.14.0），JS-06 的 36 份源码与发布摘要一致。另登记 27 个浏览器示例、1 个 Node 示例、342 个页面、项目或终端片段，需按正文场景另行核对。
+JS-07 独立游标、分页、六条结束路径与三种故障恢复通过
+JS-07 异步分页、关闭顺序、实际监听与在途工作、四种故障及恢复通过
+JS-07 三项故障的八种组合、复测注入与撤销通过
+知识文档：226 个
+本地链接：1700 个，失效 0 个
+远程唯一链接：953 个
+可访问：949 个
+站点限流/鉴权但地址存在：0 个
+明确失效（404/410）：0 个
+网络环境下暂无法确认：4 个
+校验模式：常规（只阻断明确失效）
+[暂无法确认] https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2024-03/22/c_1712776611775634.htm（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2026-07/24/c_1786638883119336.htm（fetch failed）
+[暂无法确认] https://www.cac.gov.cn/2025-03/14/c_1743654684782215.htm?s=08（fetch failed）
+$ pnpm architecture:check && pnpm -r lint
+$ node scripts/check-module-boundaries.mjs
+模块边界检查通过：152 个源文件，无循环依赖或分层越界。
+packages/shared lint$ eslint src --ext .ts
+packages/content-parser lint$ eslint src --ext .ts
+packages/shared lint: Done
+apps/web lint$ eslint src --ext .vue,.ts,.tsx
+packages/content-parser lint: Done
+apps/server lint$ eslint src --ext .ts
+apps/web lint: Done
+apps/server lint: Done
+      Tests  18 passed (18)
+      Tests  21 passed (21)
+      Tests  354 passed (354)
+      Tests  54 passed (54)
+体积预算通过：首屏 JS 275.0 KiB，首屏 CSS 30.4 KiB，全部 JS 8.00 MiB。
+reg7.log:  ✓   1 [desktop-chrome] › e2e/assessment-save.spec.ts:11:3 › 挑战答案保存失败时保留新答案和明确错误 (7.7s)
+reg7.log:  ✓   2 [desktop-chrome] › e2e/assessment-save.spec.ts:11:3 › 挑战评分失败时保留新答案和明确错误 (8.3s)
+reg7.log:  ✓   3 [desktop-chrome] › e2e/async-iteration.spec.ts:12:34 › 小节直达 1440 (14.8s)
+reg7.log:  ✓   4 [desktop-chrome] › e2e/async-iteration.spec.ts:12:34 › 小节直达 390 (7.6s)
+reg7.log:  ✓   5 [desktop-chrome] › e2e/async-iteration.spec.ts:35:3 › 从 js-05 键盘进入异步选读并逐层返回 1440 (13.1s)
+reg7.log:  ✓   6 [desktop-chrome] › e2e/async-iteration.spec.ts:35:3 › 从 js-01 键盘进入异步选读并逐层返回 1440 (8.3s)
+reg7.log:  ✓   7 [desktop-chrome] › e2e/async-iteration.spec.ts:35:3 › 从 js-05 键盘进入异步选读并逐层返回 390 (12.6s)
+reg7.log:  ✓   8 [desktop-chrome] › e2e/async-iteration.spec.ts:35:3 › 从 js-01 键盘进入异步选读并逐层返回 390 (9.7s)
+reg7.log:  ✓   9 [desktop-chrome] › e2e/async-navigation.spec.ts:20:1 › 笔记搜索忽略旧请求的迟到结果 (3.5s)
+reg7.log:  ✓  10 [desktop-chrome] › e2e/async-navigation.spec.ts:51:1 › 岗位详情在同一页面切换参数后读取新的岗位 (1.9s)
+reg7.log:  ✓  11 [desktop-chrome] › e2e/async-navigation.spec.ts:72:1 › 知识点切换后，旧保存失败不能把新草稿写到旧知识点名下 (4.0s)
+reg7.log:  ✓  12 [desktop-chrome] › e2e/async-navigation.spec.ts:114:1 › 知识点详情忽略切换前的迟到读取结果 (1.7s)
+reg7.log:  ✓  13 [desktop-chrome] › e2e/async-navigation.spec.ts:139:1 › 原始笔记保存失败时，不整理旧原文，也不标记学习完成 (2.5s)
+reg7.log:  ✓  14 [desktop-chrome] › e2e/async-pilot.spec.ts:25:1 › 三篇正文的实际代码在 Chrome 中产生标注结果 (1.2s)
+reg7.log:  ✓  15 [desktop-chrome] › e2e/async-pilot.spec.ts:48:1 › 目录查阅与手机代码交互不会把跳转记成整篇读完 (9.8s)
+reg7.log:  ✓  16 [desktop-chrome] › e2e/async-pilot.spec.ts:95:1 › 小节直达不记录整篇完成，正常读到末尾只完成阅读 (8.2s)
+reg7.log:  ✓  17 [desktop-chrome] › e2e/async-pilot.spec.ts:120:1 › 路线、详情、补基础返回与跨批次练习形成连续路径 (19.4s)
+reg7.log:  ✓  18 [desktop-chrome] › e2e/async-pilot.spec.ts:152:1 › 前置暂缓只解释状态，浏览资料不改变用户当前点 (11.1s)
+reg7.log:  ✓  20 [desktop-chrome] › e2e/b01-materials.spec.ts:83:1 › B01 小节交叉引用保留完整正文，后退恢复原来的阅读位置 (10.4s)
+reg7.log:  ✓  21 [desktop-chrome] › e2e/b01-materials.spec.ts:116:1 › B01 旧小节入口和刷新都保留完整讲义与准确定位 (4.8s)
+reg7.log:  ✓  22 [desktop-chrome] › e2e/b01-materials.spec.ts:139:1 › B01 桌面与手机阅读、目录和代码复制可用 (4.7s)
+reg7.log:  ✓  23 [desktop-chrome] › e2e/core-route.spec.ts:23:34 › 核心路线键盘往返 1440 (15.2s)
+reg7.log:  ✓  24 [desktop-chrome] › e2e/core-route.spec.ts:23:34 › 核心路线键盘往返 390 (14.6s)
+reg7.log:  ✓  25 [desktop-chrome] › e2e/core-route.spec.ts:131:1 › 目录失败、空响应和路线失败可分别重试，旧组号不拼接讲义地址 (5.1s)
+reg7.log:  ✓  26 [desktop-chrome] › e2e/core-route.spec.ts:167:1 › 服务端建议、真实焦点和 SQLite 记录相互独立 (23.5s)
+reg7.log:  ✓  27 [desktop-chrome] › e2e/framework-route.spec.ts:5:1 › 独立方向、统一下一步、保留焦点、阅读辅助与空态 (26.4s)
+reg7.log:  ✓  28 [desktop-chrome] › e2e/framework-route.spec.ts:80:1 › 详情暂缓前置立即同步个人推荐并可恢复 (7.1s)
+ui7.log:  ✓  1 [desktop-chrome] › e2e/b01-materials.spec.ts:8:1 › B01 正文全部示例在浏览器中的实际输出与讲义一致 (1.8s)
+ui8.log:  ✓  1 [desktop-chrome] › e2e/js07-contract.spec.ts:9:34 › 异步分页、专项练习、挑战和历史往返 1440 (37.1s)
+ui8.log:  ✓  2 [desktop-chrome] › e2e/js07-contract.spec.ts:9:34 › 异步分页、专项练习、挑战和历史往返 390 (28.1s)
+reg8.log:  ✓   1 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 让资源的打开和关闭待在一起1440 (12.6s)
+reg8.log:  ✓   2 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 可迭代对象和迭代器分工不同1440 (22.2s)
+reg8.log:  ✓   3 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 让资源的打开和关闭待在一起390 (21.6s)
+reg8.log:  ✓   4 [desktop-chrome] › e2e/iteration-reading.spec.ts:17:3 › 同步选读 可迭代对象和迭代器分工不同390 (13.9s)
+reg8.log:  ✓   5 [desktop-chrome] › e2e/iteration-reading.spec.ts:96:1 › 迭代讲义逐例在站内 Worker 连跑两轮，预取触发页码断言 (22.1s)
+reg8.log:  ✓   6 [desktop-chrome] › e2e/material-navigation.spec.ts:16:3 › 目录相邻反例 1440 (8.0s)
+reg8.log:  ✓   7 [desktop-chrome] › e2e/material-navigation.spec.ts:16:3 › 目录相邻反例 390 (9.9s)
+reg8.log:  ✓   8 [desktop-chrome] › e2e/material-navigation.spec.ts:68:1 › 全部已审讲义与服务端建议一致，按课程链接走完各方向 (25.4s)
+reg8.log:  ✓   9 [desktop-chrome] › e2e/material-navigation.spec.ts:114:1 › 阅读不写方向或焦点，暂缓、失败重试和迟到结果独立于目录 (9.2s)
+reg8.log:  ✓  10 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 1440 (17.3s)
+reg8.log:  ✓  11 [desktop-chrome] › e2e/material-navigation.spec.ts:167:34 › 选读定位与原链接焦点 390 (16.0s)
+reg8.log:  ✓  12 [desktop-chrome] › e2e/material-navigation.spec.ts:202:1 › 缺少目标记录时保留正文、目录及当前练习 (1.6s)
+reg8.log:  ✓  13 [desktop-chrome] › e2e/material-navigation.spec.ts:222:1 › 从定时回调短文接到 Promise、JS-04 和 JS-05 (3.2s)
+reg8.log:  ✓  14 [desktop-chrome] › e2e/material-navigation.spec.ts:233:1 › 状态目录失败与重试不替换个人建议 (2.4s)
+reg8.log:  ✓  15 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 1440 (10.5s)
+reg8.log:  ✓  16 [desktop-chrome] › e2e/proxy-reading.spec.ts:32:34 › 从 Vue 逐层查阅与返回 390 (9.0s)
+reg8.log:  ✓  17 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · 生成器的暂停位置 (11.0s)
+reg8.log:  ✓  18 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · 分页与读取失败 (12.1s)
+reg8.log:  ✓  19 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · Reflect 的接收对象 (11.7s)
+reg8.log:  ✓  20 [desktop-chrome] › e2e/proxy-reading.spec.ts:110:3 › 整篇 JS-07 正文选读后恢复进度保存 · 代理的不变量 (11.7s)
+reg8.log:  ✓  21 [desktop-chrome] › e2e/proxy-reading.spec.ts:193:1 › 六个入口分别查阅未读、部分和已读讲义，只在主动从头阅读后保存 (1.5m)
+reg8.log:  ✓  22 [desktop-chrome] › e2e/proxy-reading.spec.ts:258:1 › 从讲义提取三组对照在站内 Worker 重跑，并在 Chrome 执行 Vue 模块 (5.2s)
+reg8.log:  ✓  23 [desktop-chrome] › e2e/reading-hints.spec.ts:36:3 › 从个人建议补读再回到 JS-04 练习 1440 (5.7s)
+reg8.log:  ✓  24 [desktop-chrome] › e2e/reading-hints.spec.ts:36:3 › 从个人建议补读再回到 JS-04 练习 390 (5.7s)
+reg8.log:  ✓  25 [desktop-chrome] › e2e/reading-hints.spec.ts:87:1 › React 补学时整篇保存延迟，快速后退后忽略迟到的旧路线 (5.4s)
+reg8.log:  ✓  26 [desktop-chrome] › e2e/reading-hints.spec.ts:129:1 › 小节不推进进度，失败后仍提示，继续滚动重试成功才移除 (6.5s)
+reg8.log:  ✓  27 [desktop-chrome] › e2e/reading-hints.spec.ts:161:1 › 返回已显示的个人建议后才保存成功，保留未提交的方向选择 (4.6s)
+reg8.log:  ✓  28 [desktop-chrome] › e2e/reading-hints.spec.ts:197:1 › 仅看完 PREJS-07 时对照真实接口、详情和讲义 (2.6s)
+reg8.log:  ✓  29 [desktop-chrome] › e2e/reading-hints.spec.ts:225:1 › 加载、失败和目录缺项保留课程入口，重试核对最新状态 (3.2s)
+reg8.log:  ✓  30 [desktop-chrome] › e2e/reading-hints.spec.ts:263:3 › 从课程顺序到练习，再从 JS-05 回查 1440 (6.6s)
+reg8.log:  ✓  31 [desktop-chrome] › e2e/reading-hints.spec.ts:263:3 › 从课程顺序到练习，再从 JS-05 回查 390 (7.3s)
+reg8.log:  ✓  32 [desktop-chrome] › e2e/reading-hints.spec.ts:329:1 › 保存迟到后个人路线刷新失败，重试与旧课程响应互不覆盖 (3.7s)
+reg8.log:  ✓  33 [desktop-chrome] › e2e/reading-hints.spec.ts:371:1 › 切换到 JS-05 后忽略 JS-04 的迟到记录，学过的基础不追溯短文 (2.1s)
+reg8.log:  ✓  34 [desktop-chrome] › e2e/reading-hints.spec.ts:401:1 › 讲义进度不可用时可读正文，重试后恢复短文标记及原文焦点 (3.1s)
+reg8.log:  ✓  35 [desktop-chrome] › e2e/reading-hints.spec.ts:424:1 › 较早的进度保存迟到失败，不覆盖已看完反馈和补读建议 (4.4s)
+reg8.log:  ✓  36 [desktop-chrome] › e2e/reading-hints.spec.ts:460:1 › 返回原文后保存迟到，刷新失败时撤下旧徽标，重试后恢复 (3.6s)

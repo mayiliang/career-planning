@@ -18,6 +18,7 @@ export const WEB01_ASSESSMENT_VERSION = 'web01-name-v1';
 export function usesComponentCode(code: string) {
   return code === 'WEB-01' || code === 'VUE-03' || usesReactComponentEvidence(code);
 }
+export const JS07_ASSESSMENT_VERSION = 'js07-iteration-v1';
 export const JS06_ASSESSMENT_VERSION = 'js06-modules-v1';
 /** 在外部工程运行，提交分文件源码与文本证据。 */
 export function usesProjectCode(code: string) {
@@ -29,7 +30,7 @@ export function componentProfile(code: string) {
 }
 export const JS03_ASSESSMENT_VERSION = 'js03-graph-v1';
 export function usesPublishedWorker(code: string) {
-  return code === 'JS-02' || code === 'JS-01' || code === 'JS-03';
+  return code === 'JS-07' || code === 'JS-02' || code === 'JS-01' || code === 'JS-03';
 }
 export const JS02_ASSESSMENT_VERSION = 'js02-receiver-v1';
 export const JS01_ASSESSMENT_VERSION = 'js01-binding-v1';
@@ -38,6 +39,7 @@ export function publishedAssessmentProfile(code: string) {
   return code === 'JS-06' || usesPublishedWorker(code) ? 'CODING' : componentProfile(code);
 }
 export function assessmentContractVersion(code: string) {
+  if (code === 'JS-07') return JS07_ASSESSMENT_VERSION;
   if (code === 'JS-06') return JS06_ASSESSMENT_VERSION;
   if (code === 'JS-02') return JS02_ASSESSMENT_VERSION;
   if (code === 'JS-03') return JS03_ASSESSMENT_VERSION;
@@ -65,6 +67,7 @@ export function practiceRecordVersion(code: string, activityId: string): string 
   if (activityId === 'foundation-structure-draft') return 'framework-foundation-draft';
   if (activityId.startsWith('strict-practice@')) return activityId.slice('strict-practice@'.length);
   if (activityId !== 'strict-practice') return null;
+  if (code === 'JS-07') return 'js07-legacy';
   if (FOUNDATION_HISTORY_CODES.includes(code)) return 'framework-foundation-legacy';
   return frameworkEntry(code) ? 'framework-entry-v1' : ['JS-04', 'JS-05'].includes(code) ? 'async-v1' : null;
 }

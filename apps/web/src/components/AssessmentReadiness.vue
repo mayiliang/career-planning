@@ -8,6 +8,10 @@ defineProps<{ code: string }>();
     <p>本篇可正常阅读、自主标记学完和查看历史记录。新练习仅作结构检查并保存草稿，暂不创建新的语义挑战。</p>
     <p>本篇学习基础：<RouterLink v-for="dependency in AUDITED_PREREQUISITES[code]" :key="dependency" :to="{ path: `/knowledge/${dependency}`, query: { entryReturn: code } }">{{ dependency }} </RouterLink>。这与“我的下一步”分别说明本篇基础和个人推荐。</p>
   </aside>
+  <aside v-else-if="code === 'JS-07'" class="assessment-readiness" aria-label="练习合同状态">
+    <strong>专项选修 · {{ assessmentContractVersion(code) }}</strong>
+    <p>选读后可返回原课。完整考核请先核对游标与归还、等待与取消、代理与接收对象。<RouterLink to="/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#学习前先确认">按需补读</RouterLink></p>
+  </aside>
   <aside v-else-if="code === 'JS-06'" class="assessment-readiness" aria-label="练习合同状态">
     <strong>已发布考核合同 · {{ assessmentContractVersion(code) }}</strong>
     <p>完整实验先学 <RouterLink to="/knowledge/JS-05?entryReturn=JS-06">JS-05</RouterLink> 的错误处理。框架补读从“用两个文件建立公开入口”读到“返回框架入口”即可。</p>
