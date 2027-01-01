@@ -182,6 +182,7 @@ export function buildAssessmentQuestions(
         vetoRules: effectiveContract.vetoItems,
         deterministicRequired: browserWorker,
         selfCheckEvidenceRequired: browserWorker,
+        sourceBoundRun: browserWorker && knowledgePoint.code === 'JS-07' || undefined,
         executionEvidenceKind: browserWorker ? 'BROWSER_SELF_CHECK' : undefined,
         language: coding ? usesPublishedWorker(knowledgePoint.code) || moduleProject ? 'javascript' : knowledgePoint.code === 'WEB-01' ? 'html' : 'typescript' : undefined,
         // 录入框会把 starterCode 当作答案。HTML 的操作指引留在题面，避免空答卷被计为已答。

@@ -216,6 +216,38 @@ describe('掌握挑战保存与提交流程', () => {
     expect(session.error.value).toContain('代码已修改');
   });
 
+  it.each(['FIRST', 'RETEST'] as const)('%s 编辑撤销自检，提示或锁卷失败重载不能恢复旧记录', async assessmentType => {
+    const session = await createSession();
+    const data = detail();
+    Object.assign(data.session, { assessmentType, knowledgePointCode: 'JS-07', masteryStage: assessmentType === 'FIRST' ? 1 : 4 });
+    vi.mocked(apiClient.getAssessment).mockResolvedValue(data);
+    await session.load();
+    const saves = saveSuccessfully();
+    vi.mocked(runBrowserCode).mockResolvedValue({ status: 'SUCCESS', durationMs: 1, output: '运行记录' });
+    await session.runQuestionCode(session.questions.value[0]!);
+    const previous = saves.mock.calls[0]![3]!;
+    expect(JSON.parse(previous)).toHaveProperty('sourceKey');
+    data.answers[0]!.deterministicResult = previous;
+    session.answers.value.q1 = '编辑后';
+    expect(session.codeExecutions.value.q1).toBeUndefined();
+    await session.load({ preserveAnswers: true });
+    expect(session.codeExecutions.value.q1).toBeUndefined();
+    vi.spyOn(apiClient, 'submitAssessment').mockRejectedValue(new Error('锁卷失败'));
+    await submit(session);
+    expect(saves).toHaveBeenCalledWith('session', 'q1', '编辑后', undefined);
+    expect(session.codeExecutions.value.q1).toBeUndefined();
+    data.answers[0]!.answerContent = '编辑后';
+    await session.load();
+    expect(session.codeExecutions.value.q1).toBeUndefined();
+    await session.runQuestionCode(session.questions.value[0]!);
+    expect(session.codeExecutions.value.q1?.passed).toBe(true);
+    expect(saves.mock.calls.at(-1)![3]).not.toEqual(previous);
+    session.answers.value.q1 = '';
+    await session.save('q1');
+    expect(saves).toHaveBeenLastCalledWith('session', 'q1', '', undefined);
+    expect(session.requestSubmit()).toBe(false);
+  });
+
   it('销毁后忽略评分的进度、思考与最终结果', async () => {
     const session = await createSession();
     saveSuccessfully();

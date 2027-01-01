@@ -1,5 +1,6 @@
 /** 掌握挑战读写与执行流程；页面只负责展示合同、答案和反馈。 */
-import { computed, onScopeDispose, ref } from 'vue';
+import { computed, onScopeDispose, ref, watch } from 'vue';
+import { executionSourceKey } from '@career-atlas/shared';
 import { apiClient, type AssessmentAnswer, type AssessmentDetail, type AssessmentResult } from '@/api/client';
 import { runBrowserCode } from '@/utils/browser-code-runner';
 import { createLatestRequest } from '@/utils/latest-request';
@@ -21,6 +22,11 @@ export function useAssessmentSession(sessionId: string) {
   const gradingThinking = ref('');
   const pendingConfirmation = ref<'SUBMIT' | 'REGRADE' | 'CANCEL' | null>(null);
   const codeExecutions = ref<Record<string, LocalExecution>>({});
+  watch(() => ({ ...answers.value }), (next, previous) => {
+    for (const id in codeExecutions.value) {
+      if (next[id] !== previous[id]) delete codeExecutions.value[id];
+    }
+  }, { flush: 'sync' });
   const runningQuestionId = ref<string | null>(null);
   const questions = computed(() => parseAssessmentQuestions(detail.value?.questions ?? []));
   const latestLoad = createLatestRequest();
@@ -43,12 +49,15 @@ export function useAssessmentSession(sessionId: string) {
       for (const answer of data.answers) {
         nextAnswers[answer.questionId] = answer.answerContent;
         const execution = parseStoredExecution(answer.deterministicResult);
-        if (execution) nextExecutions[answer.questionId] = execution;
+        if (execution && (data.session.status !== 'IN_PROGRESS' || execution.sourceKey === executionSourceKey(answer.answerContent))) nextExecutions[answer.questionId] = execution;
       }
       for (const question of parseAssessmentQuestions(data.questions)) {
-        if (preserveAnswers && Object.hasOwn(answers.value, question.id)) nextAnswers[question.id] = answers.value[question.id]!;
-        else if (!Object.hasOwn(nextAnswers, question.id) && question.content.starterCode) nextAnswers[question.id] = question.content.starterCode;
-        if (preserveAnswers && codeExecutions.value[question.id]) nextExecutions[question.id] = codeExecutions.value[question.id]!;
+        if (!Object.hasOwn(nextAnswers, question.id) && question.content.starterCode) nextAnswers[question.id] = question.content.starterCode;
+        if (preserveAnswers && Object.hasOwn(answers.value, question.id)) {
+          nextAnswers[question.id] = answers.value[question.id]!;
+          delete nextExecutions[question.id];
+          if (codeExecutions.value[question.id]) nextExecutions[question.id] = codeExecutions.value[question.id]!;
+        }
       }
       detail.value = data;
       answers.value = nextAnswers;
@@ -84,7 +93,8 @@ export function useAssessmentSession(sessionId: string) {
 
   async function save(questionId: string) {
     const content = answers.value[questionId]?.trim();
-    if (disposed || !content || detail.value?.session.status !== 'IN_PROGRESS') return false;
+    if (disposed || content === undefined || detail.value?.session.status !== 'IN_PROGRESS') return false;
+    if (!content && !questions.value.some(q => q.id === questionId && q.questionType === 'CODE_WRITE')) return false;
     try {
       await persistAnswer(questionId, content, executionPayload(codeExecutions.value[questionId]));
       showSaved(questionId);
@@ -119,7 +129,7 @@ export function useAssessmentSession(sessionId: string) {
       const missingCaseIds = execution.status === 'SUCCESS' ? caseIds.filter(id => !execution.output.includes(`[ASSERT PASS] ${id}`)) : caseIds;
       const fixtureRequired = question.content.deterministicRequired || caseIds.length > 0;
       const record: LocalExecution = {
-        status: execution.status, output: execution.output, durationMs: execution.durationMs,
+        sourceKey: executionSourceKey(source), status: execution.status, output: execution.output, durationMs: execution.durationMs,
         passed: execution.status === 'SUCCESS' && (!fixtureRequired || (caseIds.length > 0 && !missingCaseIds.length)), missingCaseIds,
       };
       codeExecutions.value[question.id] = record;

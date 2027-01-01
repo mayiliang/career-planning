@@ -1,3 +1,5 @@
+import { executionSourceKey } from '@career-atlas/shared';
+
 function parseDeterministicResult(value: string | null | undefined) {
   if (!value) return null;
   try {
@@ -10,12 +12,13 @@ const MAX_SELF_CHECK_JSON_CHARS = 16_000;
 const MAX_SELF_CHECK_OUTPUT_CHARS = 12_000;
 
 /** 将浏览器传来的结果收敛为有界的“不可信本地自检”，绝不把它升级为服务端回执。 */
-export function sanitizeClientSelfCheck(value: string | undefined): string | undefined {
+export function sanitizeClientSelfCheck(value: string | undefined, source?: string): string | undefined {
   if (!value) return undefined;
   if (value.length > MAX_SELF_CHECK_JSON_CHARS) throw new Error('本地 Worker 自检记录超过 16000 个字符上限。');
   try {
     const parsed = JSON.parse(value) as Record<string, unknown>;
     if (!parsed || typeof parsed !== 'object' || typeof parsed.passed !== 'boolean') return undefined;
+    if (parsed.sourceKey !== undefined && (source === undefined || parsed.sourceKey !== executionSourceKey(source))) return undefined;
     const output = typeof parsed.output === 'string' ? parsed.output.slice(0, MAX_SELF_CHECK_OUTPUT_CHARS) : '';
     const error = typeof parsed.error === 'string' ? parsed.error.slice(0, 2_000) : undefined;
     const runtimeMs = typeof parsed.runtimeMs === 'number' && Number.isFinite(parsed.runtimeMs)
@@ -24,7 +27,7 @@ export function sanitizeClientSelfCheck(value: string | undefined): string | und
       ? parsed.status : undefined;
     return JSON.stringify({
       kind: 'LOCAL_WORKER_SELF_CHECK_UNTRUSTED',
-      passed: parsed.passed,
+      sourceKey: parsed.sourceKey, passed: parsed.passed,
       output,
       ...(error ? { error } : {}),
       ...(runtimeMs !== undefined ? { runtimeMs } : {}),

@@ -1,4 +1,4 @@
-import { hasIterationSource } from './assessment/iteration.js';
+import { hasIterationSource, hasIterationRun, hasUnboundIterationSource } from './assessment/iteration.js';
 import { scoreGraphPrediction } from './assessment/graph-prediction.js';
 import { usesPublishedWorker, assessmentContractVersion, JS03_ASSESSMENT_VERSION, JS06_ASSESSMENT_VERSION } from '@career-atlas/shared';
 import { hasModuleProjectSource } from './assessment/module-project.js';
@@ -93,7 +93,7 @@ async function executeGrading(
         content: a.answerContent,
       })),
       // 这些仅是浏览器 Worker 的本地自检记录，客户端可伪造；只给 AI 作为补充上下文，
-      // 绝不能作为服务端硬门禁或独立通过证明。
+      // JS-07 核对材料是否齐全，任何客户端记录都不能独立证明实现正确。
       deterministicResults: moduleProjectQuestion ? undefined : answers
         .filter(a => a.deterministicResult)
         .map(a => {
@@ -167,9 +167,18 @@ async function executeGrading(
       session.knowledgePointCode === 'JS-03' && JSON.parse(q.questionContent).contractVersion === JS03_ASSESSMENT_VERSION);
     const iteration = questions.find(q => session.knowledgePointCode === 'JS-07' && q.questionType === 'CODE_WRITE'
       && JSON.parse(q.questionContent).contractVersion === assessmentContractVersion('JS-07'));
-    if (iteration && !hasIterationSource(answers.find(a => a.questionId === iteration.id)?.answerContent ?? '')) {
-      criticalFailures.push({ code: 'JS07_SOURCE', evidence: '缺少生成器、finally 清理或实际断言源码',
-        reason: '第 3 题需交可运行脚本，不能只交日志或草稿。' });
+    if (iteration) {
+      const answer = answers.find(a => a.questionId === iteration.id);
+      const source = answer?.answerContent ?? '';
+      const bound = JSON.parse(iteration.questionContent).sourceBoundRun === true;
+      const validSource = bound ? hasIterationSource(source, session.assessmentType === 'RETEST') : hasUnboundIterationSource(source);
+      if (!validSource) {
+        criticalFailures.push({ code: 'JS07_SOURCE', evidence: bound ? '缺少生成器清理、两条有效自检或复测注入操作' : '缺少生成器、finally 清理或实际断言源码',
+          reason: '第 3 题需交对应阶段的可运行脚本，不能只交日志或草稿。' });
+      } else if (bound && !hasIterationRun(source, answer?.deterministicResult ?? null)) {
+        criticalFailures.push({ code: 'JS07_RUN', evidence: '当前源码缺少两条通过的自检记录',
+          reason: '请重新运行当前脚本，保存 contract-normal 与 contract-boundary 的结果。' });
+      }
     }
     if (graphQuestion) {
       const score = scoreGraphPrediction(answers.find(a => a.questionId === graphQuestion.id)?.answerContent ?? '');
@@ -186,7 +195,7 @@ async function executeGrading(
     }
 
     // 当前架构没有服务端执行回执。浏览器 Worker 不是安全沙箱，HTTP 也可被伪造，
-    // 因而本地自检缺失、失败或伪造都不能单独强制 FAIL / PASS；语义评分由 AI 与题目合同完成。
+    // 通用判定不采信客户端通过状态。JS-07 仅按创建时合同检查提交材料是否齐全。
     const deterministicTestsPassed = true;
     
     // 服务端重算判定结果

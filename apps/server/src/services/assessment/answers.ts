@@ -7,15 +7,16 @@ import type { AssessmentAnswerRecord, AssessmentSessionRecord } from '../../db/s
 import { sanitizeClientSelfCheck } from './self-check.js';
 
 export async function saveAnswer(sessionId: string, questionId: string, answerContent: string, deterministicResult?: string): Promise<AssessmentAnswerRecord> {
-  if (!answerContent.trim()) throw new Error('答案不能为空。');
   if (answerContent.length > 120_000) throw new Error('答案内容超过 120000 个字符上限。');
-  const selfCheck = sanitizeClientSelfCheck(deterministicResult);
+  const selfCheck = answerContent.trim() ? sanitizeClientSelfCheck(deterministicResult, answerContent) ?? null : null;
   return rawDb.transaction(() => {
     const session = db.select().from(assessmentSessions).where(eq(assessmentSessions.id, sessionId)).get();
     if (!session) throw new Error(`Session not found: ${sessionId}`);
     if (!['DRAFT', 'IN_PROGRESS'].includes(session.status)) throw new Error(`Cannot save answer to session with status: ${session.status}`);
     const question = db.select().from(assessmentQuestions).where(and(eq(assessmentQuestions.sessionId, sessionId), eq(assessmentQuestions.id, questionId))).get();
     if (!question) throw new Error(`Question not found: ${questionId}`);
+    // 允许清空代码草稿，同时清除旧自检。锁卷仍逐题拒绝空答案。
+    if (!answerContent.trim() && question.questionType !== 'CODE_WRITE') throw new Error('答案不能为空。');
     const existing = db.select().from(assessmentAnswers).where(and(eq(assessmentAnswers.sessionId, sessionId), eq(assessmentAnswers.questionId, questionId))).get();
     const now = new Date().toISOString();
     if (existing) return db.update(assessmentAnswers)

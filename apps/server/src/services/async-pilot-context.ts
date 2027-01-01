@@ -26,7 +26,7 @@ const mechanisms: Record<string, string[]> = {
 export function excludedStageHeadings(code: string, stage?: 'FIRST' | 'RETEST'): string[] {
   if (!stage) return [];
   if (code === 'JS-07') return stage === 'FIRST' ? ['再查多读的一页']
-    : ['异步迭代把等待也纳入协议', '取消请求和停止消费需要合作',
+    : ['MDN Proxy', 'MDN Reflect', '异步迭代把等待也纳入协议', '取消请求和停止消费需要合作',
       ...mechanisms[code]!.filter(title => !['向暂停位置传值和抛错', '生成器把暂停位置保存在函数里', '再查多读的一页', '在同一次运行中分开核对三个故障'].includes(title))];
   if (code === 'JS-06') return stage === 'FIRST' ? [moduleRetestHeading] : moduleDebugHeadings;
   if (code === 'JS-02') return [stage === 'FIRST' ? '只替换登记的监听函数' : '分别修复三处调用故障'];

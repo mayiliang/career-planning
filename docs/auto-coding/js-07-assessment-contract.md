@@ -57,3 +57,11 @@
 - [handler.get 的不变量](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy/get#invariants)区分不可写且不可配置的自有数据属性，以及无 getter 的不可配置自有访问器。后者应读到 undefined，本题只固定前者。
 
 [验证记录](js-07-assessment-validation.md)另列证据、预算和历史限制。
+
+## 2027-01-01 返工核验
+
+当天复读 MDN 中文在线版的 [Proxy 术语](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Proxy#术语)和 [Reflect 静态方法](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Reflect#静态方法)。前者查陷阱与不变量，后者查 Reflect.get 的 receiver 参数。迭代协议只在同名资料查找。复测不列两篇代理补充资料。
+
+新建 JS-07 第三题保存 sourceBoundRun 标记。运行后修改代码会撤销自检，改回去也要重跑。提交前用当前脚本运行两条具名断言 contract-normal、contract-boundary。复测需对已推进的游标调用 throw，传入直接构造或用变量保存的 Error('stop')，捕获后对照对象身份。仅在包装器内部转发 throw(error) 不算注入。
+
+练习与新挑战使用锁文件已有的 Acorn 8.19.0 做静态检查。它可以识别空 finally、未调用的具名生成器、缺少具名断言、字面量比较、直接写出的通过标记等明显问题。运行记录还须来自同一份源码，状态成功且两行标记齐全。源码标识仅用于发现错配，可碰撞、可伪造。复杂别名、动态构造、不可达分支和实际断言含义仍需复核。未设置标记的旧挑战继续按保存时的规则重评。

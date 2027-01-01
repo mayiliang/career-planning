@@ -2,15 +2,15 @@
   "initialJs": 281586,
   "initialCss": 31142,
   "jsFiles": 86,
-  "totalJs": 8387938,
-  "remaining": 670,
+  "totalJs": 8388233,
+  "remaining": 375,
   "lazy": [
     [
-      "assets/KnowledgeMaterialPage-zsVxQmu5.js",
+      "assets/typescript-CA7DvO6f.js",
       true
     ],
     [
-      "assets/typescript-Lr97e3s4.js",
+      "assets/KnowledgeMaterialPage-D1xZAaDo.js",
       true
     ]
   ],

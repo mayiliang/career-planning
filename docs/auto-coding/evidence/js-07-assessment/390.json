@@ -7,8 +7,10 @@
   "paths": {
     "reading": "http://127.0.0.1:42731/knowledge/materials/js-07-iteration-metaprogramming-resources.md/js-07#异步迭代把等待也纳入协议",
     "practice": "http://127.0.0.1:42731/knowledge/JS-07",
-    "M1": "http://127.0.0.1:42731/assessment/682a10b4-482a-4190-a153-46ae9657c9c0",
-    "M4": "http://127.0.0.1:42731/assessment/bf37abd6-8c3a-469a-a027-ae58f38ec9a8",
+    "M1": "http://127.0.0.1:42731/assessment/8f70379b-4f6f-4c79-8e17-4156fb600e0e",
+    "M1-edited": "http://127.0.0.1:42731/assessment/8f70379b-4f6f-4c79-8e17-4156fb600e0e",
+    "M4": "http://127.0.0.1:42731/assessment/d4882784-3004-44db-8ac3-d17eaaa6b3d3",
+    "M4-edited": "http://127.0.0.1:42731/assessment/d4882784-3004-44db-8ac3-d17eaaa6b3d3",
     "history": "http://127.0.0.1:42731/assessment/78107d0d-8a15-4f08-95ef-19a44cdd8f13"
   },
   "runs": [

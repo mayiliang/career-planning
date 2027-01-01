@@ -96,14 +96,14 @@
       {
         "title": "MDN Proxy",
         "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Proxy",
-        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
-        "focus": "迭代协议、元编程、资源生命周期"
+        "locator": "打开后定位到“术语”小节",
+        "focus": "陷阱与不变量，对照 get 读取操作"
       },
       {
         "title": "MDN Reflect",
         "url": "https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Reflect",
-        "locator": "打开后使用页面查找定位“迭代协议”相关段落",
-        "focus": "迭代协议、元编程、资源生命周期"
+        "locator": "打开后定位到“静态方法”小节",
+        "focus": "查找 Reflect.get，核对读取转发时的 receiver 参数"
       }
     ],
     "materialContext": [
@@ -210,7 +210,7 @@
     "passCriteria": "只评题 3、4。逐步对照源码与客户端输出，核对请求与交付顺序、游标身份、原错误、关闭通知、同一借用的归还记录和池状态、取消时工作与提交、监听清理及代理描述符。故障版保留原始失败。练习否决项：修复后仍预取、重复归还、吞错、迟到写入或误判固定属性，缺反证、组合回归或只有预写日志。",
     "submissionMd": "# 首考题 3：实现说明\n仅用于验证模型请求边界的模拟提交。\n\n# 固定输入\n仅用于验证模型请求边界的模拟提交。\n\n# 预期输出\n仅用于验证模型请求边界的模拟提交。\n\n# 实际输出\n仅用于验证模型请求边界的模拟提交。\n\n# 首考题 4：异常、根因与修复\n仅用于验证模型请求边界的模拟提交。\n\n# 资料机制映射\n仅用于验证模型请求边界的模拟提交。\n\n# 验证证据\n仅用于验证模型请求边界的模拟提交。\n",
     "code": "const fixedInput = [[1, 2], [3, 4]];\nconst faults = [];\nconst pool = ['A'], events = [], loans = [], paid = [], used = [];\nlet starts = 0, returns = 0, closeCount = 0;\nfunction* open() {\n  const slot = pool.pop();\n  loans.push(slot);\n  const take = n => {\n    events.push('取' + n);\n    return fixedInput[n - 1];\n  };\n  function release() {\n    pool.push(slot);\n    paid.push(slot);\n    closeCount++;\n  }\n  try {\n    const first = take(1);\n    const next = faults.includes('预取') ? take(2) : null;\n    yield first;\n    yield next ?? take(2);\n  } finally {\n    release();\n    if (faults.includes('重复')) release();\n  }\n}\nconst source = open();\nconst iterator = {\n  [Symbol.iterator]() { return this; },\n  next() {\n    events.push('推进');\n    return source.next();\n  },\n  return() {\n    returns++;\n    return source.return();\n  },\n  throw(error) { return source.throw(error); },\n};\nfunction consume(page) {\n  events.push('交' + page.join(','));\n  used.push(...page);\n}\nstarts++;\nfor (const page of iterator) {\n  consume(page);\n  break;\n}\nconst target = Object.defineProperty({}, 'id', {\n  value: 7, configurable: false, writable: false,\n});\nconst proxy = new Proxy(target, {\n  get(t, key, receiver) {\n    return faults.includes('伪造') ? 99 : Reflect.get(t, key, receiver);\n  },\n});\nlet result;\ntry {\n  result = proxy.id;\n} catch (error) {\n  if (!(error instanceof TypeError)) throw error;\n  result = error.name;\n}\nconst expected = ['推进 取1 交1,2', '1,2', 1, 1, 'A', 'A', 1, 'A', 7];\nconst actual = [events.join(' '), used.join(), starts, returns,\n  loans.join(), paid.join(), closeCount, pool.join(), result];\nconsole.log('fixedInput', JSON.stringify(fixedInput));\nconsole.log('expected', JSON.stringify(expected));\nconsole.log('actual', JSON.stringify(actual));\n// => fixedInput [[1,2],[3,4]]\n// => expected [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\n// => actual [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\nconsole.assert(JSON.stringify(actual) === JSON.stringify(expected), 'contract-normal');\nconsole.assert(paid.length === 1 && paid[0] === loans[0] &&\n  pool.length === 1 && pool[0] === loans[0], 'contract-boundary');",
-    "executionOutput": "fixedInput expected actual\n[ASSERT PASS] contract-normal\n[ASSERT PASS] contract-boundary",
+    "executionOutput": "fixedInput [[1,2],[3,4]]\nexpected [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\nactual [\"推进 取1 交1,2\",\"1,2\",1,1,\"A\",\"A\",1,\"A\",7]\n[ASSERT PASS] contract-normal\n[ASSERT PASS] contract-boundary",
     "executionStatus": "SUCCESS"
   }
 }

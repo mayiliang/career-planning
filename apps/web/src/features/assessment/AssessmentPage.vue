@@ -74,8 +74,8 @@ function visibleTestCases(question: typeof questions.value[number]) {
 function deterministicStatus(question: typeof questions.value[number]) {
   const execution = codeExecutions.value[question.id];
   if (!question.content.deterministicRequired && !visibleTestCases(question).length) return '本题不启用本地自检；将按题目合同和语义评分复核。';
-  if (!execution) return '尚未运行本地 Worker 自检。它可帮助发现问题，但不是安全沙箱或服务端证明。';
-  if (execution.passed) return '本地 Worker 自检已通过；记录仅作为 AI 复核上下文，不单独证明实现正确。';
+  if (!execution) return '尚未运行自检，修改代码后请重新运行。';
+  if (execution.passed) return '本地 Worker 自检已通过，仍需复核源码。';
   if (execution.status === 'SUCCESS' && execution.missingCaseIds.length) return `脚本已运行，但缺少夹具断言：${execution.missingCaseIds.join('、')}。`;
   return '本地自检未通过；请根据执行输出修正后重新运行。';
 }
@@ -284,7 +284,7 @@ onBeforeUnmount(() => {
             </div>
             <section v-if="question.questionType === 'CODE_WRITE'" class="challenge-code-lab">
               <header v-if="usesBrowserEvidence"><div><span>{{ detail?.session.knowledgePointCode === 'JS-06' ? '分文件源码与运行证据' : detail?.session.knowledgePointCode === 'REACT-04' ? '房间源码与浏览器证据' : '表单源码与浏览器证据' }}</span><small v-if="detail?.session.knowledgePointCode === 'JS-06'">通过本地 HTTP 服务在浏览器运行页面，用 Node 验证包入口。按文件标注源码，附依赖图、环境、日志和页面结果。</small><small v-else-if="detail?.session.knowledgePointCode === 'WEB-01'">在浏览器打开原生 HTML，附键盘步骤、焦点和树快照摘录。</small><small v-else>在 {{ detail?.session.knowledgePointCode === 'VUE-03' ? 'Vue' : 'React' }} 工程运行组件，把源码、可见结果和提交日志写在本题答案中。</small></div></header>
-              <header v-else><div><span>本地 Worker 自检区</span><small>非安全沙箱；结果可辅助排查，只作为 AI 上下文，不能成为服务端证明或单独决定通过。</small></div><button type="button" :disabled="busy || Boolean(runningQuestionId) || detail.session.status !== 'IN_PROGRESS'" @click="runQuestionCode(question)">{{ runningQuestionId === question.id ? '本地自检运行中…' : '运行本地自检并保存记录' }}</button></header>
+              <header v-else><div><span>本地 Worker 自检区</span><small>非安全沙箱。自检记录供复核，不能证明实现正确。</small></div><button type="button" :disabled="busy || Boolean(runningQuestionId) || detail.session.status !== 'IN_PROGRESS'" @click="runQuestionCode(question)">{{ runningQuestionId === question.id ? '本地自检运行中…' : '运行本地自检并保存记录' }}</button></header>
               <textarea
                 v-model="answers[question.id]"
                 :disabled="busy || runningQuestionId === question.id || detail.session.status !== 'IN_PROGRESS'"

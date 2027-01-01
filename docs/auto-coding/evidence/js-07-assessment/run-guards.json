@@ -1,0 +1,40 @@
+{
+  "simulatedScore": 100,
+  "report": [
+    {
+      "name": "只交首考基线",
+      "failure": "JS07_SOURCE",
+      "verdict": "MANUAL_REVIEW"
+    },
+    {
+      "name": "常量断言",
+      "failure": "JS07_SOURCE",
+      "verdict": "MANUAL_REVIEW"
+    },
+    {
+      "name": "同名断言",
+      "failure": "JS07_SOURCE",
+      "verdict": "MANUAL_REVIEW"
+    },
+    {
+      "name": "编辑前记录",
+      "failure": "JS07_RUN",
+      "verdict": "MANUAL_REVIEW"
+    },
+    {
+      "name": "未运行",
+      "failure": "JS07_RUN",
+      "verdict": "MANUAL_REVIEW"
+    },
+    {
+      "name": "执行失败",
+      "failure": "JS07_RUN",
+      "verdict": "MANUAL_REVIEW"
+    },
+    {
+      "name": "伪造输出",
+      "failure": "JS07_RUN",
+      "verdict": "MANUAL_REVIEW"
+    }
+  ]
+}

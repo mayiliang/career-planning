@@ -1,0 +1,17 @@
+  ✓  1 [desktop-chrome] › e2e/assessment-save.spec.ts:11:3 › 挑战答案保存失败时保留新答案和明确错误 (5.1s)
+  ✓  2 [desktop-chrome] › e2e/assessment-save.spec.ts:11:3 › 挑战评分失败时保留新答案和明确错误 (6.7s)
+  ✓  3 [desktop-chrome] › e2e/js07-contract.spec.ts:9:34 › 异步分页、专项练习、挑战和历史往返 1440 (30.8s)
+  ✓  4 [desktop-chrome] › e2e/js07-contract.spec.ts:9:34 › 异步分页、专项练习、挑战和历史往返 390 (27.2s)
+  4 passed (1.3m)
+      Tests  18 passed (18)
+      Tests  21 passed (21)
+      Tests  354 passed (354)
+      Tests  56 passed (56)
+体积预算通过：首屏 JS 275.0 KiB，首屏 CSS 30.4 KiB，全部 JS 8.00 MiB。
+本地链接：1700 个，失效 0 个
+远程唯一链接：953 个
+可访问：946 个
+站点限流/鉴权但地址存在：0 个
+明确失效（404/410）：0 个
+网络环境下暂无法确认：7 个
+校验模式：常规（只阻断明确失效）

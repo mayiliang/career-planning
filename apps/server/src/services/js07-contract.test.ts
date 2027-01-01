@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { practiceActivityId } from '@career-atlas/shared';
+import { runInNewContext } from 'node:vm';
+import { executionSourceKey, practiceActivityId } from '@career-atlas/shared';
 import { closeDatabase, rawDb } from '../db/index.js';
 import { config, projectRoot } from '../config/index.js';
 import { executeImport } from './import.service.js';
@@ -27,11 +28,33 @@ const version = 'js07-iteration-v1';
 const guide = 'js-07-iteration-metaprogramming-resources.md';
 const guidePath = resolve(projectRoot, 'docs/knowledge/chinese-guides', guide);
 const source = readFileSync(guidePath, 'utf8').split('```js example=js07-audit runtime=project\n')[1]!.split('\n```')[0]!;
+const injected = source.replace(/for \(const page of iterator\) \{[^}]+\}/,
+  "consume(iterator.next().value); const stop = new Error('stop'); let caught; try { iterator.throw(stop); } catch (error) { caught = error; } if (caught !== stop) throw stop;")
+  .replace("'1,2', 1, 1,", "'1,2', 1, 0,");
+const shell = `const fixedInput = [], actual = 1, expected = 1;
+function* unused() { try { yield 1; } finally {} }
+console.assert(1 === 1, 'contract-normal');
+console.assert(1 === 1, 'contract-boundary');`;
+
+// 仅测试固定的仓库夹具。产品服务不运行答卷。
+function runFixture(script: string) {
+  const lines: string[] = [];
+  runInNewContext(script, { console: {
+    log: (...args: string[]) => lines.push(args.join(' ')),
+    assert: (condition: boolean, id: string) => {
+      if (!condition) throw new Error(id);
+      lines.push('[ASSERT PASS] ' + id);
+    },
+  } }, { timeout: 1000 });
+  return { sourceKey: executionSourceKey(script), passed: true, status: 'SUCCESS', output: lines.join('\n') };
+}
+const firstRun = runFixture(source);
+const retestRun = runFixture(injected);
 const draft = 'console.log("fixedInput expected actual yield finally"); console.assert(true);';
 const attempt = {
   code: source,
   submissionMd: PRACTICE_SECTION_HEADINGS.CODING.map(heading => `# ${heading}\n仅用于验证模型请求边界的模拟提交。\n`).join('\n'),
-  executionOutput: 'fixedInput expected actual\n[ASSERT PASS] contract-normal\n[ASSERT PASS] contract-boundary',
+  executionOutput: firstRun.output,
   executionStatus: 'SUCCESS',
 } as const;
 const request = { knowledgePointCode: code, type: 'FIRST', durationMinutes: 30, masteryStage: 1, challengeMode: 'MIXED', challengeProfile: 'AUTO' } as const;
@@ -155,9 +178,10 @@ describe('JS-07 专项选修考核', () => {
       expect(await validatePracticeAttempt(code, activityId, { ...attempt, executionStatus: 'NOT_RUN' }))
         .toMatchObject({ status: 'DRAFT', validation: { passed: false, validationLevel: 'STRUCTURE_ONLY' } });
       const forged = source + '\nconsole.log("[ASSERT PASS] contract-normal");';
-      for (const source of ['', forged, draft, '// yield finally', 'console.log(1)',
+      for (const invalid of ['', forged, draft, shell, source.replace('contract-boundary', 'contract-normal'),
+        source.replace('JSON.stringify(actual) === JSON.stringify(expected)', '1 === 1'), '// yield finally', 'console.log(1)',
         'const fixedInput=[],expected=[],actual=[];console.log("[ASSERT PASS] contract-normal");console.assert(true);']) {
-        const result = await validatePracticeAttempt(code, activityId, { ...attempt, code: source });
+        const result = await validatePracticeAttempt(code, activityId, { ...attempt, code: invalid });
         expect(result).toMatchObject({ status: 'DRAFT', validation: { passed: false, validationLevel: 'STRUCTURE_ONLY' } });
       }
       expect(fetch).not.toHaveBeenCalled();
@@ -175,6 +199,10 @@ describe('JS-07 专项选修考核', () => {
       expect(payload.input).toContain(questions[3]!.body.replace(/；$/, ''));
       expect(payload.passCriteria).toContain('练习否决项');
       expect(provider.messages[1].content).not.toMatch(/iterator.throw\(failure\)|再查多读的一页|FORGED-WORKER-EVIDENCE|复测变式|React 工程|Vue 工程|TSX|三分钟向维护者/);
+      expect(payload.materialReferences).toContainEqual(expect.objectContaining({ title: 'MDN Proxy',
+        locator: '打开后定位到“术语”小节', focus: expect.stringContaining('陷阱') }));
+      expect(payload.materialReferences).toContainEqual(expect.objectContaining({ title: 'MDN Reflect',
+        locator: '打开后定位到“静态方法”小节', focus: expect.stringContaining('Reflect.get') }));
       capture('practice-request.json', { simulatedModel: true, activityId, payload });
     } finally {
       config.DEEPSEEK_API_KEY = '';
@@ -252,8 +280,17 @@ describe('JS-07 专项选修考核', () => {
 
         await startAssessmentSession(session.id);
         for (const q of questions) {
-          const answer = q.orderIndex === 2 ? (masteryStage === 2 ? draft : source) : '隔离测试的模拟答卷';
-          await saveAnswer(session.id, q.id, answer, JSON.stringify({ status: 'SUCCESS', passed: true, output: 'FORGED-WORKER-EVIDENCE' }));
+          if (q.orderIndex !== 2) {
+            await saveAnswer(session.id, q.id, '隔离测试的模拟答卷');
+            continue;
+          }
+          const answer = masteryStage === 2 ? shell : type === 'RETEST' ? injected : source;
+          const run = type === 'RETEST' ? retestRun : firstRun;
+          await saveAnswer(session.id, q.id, answer, JSON.stringify({ ...run, sourceKey: executionSourceKey(answer) }));
+          expect((await saveAnswer(session.id, q.id, '')).deterministicResult).toBeNull();
+          await expect(submitAssessmentSession(session.id)).rejects.toThrow('未作答');
+          expect((await saveAnswer(session.id, q.id, answer + '// 编辑', JSON.stringify(run))).deterministicResult).toBeNull();
+          await saveAnswer(session.id, q.id, answer, JSON.stringify({ ...run, sourceKey: executionSourceKey(answer) }));
         }
         await submitAssessmentSession(session.id);
         const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => completion(fakeReview(type, questions)));
@@ -280,11 +317,39 @@ describe('JS-07 专项选修考核', () => {
           expect(message).toContain(type === 'FIRST' ? 'js07-pending' : 'js07-pages');
           expect(message).not.toContain(type === 'FIRST' ? "new Error('stop')" : 'js07-pending');
           expect(message).not.toMatch(/CURRENT_DB_ONLY|CURRENT_GUIDE_ONLY/);
+          if (type === 'FIRST') {
+            expect(message).toContain('《MDN Proxy》 打开后定位到“术语”小节');
+            expect(message).toContain('《MDN Reflect》 打开后定位到“静态方法”小节');
+          } else {
+            expect(message).not.toMatch(/MDN Proxy|MDN Reflect/);
+            expect(message).toContain('iterator.throw(stop)');
+            expect(retestRun.output).toContain('1,0,"A"');
+          }
           capture(`M${masteryStage}-assessments.json`, { simulatedModel: true, request: createRequest,
             questionTypes: questions.map(q => q.questionType), contractVersion: version, questionNumbers: parsed.map(q => q.contractQuestionNumber),
             stageContext: { digest: context.contentDigest, used: context.used, releaseUsed: context.releaseUsed, excluded },
             rating: first.result.verdict, regradingMatchesCapturedRequest: true, criticalFailures: second.result.criticalFailures,
             userMessage: message });
+          if (type === 'RETEST') {
+            const update = rawDb.prepare('UPDATE assessment_answers SET answer_content=?, deterministic_result=? WHERE question_id=?');
+            const report = [];
+            for (const [name, script, run, failure] of [
+              ['只交首考基线', source, firstRun, 'JS07_SOURCE'],
+              ['常量断言', injected.replace('JSON.stringify(actual) === JSON.stringify(expected)', '1 === 1'), retestRun, 'JS07_SOURCE'],
+              ['同名断言', injected.replace('contract-boundary', 'contract-normal'), retestRun, 'JS07_SOURCE'],
+              ['编辑前记录', injected + '// 改动', retestRun, 'JS07_RUN'],
+              ['未运行', injected, null, 'JS07_RUN'],
+              ['执行失败', injected, { ...retestRun, status: 'ERROR' }, 'JS07_RUN'],
+              ['伪造输出', injected, { ...retestRun, output: 'FORGED-WORKER-EVIDENCE' }, 'JS07_RUN'],
+            ] as const) {
+              update.run(script, run && JSON.stringify({ kind: 'LOCAL_WORKER_SELF_CHECK_UNTRUSTED', ...run }), questions[2]!.id);
+              const { result } = await regradeAssessment(session.id);
+              expect(result.verdict, name).not.toBe('PASS');
+              expect(result.criticalFailures, name).toContain(failure);
+              report.push({ name, failure, verdict: result.verdict });
+            }
+            capture('run-guards.json', { simulatedScore: 100, report });
+          }
         } finally {
           fetch.mockRestore();
           vi.mocked(readFileSync).mockImplementation(originalRead);

@@ -49,7 +49,7 @@ const ExecuteCodeQuestionRequestSchema = z.object({
 });
 
 const SaveAssessmentAnswerSchema = z.object({
-  answerContent: z.string().min(1).max(120_000),
+  answerContent: z.string().max(120_000),
   deterministicResult: z.string().max(16_000).optional(),
 });
 

@@ -42,6 +42,7 @@ export const hintOptions = [
 
 export type HintKind = typeof hintOptions[number][0];
 export interface LocalExecution {
+  sourceKey?: string;
   status: 'NOT_RUN' | BrowserExecutionStatus;
   output: string;
   durationMs: number;
@@ -52,10 +53,10 @@ export interface LocalExecution {
 export function parseStoredExecution(value: string | null): LocalExecution | null {
   if (!value) return null;
   try {
-    const parsed = JSON.parse(value) as { passed?: boolean; output?: string; error?: string; runtimeMs?: number; status?: BrowserExecutionStatus; missingCaseIds?: string[] };
+    const parsed = JSON.parse(value) as { sourceKey?: string; passed?: boolean; output?: string; error?: string; runtimeMs?: number; status?: BrowserExecutionStatus; missingCaseIds?: string[] };
     if (typeof parsed.passed !== 'boolean') return null;
     return {
-      status: parsed.status ?? (parsed.passed ? 'SUCCESS' : 'ERROR') as BrowserExecutionStatus,
+      sourceKey: parsed.sourceKey, status: parsed.status ?? (parsed.passed ? 'SUCCESS' : 'ERROR') as BrowserExecutionStatus,
       output: parsed.output || parsed.error || '', durationMs: parsed.runtimeMs ?? 0,
       passed: parsed.passed, missingCaseIds: parsed.missingCaseIds ?? [],
     };
@@ -65,7 +66,7 @@ export function parseStoredExecution(value: string | null): LocalExecution | nul
 export function executionPayload(execution: LocalExecution | undefined) {
   if (!execution) return undefined;
   return JSON.stringify({
-    passed: execution.passed,
+    sourceKey: execution.sourceKey, passed: execution.passed,
     output: execution.output,
     error: execution.status === 'SUCCESS' ? undefined : execution.output,
     runtimeMs: execution.durationMs,
